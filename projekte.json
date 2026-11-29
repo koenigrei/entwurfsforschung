@@ -68,7 +68,11 @@
    "start": "index.html",
    "lernbereich": "design_explorations",
    "methode_von": "design-explorer",
-   "zurueck": {"href": "lab/design-explorer/#/", "de": "Design Explorer", "en": "Design Explorer"},
+   "zurueck": {
+    "href": "lab/design-explorer/#/",
+    "de": "Design Explorer",
+    "en": "Design Explorer"
+   },
    "ohne_kachel": true,
    "app_woanders": true,
    "doku": "#designexplorations"
@@ -96,7 +100,10 @@
    "methode": "Apps/gartenatelier/METHODE.md",
    "lernbereich": "konzeptstudie",
    "doku": "#konzeptstudie",
-   "doku_knopf": {"in": "<p class=\"kz-kopfknoepfe\">", "ende": "</p>"}
+   "doku_knopf": {
+    "in": "<p class=\"kz-kopfknoepfe\">",
+    "ende": "</p>"
+   }
   },
   {
    "id": "campus",
@@ -280,11 +287,11 @@
     "de": "332 Bergdörfer aus 13 Ländern Südeuropas und 57 Thüringer Kleinstädte als einheitliche Schwarzpläne mit Höhenlinien, Wegen und Gebäuden; dazu Nutzung, Zentralität, Nachbau der Dörfer aus dem Gelände und für die Kleinstädte Wahlen je Bezirk, Zensus, Walkability, Nahverkehr und Erreichbarkeit.",
     "en": "332 mountain villages from 13 countries of southern Europe and 57 small towns of Thuringia as uniform figure-ground plans with contours, paths and buildings; with land use, centrality, rebuilding the villages from their terrain and, for the towns, election results per polling district, census, walkability, public transport and accessibility."
    },
-   "ziel": "lab/bergdoerfer/",
-   "start": "index.html",
+   "ziel": "lab/siedlungsanalyse/",
+   "start": "bergdoerfer.html",
    "methode": "Apps/bergdoerfer/METHODE.md",
    "dateien": {
-    "index.html": "Apps/bergdoerfer/dist/index.html",
+    "bergdoerfer.html": "Apps/bergdoerfer/dist/bergdoerfer.html",
     "app.js": "Apps/bergdoerfer/dist/app.js",
     "stil.css": "Apps/bergdoerfer/dist/stil.css",
     "bilderwand.js": "Apps/bergdoerfer/dist/bilderwand.js",
@@ -300,7 +307,15 @@
     "nachbau": "Apps/bergdoerfer/dist/nachbau",
     "doku": "Apps/bergdoerfer/dist/doku"
    },
-   "doku": "doku/#bergdoerfer"
+   "doku": "doku/#bergdoerfer",
+   "weiterleitungen": {
+    "lab/bergdoerfer/index.html": "../siedlungsanalyse/bergdoerfer.html",
+    "lab/bergdoerfer/kleinstaedte.html": "../siedlungsanalyse/kleinstaedte.html",
+    "lab/bergdoerfer/nachbau.html": "../siedlungsanalyse/nachbau.html",
+    "lab/bergdoerfer/doku/index.html": "../../siedlungsanalyse/doku/",
+    "lab/bergdoerfer/doku_ks/index.html": "../../siedlungsanalyse/doku_ks/"
+   },
+   "hinweis": "Seit 29.11.2026 unter lab/siedlungsanalyse/ (bergdoerfer.html, kleinstaedte.html, nachbau.html); alte Adressen lab/bergdoerfer/… sind Weiterleitungen mit Hash (Wunsch Reinhard über bergdoerfer-a2)"
   },
   {
    "id": "kleinstaedte",
@@ -316,8 +331,8 @@
    "jahr": 2026,
    "datum": "2026-11-27",
    "ohne_kachel": true,
-   "hinweis": "Zweiter Tab der Kachel Siedlungsanalyse (lab/bergdoerfer/), eigene Methodenseite; Anweisung Reinhard 27.11.2026",
-   "ziel": "lab/bergdoerfer/",
+   "hinweis": "Zweiter Tab der Kachel Siedlungsanalyse (lab/siedlungsanalyse/kleinstaedte.html), eigene Methodenseite; Anweisung Reinhard 27.11.2026, Pfad seit 29.11.2026",
+   "ziel": "lab/siedlungsanalyse/",
    "start": "index.html",
    "methode": "Apps/kleinstaedte/METHODE.md",
    "dateien": {

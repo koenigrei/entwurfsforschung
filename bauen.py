@@ -19,7 +19,7 @@ GEIST_CSS = "".join(f'@font-face{{font-family:"{f}";font-weight:{w};font-style:n
 THREE = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"]
 SCHRIFT_QUELLEN = [os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts"),
                    os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts")]
-WEITER = '<!doctype html><meta charset="utf-8"><title>{t}</title><meta http-equiv="refresh" content="0; url={z}"><link rel="canonical" href="{z}">{q}<a href="{z}">{t}</a>\n'
+WEITER = '<!doctype html><meta charset="utf-8"><title>{t}</title><meta http-equiv="refresh" content="0; url={z}"><link rel="canonical" href="{z}">{q}<script>location.replace("{z}" + location.search + location.hash)</script><a href="{z}">{t}</a>\n'
 KRUEMEL = re.compile(r"\\{1,2}\s*<a[^>]*>\s*(?:Entwurfsforschung|Räumliche\s+Prozesse|Zelluläre\s+Automaten)\s*</a>")
 
 FILTER = '''<main id="{id}">
@@ -562,6 +562,9 @@ def bauen(alt="/"):
                 lokal(os.path.join(z, ziel), zur_wurzel, mhref, stand_leiste(stand_text([mq]), stand_text([os.path.join(Q, q) for q in p["dateien"].values()])))
         if p["start"] != "index.html" and not (p.get("lernbereich") and p.get("doku")):   # sonst schreibt doku_sammlung die Weiterleitung (App bzw. Doku)
             open(os.path.join(z, "index.html"), "w", encoding="utf-8").write(WEITER.format(t=p["titel"]["de"], z=p["start"], q=(f'<link rel="code-repository" href="{p["quellcode"]}"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">' if p.get("quellcode") else "")))
+        for alt_seite, ziel_seite in p.get("weiterleitungen", {}).items():   # alte Adressen als Weiterleitung, Hash und Suche gehen mit (Siedlungsanalyse, 29.11.2026)
+            os.makedirs(os.path.dirname(os.path.join(SITE, alt_seite)), exist_ok=True)
+            open(os.path.join(SITE, alt_seite), "w", encoding="utf-8").write(WEITER.format(t=p["titel"]["de"], z=ziel_seite, q='<meta name="robots" content="noindex">'))
         if p.get("ohne_kachel"):                                       # Seite ohne Kachel im Lab, verlinkt von anderswo (Design Explorations: Kachel im Design Explorer, 25.11.2026)
             continue
         lab.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum")} | {"vorschau": p.get("vorschau"), "zuletzt": bool(p.get("zuletzt")), "vorletzt": bool(p.get("vorletzt")), "zuerst": bool(p.get("zuerst")), "anfang": bool(p.get("anfang")), "href": p["ziel"], "bild": f"bilder/{p['id']}.webp" + vq(os.path.join(SITE, "bilder", p["id"] + ".webp")), "w": w, "h": h})
