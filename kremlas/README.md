@@ -2,7 +2,7 @@
 
 Grundrisse durch dichte Packung: Eine hybride Evolutionsstrategie (μ+λ) bzw. (μ,λ) mit Kollisionserkennung ordnet Räume fester Fläche überlappungsfrei in einem Umgebungsrechteck an; virtuelle Federn sorgen für gewünschte Nachbarschaften (Stern, Gang mit drei Wohnungen oder Raumprogramm einer Wohnung). Die Grundriss-Fassungen leiten aus der Packung einen Grundriss mit Wänden, Türen und Eingang ab. Neuumsetzung des C#-Programms „Einpassung“ (`Source/Kremlas/` im Repository cpg_all) von Reinhard König aus dem DFG-Projekt KREMLAS (2009–2011).
 
-Online: https://entwurfsforschung.de/lab/kremlas/ (eigenes Projekt im KI Lab; bis 23.11.2026 unter den Frühen Simulationen, die alte Adresse leitet weiter)
+Online: https://entwurfsforschung.de/lab/grundrissstudie/kremlas/ (seit 29.11.2026 Tabs Dichte Packung, Palladio-Villen, Siza/Duarte der Grundrissstudie, zusammen mit dem agentischen KI-Grundriss und der Grundrisssammlung; vorher eigenes Projekt lab/kremlas/, bis 23.11.2026 unter den Frühen Simulationen – beide alten Adressen leiten weiter)
 
 ## Fassungen
 
@@ -22,6 +22,7 @@ Regler **Belegung**: Anteil des Umgebungsrechtecks, den die Räume zusammen einn
 
 - **Dichte Packung** (`index.html`): die App wie oben.
 - **Siza/Duarte** (`siza/index.html`): sechs Häuser der Malagueira-Grammatik, Erd- und Obergeschoss, Rekonstruktion und Varianten; Daten `vorbilder_siza.js` aus `werkzeuge/vorbilder_siza.cjs`.
+- **Sammlung** (`sammlung/index.html#<id>`, neu 28.11.2026): eine Wohnung aus der Grundrisssammlung (Swiss Dwellings, Standfest et al. 2022, doi:10.5281/zenodo.7788422, CC BY 4.0) weiterbearbeiten; geöffnet über den Knopf „Übernehmen zu KREMLAS“ der Sammlung. `sammlung_laden.js` holt den Eintrag aus `lab/zweispaenner/sammlung/daten/kremlas/<id[2:5]>.json.gz` (Programm im Format von `registriere`, Feld als Vieleck mit Fassade und Vorraum, Plan des Stapellaufs), registriert ihn als Fassung `ks_<id>` und lädt den Plan als Startzustand; erst dann startet `app.js`. Daten erzeugt `Grundrisse/sammlung/kremlas_sammlung/` im Repo Planungsgrundlagen. Zweigeschossige Wohnungen (seit 29.11.2026) kommen als Haus: `programm_og` wird als versteckte Fassung `ks_<id>_og` registriert (`fassung.og`), `ergebnis.og` bringt Gene und feste Räume (Treppe an der Stelle aus dem Eingangsgeschoss) des zweiten Geschosses mit, `startZustand` hängt es an den Plan des Laufs (Test `test/sammlung.test.mjs`).
 - **Palladio-Villen** (`palladio/index.html`): acht Villen Palladios als Vorbilder, Rekonstruktion (Nähe zum Vorbild 1) und Varianten (0), Ähnlichkeit zum Vorbild; Daten in `vorbilder_palladio.js` aus `werkzeuge/vorbilder_palladio.cjs`.
 
 ## Starten

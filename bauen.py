@@ -595,7 +595,8 @@ def bauen(alt="/"):
         else:
             vorschau_en = None
         d = os.path.join(SITE, "archiv", e["id"])
-        shutil.copytree(os.path.join(HIER, "archiv_medien", e["id"]), os.path.join(d, "medien"))
+        q = os.path.join(HIER, "archiv_medien", e["id"])               # leere Medienordner speichert git nicht (working-papers), dann leer anlegen
+        shutil.copytree(q, os.path.join(d, "medien")) if os.path.isdir(q) else os.makedirs(os.path.join(d, "medien"), exist_ok=True)
         bild = e.get("bild")
         if bild:
             w, h = kachelbild(os.path.join(d, bild), os.path.join(SITE, "bilder", f"archiv_{e['id']}.webp"))
@@ -815,11 +816,12 @@ KREM = os.path.join(HIER, "kremlas")
 
 
 def kremlas():
-    """lab/kremlas/: KREMLAS · Dichte Packung als eigenes Lab-Projekt (Reinhard 23.11.2026, vorher unter den Frühen Simulationen).
+    """lab/grundrissstudie/kremlas/: KREMLAS · Dichte Packung, seit 29.11.2026 Tabs der Grundrissstudie (vorher lab/kremlas/, eigenes Lab-Projekt
+    seit 23.11.2026, davor unter den Frühen Simulationen; alte Adressen über projekte.json „weiterleitungen“).
     Kopiert kremlas/ (Seiten nutzen ../simulationen/_gemeinsam/ wie der Katalog), quellcode.zip mit kremlas/ und
     simulationen/_gemeinsam/ in derselben relativen Lage, METHODE.md im Paket, ?v= gegen den Cloudflare-Cache."""
     import zipfile
-    d = os.path.join(SITE, "lab", "kremlas")
+    d = os.path.join(SITE, *next(p for p in json.load(open(os.path.join(HIER, "projekte.json"), encoding="utf-8"))["projekte"] if p["id"] == "kremlas")["ziel"].strip("/").split("/"))
     shutil.copytree(KREM, d, ignore=SIM_NICHT, dirs_exist_ok=True)
     open(os.path.join(d, ".htaccess"), "w", encoding="utf-8").write('AddType "text/plain; charset=utf-8" .md\nAddType "text/javascript; charset=utf-8" .mjs\n')
     with zipfile.ZipFile(os.path.join(d, "quellcode.zip"), "w", zipfile.ZIP_DEFLATED) as zf:
@@ -835,6 +837,11 @@ def kremlas():
                 p_ = os.path.join(wurzel, f); quelle = os.path.join(KREM, os.path.relpath(wurzel, d))   # Zeitstempel je Seite (25.11.2026)
                 t_ = fuss_stempel(open(p_, encoding="utf-8").read(), stand_text([os.path.join(quelle, x) for x in ("index.html", "README.md", "QUELLE.md", "AGENTS.md", "METHODE.md")]),
                                   stand_text(glob.glob(os.path.join(KREM, "*.js")) + glob.glob(os.path.join(quelle, "*.js"))))
+                if "ef-zurueck" not in t_ and os.path.relpath(wurzel, d).split(os.sep)[0] not in ("doku", "test", "werkzeuge", "doku_quelle"):   # Rückweg-Leiste wie in allen Apps (Grundrissstudie, 30.11.2026)
+                    zw = os.path.relpath(SITE, wurzel).replace(os.sep, "/") + "/"
+                    leiste = rueckweg(zw, zw + "lab/methode/kremlas/", stand_leiste(stand_text([os.path.join(quelle, x) for x in ("index.html", "README.md", "QUELLE.md", "AGENTS.md", "METHODE.md")]),
+                                                                              stand_text(glob.glob(os.path.join(KREM, "*.js")) + glob.glob(os.path.join(quelle, "*.js")))))
+                    t_ = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + leiste, t_, count=1)
                 t_ = versionieren(t_, wurzel)   # erst lesen, dann schreiben
                 open(p_, "w", encoding="utf-8").write(t_)
 

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grundrissstudie · KREMLAS-Nachbau · Entwurfsforschung</title>
+<meta name="author" content="Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic">
+<meta name="description" content="Einen Wohnungsgrundriss aus der Grundrisssammlung (Swiss Dwellings) mit der Methode von KREMLAS weiterbearbeiten: Umriss mit Fassade und Wohnungstür, Raumprogramm und Türen aus dem Original, Plan aus dem Nachbau der ganzen Sammlung als Start, dichte Packung mit Evolutionsstrategie, Ähnlichkeit und Funktionsmaß.">
+<meta name="source" content="../quellcode.zip">
+<link rel="help" href="../AGENTS.md">
+<link rel="license" href="../LICENSE.md">
+<script>try { const t = localStorage.getItem("entwurfsforschung-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; const l = localStorage.getItem("entwurfsforschung-sprache"); if (l === "en") document.documentElement.lang = "en"; } catch (e) {}</script>
+<link rel="stylesheet" href="../../../../schrift/geist.css">
+<link rel="stylesheet" href="../../../simulationen/_gemeinsam/sim.css">
+<link rel="stylesheet" href="../../sammlung/studie.css">
+<style>
+/* Lösungen: gefundene Grundrisse als Karten (neu, 23.11.2026) */
+.loesungen { padding: 16px var(--g) 24px; border-bottom: 1px solid var(--line); }
+.loesungen[hidden] { display: none; }
+.l-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.l-kopf h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 0 6px 0 0; }
+.l-kopf label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.l-kopf input { width: 4.5em; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; }
+.l-kopf .knopf { padding: 7px 14px; }
+.l-kopf .knopf:disabled { opacity: .45; cursor: default; }
+#l-status { flex: 1 1 260px; font-size: 12px; }
+#l-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+.l-karte { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 6px; cursor: pointer; text-align: left; font-size: 11px; }
+.l-karte:hover { border-color: var(--ink); }
+.l-karte[aria-pressed="true"] { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.l-karte canvas { display: block; max-width: 100%; height: auto; }
+.loesungen .hinweis { font-size: 12px; margin: 10px 0 0; max-width: 90ch; }
+/* L-förmige Räume je Raum (neu) */
+.l-wahl { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 10px; padding: 8px 10px; font-size: 13px; border: 1px solid var(--accent-text); border-radius: 4px; }
+.l-wahl .l-titel { flex-basis: 100%; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); }
+/* Vorbild unter dem erzeugten Plan (neu) */
+.k-vorbild { margin: 6px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.k-vorbild[hidden] { display: none; }
+.k-vorbild canvas { display: block; border: 1px solid var(--line); background: var(--surface); }
+.k-vorbild figcaption { font-size: 11px; }
+.k-strich { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12px; cursor: pointer; }
+.k-strich[hidden] { display: none; }
+.l-wahl .l-hinweis { flex-basis: 100%; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.l-wahl label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.l-wahl label.aus { color: var(--muted); cursor: default; }
+
+/* Tab-Leiste der KREMLAS-Seiten (neu) */
+.k-tabs { display: flex; flex-wrap: wrap; gap: 0 4px; padding: 0 var(--g); border-bottom: 1px solid var(--line); }
+.k-tabs a { padding: 10px 12px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.k-tabs a:hover { color: var(--ink); }
+.k-trenner { align-self: center; padding: 0 8px; color: var(--muted); font-size: 16px; user-select: none; }
+.k-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent-text); }
+/* Dokumentation hervorgehoben (Regel des Nutzers 26.11.2026 für alle Apps): rechts in der Tab-Leiste, blau umrandet (nicht gefüllt), Buch-Symbol */
+.k-tabs a.k-doku { margin: 6px 0 6px auto; align-self: center; display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid var(--accent-text); border-radius: 999px; background: transparent; color: var(--accent-text); font: 500 14px/1.2 var(--sans); letter-spacing: 0; text-transform: none; }
+.k-tabs a.k-doku:hover { background: var(--accent-text); color: var(--paper); }
+.k-tabs a.k-doku svg { width: 15px; height: 15px; flex: none; }
+
+/* Tab Sammlung (neu, 28.11.2026) */
+.k-lage { padding: 14px var(--g) 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 13px; }
+.k-lage[hidden] { display: none; }
+.k-lage .k-titel { font-weight: 500; }
+.k-lage a { color: var(--accent-text); }
+.k-ohne { padding: 28px var(--g) 36px; max-width: 80ch; border-bottom: 1px solid var(--line); }
+.k-ohne[hidden] { display: none; }
+.k-ohne p { margin: 0 0 10px; }
+.k-ohne a { color: var(--accent-text); }
+main.sim[hidden], .loesungen.k-aus { display: none !important; }
+</style>
+</head>
+<body>
+<header class="gs-kopf">
+  <div class="gs-kopfzeile">
+    <h1><span lang="de">Grundrissstudie</span><span lang="en">Floor plan study</span><small><span lang="de">KREMLAS-Nachbau</span><span lang="en">KREMLAS regeneration</span></small></h1>
+    <div class="gs-knoepfe"><a href="../../../../">KI Lab</a><button type="button" id="theme" aria-label="Darstellung umschalten"></button><span class="gs-sprache"><button class="sprache" type="button" data-lang="de" aria-pressed="true">DE</button><span>/</span><button class="sprache" type="button" data-lang="en" aria-pressed="false">EN</button></span></div>
+  </div>
+  <p class="gs-text"><span lang="de">Ein Grundriss aus der Sammlung in KREMLAS: Die App startet mit dem Plan aus dem Nachbau aller Grundrisse; die Suche lässt sich fortsetzen, die Einstellung ändern oder ein Raum verschieben.</span><span lang="en">A floor plan from the collection in KREMLAS: the app starts with the plan from the regeneration of all floor plans; you can continue the search, change the settings or move a room.</span></p>
+</header>
+<nav class="gs-tabs" aria-label="Grundrissstudie"><a href="../../"><span lang="de">Agentischer KI-Grundriss</span><span lang="en">Agentic AI floor plan</span></a><a href="../"><span lang="de">Dichte Packung</span><span lang="en">Dense packing</span></a><a href="../palladio/"><span lang="de">Palladio-Villen</span><span lang="en">Palladian villas</span></a><a href="../siza/"><span lang="de">Siza/Duarte</span><span lang="en">Siza/Duarte</span></a><span class="gs-trenner" aria-hidden="true">||</span><a href="../../sammlung.html" aria-current="page"><span lang="de">Sammlung</span><span lang="en">Collection</span></a><a class="gs-doku" href="../doku/#kremlas" title="Herkunft, Verfahren, Messwerte und Versuche · Origin, method, results and experiments"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5c2.6-1 5-1 7 .6 2-1.6 4.4-1.6 7-.6v11c-2.6-1-5-1-7 .6-2-1.6-4.4-1.6-7-.6z M10 5.1v11.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span lang="de">Dokumentation</span><span lang="en">Documentation</span></a></nav>
+
+<div class="k-lage mono" id="k-lage" hidden>
+  <span class="k-titel" id="k-titel"></span>
+  <span id="k-lauf"></span>
+  <a id="k-zurueck" href="../../sammlung.html"><span lang="de">← Grundriss in der Sammlung</span><span lang="en">← Floor plan in the collection</span></a>
+</div>
+
+<section class="k-ohne" id="k-ohne" hidden>
+  <p id="k-ohne-text"><span lang="de">Hier öffnet sich ein Grundriss, den Sie in der Grundrisssammlung mit dem Knopf <em>Übernehmen zu KREMLAS</em> auswählen. Dann lässt er sich mit der dichten Packung weiterrechnen, verändern und mit dem Original vergleichen.</span><span lang="en">This tab opens a floor plan that you pick in the floor plan collection with the button <em>Open in KREMLAS</em>. You can then keep evolving it with the dense packing, change it and compare it with the original.</span></p>
+  <p><a href="../../sammlung.html"><span lang="de">Zur Grundrisssammlung</span><span lang="en">To the floor plan collection</span></a></p>
+</section>
+
+<main class="sim" id="k-sim" hidden>
+  <div class="buehne">
+    <canvas id="leinwand" aria-label="Zeichenfläche der Simulation"></canvas>
+    <div class="unterzeile mono"><span class="legende" id="legende"></span><span id="status"></span></div>
+    <figure class="k-vorbild" id="k-vorbild" hidden><figcaption class="mono hinweis" id="k-vorbild-titel"></figcaption><canvas id="vorbild-leinwand" aria-label="Vorbild im gleichen Maßstab"></canvas></figure>
+    <p class="hinweis mono"><span lang="de">ein Schritt = eine Generation · gezeigt wird die beste Lösung · zu Beginn der Plan aus dem Nachbau der ganzen Sammlung · Raum mit der Maus ziehen: er bleibt, bis die Taste losgelassen wird, die anderen weichen aus</span><span lang="en">one step = one generation · the best solution is shown · at the start the plan from the reconstruction of the whole collection · drag a room with the mouse: it stays put until you release, the others make way</span></p>
+  </div>
+  <aside class="steuerung" id="steuerung"></aside>
+</main>
+
+<section class="loesungen k-aus" id="loesungen" hidden aria-label="Lösungen">
+  <div class="l-kopf">
+    <h2 class="mono"><span lang="de">Lösungen</span><span lang="en">Solutions</span></h2>
+    <label for="l-anzahl"><span lang="de">Anzahl</span><span lang="en">Number</span> <input type="number" id="l-anzahl" min="1" max="12" step="1" value="3"></label>
+    <button class="knopf haupt" type="button" id="l-suche"><span lang="de">Grundrisse suchen</span><span lang="en">Search floor plans</span></button>
+    <button class="knopf" type="button" id="l-stopp" disabled><span lang="de">Stopp</span><span lang="en">Stop</span></button>
+    <span class="mono hinweis" id="l-status"></span>
+  </div>
+  <div id="l-karten"></div>
+  <p class="hinweis mono"><span lang="de">Gesucht werden Grundrisse, die funktionieren: jede geforderte Nachbarschaft mit Tür, keine Überlappung, jeder Raum mindestens so breit wie seine Mindestbreite und mindestens 95 % seiner Fläche. Die Suche startet viele kurze Läufe mit neuen Saaten, ab der eingestellten Saat, bessert Beinahe-Lösungen nach und wählt unter den Treffern möglichst verschiedene. Ein Klick auf eine Karte lädt den Grundriss in die Ansicht oben; dort lässt er sich weiterrechnen und mit der Maus bearbeiten.</span><span lang="en">The search looks for floor plans that work: a door for every required adjacency, no overlap, every room at least as wide as its minimum width and at least 95 % of its area. It starts many short runs with new seeds, beginning at the current seed, refines near-solutions and picks hits that differ as much as possible. Click a card to load the floor plan into the view above, where you can keep evolving it or edit it with the mouse.</span></p>
+</section>
+
+<section class="text-teil">
+  <aside>
+    <div class="mono hinweis"><span lang="de">Vorbilder</span><span lang="en">Models</span></div>
+    <div><span lang="de">Wohnungen aus der</span><span lang="en">Flats from the</span> <a href="../../sammlung.html"><span lang="de">Grundrisssammlung</span><span lang="en">floor plan collection</span></a></div>
+    <a class="weiter mono" href="../quellcode.zip" download><span lang="de">Quellcode · Weiterentwickeln</span><span lang="en">Source code · Develop further</span></a>
+    <a href="../AGENTS.md">AGENTS.md</a>
+    <a href="../../../../lab/methode/kremlas/"><span lang="de">Methode</span><span lang="en">Method</span></a>
+    <a href="../QUELLE.md"><span lang="de">Quelle und Änderungen</span><span lang="en">Source and changes</span></a>
+    <a href="../../../../archiv/floor-plans/"><span lang="de">Archivseite KREMLAS</span><span lang="en">KREMLAS archive page</span></a>
+  </aside>
+  <div class="text">
+    <div lang="de">
+      <p>Dieser Tab holt eine reale Wohnung aus der <a href="../../sammlung.html">Grundrisssammlung</a> in KREMLAS, damit sich mit ihr weiter experimentieren lässt. Die Sammlung zeigt rund 13.000 verschiedene Wohnungen aus Swiss Dwellings; alle, die sich als Raumprogramm fassen lassen (eingeschossig, Räume aus höchstens drei Rechtecken, mindestens drei Räume), hat KREMLAS nachgeneriert, mit Zug zum Original und 60 s je Wohnung. Der Knopf <em>Übernehmen zu KREMLAS</em> in der Einzelansicht der Sammlung öffnet die Wohnung hier.</p>
+      <p><strong>Was KREMLAS bekommt.</strong> Den Umriss der Wohnung als Vieleck, auch mit schrägen Außenwänden: blau die Fassaden (Kanten mit Fenster oder Außenraum), rot der Vorraum vor der Wohnungstür. Dazu die Räume mit Flächen und Mindestbreiten, die Türen des Originals als geforderte Nachbarschaften, eine Wandstärke von 0,12 m und die Eigenschaft „braucht Fassade“ für Wohn- und Schlafräume. Wo die Räume liegen, findet die dichte Packung. Unter dem Plan steht das Original als Vorbild im gleichen Maßstab.</p>
+      <p><strong>Weiterrechnen.</strong> Zu Beginn zeigt die Ansicht den Plan aus dem Nachbau der ganzen Sammlung. <em>Start</em> rechnet von dort weiter; <em>Grundrisse suchen</em> sucht neue gültige Pläne. Mit dem Regler <em>Nähe zum Vorbild</em> auf 0 entstehen freie Varianten desselben Programms. Der Schalter <em>Räume mit Fassadenbedarf an die Fassade</em> macht das Funktionsmaß zum Kriterium der Suche: Gültig ist ein Plan dann nur, wenn jeder Wohn- und Schlafraum mindestens 1,1 m an einer Fassade oder einem Außenraum liegt.</p>
+      <p>Ausgangslage, Messwerte und Versuche: Dokumentation, <a href="../doku/#kremlas">Kapitel 10 „Reale Grundrisse und weitere Ideen“</a>.</p>
+      <p>Quellen: M. Standfest, M. Franzen, Y. Schröder, L. Gonzalez Medina, Y. Villanueva Hernandez, J. H. Buck, Y.-L. Tan, M. Niedzwiecka, R. Colmegna (2022): Swiss Dwellings: A large dataset of apartment models including aggregated geolocation-based simulation results covering viewshed, natural light, traffic noise, centrality and geometric analysis. Version 3.0.0, Zenodo, <a href="https://doi.org/10.5281/zenodo.7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0. T. Elezkurtaj, G. Franck (2002): Algorithmic Support of Creative Architectural Design. <em>Umbau</em> 19, 129–137, <a href="https://www.researchgate.net/publication/255606960_Algorithmic_Support_of_Creative_Architectural_Design">ResearchGate</a>. D. Donath, R. König, F. Petzold (Hrsg.) (2012): <em>KREMLAS</em>, Weimar, urn:nbn:de:gbv:wim2-20120509-16504. Die Übersetzung der Wohnungen macht <code>Grundrisse/sammlung/kremlas_sammlung/</code> im Repo Planungsgrundlagen, das Laden <code>sammlung_laden.js</code> (im Quellcode).</p>
+    </div>
+    <div lang="en">
+      <p>This tab brings a real flat from the <a href="../../sammlung.html">floor plan collection</a> into KREMLAS so that you can keep experimenting with it. The collection shows about 13,000 different flats from Swiss Dwellings; KREMLAS regenerated every flat that can be expressed as a room programme (single storey, rooms made of at most three rectangles, at least three rooms), pulled towards the original, with 60 s per flat. The button <em>Open in KREMLAS</em> in the collection's single view opens the flat here.</p>
+      <p><strong>What KREMLAS receives.</strong> The outline of the flat as a polygon, slanted outer walls included: in blue the façades (edges with a window or an outdoor space), in red the landing in front of the flat door. Then the rooms with their areas and minimum widths, the doors of the original as required adjacencies, a wall thickness of 0.12 m, and the property “needs a façade” for living rooms and bedrooms. The dense packing finds where the rooms go. Below the plan, the original is shown as the model at the same scale.</p>
+      <p><strong>Keep evolving.</strong> At first the view shows the plan from the reconstruction of the whole collection. <em>Start</em> continues from there; <em>Search floor plans</em> looks for new valid plans. With <em>Closeness to the model</em> at 0 you get free variants of the same programme. The switch <em>Rooms needing a façade on the façade</em> turns the function measure into a search criterion: a plan then only counts as valid if every living room and bedroom touches a façade or an outdoor space along at least 1.1 m.</p>
+      <p>Background, results and experiments: documentation, <a href="../doku/#kremlas">chapter 10 “Real floor plans and further ideas”</a>.</p>
+      <p>Sources: M. Standfest, M. Franzen, Y. Schröder, L. Gonzalez Medina, Y. Villanueva Hernandez, J. H. Buck, Y.-L. Tan, M. Niedzwiecka, R. Colmegna (2022): Swiss Dwellings: A large dataset of apartment models including aggregated geolocation-based simulation results covering viewshed, natural light, traffic noise, centrality and geometric analysis. Version 3.0.0, Zenodo, <a href="https://doi.org/10.5281/zenodo.7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0. T. Elezkurtaj, G. Franck (2002): Algorithmic Support of Creative Architectural Design. <em>Umbau</em> 19, 129–137, <a href="https://www.researchgate.net/publication/255606960_Algorithmic_Support_of_Creative_Architectural_Design">ResearchGate</a>. D. Donath, R. König, F. Petzold (eds.) (2012): <em>KREMLAS</em>, Weimar, urn:nbn:de:gbv:wim2-20120509-16504. The flats are translated by <code>Grundrisse/sammlung/kremlas_sammlung/</code> in the Planungsgrundlagen repository, loading is done by <code>sammlung_laden.js</code> (in the source code).</p>
+    </div>
+  </div>
+</section>
+
+<footer class="fuss mono">
+  <span>Prof. Dr. Reinhard König <span lang="de">in Zusammenarbeit mit Claude von Anthropic</span><span lang="en">in collaboration with Claude by Anthropic</span></span>
+  <a href="../quellcode.zip" download><span lang="de">Quellcode · Weiterentwickeln</span><span lang="en">Source code · Develop further</span></a>
+  <a href="../AGENTS.md">AGENTS.md</a>
+  <a href="../LICENSE.md">CC BY 4.0</a>
+  <a href="../../../../impressum/"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+</footer>
+
+<script src="../../../simulationen/_gemeinsam/zufall.js"></script>
+<script src="../../../simulationen/_gemeinsam/sim.js"></script>
+<script>window.KREMLAS_SEITE = "sammlung";</script>
+<script src="../modell.js"></script>
+<script src="../sammlung_laden.js"></script>
+<script src="sammlung.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

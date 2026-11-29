@@ -2,9 +2,11 @@
    Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · CC BY 4.0 */
 (function () {
   "use strict";
+  // Tab „Sammlung“ (neu, 28.11.2026): die Seite wartet, bis sammlung_laden.js den Grundriss geholt und als Fassung ks_<id> registriert hat
+  const lauf = function () {
   // Seite (neu, 23.11.2026): "packung" (lab/kremlas/) oder "palladio" (lab/kremlas/palladio/, Vorbilder aus vorbilder_palladio.js)
   const SEITE = window.KREMLAS_SEITE || "packung", FA = Modell.FASSUNGEN;
-  const VORBILDER = Object.keys(FA).filter(f => f.startsWith(SEITE === "palladio" ? "pal_" : SEITE === "siza" ? "sz_" : "§") && !FA[f].versteckt);   // Siza: Häuser (EG + OG), das OG läuft versteckt mit
+  const VORBILDER = Object.keys(FA).filter(f => f.startsWith(SEITE === "palladio" ? "pal_" : SEITE === "siza" ? "sz_" : SEITE === "sammlung" ? "ks_" : "§") && !FA[f].versteckt);   // Siza: Häuser (EG + OG), das OG läuft versteckt mit
   const START = VORBILDER.includes("pal_emo") ? "pal_emo" : VORBILDER[0];   // Villa Emo: schon ein einzelner Lauf wird gültig (Saat 1: 97 % Ähnlichkeit); Siza: Typ Ab, Erdgeschoss
   const S = SEITE !== "packung" && VORBILDER.length
     ? Object.assign({}, Modell.STANDARD, ...Modell.REGLER.map(k => ({ [k]: FA[START][k] })), { fassung: START, plan: true, topo: false, vorbild: true })
@@ -69,6 +71,10 @@
   /** Plan einer Lösung: mit Mindestmaßen werden kleine Überlappungen geteilt (wie in der Prüfung) */
   const planVon = (z, b) => Modell.grundriss(b, 300, z.mindest ? Modell.TEILE_PX : 0);
   const pruefungVon = (z, b) => z.mindest ? Modell.planPruefung(b, z.paare, z.programm, 300) : null;
+  // Haus: das Obergeschoss mit seinem eigenen Feld (Umriss) und seinen festen Räumen (Treppe, Hof aus dem EG) zeichnen und prüfen, wie
+  // hausBewerten im Modell (29.11.2026; bei Häusern der Sammlung haben die Geschosse verschiedene Umrisse), danach wieder das EG
+  function imFeld(feldO, festO, f, zurueck) { Modell.setzeFeld(feldO); Modell.setzeFest(festO); try { return f(); } finally { Modell.setzeFeld(zurueck && zurueck.feld); Modell.setzeFest(zurueck && zurueck.fest); } }
+  const imOG = (z, bo, f) => imFeld(z.og.feld, (bo && bo.fest) || z.og.fest, f, z);
   /** Treppe (neu, 25.11.2026): Stufen und Lauflinie mit Punkt am Antritt und Pfeil am Austritt; gerade Treppe (I) längs, zweiläufige
       (U) mit Wendepodest an der Seite gegenüber dem Antritt. tp: {typ, antritt, austritt, halb}, Kanten x0, x1, y0, y1 */
   function zeichneTreppe(ctx, r, tp, F) {
@@ -110,14 +116,38 @@
     }
     ctx.restore();
   }
+  /* Feld als Vieleck (neu, 28.11.2026, Tab Sammlung): Umriss, Fassadenkanten blau, Vorraum der Wohnungstür rot; ohne Umriss wie bisher */
+  const ROT = F => F.dunkel ? "#ff6b6b" : "#e03131";
+  const umrissPfad = ctx => { ctx.beginPath(); Modell.UMRISS.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+  const raumPfad = (ctx, r) => { ctx.beginPath(); if (r.poly) { r.poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); } else ctx.rect(r.x1, r.y1, r.x2 - r.x1, r.y2 - r.y1); };
+  function rahmen(ctx, F, lw) {
+    if (!Modell.UMRISS) { ctx.strokeStyle = F.tinte; ctx.lineWidth = lw; ctx.strokeRect(0, 0, B, H); return; }
+    ctx.save(); ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+    umrissPfad(ctx); ctx.strokeStyle = F.tinte; ctx.lineWidth = lw * 0.7; ctx.stroke();
+    ctx.strokeStyle = BLAU(F); ctx.lineWidth = lw * 1.1;
+    for (const [x1, y1, x2, y2] of Modell.FASSADE) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+    const E = Modell.EINGANG;
+    if (E) {                                                            // Vorraum: liegt außerhalb des Umrisses, oft ganz außerhalb des Felds → am Rand zeigen
+      let x1 = Math.max(0, E.x - E.w / 2), x2 = Math.min(B, E.x + E.w / 2), y1 = Math.max(0, E.y - E.h / 2), y2 = Math.min(H, E.y + E.h / 2);
+      const m = lw * 0.9;
+      if (x2 - x1 < m) { if (x1 >= B - m) x1 = B - m; x2 = x1 + m; }
+      if (y2 - y1 < m) { if (y1 >= H - m) y1 = H - m; y2 = y1 + m; }
+      ctx.fillStyle = ROT(F); ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+    }
+    ctx.restore();
+  }
   function zeichnePlan(ctx, z, p, F, b) {
-    const R = planVon(z, b), T = Modell.tueren(R, z.paare, Modell.TUER_PX), wand = 3 * F.px, W = pruefungVon(z, b);
-    // Restflächen schraffiert: erst alles grau, dann die Räume darüber
+    const R = planVon(z, b), T = Modell.tueren(R, z.paare, Modell.TUER_PX), wand = Math.max(3 * F.px, Modell.WAND || 0), W = pruefungVon(z, b);
+    // Restflächen schraffiert: erst alles grau, dann die Räume darüber (mit Umriss nur innerhalb, außen Papier)
+    if (Modell.UMRISS) { ctx.fillStyle = F.dunkel ? F.flaeche : F.papier; ctx.fillRect(0, 0, B, H); }
+    ctx.save(); if (Modell.UMRISS) { umrissPfad(ctx); ctx.clip(); }
     ctx.fillStyle = restFarbe(F); ctx.fillRect(0, 0, B, H);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, B, H); ctx.clip(); ctx.strokeStyle = F.dunkel ? "#5c5c63" : "#b3b0a8"; ctx.lineWidth = 1;
     ctx.beginPath(); for (let d = -H; d < B; d += 8) { ctx.moveTo(d, H); ctx.lineTo(d + H, 0); } ctx.stroke(); ctx.restore();
+    ctx.restore();
     const raumVon = r => r.r == null ? r.id : r.r;                      // L-Räume: Schenkel gehört zum Raum r
-    for (const r of R) { ctx.fillStyle = z.programm && ["Court", "Open to sky"].includes(Modell.PROGRAMME[z.programm].raeume[raumVon(r)][1]) ? hofFarbe(F) : planFarbe(F); ctx.fillRect(r.x1, r.y1, r.x2 - r.x1, r.y2 - r.y1); }
+    const istHof = id => { const q = z.programm && Modell.PROGRAMME[z.programm].raeume[id]; return !!q && (["Court", "Open to sky"].includes(q[1]) || !!(q[4] && q[4].aussen)); };   // Außenräume (opt.aussen) wie Höfe
+    for (const r of R) { ctx.fillStyle = istHof(raumVon(r)) ? hofFarbe(F) : planFarbe(F); raumPfad(ctx, r); ctx.fill(); }
     ctx.fillStyle = F.akzent; ctx.globalAlpha = 0.6;                   // verbliebene Überlappungen
     for (let i = 0; i < R.length; i++) for (let k = i + 1; k < R.length; k++) {
       const x1 = Math.max(R[i].x1, R[k].x1), x2 = Math.min(R[i].x2, R[k].x2), y1 = Math.max(R[i].y1, R[k].y1), y2 = Math.min(R[i].y2, R[k].y2);
@@ -125,7 +155,7 @@
     }
     ctx.globalAlpha = 1;
     ctx.strokeStyle = F.tinte; ctx.lineWidth = wand; ctx.lineCap = "square";
-    for (const r of R) ctx.strokeRect(r.x1, r.y1, r.x2 - r.x1, r.y2 - r.y1);
+    for (const r of R) { raumPfad(ctx, r); ctx.stroke(); }
     // L-Räume: keine Wand zwischen Hauptteil und Schenkel
     ctx.strokeStyle = planFarbe(F); ctx.lineWidth = wand + 1.5 * F.px; ctx.lineCap = "butt";
     for (const S of R) {
@@ -193,7 +223,7 @@
   /** Vorbild (neu): Räume des Vorbilds gestrichelt über dem Plan, in der Spiegelung mit der größten Ähnlichkeit */
   function zeichneVorbild(ctx, z, F, b) {
     const V = Modell.PROGRAMME[z.programm].vorbild, A = Modell.aehnlichkeit(b, z.programm), k = Modell.PX_M;
-    const sx = A && A.gespiegelt.x, sy = A && A.gespiegelt.y;
+    const sx = A && A.gespiegelt.x && !Modell.UMRISS, sy = A && A.gespiegelt.y && !Modell.UMRISS;   // mit Umriss (Sammlung): Vorbild in seiner Lage
     ctx.save(); ctx.strokeStyle = F.akzentText; ctx.lineWidth = 2 * F.px; ctx.setLineDash([6 * F.px, 4 * F.px]);
     for (const raum of V) for (const t of raum) {
       let x1 = t[0] * k, y1 = t[1] * k, x2 = t[2] * k, y2 = t[3] * k;
@@ -227,7 +257,7 @@
     const zeigen = !!(p.plan && mitVorbild(z));
     if (fig.hidden !== !zeigen) fig.hidden = !zeigen;
     if (!zeigen) return;
-    const P = Modell.PROGRAMME[z.programm], A = Modell.aehnlichkeit(b, z.programm), sx = A.gespiegelt.x, sy = A.gespiegelt.y;
+    const P = Modell.PROGRAMME[z.programm], A = Modell.aehnlichkeit(b, z.programm), sx = A.gespiegelt.x && !Modell.UMRISS, sy = A.gespiegelt.y && !Modell.UMRISS;
     const I = vorbildInd(z.programm, sx, sy);                            // Haus: beide Geschosse in derselben Spiegelung (die des EG)
     const lw = document.getElementById("leinwand"), cssK = parseFloat(lw.style.width) / lw._b;   // CSS-Pixel je Modellpixel wie oben
     const c = document.getElementById("vorbild-leinwand"), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -237,14 +267,14 @@
     ctx.setTransform(cssK * dpr, 0, 0, cssK * dpr, 0, 0);
     const Fv = Object.assign({}, F, { px: 1 / cssK });
     zeichnePlan(ctx, Object.assign({}, z, { mindest: false }), p, Fv, I);
-    ctx.strokeStyle = F.tinte; ctx.lineWidth = 6; ctx.strokeRect(0, 0, B, H);
+    rahmen(ctx, F, 6);
     let am = A.mittel;
     if (haus(z)) {
-      const O = z.og, Io = vorbildInd(O.programm, sx, sy), Ao = Modell.aehnlichkeit(b.og || Modell.beste(O), O.programm);
-      ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, Object.assign({}, O, { mindest: false }), p, Fv, Io); ctx.strokeStyle = F.tinte; ctx.lineWidth = 6; ctx.strokeRect(0, 0, B, H); ctx.restore();
+      const O = z.og, bo = b.og || Modell.beste(O), Ao = imOG(z, bo, () => Modell.aehnlichkeit(bo, O.programm));
+      imOG(z, bo, () => { const Io = vorbildInd(O.programm, sx, sy); ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, Object.assign({}, O, { mindest: false }), p, Fv, Io); rahmen(ctx, F, 6); ctx.restore(); });
       geschossNamen(ctx, Fv); am = (A.mittel + Ao.mittel) / 2;
     }
-    const titel = document.getElementById("k-vorbild-titel"), sp = sx || sy, ti = haus(z) ? hausTitel(P, true) : (en() ? P.titel_en || P.titel : P.titel);
+    const titel = document.getElementById("k-vorbild-titel"), sp = !!(sx || sy), ti = haus(z) ? hausTitel(P, true) : (en() ? P.titel_en || P.titel : P.titel);
     const t = en() ? `Model: ${ti}` + (sp ? " (mirrored to match the plan above)" : "") + ` · similarity ${proz(am)}`
                    : `Vorbild: ${ti}` + (sp ? " (gespiegelt wie der Plan oben)" : "") + ` · Ähnlichkeit ${proz(am)}`;
     if (titel.textContent !== t) titel.textContent = t;
@@ -335,7 +365,7 @@
     saat: 1,
     tempo: { min: 1, max: 30, wert: 1 },
     parameter: [
-      { id: "fassung", gruppe: G_F, name: SEITE === "palladio" ? { de: "Villa (Vorbild)", en: "Villa (model)" } : SEITE === "siza" ? { de: "Haus (Vorbild, Erd- und Obergeschoss)", en: "House (model, ground and upper floor)" } : { de: "Fassung", en: "Version" }, art: "auswahl", wert: S.fassung, neustart: true, folgen,
+      { id: "fassung", gruppe: G_F, name: SEITE === "palladio" ? { de: "Villa (Vorbild)", en: "Villa (model)" } : SEITE === "sammlung" ? { de: "Grundriss (Vorbild aus der Sammlung)", en: "Floor plan (model from the collection)" } : SEITE === "siza" ? { de: "Haus (Vorbild, Erd- und Obergeschoss)", en: "House (model, ground and upper floor)" } : { de: "Fassung", en: "Version" }, art: "auswahl", wert: S.fassung, neustart: true, folgen,
         optionen: SEITE !== "packung" ? VORBILDER.map(f => { const P = Modell.PROGRAMME[FA[f].programm], h = !!FA[f].og; return { wert: f, name: { de: h ? P.titel.replace(/ · .*$/, "") : P.titel, en: h ? (P.titel_en || P.titel).replace(/ · .*$/, "") : P.titel_en || P.titel } }; }) : [{ wert: "einpassung", name: { de: "Einpassung (ohne Topologie)", en: "Fitting (no topology)" } },
                    { wert: "kollision", name: { de: "Kollision allein", en: "Collision only" } },
                    { wert: "topologie", name: { de: "Topologie: Stern", en: "Topology: star" } },
@@ -353,6 +383,10 @@
       { id: "starr", gruppe: G_F, name: { de: "Starre Raumform (zusammengesetzte Räume wie im Vorbild; neu)", en: "Rigid room shape (composite rooms as in the model; new)" }, art: "schalter", wert: !!S.starr, neustart: true },
       { id: "wand", gruppe: G_F, name: { de: "Wände am fertigen Plan verschieben (Nachbesserung; neu)", en: "Shift walls of the finished plan (local search; new)" }, art: "schalter", wert: !!S.wand },
       { id: "taschen", gruppe: G_F, name: { de: "Restflächen neben Treppe und Luftraum zuschlagen (neu)", en: "Assign leftover strips next to stair and void (new)" }, art: "schalter", wert: !!S.taschen },
+      ...(SEITE === "sammlung" ? [                                     // Tab Sammlung (neu, 28.11.2026): wie im Stapellauf der ganzen Sammlung
+        { id: "knapp", gruppe: G_F, name: { de: "Flächenausgleich bei knappen Fehlern (neu)", en: "Area balance for near misses (new)" }, art: "schalter", wert: true },
+        { id: "funktion", gruppe: G_F, name: { de: "Räume mit Fassadenbedarf an die Fassade (Kriterium; neu)", en: "Rooms needing a façade on the façade (criterion; new)" }, art: "schalter", wert: false },
+        { id: "dreh90", gruppe: G_F, name: { de: "Ähnlichkeit auch um 90° gedreht (neu)", en: "Similarity also rotated by 90° (new)" }, art: "schalter", wert: true }] : []),
       { id: "mindest", gruppe: G_F, name: { de: "Mindestmaße (Breite, Fläche; neu)", en: "Minimum dimensions (width, area; new)" }, art: "schalter", wert: S.mindest, neustart: true },
       { id: "raeume", gruppe: G_ES, name: { de: "Räume (Rooms, nicht im Grundriss)", en: "Rooms (not in floor plan)" }, min: 2, max: 40, wert: S.raeume, neustart: true },
       { id: "mu", gruppe: G_ES, name: { de: "Eltern μ (Population)", en: "Parents μ (population)" }, min: 1, max: 30, wert: S.mu, neustart: true },
@@ -384,13 +418,13 @@
       auswahlGrundriss(z, p);
       zeichneVorbildPlan(z, p, F, b);
       if (p.plan) {
-        zeichnePlan(ctx, z, p, F, b); if (p.vorbild && mitVorbild(z)) zeichneVorbild(ctx, z, F, b); if (p.topo) zeichneNachbarn(ctx, z, p, F, G); ctx.strokeStyle = F.tinte; ctx.lineWidth = 6; ctx.strokeRect(0, 0, B, H);
+        zeichnePlan(ctx, z, p, F, b); if (p.vorbild && mitVorbild(z)) zeichneVorbild(ctx, z, F, b); if (p.topo) zeichneNachbarn(ctx, z, p, F, G); rahmen(ctx, F, 6);
         if (haus(z)) {                                                   // Haus (neu): Obergeschoss rechts daneben, Treppe und Hof aus dem EG
           const O = z.og, bo = b.og || Modell.beste(O);
           ctx.fillStyle = F.dunkel ? F.flaeche : F.papier; ctx.fillRect(B, 0, GESCHOSS + B, hoeheVon(z)); ctx.fillRect(0, H, B, UNTERSCHRIFT);
           ctx.save(); ctx.translate(B + GESCHOSS, 0);
-          zeichnePlan(ctx, O, p, F, bo); if (p.vorbild) zeichneVorbild(ctx, O, F, bo); if (p.topo) zeichneNachbarn(ctx, O, p, F, bo.g);
-          ctx.strokeStyle = F.tinte; ctx.lineWidth = 6; ctx.strokeRect(0, 0, B, H); ctx.restore();
+          imOG(z, bo, () => { zeichnePlan(ctx, O, p, F, bo); if (p.vorbild) zeichneVorbild(ctx, O, F, bo); if (p.topo) zeichneNachbarn(ctx, O, p, F, bo.g); rahmen(ctx, F, 6); });
+          ctx.restore();
           geschossNamen(ctx, F);
         }
         const bw = breiteVon(z);
@@ -422,7 +456,7 @@
         ctx.textBaseline = "alphabetic";
       }
       // Umgebungsrechteck (dicker Rahmen wie im Original)
-      ctx.strokeStyle = F.tinte; ctx.lineWidth = 4; ctx.strokeRect(0, 0, B, H);
+      rahmen(ctx, F, 4);
       if (p.verlauf) {
         if (quer()) diagramm(ctx, z, F, B + LUECKE, 0, RECHTS, H);
         else diagramm(ctx, z, F, 0, H + 8, B, UNTEN - 8);
@@ -433,6 +467,7 @@
       const L = p.plan ? [[planFarbe(F), { de: "Raum", en: "Room" }], ...(z && z.programm ? [[hofFarbe(F), { de: "Hof", en: "Court" }]] : []), [F.tinte, { de: "Wand, Tür", en: "Wall, door" }], [restFarbe(F), { de: "Restfläche", en: "Leftover space" }], [F.akzent, { de: "Überlappung", en: "Overlap" }]]
                        : [[raumFarbe(F), { de: "Raum", en: "Room" }], [F.akzent, { de: "Überlappung", en: "Overlap" }]];
       if (p.plan) L.push(...vb);
+      if (Modell.UMRISS) L.push([BLAU(F), { de: "Fassade", en: "Façade" }], [ROT(F), { de: "Vorraum der Wohnungstür", en: "Landing at the flat door" }]);
       if (p.topo) L.push([ORANGE, { de: "Nachbarschaft (gestrichelt: offen)", en: "Adjacency (dashed: open)" }]);
       if (p.verlauf) { L.push([GRUEN(F), { de: "Verlauf Sg", en: "chart Sg" }]); if (z && mitTopo(z)) L.push([BLAU(F), { de: "Verlauf f2", en: "chart f2" }]); }
       return L;
@@ -457,15 +492,16 @@
         const W = Modell.planPruefung(b, z.paare, z.programm, 300), n = q => new Set(W.raeume.filter(r => r[q]).map(r => r.raum)).size;
         k.push([{ de: "Zu schmal · zu klein", en: "Too narrow · too small" }, `${n("zuSchmal")} · ${n("zuKlein")}`]);
         k.push([{ de: "Plan gültig", en: "Plan valid" }, W.gueltig ? { de: "ja", en: "yes" } : { de: "nein", en: "no" }]);
+        if (W.funktion && W.funktion.n) k.push([{ de: "Fassadenbedarf erfüllt (Funktionsmaß)", en: "Façade need met (function measure)" }, `${W.funktion.ok} / ${W.funktion.n}`]);
         if (haus(z)) {
-          const O = z.og, bo = b.og || Modell.beste(O), Wo = Modell.planPruefung(bo, O.paare, O.programm, 300);
+          const O = z.og, bo = b.og || Modell.beste(O), Wo = imOG(z, bo, () => Modell.planPruefung(bo, O.paare, O.programm, 300));
           k.push([{ de: "Obergeschoss gültig", en: "Upper floor valid" }, Wo.gueltig ? { de: "ja", en: "yes" } : { de: "nein", en: "no" }]);
           k.push([{ de: "Treppe: Antritt · Austritt", en: "Stair: start · arrival" }, { de: `${W.treppe < 0.05 ? "frei" : "verstellt"} · ${Wo.treppe < 0.05 ? "frei" : "verstellt"}`, en: `${W.treppe < 0.05 ? "clear" : "blocked"} · ${Wo.treppe < 0.05 ? "clear" : "blocked"}` }]);
           feld(z);
         }
         if (mitVorbild(z)) {
           const A = Modell.aehnlichkeit(b, z.programm), sp = A.gespiegelt.x || A.gespiegelt.y;
-          if (haus(z)) { const Ao = Modell.aehnlichkeit(b.og || Modell.beste(z.og), z.og.programm); k.push([{ de: "Ähnlichkeit EG · OG", en: "Similarity GF · UF" }, `${proz(A.mittel)} · ${proz(Ao.mittel)}`]); }
+          if (haus(z)) { const bo = b.og || Modell.beste(z.og), Ao = imOG(z, bo, () => Modell.aehnlichkeit(bo, z.og.programm)); k.push([{ de: "Ähnlichkeit EG · OG", en: "Similarity GF · UF" }, `${proz(A.mittel)} · ${proz(Ao.mittel)}`]); }
           k.push([{ de: "Ähnlichkeit zum Vorbild", en: "Similarity to the model" }, { de: proz(A.mittel) + (sp ? " (gespiegelt)" : ""), en: proz(A.mittel) + (sp ? " (mirrored)" : "") }]);
         }
       }
@@ -492,8 +528,8 @@
       const ctx = c.getContext("2d"); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
       const zk = { programm: T.programm, paare: T.paare, mindest: true }, Fk = Object.assign({}, F, { px: 1 / k * 0.75 });
       zeichnePlan(ctx, zk, {}, Fk, T.ind);
-      ctx.strokeStyle = F.tinte; ctx.lineWidth = 6; ctx.strokeRect(0, 0, B, H);
-      if (T.og) { ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, { programm: T.og.programm, paare: T.og.paare, mindest: true }, {}, Fk, T.og.ind); ctx.strokeStyle = F.tinte; ctx.lineWidth = 6; ctx.strokeRect(0, 0, B, H); ctx.restore(); }
+      rahmen(ctx, F, 6);
+      if (T.og) imFeld(Modell.PROGRAMME[T.og.programm].feld || null, T.og.fest, () => { ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, { programm: T.og.programm, paare: T.og.paare, mindest: true }, {}, Fk, T.og.ind); rahmen(ctx, F, 6); ctx.restore(); }, window.SIM && SIM.zustand);
       const t = Modell.tueren(planVon(zk, T.ind), T.paare, Modell.TUER_PX).length;
       const u = document.createElement("span"); u.className = "mono";
       u.textContent = `${i + 1} · ${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}` +
@@ -551,4 +587,13 @@
   const los = () => { if (window.SIM && SIM.zustand) { Modell.loslassen(SIM.zustand); SIM.zeichne(); } };
   const c = document.getElementById("leinwand");
   c.addEventListener("pointerup", los); c.addEventListener("pointercancel", los);
+
+  // Tab Sammlung: Plan des Stapellaufs als Startzustand (die Gene werden aus dem Plan abgeleitet, siehe sammlung_laden.js)
+  const SA = window.KREMLAS_SAMMLUNG;
+  if (SEITE === "sammlung" && SA && SA.eintrag && SA.eintrag.ergebnis && SA.eintrag.ergebnis.plan && window.KremlasSammlung) {
+    try { SIM.lade(KremlasSammlung.startZustand(Modell, Object.assign({}, SIM.param), SA.eintrag.ergebnis.plan, Zufall.zufall, SIM.saat, !!SA.eintrag.ergebnis.gueltig, SA.eintrag.ergebnis.gene, SA.eintrag.ergebnis.og), SIM.saat); } catch (e) { console.warn("Startzustand aus dem Stapellauf:", e); }
+  }
+  };
+  const L = window.KREMLAS_SEITE === "sammlung" && window.KREMLAS_SAMMLUNG_LADEN;
+  if (L) L.then(ok => { if (ok) lauf(); }); else lauf();
 })();

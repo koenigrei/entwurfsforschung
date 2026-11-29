@@ -240,6 +240,8 @@ def pruefe_methode(site, p, z):
         b.append(f"{pid}: Methodenseite ohne Abschnitte (Markdown nicht umgesetzt?)")
     if p.get("nur_kachel") or not os.path.isdir(z):
         return b
+    if p.get("weiterleitungen") and not p.get("dateien") and not p.get("ordner"):   # nur alte Adressen, Inhalt anderswo (Zweispänner → Grundrissstudie, 30.11.2026)
+        return b
     seiten = [f for f in os.listdir(z) if f.endswith(".html")]
     if p.get("doku") and not p["doku"].split("#")[0].strip("/"):         # Dokumentation im Ordner der App auf lab/doku/ (27.11.2026): dort die Leiste
         if f'"methode": "../methode/{pid}/"' not in open(os.path.join(site, "lab", "doku", "index.html"), encoding="utf-8").read():

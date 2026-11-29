@@ -44,7 +44,7 @@ with sync_playwright() as p:
         return ctx, pg
 
     # Dichte Packung: Grundriss mit sechs Räumen (Wohnung), Saat 2, 400 Generationen
-    ctx, pg = seite("lab/kremlas/")
+    ctx, pg = seite("lab/grundrissstudie/kremlas/")
     pg.evaluate("SIM.zuruecksetzen(2); SIM.schritt(400)")
     pg.locator("main.sim").screenshot(path=os.path.join(OUT, "a_packung.png"))
     pg.locator("#steuerung").screenshot(path=os.path.join(OUT, "a_regler.png"), timeout=20000)
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # Palladio: Villa Emo, Saat 2, 400 Generationen, Vorbild darunter
-    ctx, pg = seite("lab/kremlas/palladio/")
+    ctx, pg = seite("lab/grundrissstudie/kremlas/palladio/")
     pg.evaluate("SIM.zuruecksetzen(2); SIM.schritt(400)"); time.sleep(0.5)
     pg.locator(".buehne").screenshot(path=os.path.join(OUT, "a_palladio.png"))
     # Varianten (Nähe 0)
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # Siza: Haus Typ Bb (EG und OG gekoppelt), 300 Generationen
-    ctx, pg = seite("lab/kremlas/siza/", "#saat=1&fassung=sz_bb", 2000)   # Haus: Bühne höher als 1000 px
+    ctx, pg = seite("lab/grundrissstudie/kremlas/siza/", "#saat=1&fassung=sz_bb", 2000)   # Haus: Bühne höher als 1000 px
     pg.evaluate("for (let i = 0; i < 300; i++) SIM.schritt()"); time.sleep(0.8)
     pg.locator(".buehne").screenshot(path=os.path.join(OUT, "a_siza.png"))
     ctx.close()

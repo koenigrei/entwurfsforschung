@@ -3,7 +3,7 @@
 Aufruf (Playwright nur unter py -3.14):
     py -3.14 simulationen/pruefe_apps.py                  alle Apps mit Status „umgesetzt“ in bestand.json, danach Mosaik bilder/simulationen.png
     py -3.14 simulationen/pruefe_apps.py <id> [<id> …]    nur diese Apps (auch wenn noch „in_arbeit“), ohne Mosaik
-    py -3.14 simulationen/pruefe_apps.py kremlas          eigenes Lab-Projekt im selben Rahmen (EIGENE: kremlas/ → lab/kremlas/)
+    py -3.14 simulationen/pruefe_apps.py kremlas          eigenes Lab-Projekt im selben Rahmen (EIGENE: kremlas/ → lab/grundrissstudie/kremlas/)
 
 Braucht keinen Bau: ein kleiner Server liefert /lab/simulationen/… direkt aus simulationen/ und die Schrift Geist aus den
 installierten Windows-Schriften (wie bauen.py). Mehrere Agenten können so gleichzeitig prüfen, ohne site/ anzufassen.
@@ -21,9 +21,9 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 AUS = os.path.join(HIER, "_pruefung")
 # Eigene Lab-Projekte im Rahmen der Frühen Simulationen (KREMLAS, eigene Kachel seit 23.11.2026): Quellordner, Adresse, Archivpräfix
-EIGENE = {"kremlas": (os.path.join(REPO, "kremlas"), "/lab/kremlas/", "../../archiv/", ""),
-          "kremlas-palladio": (os.path.join(REPO, "kremlas", "palladio"), "/lab/kremlas/palladio/", "../../../archiv/", "../"),
-          "kremlas-siza": (os.path.join(REPO, "kremlas", "siza"), "/lab/kremlas/siza/", "../../../archiv/", "../")}   # Ordner, Adresse, Archiv, Präfix der Projektdateien
+EIGENE = {"kremlas": (os.path.join(REPO, "kremlas"), "/lab/grundrissstudie/kremlas/", "../../../archiv/", ""),
+          "kremlas-palladio": (os.path.join(REPO, "kremlas", "palladio"), "/lab/grundrissstudie/kremlas/palladio/", "../../../../archiv/", "../"),
+          "kremlas-siza": (os.path.join(REPO, "kremlas", "siza"), "/lab/grundrissstudie/kremlas/siza/", "../../../../archiv/", "../")}   # Ordner, Adresse, Archiv, Präfix der Projektdateien
 sys.path.insert(0, REPO)
 import bauen  # noqa: E402  (Schrift-Quellen und geist.css wie im Bau)
 

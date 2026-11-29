@@ -420,7 +420,7 @@ Die dichte Packung allein ist für Wohnungen und Vorbilder schwer zu schlagen. J
 ### Code und Daten
 
 - Originalprogramm: Repository [cpg_all](https://bitbucket.org/koenigr/cpg_all), Ordner `Source/Kremlas/`.
-- Web-App mit Quellcode: [lab/kremlas/](https://entwurfsforschung.de/lab/kremlas/), Quellcode als `quellcode.zip`, Abweichungen vom Original in `QUELLE.md`, Methode in `METHODE.md`.
+- Web-App mit Quellcode: [lab/grundrissstudie/kremlas/](https://entwurfsforschung.de/lab/grundrissstudie/kremlas/), Quellcode als `quellcode.zip`, Abweichungen vom Original in `QUELLE.md`, Methode in `METHODE.md`.
 - Vorbilder: Konzeptstudien [Palladio](https://entwurfsforschung.de/lab/palladio/) und [Duarte/Siza](https://entwurfsforschung.de/lab/duarte-siza/), übersetzt mit `werkzeuge/vorbilder_palladio.cjs` und `werkzeuge/vorbilder_siza.cjs`.
 - Messungen dieser Dokumentation: `werkzeuge/doku_ergebnisse.cjs`, Rohdaten in `doku_quelle/ergebnisse.jsonl`.
 - Erweiterungen aus Kapitel 10: Optionen in `modell.js`, Formgrammatik in `grammatik.js`, verschachtelte Packung in `verschachtelt.js` (Tests in `test/`), Messskripte an den Vorbildern `werkzeuge/hierarchisch_vorbilder.cjs` und `werkzeuge/verschachtelt_vorbilder.cjs`; Umwandlung der Wohnungen, Genpool, Läufe und Bericht im Ordner `Grundrisse/sammlung/kremlas_test/` des Repos Planungsgrundlagen (die Daten der Sammlung liegen dort nicht).

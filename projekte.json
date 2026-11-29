@@ -131,6 +131,41 @@
    }
   },
   {
+   "id": "grundrissstudie",
+   "titel": {
+    "de": "Grundrissstudie",
+    "en": "Floor Plan Study"
+   },
+   "autoren": "R. König · Claude",
+   "kategorie": {
+    "de": "Grundrisse",
+    "en": "Floor plans"
+   },
+   "jahr": "2011–2026",
+   "datum": "2026-11-29",
+   "vorschau": {
+    "de": "Grundrisse auf drei Wegen: als agentischer KI-Grundriss – eine 4-Zimmer-Wohnung im Zweispänner in sechs Varianten, vom KI-Modell im Dialog entworfen, mit 3D-Gebäude und Eingabeplan –, durch dichte Packung mit KREMLAS, auch für Palladio-Villen und Siza-Häuser, und im Vergleich mit einer Sammlung von 12.980 realen Wohnungen, die KREMLAS nachbaut.",
+    "en": "Floor plans in three ways: as an agentic AI floor plan – a four-room flat with two flats per landing in six variants, designed by the AI model in dialogue, with a 3D building and a submission drawing –, by dense packing with KREMLAS, also for Palladian villas and Siza houses, and compared with a collection of 12,980 real flats that KREMLAS regenerates."
+   },
+   "ziel": "lab/grundrissstudie/",
+   "start": "index.html",
+   "methode_von": "zweispaenner",
+   "dateien": {
+    "index.html": "Grundrisse/grundriss-4zi.html",
+    "Eingabeplan_BA-01_M100.pdf": "Grundrisse/Eingabeplan_BA-01_M100.pdf",
+    "Konzeptstudie_Zweispaenner_Quellcode.zip": "Grundrisse/dist/Konzeptstudie_Zweispaenner_Quellcode.zip",
+    "sammlung.html": "Grundrisse/sammlung/seiten/sammlung.html",
+    "sammlung_einzel.html": "Grundrisse/sammlung/seiten/sammlung_einzel.html"
+   },
+   "ordner": {
+    "doku": "Grundrisse/doku",
+    "sammlung": "Grundrisse/sammlung/site"
+   },
+   "doku": "doku/#zweispaenner",
+   "quellcode": "Konzeptstudie_Zweispaenner_Quellcode.zip",
+   "hinweis": "Seit 29.11.2026 eine Kachel aus Konzeptstudie Zweispänner (Tab „Agentischer KI-Grundriss“) und KREMLAS (Tabs Dichte Packung, Palladio-Villen, Siza/Duarte unter kremlas/), rechts getrennt die Sammlung (Wunsch Reinhard)"
+  },
+  {
    "id": "zweispaenner",
    "titel": {
     "de": "Konzeptstudie Zweispänner",
@@ -150,19 +185,14 @@
    "ziel": "lab/zweispaenner/",
    "start": "index.html",
    "methode": "Grundrisse/METHODE.md",
-   "dateien": {
-    "index.html": "Grundrisse/grundriss-4zi.html",
-    "Eingabeplan_BA-01_M100.pdf": "Grundrisse/Eingabeplan_BA-01_M100.pdf",
-    "Konzeptstudie_Zweispaenner_Quellcode.zip": "Grundrisse/dist/Konzeptstudie_Zweispaenner_Quellcode.zip",
-    "sammlung.html": "Grundrisse/sammlung/seiten/sammlung.html",
-    "sammlung_einzel.html": "Grundrisse/sammlung/seiten/sammlung_einzel.html"
-   },
-   "ordner": {
-    "doku": "Grundrisse/doku",
-    "sammlung": "Grundrisse/sammlung/site"
-   },
-   "doku": "doku/#zweispaenner",
-   "quellcode": "Konzeptstudie_Zweispaenner_Quellcode.zip"
+   "ohne_kachel": true,
+   "hinweis": "Seit 29.11.2026 Tab „Agentischer KI-Grundriss“ der Grundrissstudie (lab/grundrissstudie/); hier nur Methodenseite und Weiterleitungen",
+   "weiterleitungen": {
+    "lab/zweispaenner/index.html": "../grundrissstudie/",
+    "lab/zweispaenner/sammlung.html": "../grundrissstudie/sammlung.html",
+    "lab/zweispaenner/sammlung_einzel.html": "../grundrissstudie/sammlung_einzel.html",
+    "lab/zweispaenner/doku/index.html": "../../doku/#zweispaenner"
+   }
   },
   {
    "id": "kremlas",
@@ -182,10 +212,19 @@
     "de": "Grundrisse durch dichte Packung: Eine Evolutionsstrategie mit Kollisionserkennung und virtuellen Federn ordnet Räume fester Fläche an und sucht Grundrisse mit Türen und Mindestmaßen, auch mit L-förmigen Räumen. Aus dem DFG-Projekt KREMLAS (2009–2011).",
     "en": "Floor plans by dense packing: an evolution strategy with collision detection and virtual springs arranges rooms of fixed area and searches for floor plans with doors and minimum dimensions, including L-shaped rooms. From the DFG project KREMLAS (2009–2011)."
    },
-   "ziel": "lab/kremlas/",
+   "ziel": "lab/grundrissstudie/kremlas/",
    "start": "index.html",
    "methode": "kremlas/METHODE.md",
-   "doku": "doku/#kremlas"
+   "doku": "doku/#kremlas",
+   "ohne_kachel": true,
+   "hinweis": "Seit 29.11.2026 Tabs Dichte Packung, Palladio-Villen, Siza/Duarte der Grundrissstudie (lab/grundrissstudie/kremlas/); alte Adressen leiten weiter",
+   "weiterleitungen": {
+    "lab/kremlas/index.html": "../grundrissstudie/kremlas/",
+    "lab/kremlas/palladio/index.html": "../../grundrissstudie/kremlas/palladio/",
+    "lab/kremlas/siza/index.html": "../../grundrissstudie/kremlas/siza/",
+    "lab/kremlas/sammlung/index.html": "../../grundrissstudie/kremlas/sammlung/",
+    "lab/kremlas/doku/index.html": "../../doku/#kremlas"
+   }
   },
   {
    "id": "formgrammatik",

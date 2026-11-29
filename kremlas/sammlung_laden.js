@@ -1,0 +1,109 @@
+/* KREMLAS · Tab „Sammlung“: einen Grundriss der Grundrisssammlung (Swiss Dwellings, lab/grundrissstudie/sammlung.html) in die App holen
+   (Wunsch Reinhard 28.11.2026: Knopf „Übernehmen zu KREMLAS“ in der Sammlung → Grundriss in der App öffnen und weiter experimentieren).
+   Adresse: sammlung/#sd00075003b8 (oder sammlung/?id=sd00075003b8). Daten: Pakete <basis><id[2:5]>.json.gz = {id: Eintrag},
+   Eintrag = {titel, titel_en, programm, fassung, ergebnis}; programm im Format von Modell.registriere (Feld als Vieleck mit Fassade/Innen,
+   Vorraum, Wand), ergebnis = Plan des Stapellaufs der ganzen Sammlung (Rechtecke in m, Türen), erzeugt in Planungsgrundlagen
+   Grundrisse/sammlung/kremlas_sammlung/. Reine Funktionen für Node (Tests) und den Browser; im Browser startet laden() die App erst,
+   wenn der Eintrag geladen und registriert ist (app.js wartet auf window.KREMLAS_SAMMLUNG_LADEN).
+   UMD: window.KremlasSammlung im Browser, module.exports in Node.
+   Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 28.11.2026 · CC BY 4.0 */
+(function (wurzel, fabrik) {
+  if (typeof module === "object" && module.exports) module.exports = fabrik();
+  else wurzel.KremlasSammlung = fabrik();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const BASIS = "../../sammlung/daten/kremlas/";                     // von lab/grundrissstudie/kremlas/sammlung/ aus: lab/grundrissstudie/sammlung/daten/kremlas/ (Grundrissstudie, 29.11.2026)
+  // laden() nimmt auch mehrere Adressen (erste, die antwortet); getestet 29.11.2026 mit GitLab Pages, Reinhard 30.11.: Daten auf dem eigenen Webspace
+  const ID = /^sd[0-9a-f]{10}$/;
+
+  /** Kennung aus der Adresse: ?id=… oder das erste Stück des Hash (#sd…; die Simulation schreibt danach #saat=…&… dahinter) */
+  function idAusAdresse(suche, hash) {
+    const q = new URLSearchParams((suche || "").replace(/^\?/, "")).get("id");
+    if (q && ID.test(q)) return q;
+    const h = (hash || "").replace(/^#/, "").split("&")[0];
+    if (ID.test(h)) return h;
+    const p = new URLSearchParams((hash || "").replace(/^#/, "")).get("id");
+    return p && ID.test(p) ? p : null;
+  }
+  const paketUrl = (basis, id, version) => `${basis}${id.slice(2, 5)}.json.gz` + (version ? "?v=" + encodeURIComponent(version) : "");
+  const fassungVon = id => "ks_" + id;
+
+  /** Eintrag als Fassung „ks_<id>“ aufnehmen; Regler (federRunden, starr, cluster …) aus der Fassung des Stapellaufs.
+      Haus (zwei Geschosse, seit 28.11.2026): programm_og als „ks_<id>_og“, die Fassung bekommt og (das OG läuft versteckt mit, wie bei Siza) */
+  function registriere(M, id, e) {
+    const f = fassungVon(id), prog = Object.assign({}, e.programm);
+    if (!prog.titel) prog.titel = e.titel || id;
+    if (!prog.titel_en) prog.titel_en = e.titel_en || prog.titel;
+    const programme = { [f]: prog }, fassung = Object.assign({}, e.fassung || {}, { programm: f });
+    if (e.programm_og) { programme[f + "_og"] = Object.assign({ titel: prog.titel + " · OG", titel_en: prog.titel_en + " · UF" }, e.programm_og); fassung.og = f + "_og"; }
+    else delete fassung.og;
+    M.registriere({ programme, fassungen: { [f]: fassung } });
+    return f;
+  }
+
+  /** Plan des Stapellaufs (Rechtecke in m, je Raum r; z = Restfläche) als Individuum: je Rechteck ein Gen, weitere Teile eines Raums
+      hängen am ersten (wie kremlas_test/versuch4.cjs, Modus regeln). Das Feld muss gesetzt sein (M.setzeFeld). */
+  function indAusPlan(M, plan, programm) {
+    const k = M.PX_M, R = programm && M.PROGRAMME[programm] ? M.PROGRAMME[programm].raeume : null;
+    const n = R ? R.length : Math.max(...plan.map(q => q.r)) + 1, je = [];
+    for (const q of plan.filter(q => !q.z)) (je[q.r] = je[q.r] || []).push(q);   // Reihenfolge wie die Gene: Hauptteil, dann die Teile
+    // Kennungen wie Modell.geneListe: Hauptteil = Raumnummer, weitere Teile fortlaufend ab n in der Reihenfolge der Räume;
+    // Anker nach opt.anker (Kette, z. B. Flure), sonst am Hauptteil; bündig nach opt.buendig
+    const G = []; let weiter = n;
+    for (let i = 0; i < je.length; i++) {
+      const T = je[i]; if (!T) continue;
+      const o = R && R[i] && R[i][4] || {}, ids = [i];
+      T.forEach((q, j) => {
+        const gid = j ? weiter++ : i; if (j) ids.push(gid);
+        const g = M.gen(gid, (q.x1 + q.x2) / 2 * k, (q.y1 + q.y2) / 2 * k, (q.x2 - q.x1) * k, (q.y2 - q.y1) * k, null, 0.4, 0, i);
+        if (j) { const a = o.anker && o.anker[j] != null && o.anker[j] >= 0 ? o.anker[j] : 0; g.an = ids[a] != null ? ids[a] : i; g.bd = !!o.buendig; }
+        G.push(g);
+      });
+    }
+    return { g: G, fo: 0, fd: 0 };
+  }
+
+  /** Startzustand der App mit dem Plan des Stapellaufs als bestem Elter (übrige Eltern zufällig wie bei einem neuen Lauf).
+      og (Haus): ergebnis.og = {gene, fest} – das zweite Geschoss genau wie im Stapellauf, die Treppe fest an der Stelle aus dem ersten */
+  function startZustand(M, param, plan, zufall, saat, gueltigImLauf, gene, og) {
+    const z0 = M.erzeuge(Object.assign({}, M.STANDARD, param), zufall(saat));   // setzt Feld und feste Räume
+    // Mit den Genen des Stapellaufs (ergebnis.gene, seit 28.11.2026) genau das Individuum des Laufs, sonst aus den Rechtecken des Plans
+    let ind = gene && gene.length ? M.kopie({ g: gene, fo: 0, fd: 0 }) : indAusPlan(M, plan, z0.programm); M.fixiere(ind, z0.fest);
+    // Der Plan ist das Ergebnis des Wachsens, nicht die Gene: als Gene neu abgeleitet fehlen manchmal einige Hundertstel m² oder die
+    // Teile eines Raums liegen nicht mehr bündig. War er im Stapellauf gültig, bessern Flächenausgleich und kurze Nachbesserung das nach.
+    let w = M.planPruefung(ind, z0.paare, z0.programm);
+    if (gueltigImLauf && !w.gueltig) { const r = M.flaecheAusgleichen(ind, z0.paare, z0.programm, 25); if (r.wert.f3 < w.f3) { ind = r.ind; w = r.wert; } }
+    if (gueltigImLauf && !w.gueltig) { const r = M.nachbessern(ind, z0.paare, z0.programm, zufall(saat + 1), 150, z0.sym, z0.fest, z0.starr); if (r.wert.f3 < w.f3) { ind = r.ind; w = r.wert; } }
+    const T = { ind, t: 0, eltern: z0.eltern.slice(1) };
+    if (z0.og && og && og.gene && og.gene.length) T.og = { ind: M.kopie({ g: og.gene, fo: 0, fd: 0 }), fest: og.fest || null, eltern: z0.og.eltern };
+    return M.zustandAusTreffer(param, T, zufall(saat));
+  }
+
+  /** Browser: Eintrag holen und registrieren; Ergebnis {id, fassung, eintrag} oder null (ohne Kennung, nicht gefunden) */
+  // Abruf mit Frist (8 s): antwortet der ausgelagerte Server nicht, nimmt laden() die nächste Adresse
+  const holen = url => { const a = new AbortController(), t = setTimeout(() => a.abort(), 8000); return fetch(url, { signal: a.signal }).finally(() => clearTimeout(t)); };
+  async function ladeJson(url) {                                        // wie Grundrisse/sammlung/site/sammlung.js (Pakete gzip, auch ohne Content-Encoding)
+    const r = await holen(url); if (!r.ok) throw new Error(url + ": " + r.status);
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (b[0] === 0x1f && b[1] === 0x8b) return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    return JSON.parse(new TextDecoder().decode(b));
+  }
+  async function laden(M, basis) {
+    const id = idAusAdresse(location.search, location.hash);
+    if (!id) return { fehler: "ohne" };
+    try { history.replaceState(null, "", location.pathname + "?id=" + id + (/^#sd[0-9a-f]{10}/.test(location.hash) ? location.hash.replace(/^#sd[0-9a-f]{10}&?/, "#") : location.hash)); } catch (e) {}
+    const liste = Array.isArray(basis) ? basis : [basis];             // mehrere Adressen: die erste, die antwortet (ausgelagert, dann eigener Server)
+    let e, fehler = "keine Adresse";
+    for (const b of liste) {
+      let version = "";
+      try { version = (await (await holen(b + "version.json?t=" + Date.now())).json()).version || ""; }   // Datenversion gegen den Cache
+      catch (x) { if (liste.length > 1) { fehler = String(x); continue; } }
+      try { e = (await ladeJson(paketUrl(b, id, version)))[id]; fehler = null; break; } catch (x) { fehler = String(x); }
+    }
+    if (fehler) return { id, fehler: "laden", text: fehler };
+    if (!e) return { id, fehler: "fehlt" };
+    return { id, fassung: registriere(M, id, e), eintrag: e };
+  }
+
+  return { BASIS, idAusAdresse, paketUrl, fassungVon, registriere, indAusPlan, startZustand, ladeJson, laden };
+});

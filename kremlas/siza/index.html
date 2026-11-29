@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KREMLAS · Siza/Duarte · Entwurfsforschung</title>
+<title>Grundrissstudie · Siza/Duarte · Entwurfsforschung</title>
 <meta name="author" content="Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic">
 <meta name="description" content="Häuser Álvaro Sizas in der Malagueira mit der Methode von KREMLAS nachgeneriert: Raumprogramm, Türen, Treppe und Luftraum aus der Formgrammatik nach José P. Duarte, dichte Packung mit Evolutionsstrategie, Federn und Kollisionserkennung, Ähnlichkeit zum Vorbild. Rekonstruktion und Varianten, Erdgeschoss und Obergeschoss.">
 <meta name="source" content="../quellcode.zip">
 <link rel="help" href="../AGENTS.md">
 <link rel="license" href="../LICENSE.md">
 <script>try { const t = localStorage.getItem("entwurfsforschung-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; const l = localStorage.getItem("entwurfsforschung-sprache"); if (l === "en") document.documentElement.lang = "en"; } catch (e) {}</script>
-<link rel="stylesheet" href="../../../schrift/geist.css">
-<link rel="stylesheet" href="../../simulationen/_gemeinsam/sim.css">
+<link rel="stylesheet" href="../../../../schrift/geist.css">
+<link rel="stylesheet" href="../../../simulationen/_gemeinsam/sim.css">
+<link rel="stylesheet" href="../../sammlung/studie.css">
 <style>
 /* Lösungen: gefundene Grundrisse als Karten (neu, 23.11.2026) */
 .loesungen { padding: 16px var(--g) 24px; border-bottom: 1px solid var(--line); }
@@ -47,6 +48,7 @@
 .k-tabs { display: flex; flex-wrap: wrap; gap: 0 4px; padding: 0 var(--g); border-bottom: 1px solid var(--line); }
 .k-tabs a { padding: 10px 12px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
 .k-tabs a:hover { color: var(--ink); }
+.k-trenner { align-self: center; padding: 0 8px; color: var(--muted); font-size: 16px; user-select: none; }
 .k-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent-text); }
 /* Dokumentation hervorgehoben (Regel des Nutzers 26.11.2026 für alle Apps): rechts in der Tab-Leiste, blau umrandet (nicht gefüllt), Buch-Symbol */
 .k-tabs a.k-doku { margin: 6px 0 6px auto; align-self: center; display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid var(--accent-text); border-radius: 999px; background: transparent; color: var(--accent-text); font: 500 14px/1.2 var(--sans); letter-spacing: 0; text-transform: none; }
@@ -55,16 +57,14 @@
 </style>
 </head>
 <body>
-<header class="kopf">
-  <a class="marke" href="../../../" aria-label="Entwurfsforschung – KI Lab"><b>Entwurfsforschung</b><span class="pill">KI Lab</span></a>
-  <a class="bereich mono" href="../../../">← <span lang="de">KI Lab</span><span lang="en">AI Lab</span></a>
-  <h1><span lang="de">KREMLAS · Siza/Duarte</span><span lang="en">KREMLAS · Siza/Duarte</span></h1>
-  <div class="werkzeug">
-    <button class="sprache" type="button" data-lang="de" aria-pressed="true">DE</button><span class="sprache-trenn">/</span><button class="sprache" type="button" data-lang="en" aria-pressed="false">EN</button>
-    <button class="theme-btn mono" type="button" id="theme" aria-label="Darstellung umschalten"></button>
+<header class="gs-kopf">
+  <div class="gs-kopfzeile">
+    <h1><span lang="de">Grundrissstudie</span><span lang="en">Floor plan study</span><small><span lang="de">KREMLAS · Malagueira</span><span lang="en">KREMLAS · Malagueira</span></small></h1>
+    <div class="gs-knoepfe"><a href="../../../../">KI Lab</a><button type="button" id="theme" aria-label="Darstellung umschalten"></button><span class="gs-sprache"><button class="sprache" type="button" data-lang="de" aria-pressed="true">DE</button><span>/</span><button class="sprache" type="button" data-lang="en" aria-pressed="false">EN</button></span></div>
   </div>
+  <p class="gs-text"><span lang="de">Sechs Häuser aus der Malagueira-Grammatik nach Álvaro Siza und José P. Duarte: KREMLAS packt Erd- und Obergeschoss gemeinsam, gekoppelt über Treppe, Hof und Luftraum, als Rekonstruktion oder als Variante.</span><span lang="en">Six houses from the Malagueira grammar after Álvaro Siza and José P. Duarte: KREMLAS packs the ground and upper floor together, coupled by stair, courtyard and void, as a reconstruction or as a variant.</span></p>
 </header>
-<nav class="k-tabs mono" aria-label="KREMLAS"><a href="../"><span lang="de">Dichte Packung</span><span lang="en">Dense packing</span></a><a href="../palladio/"><span lang="de">Palladio-Villen</span><span lang="en">Palladian villas</span></a><a href="../siza/" aria-current="page"><span lang="de">Siza/Duarte</span><span lang="en">Siza/Duarte</span></a><a class="k-doku" href="../doku/#kremlas" title="Herkunft, Verfahren, Messwerte und Versuche · Origin, method, results and experiments"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5c2.6-1 5-1 7 .6 2-1.6 4.4-1.6 7-.6v11c-2.6-1-5-1-7 .6-2-1.6-4.4-1.6-7-.6z M10 5.1v11.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span lang="de">Dokumentation</span><span lang="en">Documentation</span></a></nav>
+<nav class="gs-tabs" aria-label="Grundrissstudie"><a href="../../"><span lang="de">Agentischer KI-Grundriss</span><span lang="en">Agentic AI floor plan</span></a><a href="../"><span lang="de">Dichte Packung</span><span lang="en">Dense packing</span></a><a href="../palladio/"><span lang="de">Palladio-Villen</span><span lang="en">Palladian villas</span></a><a href="../siza/" aria-current="page"><span lang="de">Siza/Duarte</span><span lang="en">Siza/Duarte</span></a><span class="gs-trenner" aria-hidden="true">||</span><a href="../../sammlung.html"><span lang="de">Sammlung</span><span lang="en">Collection</span></a><a class="gs-doku" href="../doku/#kremlas" title="Herkunft, Verfahren, Messwerte und Versuche · Origin, method, results and experiments"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5c2.6-1 5-1 7 .6 2-1.6 4.4-1.6 7-.6v11c-2.6-1-5-1-7 .6-2-1.6-4.4-1.6-7-.6z M10 5.1v11.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span lang="de">Dokumentation</span><span lang="en">Documentation</span></a></nav>
 
 <main class="sim">
   <div class="buehne">
@@ -91,16 +91,16 @@
 <section class="text-teil">
   <aside>
     <div class="mono hinweis"><span lang="de">Vorbilder</span><span lang="en">Models</span></div>
-    <div><span lang="de">Sechs Häuser aus der</span><span lang="en">Six houses from the</span> <a href="../../duarte-siza/"><span lang="de">Konzeptstudie Duarte/Siza</span><span lang="en">Duarte/Siza Concept Study</span></a></div>
+    <div><span lang="de">Sechs Häuser aus der</span><span lang="en">Six houses from the</span> <a href="../../../duarte-siza/"><span lang="de">Konzeptstudie Duarte/Siza</span><span lang="en">Duarte/Siza Concept Study</span></a></div>
     <a class="weiter mono" href="../quellcode.zip" download><span lang="de">Quellcode · Weiterentwickeln</span><span lang="en">Source code · Develop further</span></a>
     <a href="../AGENTS.md">AGENTS.md</a>
-    <a href="../../../lab/methode/kremlas/"><span lang="de">Methode</span><span lang="en">Method</span></a>
+    <a href="../../../../lab/methode/kremlas/"><span lang="de">Methode</span><span lang="en">Method</span></a>
     <a href="../QUELLE.md"><span lang="de">Quelle und Änderungen</span><span lang="en">Source and changes</span></a>
-    <a href="../../../archiv/floor-plans/"><span lang="de">Archivseite KREMLAS</span><span lang="en">KREMLAS archive page</span></a>
+    <a href="../../../../archiv/floor-plans/"><span lang="de">Archivseite KREMLAS</span><span lang="en">KREMLAS archive page</span></a>
   </aside>
   <div class="text">
     <div lang="de">
-      <p>Gelingt der Methode von KREMLAS auch ein Haus Álvaro Sizas aus der Malagueira in Évora? Vorbild sind sechs Häuser der <a href="../../duarte-siza/">Konzeptstudie Duarte/Siza</a>, erzeugt mit unserer Rekonstruktion der Formgrammatik von José P. Duarte: die Typen Ab (Hof vorn) und Bb (Hof hinten), Duartes neues Haus und Häuser mit zwei, vier und fünf Zimmern. Daten aus Duartes Korpus werden nicht verwendet. Erdgeschoss und Obergeschoss eines Hauses entstehen zusammen (seit 25.11.2026): Treppe und Hof liegen in beiden Geschossen übereinander. KREMLAS bekommt das Grundstück von 8 × 12 m, die Räume mit Flächen und Formen, die Türen der Grammatik als geforderte Nachbarschaften und den Eingang vom Hof oder Gang zur Straße. Wo die Räume liegen, findet die dichte Packung. Unter den erzeugten Grundrissen steht das Vorbild im gleichen Maßstab.</p>
+      <p>Gelingt der Methode von KREMLAS auch ein Haus Álvaro Sizas aus der Malagueira in Évora? Vorbild sind sechs Häuser der <a href="../../../duarte-siza/">Konzeptstudie Duarte/Siza</a>, erzeugt mit unserer Rekonstruktion der Formgrammatik von José P. Duarte: die Typen Ab (Hof vorn) und Bb (Hof hinten), Duartes neues Haus und Häuser mit zwei, vier und fünf Zimmern. Daten aus Duartes Korpus werden nicht verwendet. Erdgeschoss und Obergeschoss eines Hauses entstehen zusammen (seit 25.11.2026): Treppe und Hof liegen in beiden Geschossen übereinander. KREMLAS bekommt das Grundstück von 8 × 12 m, die Räume mit Flächen und Formen, die Türen der Grammatik als geforderte Nachbarschaften und den Eingang vom Hof oder Gang zur Straße. Wo die Räume liegen, findet die dichte Packung. Unter den erzeugten Grundrissen steht das Vorbild im gleichen Maßstab.</p>
       <p><strong>Haus aus zwei Geschossen.</strong> Die Treppe ist ein eigener Raum mit festen Maßen; die gerade Treppe im Wohnraum wird dafür aus dem Wohnraum ausgeschnitten. Jedes Haus ist ein Individuum der Evolutionsstrategie: Es trägt ein Erd- und ein Obergeschoss. Bei jedem Kind übernimmt das Obergeschoss Treppe und Hof aus dem Plan genau seines Erdgeschosses als feste Räume, die Treppe an derselben Stelle, den Luftraum genau über dem Hof; dann wird auch das Obergeschoss verändert. Bewertet und ausgewählt wird das ganze Haus (Summe der Planbewertungen beider Geschosse), so setzen sich Erdgeschosse durch, zu denen ein Obergeschoss passt. Treppe und Luftraum wachsen im Plan nicht, werden nicht angeschnitten und liegen ganz auf dem Grundstück. Fehlt einem Raum am Ende nur Fläche oder Breite, schiebt ein Flächenausgleich gezielt seine Wände um den Fehlbetrag nach außen. Ein Treffer ist nur ein Haus mit zwei gültigen Geschossen; findet sich zu einem gültigen Erdgeschoss kein passendes Obergeschoss, folgen bis zu drei eigene Läufe für das Obergeschoss.</p>
       <p><strong>Treppe.</strong> Gezeichnet mit Stufen und Lauflinie, Punkt am Antritt, Pfeil am Austritt. Vor dem Antritt (Erdgeschoss) und vor dem Austritt (Obergeschoss) muss ein Podest frei bleiben: so breit wie der Lauf, so tief wie der Lauf breit ist, mindestens 0,8 m (nach DIN 18065), ganz in einem Raum, der die Treppe erschließt. Der Zugang ist dort offen, über die ganze Laufbreite. Bei der zweiläufigen Treppe zählt im Erdgeschoss der Antrittslauf, im Obergeschoss der Austrittslauf. Eine eigene Mutation legt die Treppe an ihren Zugang (im Obergeschoss rückt der Flur vor die feste Treppe), auch beim Nachbessern.</p>
       <p><strong>Übersetzung.</strong> Die Räume der Grammatik füllen das Grundstück, die Höfe zählen als Räume. Räume gleicher Funktion, die sich berühren, bilden einen Raum aus Teilen, etwa der Flur im Obergeschoss. Jeder Teil hängt an dem Teil, den er im Vorbild berührt. Im Obergeschoss sind Treppe und Luftraum fest, den Rest ordnet KREMLAS. Türen sind wie in der Grammatik 0,80 m breit, die gemeinsame Wand muss mindestens so lang sein. Siza setzt Türen in 1,1 m schmale Gänge. Mit der Türregel der Dichten Packung (1,10 m gemeinsame Wand) wären sieben der zwölf Vorbilder selbst ungültig gewesen. Mindestbreite wie bei Palladio: 0,8 · kürzeste Seite im Vorbild.</p>
@@ -109,7 +109,7 @@
       <p>Quellen: T. Elezkurtaj, G. Franck (2002): Algorithmic Support of Creative Architectural Design. <em>Umbau</em> 19, 129–137, <a href="https://www.researchgate.net/publication/255606960_Algorithmic_Support_of_Creative_Architectural_Design">ResearchGate</a> (Ausgangspunkt von KREMLAS). J. P. Duarte (2005): Towards the mass customization of housing: the grammar of Siza's houses at Malagueira. <em>Environment and Planning B</em> 32(3), 347–380, <a href="https://doi.org/10.1068/b31124">doi:10.1068/b31124</a>. D. Donath, R. König, F. Petzold (Hrsg.) (2012): <em>KREMLAS</em>, Weimar, urn:nbn:de:gbv:wim2-20120509-16504. Die Übersetzung der Vorbilder macht <code>werkzeuge/vorbilder_siza.cjs</code> (im Quellcode).</p>
     </div>
     <div lang="en">
-      <p>Can the KREMLAS method also manage one of Álvaro Siza's houses at Malagueira in Évora? The models are six houses of the <a href="../../duarte-siza/">Duarte/Siza Concept Study</a>, generated with our reconstruction of José P. Duarte's shape grammar: types Ab (court at the front) and Bb (court at the back), Duarte's new house, and houses with two, four and five bedrooms. No data from Duarte's corpus are used. The ground floor and upper floor of a house are generated together (since 25 Nov 2026): stair and court lie on top of each other on both floors. KREMLAS receives the 8 × 12 m plot, the rooms with their areas and shapes, the doors of the grammar as required adjacencies, and the entrance from the court or corridor to the street. The dense packing finds where the rooms go. Below the generated floor plans, the model is shown at the same scale.</p>
+      <p>Can the KREMLAS method also manage one of Álvaro Siza's houses at Malagueira in Évora? The models are six houses of the <a href="../../../duarte-siza/">Duarte/Siza Concept Study</a>, generated with our reconstruction of José P. Duarte's shape grammar: types Ab (court at the front) and Bb (court at the back), Duarte's new house, and houses with two, four and five bedrooms. No data from Duarte's corpus are used. The ground floor and upper floor of a house are generated together (since 25 Nov 2026): stair and court lie on top of each other on both floors. KREMLAS receives the 8 × 12 m plot, the rooms with their areas and shapes, the doors of the grammar as required adjacencies, and the entrance from the court or corridor to the street. The dense packing finds where the rooms go. Below the generated floor plans, the model is shown at the same scale.</p>
       <p><strong>House of two floors.</strong> The stair is a room of its own with fixed dimensions; the straight stair in the living room is cut out of the living room for this. Each house is one individual of the evolution strategy: it carries a ground floor and an upper floor. For every child, the upper floor takes the stair and the court from the plan of exactly its own ground floor as fixed rooms, the stair in the same place, the void exactly above the court; then the upper floor is varied as well. The whole house is evaluated and selected (sum of the plan scores of both floors), so ground floors that an upper floor fits prevail. Stair and void do not grow in the plan, are not cut into and lie entirely on the plot. If a room only lacks area or width at the end, an area balance moves its walls outwards by exactly the shortfall. A hit is only a house with two valid floors; if no matching upper floor is found for a valid ground floor, up to three separate runs for the upper floor follow.</p>
       <p><strong>Stair.</strong> Drawn with treads and walking line, a dot at the start and an arrow at the arrival. In front of the start (ground floor) and of the arrival (upper floor) a landing must stay clear: as wide as the flight, as deep as the flight is wide, at least 0.8 m (after DIN 18065), entirely within a room that serves the stair. Access is open there across the full flight width. For the two-flight stair, the starting flight counts on the ground floor and the arriving flight on the upper floor. A dedicated mutation moves the stair to its access (on the upper floor the hall moves in front of the fixed stair), also during refinement.</p>
       <p><strong>Translation.</strong> The rooms of the grammar fill the plot; the courts count as rooms. Rooms of the same function that touch form one room made of parts, such as the hall on the upper floor. Each part hangs on the part it touches in the model. On the upper floor, stair and void are fixed; KREMLAS arranges the rest. Doors are 0.80 m wide as in the grammar, and the shared wall must be at least that long. Siza places doors in corridors only 1.1 m wide. With the door rule of the dense packing (1.10 m of shared wall), seven of the twelve models would themselves have been invalid. Minimum width as for Palladio: 0.8 · shortest side in the model.</p>
@@ -125,11 +125,11 @@
   <a href="../quellcode.zip" download><span lang="de">Quellcode · Weiterentwickeln</span><span lang="en">Source code · Develop further</span></a>
   <a href="../AGENTS.md">AGENTS.md</a>
   <a href="../LICENSE.md">CC BY 4.0</a>
-  <a href="../../../impressum/"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+  <a href="../../../../impressum/"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
 </footer>
 
-<script src="../../simulationen/_gemeinsam/zufall.js"></script>
-<script src="../../simulationen/_gemeinsam/sim.js"></script>
+<script src="../../../simulationen/_gemeinsam/zufall.js"></script>
+<script src="../../../simulationen/_gemeinsam/sim.js"></script>
 <script>window.KREMLAS_SEITE = "siza";</script>
 <script src="../vorbilder_siza.js"></script>
 <script src="../modell.js"></script>
