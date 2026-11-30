@@ -411,6 +411,18 @@ def methode_quelle(p, Q):
     sys.exit(f"{p['id']}: METHODE.md nicht gefunden ({m})")
 
 
+def methode_en(quelle):
+    """Englische Fassung neben der METHODE.md (METHODE.en.md), sonst None (Nutzer 30.11.2026: Methodenseiten auch englisch)."""
+    en = quelle[:-3] + ".en.md" if quelle and quelle.endswith(".md") else None
+    return en if en and os.path.isfile(en) else None
+
+
+def projekt_href(p):
+    """Adresse eines Projekts relativ zur Wurzel: ziel und, wenn nicht index.html, die Startdatei – sonst führt der Link
+    bei geteiltem Ordner auf das falsche Projekt (Kleinstädte → Bergdörfer, Befund 8 vom 30.11.2026)."""
+    return p["ziel"] + (p["start"] if p.get("start", "index.html") != "index.html" else "")
+
+
 BKI_SYSTEME = ("holzrahmen", "bsp")   # Bauweisen in systeme.json, deren Kosten aus BKI-Kennwerten abgeleitet sind (K17, K21, K31)
 
 
@@ -449,34 +461,47 @@ def methode_in_zips(ordner, quelle, namen=None):
             with zipfile.ZipFile(pfad, "a", zipfile.ZIP_DEFLATED) as zf:
                 if not any(n.rsplit("/", 1)[-1] == "METHODE.md" for n in zf.namelist()):
                     zf.write(quelle, "METHODE.md")
+                if methode_en(quelle) and not any(n.rsplit("/", 1)[-1] == "METHODE.en.md" for n in zf.namelist()):   # neben die METHODE.md des Pakets
+                    de = next(n for n in zf.namelist() if n.rsplit("/", 1)[-1] == "METHODE.md")
+                    zf.write(methode_en(quelle), de[:-len("METHODE.md")] + "METHODE.en.md")
 
 
 def methode_seite(vorlage, alt, pid, titel, quelle, zurueck_href, autoren, jahr, doku=None):
     """lab/methode/<pid>/: METHODE.md als lesbare Seite (Gestaltung des Archivs) und als Rohdatei daneben (für Agenten).
-    doku: Adresse der Dokumentation in der Sammelseite lab/doku/ (z. B. „../../doku/#kremlas“), dann auch ein Link dorthin (26.11.2026)."""
+    doku: Adresse der Dokumentation in der Sammelseite lab/doku/ (z. B. „../../doku/#kremlas“), dann auch ein Link dorthin (26.11.2026).
+    Liegt neben der METHODE.md eine METHODE.en.md, zeigt die englische Ansicht deren Text (nur-de/nur-en) und bietet sie als zweite
+    Rohdatei an; sonst bleibt der deutsche Text mit dem Hinweis „(in German)“ (Nutzer 30.11.2026)."""
     d = os.path.join(SITE, "lab", "methode", pid); os.makedirs(d, exist_ok=True)
     shutil.copy(quelle, os.path.join(d, "METHODE.md"))
-    text = open(quelle, encoding="utf-8").read()
-    text = re.sub(r"\A#\s+[^\n]*\n", "", text)                        # Titel steht in der Seitenleiste
+    en = methode_en(quelle)
+    lies = lambda q: re.sub(r"\A#\s+[^\n]*\n", "", open(q, encoding="utf-8").read())   # Titel steht in der Seitenleiste
+    if en:
+        shutil.copy(en, os.path.join(d, "METHODE.en.md"))
     kasten = (f'<aside class="webapps"><div class="mono">{zwei("Methode", "Method")}</div>'
-              f'<p>{zwei("Wie das Projekt arbeitet: Frage, Vorbilder und Quellen, Darstellung, Korpus, Generator, Prüfer, Grenzen. Die Datei liegt auch im Quellcode-Paket.", "How the project works: question, precedents and sources, representation, corpus, generator, checks, limits (in German). The file is also part of the source package.")}</p>'
-              f'<ul><li><a href="METHODE.md">METHODE.md</a> · {zwei("Rohtext für Agenten", "raw text for agents")}</li>'
+              f'<p>{zwei("Wie das Projekt arbeitet: Frage, Vorbilder und Quellen, Darstellung, Korpus, Generator, Prüfer, Grenzen. Die Datei liegt auch im Quellcode-Paket.", "How the project works: question, precedents and sources, representation, corpus, generator, checks, limits" + ("" if en else " (in German)") + ". The file is also part of the source package.")}</p>'
+              + (f'<ul><li><a href="METHODE.md">METHODE.md</a> · {zwei("Rohtext für Agenten", "raw text for agents, German")}</li>'
+                 f'<li><a href="METHODE.en.md">METHODE.en.md</a> · {zwei("Rohtext für Agenten, englisch", "raw text for agents, English")}</li>' if en else
+                 f'<ul><li><a href="METHODE.md">METHODE.md</a> · {zwei("Rohtext für Agenten", "raw text for agents")}</li>') +
               f'<li><a href="{zurueck_href}">→ {zwei(titel["de"], titel.get("en"))}</a></li>'
               + (f'<li><a href="{doku}">→ {zwei("Dokumentation", "Documentation")}</a></li>' if doku else '') +
               f'<li><a href="../">→ {zwei("Alle Methoden", "All methods")}</a></li></ul></aside>')
     e = {"titel": {"de": "Methode: " + titel["de"], "en": "Method: " + titel.get("en", titel["de"])}, "kategorie": {"de": "Methode", "en": "Method"},
-         "jahr": jahr, "autoren": autoren, "stand": stand_text([quelle])}
+         "jahr": jahr, "autoren": autoren, "stand": stand_text([quelle] + ([en] if en else []))}
     seite(vorlage, os.path.join(d, "index.html"),
-          artikel(e, md_html(text), "../../../", eltern=(titel["de"], titel.get("en")), eltern_href=zurueck_href, kasten=kasten),
+          artikel(e, md_html(lies(quelle)), "../../../", eltern=(titel["de"], titel.get("en")), eltern_href=zurueck_href, kasten=kasten,
+                  inhalt_en=md_html(lies(en)) if en else None),
           "../../../", f"Methode: {titel['de']} · Entwurfsforschung", "lab", alt)
     open(os.path.join(SITE, "lab", "methode", ".htaccess"), "w", encoding="utf-8").write('AddType "text/plain; charset=utf-8" .md\n')
 
 
 def methoden_uebersicht(vorlage, alt, liste):
-    """lab/methode/: alle Methodenbeschreibungen mit Link zur Seite, zur Rohdatei und zum Projekt."""
+    """lab/methode/: alle Methodenbeschreibungen mit Link zur Seite, zur Rohdatei (auch METHODE.en.md, wenn es sie gibt) und zum Projekt.
+    liste: [(pid, titel, adresse des Projekts, englisch vorhanden)]."""
     zeilen = "".join(f'<li><a href="{pid}/">{zwei(t["de"], t.get("en"))}</a> · <a class="mono" href="{pid}/METHODE.md">METHODE.md</a> · '
-                     f'<a class="mono" href="{z}">{zwei("Projekt", "Project")}</a></li>' for pid, t, z in liste)
-    inhalt = (f'<p>{zwei("Jedes Projekt im KI Lab beschreibt seine Methode nach demselben Raster: Frage, Vorbild und Quellen, Darstellung, Korpus, Generator, Prüfer und was offen ist. Die Beschreibungen sind für Menschen und für Coding-Agenten geschrieben, die an einem Projekt weiterarbeiten.", "Every project in the AI Lab describes its method along the same outline: question, precedents and sources, representation, corpus, generator, checks and open points. The descriptions (in German) are written for people and for coding agents who continue a project.")}</p>'
+                     + (f'<a class="mono" href="{pid}/METHODE.en.md">METHODE.en.md</a> · ' if en else "")
+                     + f'<a class="mono" href="{z}">{zwei("Projekt", "Project")}</a></li>' for pid, t, z, en in liste)
+    alle_en = all(en for *_, en in liste)
+    inhalt = (f'<p>{zwei("Jedes Projekt im KI Lab beschreibt seine Methode nach demselben Raster: Frage, Vorbild und Quellen, Darstellung, Korpus, Generator, Prüfer und was offen ist. Die Beschreibungen sind für Menschen und für Coding-Agenten geschrieben, die an einem Projekt weiterarbeiten.", "Every project in the AI Lab describes its method along the same outline: question, precedents and sources, representation, corpus, generator, checks and open points. The descriptions are written for people and for coding agents who continue a project" + ("." if alle_en else "; those without a METHODE.en.md are shown in German.") )}</p>'
               f"<ul>{zeilen}</ul>")
     e = {"titel": {"de": "Methoden", "en": "Methods"}, "kategorie": {"de": "Methode", "en": "Method"}, "jahr": "2026", "autoren": "R. König · Claude"}
     seite(vorlage, os.path.join(SITE, "lab", "methode", "index.html"),
@@ -524,6 +549,9 @@ def bauen(alt="/"):
 
     # ---------------------------------------------------------------- Lab
     lab, methoden = [], []
+    index_von = {}                                                     # ziel → Projekt, das <ziel>/index.html schreibt: bei geteiltem Ordner das mit
+    for p in sorted(cfg["projekte"], key=lambda p: bool(p.get("ohne_kachel"))):   # Kachel (Siedlungsanalyse → bergdoerfer.html, nicht Kleinstädte; 30.11.2026)
+        index_von.setdefault(p["ziel"], p["id"])
     for p in cfg["projekte"]:
         eigen = os.path.join(HIER, "bilder", p["id"] + ".png")         # Kachelbild aus kachelbilder.py (dunkel), sonst Bild aus projekte.json
         if os.path.exists(eigen) or p.get("bild"):
@@ -560,7 +588,7 @@ def bauen(alt="/"):
         for ziel in p.get("dateien", {}):                              # erst alles kopieren, dann versionieren (?v= braucht die Zieldateien)
             if ziel.endswith(".html"):
                 lokal(os.path.join(z, ziel), zur_wurzel, mhref, stand_leiste(stand_text([mq]), stand_text([os.path.join(Q, q) for q in p["dateien"].values()])))
-        if p["start"] != "index.html" and not (p.get("lernbereich") and p.get("doku")):   # sonst schreibt doku_sammlung die Weiterleitung (App bzw. Doku)
+        if p["start"] != "index.html" and not (p.get("lernbereich") and p.get("doku")) and index_von[p["ziel"]] == p["id"]:   # sonst schreibt doku_sammlung bzw. das Projekt mit Kachel die Weiterleitung
             open(os.path.join(z, "index.html"), "w", encoding="utf-8").write(WEITER.format(t=p["titel"]["de"], z=p["start"], q=(f'<link rel="code-repository" href="{p["quellcode"]}"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">' if p.get("quellcode") else "")))
         for alt_seite, ziel_seite in p.get("weiterleitungen", {}).items():   # alte Adressen als Weiterleitung, Hash und Suche gehen mit (Siedlungsanalyse, 29.11.2026)
             os.makedirs(os.path.dirname(os.path.join(SITE, alt_seite)), exist_ok=True)
@@ -573,8 +601,8 @@ def bauen(alt="/"):
     for p, mq in methoden:                                             # lab/methode/<id>/ und die Übersicht lab/methode/
         doku = doku_sammlung.adresse(p, "../../") or next((doku_sammlung.adresse(q, "../../") for q in cfg["projekte"]   # auch die Doku eines Projekts mit
                                                           if q.get("methode_von") == p["id"] and q.get("doku")), None)        # methode_von (Design Explorations, 27.11.2026)
-        methode_seite(vorlage, alt, p["id"], p["titel"], mq, f"../../../{p['ziel']}", p["autoren"], p["jahr"], doku)
-    methoden_uebersicht(vorlage, alt, [(p["id"], p["titel"], f"../../{p['ziel']}") for p, _ in methoden])
+        methode_seite(vorlage, alt, p["id"], p["titel"], mq, f"../../../{projekt_href(p)}", p["autoren"], p["jahr"], doku)
+    methoden_uebersicht(vorlage, alt, [(p["id"], p["titel"], f"../../{projekt_href(p)}", bool(methode_en(mq))) for p, mq in methoden])
     METHODEN.clear(); METHODEN.update({p["id"]: mq for p, mq in methoden})   # für Simulationen und Katalog
 
     # ---------------------------------------------------------------- Archiv
@@ -687,7 +715,7 @@ def wissensbasis_seite(vorlage, alt, cfg):
             else:
                 q = "eigenes Werkzeug, kein Paket" if de else "separate tool, no package"
             m = f"[{'Methode' if de else 'Method'}](../methode/{e['id']}/)" if e["methode"] else "–"
-            z.append(f"| [{e['titel'][sp]}](../../{e['ziel']}) | {m} | {q} |")
+            z.append(f"| [{e['titel'][sp]}](../../{e['href']}) | {m} | {q} |")
         return "\n".join(z)
 
     def dateien(sp):
@@ -711,6 +739,8 @@ def wissensbasis_seite(vorlage, alt, cfg):
     haupt = [("AGENTS.md", "Startdatei für Agenten", "start file for agents"), ("CLAUDE.md", "für Claude Code, bindet AGENTS.md ein", "for Claude Code, includes AGENTS.md"),
              ("LIESMICH.md", "für Menschen, Lizenz", "for people, licence"), ("PROJEKTE.md", "Projekte mit Paketen", "projects with packages"),
              ("methoden/README.md", "Methodenkatalog", "method catalogue")]
+    if any(n == "methoden/README.en.md" for n, _, _ in info["dateien"]):   # englische Fassung des Katalogs (30.11.2026)
+        haupt.append(("methoden/README.en.md", "Methodenkatalog, englisch", "method catalogue in English"))
     kasten = ('<style>.text pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line);'
               ' border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }'      # Prompts als Kasten, umbrechen statt seitlich scrollen
               ' @media (max-width: 600px) { .text .tabelle table, .text .tabelle tbody, .text .tabelle tr, .text .tabelle td { display: block; }'
@@ -776,6 +806,8 @@ def simulationen(vorlage, alt):
                             zf.write(os.path.join(wurzel, f), os.path.join(name, os.path.relpath(os.path.join(wurzel, f), basis)).replace(os.sep, "/"))
             if METHODEN.get("simulationen"):                           # Methode der Sammlung (23.11.2026)
                 zf.write(METHODEN["simulationen"], "METHODE.md")
+                if methode_en(METHODEN["simulationen"]):
+                    zf.write(methode_en(METHODEN["simulationen"]), "METHODE.en.md")
         ih = os.path.join(d, "index.html")                             # ?v= an app.js, modell.js, sim.js, sim.css … gegen den Cloudflare-Cache
         if os.path.isfile(ih):                                         # (23.11.2026: geänderte app.js kam 4 h lang nicht an); erst lesen, dann schreiben
             h_ = fuss_stempel(open(ih, encoding="utf-8").read(), stand_text([os.path.join(q, f) for f in ("index.html", "README.md", "QUELLE.md", "AGENTS.md")]),
@@ -878,6 +910,8 @@ def katalog(vorlage, alt):
                             zf.write(os.path.join(wurzel, f), name + "/" + os.path.relpath(os.path.join(wurzel, f), basis).replace(os.sep, "/"))
             if METHODEN.get("parametric-planning-catalogue"):            # Methode des Bereichs (23.11.2026)
                 zf.write(METHODEN["parametric-planning-catalogue"], "METHODE.md")
+                if methode_en(METHODEN["parametric-planning-catalogue"]):
+                    zf.write(methode_en(METHODEN["parametric-planning-catalogue"]), "METHODE.en.md")
         ih = os.path.join(d, "index.html")
         h_ = fuss_stempel(open(ih, encoding="utf-8").read(), stand_text([os.path.join(q, f) for f in ("index.html", "README.md", "QUELLE.md", "AGENTS.md")]),
                           stand_text([os.path.join(q, f) for f in ("modell.js", "app.js")] + glob.glob(os.path.join(KAT, "_gemeinsam", "*.js"))))   # Zeitstempel (25.11.2026)

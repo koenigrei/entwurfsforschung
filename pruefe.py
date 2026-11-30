@@ -9,6 +9,9 @@
   quellcode.zip mit katalog/<app>/, katalog/_gemeinsam/ und simulationen/_gemeinsam/, Begründung für jedes nicht umgesetzte Modul
   (nur in bestand.json); Übersicht seit 25.11.2026: alle Apps als Kacheln oben, keine Berichte, Hinweise zur Herkunft unten
 - Wissensbasis (25.11.2026): Seite DE/EN, KI-Lab_Wissensbasis.zip vollständig und ohne private Angaben, Einzeldateien, eine Kachel „anfang“
+- Methodenseiten englisch (30.11.2026): mit METHODE.en.md englischer Text in der englischen Ansicht, Rohtext-Link, Kopie im Paket;
+  Projekte ohne METHODE.en.md nur als Hinweis (kein Abbruch, die Dateien kommen nach und nach)
+- Projektlink und geteilte Ordner (30.11.2026): Methodenseite verlinkt ziel + start; <ziel>/index.html gehört dem Projekt mit Kachel
 """
 import json, os, re, subprocess, sys, zipfile
 
@@ -107,6 +110,7 @@ def pruefe(site=SITE, projekte=None):
     b += pruefe_katalog(site)
     b += pruefe_wissensbasis(site, P)
     b += pruefe_doku_links(site)
+    b += pruefe_geteilte_ordner(site, P)
     imp = os.path.join(site, "impressum", "index.html")
     if os.path.exists(imp):
         t = open(imp, encoding="utf-8").read()
@@ -179,6 +183,8 @@ def pruefe_wissensbasis(site, P):
     muss = ["AGENTS.md", "CLAUDE.md", "LIESMICH.md", "PROJEKTE.md", "methoden/README.md", "methoden/VORLAGE_METHODE.md",
             "rezepte/simulationen/REZEPT.md", "rezepte/katalog/REZEPT.md", ".claude/skills/generative-studie/SKILL.md"]
     muss += [f"methoden/projekte/{q['id']}/METHODE.md" for q in P if q.get("methode")]
+    muss += [f"methoden/projekte/{q['id']}/METHODE.en.md" for q in P if q.get("methode")                # englische Fassungen (30.11.2026)
+             and os.path.isfile(os.path.join(site, "lab", "methode", q["id"], "METHODE.en.md"))]
     for f in muss:
         if f not in inhalt:
             b.append(f"wissensbasis: {ZIP} ohne {f}")
@@ -238,6 +244,17 @@ def pruefe_methode(site, p, z):
             b.append(f"{pid}: lab/methode/{pid}/{f} fehlt")
     if os.path.isfile(os.path.join(d, "index.html")) and "<h2>" not in open(os.path.join(d, "index.html"), encoding="utf-8").read():
         b.append(f"{pid}: Methodenseite ohne Abschnitte (Markdown nicht umgesetzt?)")
+    if p.get("methode") and os.path.isfile(os.path.join(d, "index.html")):
+        h = open(os.path.join(d, "index.html"), encoding="utf-8").read()
+        href = "../../../" + projekt_href(p)                           # Projektlink mit Startdatei (Kleinstädte, Befund 8 vom 30.11.2026)
+        if f'href="{href}"' not in h:
+            b.append(f"{pid}: Methodenseite verlinkt das Projekt nicht als {href}")
+        if os.path.isfile(os.path.join(d, "METHODE.en.md")):            # englische Fassung (30.11.2026)
+            for muss, was in (('<div class="nur-en" lang="en">', "englischer Text"), ('href="METHODE.en.md"', "Rohtext-Link METHODE.en.md")):
+                if muss not in h:
+                    b.append(f"{pid}: Methodenseite mit METHODE.en.md, aber ohne {was}")
+            if "(in German)" in h:
+                b.append(f"{pid}: Methodenseite mit METHODE.en.md sagt noch „(in German)“")
     if p.get("nur_kachel") or not os.path.isdir(z):
         return b
     if p.get("weiterleitungen") and not p.get("dateien") and not p.get("ordner"):   # nur alte Adressen, Inhalt anderswo (Zweispänner → Grundrissstudie, 30.11.2026)
@@ -253,6 +270,35 @@ def pruefe_methode(site, p, z):
             with zipfile.ZipFile(os.path.join(z, f)) as zf:
                 if not any(n.rsplit("/", 1)[-1] == "METHODE.md" for n in zf.namelist()):
                     b.append(f"{pid}: {p['ziel']}{f} ohne METHODE.md")
+    return b
+
+
+def projekt_href(p):
+    """Adresse eines Projekts relativ zur Wurzel wie bauen.projekt_href: ziel und die Startdatei, wenn sie nicht index.html ist."""
+    return p["ziel"] + (p["start"] if p.get("start", "index.html") != "index.html" else "")
+
+
+def methode_en_fehlt(site=SITE, projekte=None):
+    """→ ids der Projekte mit Methodenseite, aber ohne METHODE.en.md (30.11.2026). Nur ein Hinweis, kein Befund."""
+    P = projekte or json.load(open(os.path.join(HIER, "projekte.json"), encoding="utf-8"))["projekte"]
+    return [p["id"] for p in P if p.get("methode") and not os.path.isfile(os.path.join(site, "lab", "methode", p["id"], "METHODE.en.md"))]
+
+
+def pruefe_geteilte_ordner(site, P):
+    """Teilen sich Projekte einen Ordner (Siedlungsanalyse: Bergdörfer und Kleinstädte), leitet <ziel>/index.html zur Startdatei des
+    Projekts mit Kachel, nicht zu der eines Tabs ohne Kachel (30.11.2026)."""
+    b, ordner = [], {}
+    for p in P:
+        ordner.setdefault(p["ziel"], []).append(p)
+    for ziel, L in ordner.items():
+        haupt = [p for p in L if not p.get("ohne_kachel")]
+        if len(L) < 2 or len(haupt) != 1 or haupt[0].get("start", "index.html") == "index.html":
+            continue
+        idx = os.path.join(site, ziel, "index.html")
+        if not os.path.isfile(idx):
+            b.append(f"{ziel}index.html fehlt"); continue
+        if f'url={haupt[0]["start"]}"' not in open(idx, encoding="utf-8").read():
+            b.append(f"{ziel}index.html leitet nicht zu {haupt[0]['start']} ({haupt[0]['id']}) weiter")
     return b
 
 
@@ -493,4 +539,7 @@ def pruefe_katalog(site=SITE, tests=True):
 if __name__ == "__main__":
     b = pruefe()
     print("\n".join(b) if b else "ok")
+    fehlt = methode_en_fehlt()
+    if fehlt:                                                          # nur Hinweis: andere Sitzungen liefern die Dateien nach (30.11.2026)
+        print(f"Hinweis: noch ohne METHODE.en.md ({len(fehlt)}): {', '.join(fehlt)}")
     sys.exit(1 if b else 0)

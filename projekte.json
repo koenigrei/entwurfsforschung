@@ -372,7 +372,7 @@
    "ohne_kachel": true,
    "hinweis": "Zweiter Tab der Kachel Siedlungsanalyse (lab/siedlungsanalyse/kleinstaedte.html), eigene Methodenseite; Anweisung Reinhard 27.11.2026, Pfad seit 29.11.2026",
    "ziel": "lab/siedlungsanalyse/",
-   "start": "index.html",
+   "start": "kleinstaedte.html",
    "methode": "Apps/kleinstaedte/METHODE.md",
    "dateien": {
     "kleinstaedte.html": "Apps/kleinstaedte/dist/kleinstaedte.html"

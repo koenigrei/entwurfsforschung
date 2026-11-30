@@ -2,6 +2,7 @@
 
 bauen.py ruft baue_paket() am Ende des Baus auf. Das Paket entsteht immer aus dem aktuellen Stand der Quellen:
 - METHODE.md aller Projekte aus projekte.json („methode“), Methodenkatalog und Vorlage aus Planungsgrundlagen/Apps/_methoden/,
+  dazu die englischen Fassungen METHODE.en.md und README.en.md, wo es sie gibt (30.11.2026),
 - Skills: generative-studie aus Planungsgrundlagen/.claude/skills/ (angepasst) und die eigenen Skills in wissensbasis/skills/,
 - Rezepte simulationen/REZEPT.md und katalog/REZEPT.md, Konzept des Coding-Agent-Kapitels (gekürzt),
 - AGENTS.md, CLAUDE.md, LIESMICH.md aus wissensbasis/vorlagen/, PROJEKTE.md aus projekte.json und dem Bau in site/.
@@ -70,6 +71,14 @@ def anpassungen(cfg):
             (r"(?m)^- [^\n]*planungsgrundlagen-ce[^\n]*\n", "", "offene Aufgabe zum internen Bauablauf entfernt"),
             (r"dem lokalen Skill `generative-studie` \(Ablauf\)", "dem Skill `generative-studie` (Ablauf, `.claude/skills/generative-studie/SKILL.md`)", "Ort des Skills im Paket"),
         ],
+        "methoden/README.en.md": [                                      # englische Fassung des Katalogs (30.11.2026), gleiche Stellen wie oben
+            (r"\[([^\]]+)\]\(\.\./(?:\.\./)?([A-Za-z_]+)/METHODE\.md\)", link, "englischer Katalog: Links auf die METHODE.md der Projekte zeigen auf methoden/projekte/<id>/"),
+            (r"`entwurfsforschung/simulationen/METHODE\.md` \(separate repository\)", "[simulationen](projekte/simulationen/METHODE.md)", "englischer Katalog: METHODE.md der Frühen Simulationen liegt im Paket"),
+            (r"\s*\(DFG proposal concept[^)]*\)", "", "englischer Katalog: Hinweis auf eine interne Planung entfernt"),
+            (r"(?m)^- [^\n]*planungsgrundlagen-ce[^\n]*\n", "", "englischer Katalog: offene Aufgabe zum internen Bauablauf entfernt"),
+            (r"the local skill `generative-studie` \(procedure\)", "the skill `generative-studie` (procedure, `.claude/skills/generative-studie/SKILL.md`)", "englischer Katalog: Ort des Skills im Paket"),
+            (r"where a project has an English version, it lies next to it as `METHODE\.en\.md`", "where a project has an English version, it lies next to it as `METHODE.en.md` (`methoden/projekte/<id>/METHODE.en.md`)", "englischer Katalog: Ort der englischen METHODE.en.md im Paket"),
+        ],
         ".claude/skills/generative-studie/SKILL.md": [
             (r"Stil-Nachbildung eines Büros \(DFG-Antrag\), neue App für entwurfsforschung\.de/lab",
              "Stil-Nachbildung eines Büros, neue App nach dem Muster des KI Lab (entwurfsforschung.de/lab)", "Hinweis auf eine interne Planung entfernt"),
@@ -115,6 +124,7 @@ def projekt_liste(cfg, site):
             pakete = [p["ziel"] + f for f in sorted(os.listdir(z)) if f.lower().endswith(".zip")]
             je_app = [p["ziel"] + a + "/quellcode.zip" for a in sorted(os.listdir(z)) if os.path.isfile(os.path.join(z, a, "quellcode.zip"))]
         L.append({"id": p["id"], "titel": p["titel"], "ziel": p["ziel"], "kategorie": p["kategorie"],
+                  "href": p["ziel"] + (p["start"] if p.get("start", "index.html") != "index.html" else ""),   # Startdatei bei geteiltem Ordner (Kleinstädte, 30.11.2026)
                   "methode": f"methoden/projekte/{p['id']}/METHODE.md" if p.get("methode") else None,
                   "pakete": pakete, "je_app": je_app, "offen": os.path.isdir(z) and not pakete and not je_app})
     return L
@@ -134,7 +144,7 @@ def projekte_md(liste):
         else:
             q = "eigenes Werkzeug, kein Paket veröffentlicht"
         m = f"[METHODE.md]({e['methode']})" if e["methode"] else "–"
-        z.append(f"| {e['titel']['de']} | {WEB}{e['ziel']} | {m} | {q} |")
+        z.append(f"| {e['titel']['de']} | {WEB}{e['href']} | {m} | {q} |")
     z += ["", f"Alle Methodenbeschreibungen als Webseiten: {WEB}lab/methode/", ""]
     return "\n".join(z)
 
@@ -145,7 +155,12 @@ def quellen(cfg, methoden):
     Q = cfg["quelle_basis"]
     L = [("methoden/README.md", os.path.join(Q, "Apps", "_methoden", "README.md")),
          ("methoden/VORLAGE_METHODE.md", os.path.join(Q, "Apps", "_methoden", "VORLAGE_METHODE.md"))]
-    L += [(f"methoden/projekte/{pid}/METHODE.md", pfad) for pid, pfad in methoden.items()]
+    en = os.path.join(Q, "Apps", "_methoden", "README.en.md")              # englische Fassungen, wo vorhanden (30.11.2026)
+    L += [("methoden/README.en.md", en)] if os.path.isfile(en) else []
+    for pid, pfad in methoden.items():
+        L.append((f"methoden/projekte/{pid}/METHODE.md", pfad))
+        if os.path.isfile(pfad[:-3] + ".en.md"):
+            L.append((f"methoden/projekte/{pid}/METHODE.en.md", pfad[:-3] + ".en.md"))
     L += [(".claude/skills/generative-studie/SKILL.md", os.path.join(Q, ".claude", "skills", "generative-studie", "SKILL.md"))]
     eigen = os.path.join(HIER, "skills")
     L += [(f".claude/skills/{s}/SKILL.md", os.path.join(eigen, s, "SKILL.md")) for s in sorted(os.listdir(eigen))]

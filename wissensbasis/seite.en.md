@@ -19,7 +19,7 @@ This page shows how to use the knowledge base for a new project. The package abo
 
 A **skill** is a short instruction in a file `SKILL.md`: name and description of when it applies at the top, the workflow below. Claude Code finds skills in the project folder `.claude/skills/` and loads one as soon as a task matches its description. Other coding agents such as Codex or Gemini CLI read `AGENTS.md` and, from there, the matching `SKILL.md` as an instruction.
 
-The files in the package are in German; coding agents read them without trouble.
+Most files in the package are in German; coding agents read them without trouble. Where an English version exists, it lies next to the German file (`METHODE.en.md`, `methoden/README.en.md`).
 
 ## Projects and their packages
 
