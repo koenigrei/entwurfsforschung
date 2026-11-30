@@ -172,6 +172,8 @@ def pruefe_wissensbasis(site, P):
         if re.match(r"^(?:[a-z]+:|#|\$\{)", ziel):                         # fremde Adressen, mailto:, Anker, Vorlagen-JS
             continue
         ziel = re.split(r"[?#]", ziel)[0]
+        if ziel.rstrip("/").endswith("intern"):                          # geschützter Bereich liegt nur auf dem Server (Fußzeile, 30.11.2026)
+            continue
         z = os.path.normpath(os.path.join(d, ziel))
         if not (os.path.isfile(z) or os.path.isfile(os.path.join(z, "index.html"))) and not any(ziel.startswith(f"../../{q['ziel']}") for q in P if q.get("nur_kachel")):
             b.append(f"wissensbasis/index.html: Link {ziel} führt ins Leere")
