@@ -32,7 +32,8 @@
   /* Antwort von api.php?aktion=ich auf einen Mail-Link: gleicher Kalender und Name auf jedem Gerät */
   function uebernimmIch(z, token, ich) {
     if (!ich || !L.KALENDER.includes(ich.kalender)) return z;
-    return Object.assign({}, z, { id: token, token, kalender: ich.kalender, name: L.nameSauber(ich.name) || null, gesehen: true });
+    return Object.assign({}, z, { id: token, token, kalender: ich.kalender, name: L.nameSauber(ich.name) || null, gesehen: true,
+      sprache: ich.sprache === "en" || ich.sprache === "de" ? ich.sprache : z.sprache });
   }
 
   const Seite = { ladeZustand, uebernimmIch, SPEICHER };
@@ -48,7 +49,16 @@
   let z = ladeZustand(speicher);
   let T = null, V = null, D = null;
   const t = k => (T && T[sprache] && T[sprache][k]) || "";
-  const A = wurzel.Advent;
+  /* Datumslogik aus dem Design Explorer (advent.js); fehlt sie, ein kleiner Ersatz, damit die Seite trotzdem läuft */
+  const A = wurzel.Advent || (() => {
+    const berlin = d => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+    const simulationsTag = s => { const m = /[?&]advent=(\d{4}-\d{2}-\d{2})(?:&|$)/.exec(s || ""); return m ? m[1] : null; };
+    const MO = { de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+      en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+    return { simulationsTag, heute: s => simulationsTag(s) || berlin(new Date()),
+      oeffnetSich: (d, h) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= h,
+      tagName: (d, de) => { const [, m, t] = String(d).split("-").map(Number); return de ? `${t}. ${MO.de[m - 1]}` : `${t} ${MO.en[m - 1]}`; } };
+  })();
   const suche = location.search;
   const heute = A.heute(suche), sim = A.simulationsTag(suche);
   const tag = L.adventTag(heute);
@@ -99,7 +109,7 @@
       const name = tr.datum ? A.tagName(tr.datum, sprache === "de") : "";
       const label = frei ? (auf ? `${l.tag}: ${tr.alt || ""}` : (sprache === "de" ? `Türchen ${l.tag} öffnen` : `Open door ${l.tag}`))
         : t("tuer_oeffnet").replace("{datum}", name);
-      return `<button type="button" class="advent-tuer${l.tag === 24 ? " gross" : ""}${auf ? " offen" : ""}${frei ? "" : " zu"}${frei && !auf && tr.datum === heute ? " heute" : ""}" data-tag="${l.tag}" aria-label="${esc(label)}" style="left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%">${auf ? `<img src="${esc(tr.vorschau)}" alt="" loading="lazy">` : ""}<span class="fluegel links" aria-hidden="true"></span><span class="fluegel rechts" aria-hidden="true"></span><span class="zahl" aria-hidden="true">${l.tag}</span></button>`;
+      return `<button type="button" class="advent-tuer${l.tag === 24 ? " gross" : ""}${auf ? " offen" : ""}${frei ? "" : " zu"}${frei && !auf && tr.datum === heute ? " heute" : ""}" data-tag="${Number(l.tag)}" aria-label="${esc(label)}" style="left:${Number(l.x)}%;top:${Number(l.y)}%;width:${Number(l.w)}%;height:${Number(l.h)}%">${auf ? `<img src="${esc(tr.vorschau)}" alt="" loading="lazy">` : ""}<span class="fluegel links" aria-hidden="true"></span><span class="fluegel rechts" aria-hidden="true"></span><span class="zahl" aria-hidden="true">${Number(l.tag)}</span></button>`;
     };
     flaeche.innerHTML = (hg ? `<img class="advent-hg" src="${esc(hg.vorschau)}" srcset="${esc(hg.vorschau)} 800w, ${esc(hg.gross)} 1440w" sizes="(max-width: 1200px) 100vw, 1180px" alt="${esc(sprache === "de" ? hg.alt_de : hg.alt)}">` : "")
       + `<div class="advent-tueren">${(k.anordnung || []).map(tuer).join("")}</div>`;
@@ -190,10 +200,12 @@
       speichere(speicher, z);
     }
     if (p.get("abgemeldet")) { z.token = null; speichere(speicher, z); }
+    if (z.sprache === "de" || z.sprache === "en") { if (k) { sprache = z.sprache; try { speicher.setItem("entwurfsforschung-sprache", sprache); } catch (e) { /* egal */ } } delete z.sprache; }
     speichere(speicher, z);
     texteSetzen();
     if (p.get("bestaetigt")) melde(t("bestaetigt"));
     else if (p.get("abgemeldet")) melde(t("abgemeldet"));
+    else if (p.get("unbekannt")) melde(t("unbekannt"));
     if (k || p.get("bestaetigt") || p.get("abgemeldet") || p.get("unbekannt")) {
       const rest = new URLSearchParams(suche); ["k", "bestaetigt", "abgemeldet", "unbekannt"].forEach(x => rest.delete(x));
       history.replaceState(null, "", location.pathname + (rest.toString() ? "?" + rest : ""));

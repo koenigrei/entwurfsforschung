@@ -48,7 +48,14 @@
    "betreff": "Türchen {tag} klopft",
    "text": "{spruch}\n\nHeute öffnet sich Türchen {tag} deines Adventskalenders:\n{link}\n\nBis morgen!\nDein Adventskalender von entwurfsforschung.de\n\n—\nKeine Erinnerungen mehr? Hier abmelden: {abmelden}\nAntworten auf diese Mail erreichen Reinhard König."
   },
-  "mail_fuss": "Prof. Dr. Reinhard König · Bauhaus-Universität Weimar · entwurfsforschung.de · Impressum: https://entwurfsforschung.de/impressum/"
+  "mail_fuss": "Prof. Dr. Reinhard König · Bauhaus-Universität Weimar · entwurfsforschung.de · Impressum: https://entwurfsforschung.de/impressum/",
+  "seite_bestaetigen_titel": "Erinnerung bestätigen",
+  "seite_bestaetigen_text": "Ein Klick noch, dann klopft der Adventskalender bis zum 24. Dezember jeden Morgen bei dir an.",
+  "seite_bestaetigen_knopf": "Ja, erinnert mich",
+  "seite_abmelden_titel": "Erinnerung abbestellen",
+  "seite_abmelden_text": "Keine Mails mehr? Ein Klick, und deine Adresse wird sofort gelöscht. Der Kalender bleibt für dich da.",
+  "seite_abmelden_knopf": "Abmelden",
+  "unbekannt": "Dieser Link ist abgelaufen oder schon benutzt. Melde dich einfach noch einmal an."
  },
  "en": {
   "titel": "An Advent calendar for you",
@@ -99,6 +106,13 @@
    "betreff": "Door {tag} is knocking",
    "text": "{spruch}\n\nToday door {tag} of your Advent calendar opens:\n{link}\n\nSee you tomorrow!\nYour Advent calendar from entwurfsforschung.de\n\n—\nNo more reminders? Unsubscribe here: {abmelden}\nReplies to this email reach Reinhard König."
   },
-  "mail_fuss": "Prof. Dr. Reinhard König · Bauhaus-Universität Weimar · entwurfsforschung.de · Imprint: https://entwurfsforschung.de/impressum/"
+  "mail_fuss": "Prof. Dr. Reinhard König · Bauhaus-Universität Weimar · entwurfsforschung.de · Imprint: https://entwurfsforschung.de/impressum/",
+  "seite_bestaetigen_titel": "Confirm the reminder",
+  "seite_bestaetigen_text": "One more click, and the Advent calendar will knock every morning until 24 December.",
+  "seite_bestaetigen_knopf": "Yes, remind me",
+  "seite_abmelden_titel": "Stop the reminder",
+  "seite_abmelden_text": "No more emails? One click and your address is deleted immediately. The calendar stays here for you.",
+  "seite_abmelden_knopf": "Unsubscribe",
+  "unbekannt": "This link has expired or was already used. Simply sign up again."
  }
 }

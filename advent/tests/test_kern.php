@@ -23,9 +23,11 @@ preg_match('/t=([0-9a-f]{32})/', $m[0], $mm); $tok = $mm[1];
 pruefe(teilnehmer()[$tok]['status'] === 'offen', 'Status offen');
 pruefe(advent_api('GET', ['aktion' => 'ich', 't' => $tok], '', 'x')[0] === 404, 'ich vor Bestätigung 404');
 
-// Bestätigen
+// Bestätigen: GET zeigt nur einen Knopf (Link-Scanner), POST bestätigt
 $r = advent_api('GET', ['aktion' => 'bestaetigen', 't' => $tok], '', 'x');
-pruefe($r[0] === 302 && strpos($r[1][0], "?k=$tok&bestaetigt=1") !== false, 'Bestätigen leitet um');
+pruefe($r[0] === 200 && is_string($r[2]) && strpos($r[2], 'method="post"') !== false && teilnehmer()[$tok]['status'] === 'offen', 'GET bestätigen: nur Knopfseite, noch offen');
+$r = advent_api('POST', ['aktion' => 'bestaetigen', 't' => $tok], '', 'x');
+pruefe($r[0] === 303 && strpos($r[1][0], "?k=$tok&bestaetigt=1") !== false, 'POST bestätigen leitet um');
 $r = advent_api('GET', ['aktion' => 'ich', 't' => $tok], '', 'x');
 pruefe($r[0] === 200 && $r[2]['name'] === 'Anna' && $r[2]['kalender'] === 'bluesky', 'ich liefert Name und Kalender');
 
@@ -34,8 +36,15 @@ leere_mails();
 for ($i = 0; $i < 4; $i++) anmelden(['email' => 'ANNA@example.org', 'kalender' => 'linkedin', 'sprache' => 'en'], '9.9.9.' . $i);
 pruefe(count(teilnehmer()) === 1, 'gleiche Adresse: ein Eintrag');
 pruefe(count(mails()) === 2, 'höchstens 3 Bestätigungsmails/Tag (1 + 2)');
-pruefe(teilnehmer()[$tok]['kalender'] === 'bluesky', 'bestehender Eintrag unverändert');
+pruefe(teilnehmer()[$tok]['kalender'] === 'bluesky' && teilnehmer()[$tok]['name'] === 'Anna', 'bestehender Eintrag bis zur Bestätigung unverändert');
 pruefe(anmelden(['email' => 'anna@example.org', 'kalender' => 'linkedin'], '9.9.9.9', '2026-12-01T09:00')[0] === 200 && count(mails()) === 3, 'neuer Tag: wieder Bestätigung möglich');
+
+// neuer Name/Sprache gelten erst nach erneuter Bestätigung
+anmelden(['email' => 'anna@example.org', 'name' => 'Annika', 'kalender' => 'linkedin', 'sprache' => 'en'], '9.9.9.8', '2026-12-01T10:00');
+pruefe(teilnehmer()[$tok]['name'] === 'Anna', 'neuer Name noch nicht übernommen');
+advent_api('POST', ['aktion' => 'bestaetigen', 't' => $tok], '', 'x');
+pruefe(teilnehmer()[$tok]['name'] === 'Annika' && teilnehmer()[$tok]['sprache'] === 'en' && teilnehmer()[$tok]['kalender'] === 'bluesky', 'nach Bestätigung: Name und Sprache neu, Kalender bleibt');
+advent_mit_datei('teilnehmer.json', function (&$d) use ($tok) { $d[$tok]['name'] = 'Anna'; $d[$tok]['sprache'] = 'de'; });
 
 // Honigtopf, ungültige Angaben, Name mit HTML
 leere_mails();
@@ -52,6 +61,20 @@ pruefe(strpos(implode('', mails()), '<b>') === false, 'kein HTML in der Mail');
 $codes = []; for ($i = 0; $i < 12; $i++) $codes[] = anmelden(['email' => "flut$i@example.org", 'kalender' => 'facebook'], '7.7.7.7')[0];
 pruefe(count(array_filter($codes, function ($c) { return $c === 429; })) === 2, 'mehr als 10 je Stunde und IP: 429');
 
+// Gesamtgrenze neuer Anmeldungen je Stunde (60), unabhängig von der IP
+$codes = []; for ($i = 0; $i < 62; $i++) $codes[] = anmelden(['email' => "viele$i@example.org", 'kalender' => 'facebook'], "10.0.0.$i", '2026-12-02T15:00')[0];
+pruefe(count(array_filter($codes, function ($c) { return $c === 429; })) === 2, 'mehr als 60 neue je Stunde insgesamt: 429');
+
+// unbestätigte nach 48 h weg
+advent_aufraeumen(strtotime('2026-12-05T06:00 Europe/Berlin'));
+$offen = 0; foreach (teilnehmer() as $e) if ($e['status'] === 'offen') $offen++;
+pruefe($offen === 0 && isset(teilnehmer()[$tok]), 'nach 48 h: unbestätigte gelöscht, bestätigte bleiben');
+
+// IP-Erkennung
+pruefe(advent_client_ip(['REMOTE_ADDR' => '203.0.113.5', 'HTTP_CF_CONNECTING_IP' => '1.1.1.1']) === '203.0.113.5', 'CF-Kopf ohne Cloudflare-Absender wird ignoriert');
+pruefe(advent_client_ip(['REMOTE_ADDR' => '172.70.1.2', 'HTTP_CF_CONNECTING_IP' => '198.51.100.7']) === '198.51.100.7', 'CF-Kopf von Cloudflare wird genutzt');
+pruefe(advent_client_ip(['REMOTE_ADDR' => '2001:db8:1:2:3:4:5:6']) === '2001:db8:1:2::/64', 'IPv6 auf /64 gekürzt');
+
 // Erinnerung
 leere_mails();
 $alle = teilnehmer();
@@ -67,6 +90,11 @@ $spruch = advent_spruch(advent_vorrat(), 'de', $tok, 5, 'Anna');
 pruefe($spruch !== '' && strpos($m[0], $spruch) !== false && strpos($spruch, 'Anna') !== false, 'Tagesspruch mit Namen wie auf der Seite');
 pruefe(advent_erinnern('2026-12-05T07:40') === 0 && count(mails()) === 1, 'zweiter Lauf am selben Tag: keine zweite Mail');
 pruefe(advent_erinnern('2026-12-25T07:10') === 0, '25.12.: nichts');
+advent_mit_datei('teilnehmer.json', function (&$d) use ($tok) { $d[$tok]['erinnert'] = null; });
+pruefe(advent_erinnern('2026-12-07T09:05') === 1, 'Nachholen um 9 Uhr, wenn 7 Uhr ausfiel');
+pruefe(advent_erinnern('2026-12-08T11:05') === 0, '11 Uhr: nichts mehr');
+advent_mit_datei('teilnehmer.json', function (&$d) use ($tok) { $d[$tok]['erinnert'] = '2026-12-05'; });
+leere_mails();
 pruefe(advent_erinnern('2026-12-05T07:10', true) === 0, 'trocken nach Versand: 0');
 
 // anonymer Eintrag bekommt einen anonymen Spruch
@@ -78,10 +106,16 @@ $sp = advent_spruch(advent_vorrat(), 'en', str_repeat('a', 32), 6, null);
 pruefe($anon !== '' && strpos($anon, $sp) !== false && in_array($sp, advent_vorrat()['en']['anonym'], true), 'anonym: Spruch aus der anonymen Liste, englisch');
 pruefe(strpos($anon, 'Subject: Door 6 is knocking') !== false, 'englischer Betreff');
 
-// Abmelden
+// Abmelden: GET nur Knopfseite, POST-Formular löscht und leitet um, One-Click per POST antwortet 200
 $r = advent_api('GET', ['aktion' => 'abmelden', 't' => $tok], '', 'x');
-pruefe($r[0] === 302 && !isset(teilnehmer()[$tok]), 'Abmelden löscht');
-pruefe(advent_api('POST', ['aktion' => 'abmelden', 't' => str_repeat('a', 32)], '', 'x')[0] === 200 && !isset(teilnehmer()[str_repeat('a', 32)]), 'One-Click-Abmelden per POST');
+pruefe($r[0] === 200 && isset(teilnehmer()[$tok]), 'GET abmelden: nur Knopfseite, Eintrag bleibt');
+$r = advent_api('POST', ['aktion' => 'abmelden', 't' => $tok], '', 'x');
+pruefe($r[0] === 303 && !isset(teilnehmer()[$tok]), 'POST abmelden löscht');
+pruefe(advent_api('POST', ['aktion' => 'abmelden', 't' => str_repeat('a', 32)], 'List-Unsubscribe=One-Click', 'x')[0] === 200 && !isset(teilnehmer()[str_repeat('a', 32)]), 'One-Click-Abmelden per POST');
+file_put_contents("$tmp/daten/kaputt.json", '{"halb');
+$wurf = false; try { advent_mit_datei('kaputt.json', function (&$d) { $d = []; }); } catch (RuntimeException $e) { $wurf = true; }
+pruefe($wurf && file_get_contents("$tmp/daten/kaputt.json") === '{"halb', 'kaputtes JSON: Abbruch statt Leeren');
+@unlink("$tmp/daten/kaputt.json");
 pruefe(advent_api('GET', ['aktion' => 'ich', 't' => '../../etc/passwd'], '', 'x')[0] === 404, 'falscher Token 404');
 pruefe(advent_api('GET', ['aktion' => 'bestaetigen', 't' => str_repeat('b', 32)], '', 'x')[1][0] === 'Location: ' . ADVENT_BASIS . '?unbekannt=1', 'unbekannter Token beim Bestätigen');
 

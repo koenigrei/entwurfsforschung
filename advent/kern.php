@@ -18,6 +18,9 @@ const ADVENT_ANTWORT = 'koenig@entwurfsforschung.de';
 const ADVENT_ANMELDUNGEN_JE_STUNDE = 10;     // je IP
 const ADVENT_BESTAETIGUNGEN_JE_TAG = 3;      // je Adresse
 const ADVENT_MAX_TEILNEHMER = 5000;
+const ADVENT_NEU_JE_STUNDE = 60;            // neue Anmeldungen insgesamt
+const ADVENT_MAILS_JE_TAG = 300;             // Bestätigungsmails insgesamt
+const ADVENT_UNBESTAETIGT_STUNDEN = 48;      // danach werden offene Anmeldungen gelöscht
 const ADVENT_LOESCHEN_AB = '2026-12-27';
 
 function advent_ordner() {
@@ -37,28 +40,86 @@ function advent_heute_berlin($jetzt = null) {
     return new DateTime($jetzt ? $jetzt : 'now', new DateTimeZone('Europe/Berlin'));
 }
 
+// Sperre über eine eigene Datei (.sperre), Schreiben über temporäre Datei + rename: ein abgebrochener Schreibvorgang
+// hinterlässt nie eine halbe Datei. Kaputtes JSON in einer nicht leeren Datei bricht ab, statt alles zu leeren.
+function advent_sperre($art) {
+    $h = fopen(advent_ordner() . '/.sperre', 'c');
+    if (!$h) throw new RuntimeException('sperre');
+    @chmod(advent_ordner() . '/.sperre', 0600);
+    flock($h, $art);
+    return $h;
+}
+
+function advent_json_lesen($pfad) {
+    if (!is_file($pfad)) return [];
+    $roh = (string)file_get_contents($pfad);
+    if (trim($roh) === '') return [];
+    $d = json_decode($roh, true);
+    if (!is_array($d)) throw new RuntimeException('json kaputt: ' . basename($pfad));
+    return $d;
+}
+
 // Liest eine JSON-Datei unter Sperre, lässt $f sie ändern und schreibt sie zurück; gibt zurück, was $f zurückgibt.
 function advent_mit_datei($name, $f) {
     $pfad = advent_ordner() . '/' . $name;
-    $h = fopen($pfad, 'c+');
-    if (!$h) throw new RuntimeException('datei');
-    @chmod($pfad, 0600);
-    flock($h, LOCK_EX);
-    $roh = stream_get_contents($h);
-    $daten = $roh ? json_decode($roh, true) : [];
-    if (!is_array($daten)) $daten = [];
-    $ergebnis = $f($daten);
-    ftruncate($h, 0); rewind($h);
-    fwrite($h, json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
-    fflush($h); flock($h, LOCK_UN); fclose($h);
-    return $ergebnis;
+    $h = advent_sperre(LOCK_EX);
+    try {
+        $daten = advent_json_lesen($pfad);
+        $ergebnis = $f($daten);
+        $tmp = $pfad . '.tmp' . getmypid();
+        if (file_put_contents($tmp, json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT)) === false) throw new RuntimeException('schreiben');
+        @chmod($tmp, 0600);
+        if (!rename($tmp, $pfad)) { @unlink($tmp); throw new RuntimeException('rename'); }
+        return $ergebnis;
+    } finally {
+        flock($h, LOCK_UN); fclose($h);
+    }
 }
 
 function advent_lies($name) {
-    $pfad = advent_ordner() . '/' . $name;
-    if (!is_file($pfad)) return [];
-    $d = json_decode((string)file_get_contents($pfad), true);
-    return is_array($d) ? $d : [];
+    $h = advent_sperre(LOCK_SH);
+    try { return advent_json_lesen(advent_ordner() . '/' . $name); }
+    finally { flock($h, LOCK_UN); fclose($h); }
+}
+
+// Client-IP: CF-Connecting-IP nur, wenn die Anfrage wirklich von Cloudflare kommt (der Ursprung ist auch direkt erreichbar).
+// IPv6 wird auf das /64-Netz gekürzt.
+const ADVENT_CF_NETZE = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+    '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14',
+    '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+    '2a06:98c0::/29', '2c0f:f248::/32'];
+
+function advent_im_netz($ip, $netz) {
+    list($basis, $bits) = explode('/', $netz);
+    $a = @inet_pton($ip); $b = @inet_pton($basis);
+    if ($a === false || $b === false || strlen($a) !== strlen($b)) return false;
+    $bits = (int)$bits; $voll = intdiv($bits, 8); $rest = $bits % 8;
+    if (substr($a, 0, $voll) !== substr($b, 0, $voll)) return false;
+    if ($rest === 0) return true;
+    $maske = chr((0xFF << (8 - $rest)) & 0xFF);
+    return (($a[$voll] & $maske) === ($b[$voll] & $maske));
+}
+
+function advent_client_ip($server) {
+    $remote = isset($server['REMOTE_ADDR']) ? (string)$server['REMOTE_ADDR'] : '';
+    $ip = $remote;
+    if (isset($server['HTTP_CF_CONNECTING_IP'])) {
+        foreach (ADVENT_CF_NETZE as $n) if (advent_im_netz($remote, $n)) { $ip = (string)$server['HTTP_CF_CONNECTING_IP']; break; }
+    }
+    $bin = @inet_pton($ip);
+    if ($bin !== false && strlen($bin) === 16) $ip = inet_ntop(substr($bin, 0, 8) . str_repeat(chr(0), 8)) . '/64';
+    return $ip;
+}
+
+// Tagessalz für die IP-Kennung: jeden Tag neu, das alte wird verworfen → Kennungen sind nicht rückrechenbar.
+function advent_ip_kennung($ip, $heute) {
+    $pfad = advent_ordner() . '/salz.json';
+    $s = is_file($pfad) ? json_decode((string)file_get_contents($pfad), true) : null;
+    if (!is_array($s) || ($s['datum'] ?? '') !== $heute) {
+        $s = ['datum' => $heute, 'salz' => bin2hex(random_bytes(16))];
+        file_put_contents($pfad, json_encode($s)); @chmod($pfad, 0600);
+    }
+    return hash('sha256', $s['salz'] . '|' . $ip);
 }
 
 function advent_texte() {
@@ -110,11 +171,42 @@ function advent_bestaetigungsmail($e, $token) {
     return advent_mail_senden($e['email'], $t['betreff'], $text . "\n\n" . advent_texte()[$e['sprache']]['mail_fuss']);
 }
 
-// ── Schnittstelle: liefert [http_code, kopfzeilen, koerper(array|null)] ──
+// Kleine HTML-Seite für Bestätigen/Abmelden: der Link aus der Mail zeigt nur einen Knopf, erst der Knopf (POST) handelt.
+// So lösen Link-Scanner der Mailprogramme (Safe Links u. a.) nichts aus.
+function advent_knopfseite($sprache, $art, $token) {
+    $t = advent_texte()[$sprache];
+    $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
+    $ziel = 'api.php?aktion=' . $art . '&t=' . $token;
+    return '<!doctype html><html lang="' . $sprache . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<meta name="robots" content="noindex"><title>' . $e($t['seite_' . $art . '_titel']) . '</title><link rel="stylesheet" href="advent.css">'
+        . '<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>'
+        . '</head><body><main style="max-width:40rem"><p class="mono oben"><a href="./">← ' . $e($t['titel']) . '</a></p><h1>' . $e($t['seite_' . $art . '_titel']) . '</h1>'
+        . '<p>' . $e($t['seite_' . $art . '_text']) . '</p><form method="post" action="' . $e($ziel) . '"><button type="submit" class="knopf voll">'
+        . $e($t['seite_' . $art . '_knopf']) . '</button></form></main></body></html>';
+}
+
+// Räumt auf: IP-Kennungen älter als eine Stunde, unbestätigte Anmeldungen älter als 48 Stunden.
+function advent_aufraeumen($jetzt_ts) {
+    advent_mit_datei('ips.json', function (&$ips) use ($jetzt_ts) {
+        foreach ($ips as $k => $liste) {
+            if ($k === '_mails') continue;
+            $ips[$k] = array_values(array_filter($liste, function ($z) use ($jetzt_ts) { return $z > $jetzt_ts - 3600; }));
+            if (!$ips[$k]) unset($ips[$k]);
+        }
+    });
+    advent_mit_datei('teilnehmer.json', function (&$d) use ($jetzt_ts) {
+        foreach ($d as $tok => $e) {
+            if ($e['status'] === 'offen' && isset($e['erstellt_ts']) && $e['erstellt_ts'] < $jetzt_ts - ADVENT_UNBESTAETIGT_STUNDEN * 3600) unset($d[$tok]);
+        }
+    });
+}
+
+// ── Schnittstelle: liefert [http_code, kopfzeilen, koerper(array → JSON | string → HTML | null)] ──
 function advent_api($methode, $get, $koerper_roh, $ip, $jetzt = null) {
     $aktion = isset($get['aktion']) ? (string)$get['aktion'] : '';
     $t = isset($get['t']) ? (string)$get['t'] : '';
     $heute = advent_heute_berlin($jetzt)->format('Y-m-d');
+    $jetzt_ts = $jetzt ? advent_heute_berlin($jetzt)->getTimestamp() : time();
 
     if ($aktion === 'anmelden' && $methode === 'POST') {
         if ($heute > '2026-12-24') return [410, [], ['fehler' => 'vorbei']];
@@ -128,52 +220,71 @@ function advent_api($methode, $get, $koerper_roh, $ip, $jetzt = null) {
         if (!in_array($kal, ADVENT_KALENDER, true)) return [400, [], ['fehler' => 'kalender']];
         $sprache = (isset($k['sprache']) && $k['sprache'] === 'en') ? 'en' : 'de';
         $name = advent_name_sauber(isset($k['name']) ? $k['name'] : null);
-        $jetzt_ts = $jetzt ? strtotime($jetzt) : time();
 
-        $erlaubt = advent_mit_datei('ips.json', function (&$ips) use ($ip, $jetzt_ts) {
-            $h = hash('sha256', 'advent|' . $ip);
-            foreach ($ips as $k => $liste) { $ips[$k] = array_values(array_filter($liste, function ($z) use ($jetzt_ts) { return $z > $jetzt_ts - 3600; })); if (!$ips[$k]) unset($ips[$k]); }
-            $n = isset($ips[$h]) ? count($ips[$h]) : 0;
-            if ($n >= ADVENT_ANMELDUNGEN_JE_STUNDE) return false;
-            $ips[$h][] = $jetzt_ts;
+        $kennung = advent_ip_kennung($ip, $heute);
+        $erlaubt = advent_mit_datei('ips.json', function (&$ips) use ($kennung, $jetzt_ts) {
+            foreach (['_neu', $kennung] as $k) {
+                $ips[$k] = array_values(array_filter(isset($ips[$k]) ? $ips[$k] : [], function ($z) use ($jetzt_ts) { return $z > $jetzt_ts - 3600; }));
+            }
+            if (count($ips[$kennung]) >= ADVENT_ANMELDUNGEN_JE_STUNDE || count($ips['_neu']) >= ADVENT_NEU_JE_STUNDE) return false;
+            $ips[$kennung][] = $jetzt_ts; $ips['_neu'][] = $jetzt_ts;
             return true;
         });
         if (!$erlaubt) return [429, [], ['fehler' => 'zu_oft']];
 
-        $mail = advent_mit_datei('teilnehmer.json', function (&$d) use ($email, $kal, $sprache, $name, $heute) {
+        $mail = advent_mit_datei('teilnehmer.json', function (&$d) use ($email, $kal, $sprache, $name, $heute, $jetzt_ts) {
+            foreach ($d as $tok => $e) {   // unbestätigte nach 48 h weg
+                if ($e['status'] === 'offen' && isset($e['erstellt_ts']) && $e['erstellt_ts'] < $jetzt_ts - ADVENT_UNBESTAETIGT_STUNDEN * 3600) unset($d[$tok]);
+            }
             $klein = mb_strtolower($email, 'UTF-8');
             foreach ($d as $tok => &$e) {
                 if (mb_strtolower($e['email'], 'UTF-8') !== $klein) continue;
                 if (!isset($e['bestaetigungen']) || $e['bestaetigungen']['datum'] !== $heute) $e['bestaetigungen'] = ['datum' => $heute, 'zahl' => 0];
                 if ($e['bestaetigungen']['zahl'] >= ADVENT_BESTAETIGUNGEN_JE_TAG) return null;
                 $e['bestaetigungen']['zahl']++;
-                return [$e, $tok];          // bestehender Eintrag: Daten bleiben, nur neue Bestätigungsmail
+                $e['neu'] = ['name' => $name, 'sprache' => $sprache];   // gilt erst nach Klick auf den Bestätigungslink
+                return [array_merge($e, ['name' => $name, 'sprache' => $sprache]), $tok];
             }
             unset($e);
             if (count($d) >= ADVENT_MAX_TEILNEHMER) return null;
             $tok = bin2hex(random_bytes(16));
             $d[$tok] = ['email' => $email, 'name' => $name, 'kalender' => $kal, 'sprache' => $sprache, 'status' => 'offen',
-                        'erstellt' => date('c'), 'bestaetigungen' => ['datum' => $heute, 'zahl' => 1], 'erinnert' => null];
+                        'erstellt' => date('c', $jetzt_ts), 'erstellt_ts' => $jetzt_ts, 'bestaetigungen' => ['datum' => $heute, 'zahl' => 1], 'erinnert' => null];
             return [$d[$tok], $tok];
         });
-        if ($mail) advent_bestaetigungsmail($mail[0], $mail[1]);
+        if ($mail) {
+            $frei = advent_mit_datei('ips.json', function (&$ips) use ($heute) {
+                if (!isset($ips['_mails']) || $ips['_mails']['datum'] !== $heute) $ips['_mails'] = ['datum' => $heute, 'zahl' => 0];
+                if ($ips['_mails']['zahl'] >= ADVENT_MAILS_JE_TAG) return false;
+                $ips['_mails']['zahl']++;
+                return true;
+            });
+            if ($frei) advent_bestaetigungsmail($mail[0], $mail[1]);
+        }
         return [200, [], ['ok' => true]];       // gleiche Antwort, ob neu, bekannt oder gedrosselt (keine Auskunft über Adressen)
     }
 
-    if ($aktion === 'bestaetigen' && $methode === 'GET') {
-        if (!advent_token_ok($t)) return [302, ['Location: ' . ADVENT_BASIS . '?unbekannt=1'], null];
+    if ($aktion === 'bestaetigen' || $aktion === 'abmelden') {
+        $unbekannt = [302, ['Location: ' . ADVENT_BASIS . ($aktion === 'abmelden' ? '?abgemeldet=1' : '?unbekannt=1')], null];
+        if (!advent_token_ok($t)) return $unbekannt;
+        if ($methode === 'GET') {
+            $d = advent_lies('teilnehmer.json');
+            if (!isset($d[$t])) return $unbekannt;
+            return [200, ['Content-Type: text/html; charset=utf-8'], advent_knopfseite($d[$t]['sprache'], $aktion, $t)];
+        }
+        if ($methode !== 'POST') return [405, [], ['fehler' => 'methode']];
+        if ($aktion === 'abmelden') {
+            advent_mit_datei('teilnehmer.json', function (&$d) use ($t) { unset($d[$t]); });
+            if (strpos((string)$koerper_roh, 'List-Unsubscribe=One-Click') !== false) return [200, [], ['ok' => true]];
+            return [303, ['Location: ' . ADVENT_BASIS . '?abgemeldet=1'], null];
+        }
         $ok = advent_mit_datei('teilnehmer.json', function (&$d) use ($t) {
             if (!isset($d[$t])) return false;
             $d[$t]['status'] = 'bestaetigt';
+            if (isset($d[$t]['neu'])) { $d[$t]['name'] = $d[$t]['neu']['name']; $d[$t]['sprache'] = $d[$t]['neu']['sprache']; unset($d[$t]['neu']); }
             return true;
         });
-        return [302, ['Location: ' . ADVENT_BASIS . ($ok ? '?k=' . $t . '&bestaetigt=1' : '?unbekannt=1')], null];
-    }
-
-    if ($aktion === 'abmelden' && ($methode === 'GET' || $methode === 'POST')) {
-        if (advent_token_ok($t)) advent_mit_datei('teilnehmer.json', function (&$d) use ($t) { unset($d[$t]); });
-        if ($methode === 'POST') return [200, [], ['ok' => true]];           // List-Unsubscribe=One-Click
-        return [302, ['Location: ' . ADVENT_BASIS . '?abgemeldet=1'], null];
+        return [303, ['Location: ' . ADVENT_BASIS . ($ok ? '?k=' . $t . '&bestaetigt=1' : '?unbekannt=1')], null];
     }
 
     if ($aktion === 'ich' && $methode === 'GET') {
@@ -187,18 +298,20 @@ function advent_api($methode, $get, $koerper_roh, $ip, $jetzt = null) {
     return [400, [], ['fehler' => 'aktion']];
 }
 
-// ── Erinnerung: um 7 Uhr Berliner Zeit am 1.–24.12.2026; löscht ab dem 27.12. alle Daten ──
-// Gibt die Zahl der verschickten Mails zurück (oder -1, wenn gelöscht wurde).
+// ── Erinnerung: ab 7 Uhr Berliner Zeit am 1.–24.12.2026, Nachholen bis 10:59 (Cron stündlich); räumt jede Stunde auf;
+// löscht ab dem 27.12. alle Daten. Gibt die Zahl der verschickten Mails zurück (oder -1, wenn gelöscht wurde).
 function advent_erinnern($jetzt = null, $trocken = false) {
     $d = advent_heute_berlin($jetzt);
     $heute = $d->format('Y-m-d');
     $ordner = advent_ordner();
     if ($heute >= ADVENT_LOESCHEN_AB) {
-        foreach (glob($ordner . '/*') ?: [] as $f) @unlink($f);
+        foreach (array_merge(glob($ordner . '/*') ?: [], glob($ordner . '/.[!.]*') ?: []) as $f) @unlink($f);
         @rmdir($ordner);
         return -1;
     }
-    if ((int)$d->format('G') !== 7 || $heute < '2026-12-01' || $heute > '2026-12-24') return 0;
+    if (!$trocken) advent_aufraeumen($d->getTimestamp());
+    $stunde = (int)$d->format('G');
+    if ($stunde < 7 || $stunde > 10 || $heute < '2026-12-01' || $heute > '2026-12-24') return 0;
     $tag = advent_tag($heute);
     $offen = [];
     foreach (advent_lies('teilnehmer.json') as $tok => $e) {
