@@ -24,8 +24,12 @@ Kanälen führen.
   ≥ 300 Sprüche mit Vornamen, ≥ 150 anonym, je Sprache (DE und EN getrennt geschrieben, keine Übersetzung Wort für Wort,
   denn Dada lebt vom Klang).
 - Tägliche Erinnerungsmail 1.–24.12.2026 an Bestätigte, mit dem Tagesspruch der Person und ihrem Link.
-- Follow-Links unter dem Kalender: Instagram, Bluesky (rkoenig.bsky.social), Mastodon (fediscience.org/@koenig),
-  Facebook (Seite der Posts), LinkedIn.
+- Follow-Links unter dem Kalender: Instagram (https://www.instagram.com/koenigreinhard/), Bluesky
+  (https://bsky.app/profile/rkoenig.bsky.social), Mastodon (https://fediscience.org/@koenig), Facebook (Seite der Posts,
+  https://www.facebook.com/profile.php?id=122093716653554824 – vor dem Einbau prüfen), LinkedIn
+  (https://www.linkedin.com/in/reinhardkoenig/).
+- Logos der Bauhaus-Universität Weimar und der Professur InfAU (wie im Kopf der Website, `kopf.py`) mit Links zur Uni
+  (https://www.uni-weimar.de/) und zur Professur (wie auf der Startseite verlinkt).
 - Zweisprachig DE/EN wie die ganze Website (Umschalter, Schlüssel `entwurfsforschung-sprache`).
 
 ## Nicht-Ziele
@@ -108,7 +112,9 @@ Hochladeweg wie `intern/`, Entscheidung des Bauenden), online unter `/advent/`.
 - `aufraeumen`: am 27.12.2026 löscht der Cron `~/ki_advent/` (Teilnehmerdaten) und sich selbst.
 - Werkzeug lokal `advent/werkzeug.py` (per SSH): `zahl` (Anmeldungen offen/bestätigt, ohne Adressen), `probe <tag>`
   (Probemail an eine angegebene Adresse), `trocken` (zeigt, was heute verschickt würde, ohne Adressen).
-- Absender `Adventskalender · entwurfsforschung.de <advent@entwurfsforschung.de>`. Antworten: siehe offene Frage.
+- Absender `Adventskalender · entwurfsforschung.de <advent@entwurfsforschung.de>`. Antworten an advent@ werden an
+  koenig@entwurfsforschung.de weitergeleitet (Entscheidung Reinhard 30.11.): Alias oder Weiterleitung im
+  Microsoft-365-Postfach, denn die MX der Domain zeigen auf Microsoft.
 
 ## Texte
 
@@ -125,11 +131,16 @@ Hochladeweg wie `intern/`, Entscheidung des Bauenden), online unter `/advent/`.
   Spruchwahl wie JS (gemeinsame Testwerte).
 - Live: Probemail an mail-tester.com (Ziel ≥ 9/10) und an eine echte Adresse, Seite mit `?advent=2026-12-24`.
 
-## Offen für Reinhard
+## DNS (Befund 30.11.)
 
-1. Wohin sollen Antworten auf die Mails gehen? (Vorschlag: `Reply-To` an eine Adresse, die Reinhard nennt; sonst
-   „Antworten werden nicht gelesen“.)
-2. Instagram-Name und LinkedIn-Profil für die Follow-Links (falls nicht aus den bisherigen Posts ablesbar).
+Nameserver der Domain: Cloudflare (aron/rodney.ns.cloudflare.com), nicht Host Europe AutoDNS. cPanel hat schon einen
+DKIM-Schlüssel `default._domainkey` erzeugt (lokale Zone, nicht öffentlich) und gibt als SPF für den Webspace
+`+ip4:92.205.169.52 include:prod.sxb1.secureserver.net include:secureserver.net` an. In Cloudflare eintragen:
+SPF `v=spf1 include:spf.protection.outlook.com ip4:92.205.169.52 include:secureserver.net -all` (≤ 10 DNS-Abfragen
+prüfen), TXT `default._domainkey` mit dem Schlüssel aus cPanel, `_dmarc` `v=DMARC1; p=none;`. Zwei Testmails ohne
+diese Einträge kamen bei mail-tester.com nicht an.
+
+Entwurf freigegeben von Reinhard am 30.11.2026.
 
 ## Dem Bauenden überlassen
 
