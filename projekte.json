@@ -106,6 +106,39 @@
    }
   },
   {
+   "id": "quartierswerkstatt",
+   "titel": {
+    "de": "Quartierswerkstatt",
+    "en": "Urban Quarter Workshop"
+   },
+   "autoren": "R. König · Claude",
+   "kategorie": {
+    "de": "Planungswerkzeuge",
+    "en": "Planning tools"
+   },
+   "jahr": 2026,
+   "datum": "2026-11-29",
+   "bild": "Apps/_werkzeuge/site/img/campus_sw_3d.webp",
+   "vorschau": {
+    "de": "Städtebauliche Machbarkeitsstudien im Bestand: Der Tab Urban Block zeigt Ausgangslage, Funktionsumfang und Arbeitsstand einer App, die einen innerstädtischen Blockrand nachverdichtet. Der Tab Konzeptstudie Campus ist die Spielwiese für Wege, Parzellen und Gebäude auf einem Baufeld in Weimar.",
+    "en": "Urban feasibility studies in the existing city: the Urban Block tab shows starting point, functions and working state of an app that densifies an inner-city perimeter block. The Campus Concept Study tab is the playground for paths, plots and buildings on a site in Weimar."
+   },
+   "ziel": "lab/quartierswerkstatt/",
+   "start": "quartierswerkstatt.html",
+   "methode_von": "campus",
+   "dateien": {
+    "quartierswerkstatt.html": "Apps/quartierswerkstatt/dist/quartierswerkstatt.html",
+    "app.html": "Apps/quartierswerkstatt/dist/app.html",
+    "campus.html": "Apps/quartierswerkstatt/dist/campus.html"
+   },
+   "ordner": {
+    "doku": "Apps/quartierswerkstatt/dist/doku",
+    "projekte": "Apps/quartierswerkstatt/dist/projekte"
+   },
+   "doku": "doku/#quartierswerkstatt",
+   "hinweis": "Seit 29.11.2026 an der Stelle der Kachel Konzeptstudie Campus: Seiten mit gemeinsamer Tab-Leiste, quartierswerkstatt.html (Tab Urban Block) und campus.html (Tab Konzeptstudie Campus, die Spielwiese mit Tab-Leiste); seit 30.11.2026 dazu app.html (Arbeitsstand der App im Tab Urban Block), die projekte/muenchen.json und projekte/muenchen_ortho.webp aus dem Ordner projekte/ lädt; Methode vorerst die der Campus-Studie (Entscheidung Reinhard)"
+  },
+  {
    "id": "campus",
    "titel": {
     "de": "Konzeptstudie Campus",
@@ -127,8 +160,13 @@
    "start": "spielwiese.html",
    "methode": "Apps/campus/METHODE.md",
    "dateien": {
-    "spielwiese.html": "Apps/campus/dist/spielwiese.html"
-   }
+    "spielwiese.html": "Apps/quartierswerkstatt/weiterleitung/campus.html"
+   },
+   "weiterleitungen": {
+    "lab/campus/index.html": "../quartierswerkstatt/campus.html"
+   },
+   "ohne_kachel": true,
+   "hinweis": "Seit 29.11.2026 Tab der Quartierswerkstatt (lab/quartierswerkstatt/campus.html); hier nur Weiterleitungen mit Suche und Sprungmarke (#g=…) und die Methodenseite (Entscheidung Reinhard)"
   },
   {
    "id": "grundrissstudie",
