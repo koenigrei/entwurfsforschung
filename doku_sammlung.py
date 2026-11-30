@@ -97,7 +97,16 @@ LEISTE = ('<nav class="ef-zurueck" style="position:relative;z-index:31;backgroun
           '  $("ef-stand").textContent = e && e.stand ? e.stand : ""; }}\n'
           'efLeiste(); window.addEventListener("hashchange", efLeiste);</script>\n')
 
-LEISTE_EN = [("← Entwurfsforschung · KI Lab", "← Entwurfsforschung · AI Lab"), (">KI Lab</a>", ">AI Lab</a>"), (">Methode · Method</a>", ">Method</a>")]
+# Berichtsmodus der Vorlage (Kapitel/Abschnitte, Abb., Quelle): vorlage_en.py lässt ihn deutsch, weil die Tutorials ihn nicht brauchen.
+# Liste wie BERICHT_EN in Planungsgrundlagen/Apps/formgrammatik/doku_bauen.py – Doku-Prüfung 30.11.2026, Wunsch Reinhard (alles auch englisch)
+BERICHT_EN = [('"Abschnitte"', '"sections"'), ('"Abschnitt"', '"Section"'), ('? "Kapitel" :', '? "chapters" :'), ('"Einheiten"', '"units"'), ('"Themen"', '"topics"'),
+              ('weitere ${p.bericht', 'more ${p.bericht'), ('"von" : "of"', '"of" : "of"'), ('Nächstes Kapitel →', 'Next chapter →'),
+              ('>Zur Übersicht</a>', '>Back to overview</a>'), ('<b>Abb. ${x.nr}</b>', '<b>Fig. ${x.nr}</b>'),
+              ('<span class="quelle">Quelle: ', '<span class="quelle">Source: '), ('"Fehler im Bericht melden"', '"Report an error in this documentation"'),
+              ('? "Lesen" :', '? "Read" :'),
+              ('${t.units.length} ${p.bericht || t.bericht ? "sections"', '${t.units.length} ${p.bericht || t.bericht ? (t.units.length === 1 ? "section" : "sections")')]
+
+LEISTE_EN = [("← Entwurfsforschung · KI Lab","← Entwurfsforschung · AI Lab"), (">KI Lab</a>", ">AI Lab</a>"), (">Methode · Method</a>", ">Method</a>")]
 
 HERO = {"de": {"label": "KI Lab · Dokumentationen", "h1": "Wie die Apps <em>arbeiten</em>.",
                "p": "Die Dokumentationen der Apps im KI Lab von entwurfsforschung.de: Herkunft und Vorarbeiten, eigene Umsetzung, Prüfungen und Ergebnisse. "
@@ -126,7 +135,7 @@ def _seite(Q, data, leiste, en):
     if en:                                                             # dieselben Tabellen wie die englische Fassung des KI Lernlabors
         sys.path.insert(0, os.path.join(Q, "Apps", "_werkzeuge"))
         import en_apps, vorlage_en
-        for a, b in list(vorlage_en.EN) + en_apps.APPS_EN:
+        for a, b in list(vorlage_en.EN) + en_apps.APPS_EN + BERICHT_EN:
             page = page.replace(a, b)
     page = re.sub(r'<link[^>]+href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*', "", page)
     page = re.sub(r'<link[^>]+href="https://fonts\.googleapis\.com/css2[^"]*"[^>]*>', '<link rel="stylesheet" href="../../schrift/geist.css">', page)
