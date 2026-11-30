@@ -4,12 +4,28 @@
 $tmp = sys_get_temp_dir() . '/advent_test_' . bin2hex(random_bytes(4));
 mkdir($tmp . '/daten', 0700, true); mkdir($tmp . '/mails', 0700, true);
 putenv("ADVENT_ORDNER=$tmp/daten"); putenv("ADVENT_MAIL_ORDNER=$tmp/mails");
+$schl = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+openssl_pkey_export($schl, $pem); file_put_contents("$tmp/dkim.pem", $pem); putenv("ADVENT_DKIM_SCHLUESSEL=$tmp/dkim.pem");
+$oeffentlich = openssl_pkey_get_details($schl)['key'];
 require __DIR__ . '/../kern.php';
 
 $fehler = 0;
 function pruefe($ok, $was) { global $fehler; if (!$ok) { $fehler++; echo "FEHLER: $was\n"; } else echo "ok  $was\n"; }
-function mails() { global $tmp; $m = glob("$tmp/mails/*.txt"); sort($m); return array_map('file_get_contents', $m); }
-function leere_mails() { global $tmp; array_map('unlink', glob("$tmp/mails/*.txt")); }
+// Rohnachrichten (.eml) und lesbare Fassung: Betreff dekodiert, Text aus quoted-printable
+function rohmails() { global $tmp; $m = glob("$tmp/mails/*.eml"); sort($m); return array_map('file_get_contents', $m); }
+function lesbar($roh) {
+    list($kopf, $body) = explode("
+
+", $roh, 2);
+    $kopf = preg_replace('/
+[ 	]+/', ' ', $kopf);
+    $kopf = preg_replace_callback('/^Subject: (.*)$/m', function ($m) { return 'Subject: ' . mb_decode_mimeheader($m[1]); }, $kopf);
+    return $kopf . "
+
+" . quoted_printable_decode($body);
+}
+function mails() { return array_map('lesbar', rohmails()); }
+function leere_mails() { global $tmp; array_map('unlink', glob("$tmp/mails/*.eml")); }
 function anmelden($daten, $ip = '1.2.3.4', $jetzt = '2026-11-30T20:00') { return advent_api('POST', ['aktion' => 'anmelden'], json_encode($daten), $ip, $jetzt); }
 function teilnehmer() { return advent_lies('teilnehmer.json'); }
 
@@ -106,6 +122,26 @@ $sp = advent_spruch(advent_vorrat(), 'en', str_repeat('a', 32), 6, null);
 pruefe($anon !== '' && strpos($anon, $sp) !== false && in_array($sp, advent_vorrat()['en']['anonym'], true), 'anonym: Spruch aus der anonymen Liste, englisch');
 pruefe(strpos($anon, 'Subject: Door 6 is knocking') !== false, 'englischer Betreff');
 
+// DKIM: Signatur mit dem Testschlüssel prüfbar (Körper-Hash und RSA-Signatur über die kanonischen Kopfzeilen)
+$roh = rohmails()[0];
+list($k, $b) = explode("
+
+", $roh, 2);
+$zeilen = preg_split('/
+(?![ 	])/', $k);
+$sigzeile = $zeilen[0];
+pruefe(strpos($sigzeile, 'DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=entwurfsforschung.de; s=advent;') === 0, 'DKIM-Signatur steht oben');
+preg_match('/ h=([^;]+);/', $sigzeile, $h); preg_match('/ bh=([^;]+);/', $sigzeile, $bh); preg_match('/ b=([A-Za-z0-9+\/=]+)$/', $sigzeile, $bb);
+pruefe($bh[1] === base64_encode(hash('sha256', advent_dkim_body_relaxed($b), true)), 'DKIM bh passt zum Text');
+$kanon = '';
+foreach (explode(':', $h[1]) as $name) foreach ($zeilen as $z) if (strtolower(explode(':', $z, 2)[0]) === $name) { $kanon .= advent_dkim_kopf_relaxed($z) . "
+"; break; }
+$kanon .= advent_dkim_kopf_relaxed(substr($sigzeile, 0, strpos($sigzeile, ' b=') + 3));
+pruefe(openssl_verify($kanon, base64_decode($bb[1]), $oeffentlich, OPENSSL_ALGO_SHA256) === 1, 'DKIM-Signatur gültig');
+pruefe(strpos($h[1], 'from:to:subject:date:message-id') === 0 && strpos($h[1], 'list-unsubscribe') !== false, 'DKIM signiert From, To, Subject, Date, Message-ID, List-Unsubscribe');
+pruefe(!preg_match('/[^	
+ -~]/', $roh), 'Nachricht ist reines 7-Bit-ASCII');
+
 // Abmelden: GET nur Knopfseite, POST-Formular löscht und leitet um, One-Click per POST antwortet 200
 $r = advent_api('GET', ['aktion' => 'abmelden', 't' => $tok], '', 'x');
 pruefe($r[0] === 200 && isset(teilnehmer()[$tok]), 'GET abmelden: nur Knopfseite, Eintrag bleibt');
@@ -124,6 +160,6 @@ pruefe((fileperms("$tmp/daten/teilnehmer.json") & 0777) === 0600, 'teilnehmer.js
 pruefe((fileperms("$tmp/daten") & 0777) === 0700, 'Datenordner 0700');
 pruefe(advent_erinnern('2026-12-27T07:00') === -1 && !is_dir("$tmp/daten"), '27.12.: alles gelöscht');
 
-array_map('unlink', glob("$tmp/mails/*")); @rmdir("$tmp/mails"); @rmdir($tmp);
+array_map('unlink', glob("$tmp/mails/*")); @rmdir("$tmp/mails"); @unlink("$tmp/dkim.pem"); @rmdir($tmp);
 echo $fehler ? "$fehler Fehler\n" : "alle ok\n";
 exit($fehler ? 1 : 0);

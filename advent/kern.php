@@ -139,27 +139,90 @@ function advent_platzhalter($text, $werte) {
     return $text;
 }
 
-// Eine Mail als reiner Text (UTF-8). Mit ADVENT_MAIL_ORDNER wird sie als Datei abgelegt statt verschickt.
-function advent_mail_senden($an, $betreff, $text, $abmelden_url = null) {
+// ── Mailversand mit eigener DKIM-Signatur (Selektor „advent“, öffentlicher Schlüssel in Cloudflare: advent._domainkey) ──
+// Der Webspace signiert selbst nicht (cPanel-Funktion emailauth ist im Paket aus). Darum baut PHP die ganze Nachricht,
+// signiert sie (rsa-sha256, relaxed/relaxed) und gibt sie an sendmail. Text als quoted-printable, damit kein Relay ihn
+// umkodiert und die Signatur bricht. Ohne Schlüsseldatei geht die Mail unsigniert hinaus.
+// Schlüssel: ~/.advent_dkim/advent.pem (0600); Tests: ADVENT_DKIM_SCHLUESSEL.
+const ADVENT_DKIM_DOMAIN = 'entwurfsforschung.de';
+const ADVENT_DKIM_SELEKTOR = 'advent';
+
+function advent_dkim_schluessel() {
+    $p = getenv('ADVENT_DKIM_SCHLUESSEL');
+    if (!$p) {
+        $pw = function_exists('posix_getpwuid') ? posix_getpwuid(posix_geteuid()) : null;
+        $p = ($pw && !empty($pw['dir'])) ? $pw['dir'] . '/.advent_dkim/advent.pem' : '';
+    }
+    return ($p && is_readable($p)) ? openssl_pkey_get_private(file_get_contents($p)) : null;
+}
+
+function advent_dkim_kopf_relaxed($zeile) {
+    list($name, $wert) = explode(':', $zeile, 2);
+    $wert = preg_replace('/\r\n(?=[ \t])/', '', $wert);
+    $wert = trim(preg_replace('/[ \t]+/', ' ', $wert));
+    return strtolower(trim($name)) . ':' . $wert;
+}
+
+function advent_dkim_body_relaxed($body) {
+    $zeilen = explode("\r\n", $body);
+    foreach ($zeilen as &$z) $z = rtrim(preg_replace('/[ \t]+/', ' ', $z), ' ');
+    unset($z);
+    while ($zeilen && end($zeilen) === '') array_pop($zeilen);
+    return $zeilen ? implode("\r\n", $zeilen) . "\r\n" : '';
+}
+
+// Signiert Kopfzeilen (Liste „Name: Wert“, CRLF-gefaltet erlaubt) und Text (CRLF); gibt die Zeile „DKIM-Signature: …“ zurück.
+function advent_dkim_signatur($kopf, $body, $schluessel, $zeit = null) {
+    $namen = []; $kanon = '';
+    foreach ($kopf as $z) { $namen[] = strtolower(trim(explode(':', $z, 2)[0])); $kanon .= advent_dkim_kopf_relaxed($z) . "\r\n"; }
+    $bh = base64_encode(hash('sha256', advent_dkim_body_relaxed($body), true));
+    $wert = 'v=1; a=rsa-sha256; c=relaxed/relaxed; d=' . ADVENT_DKIM_DOMAIN . '; s=' . ADVENT_DKIM_SELEKTOR
+        . '; t=' . ($zeit ?: time()) . '; h=' . implode(':', $namen) . '; bh=' . $bh . '; b=';
+    $kanon .= advent_dkim_kopf_relaxed('DKIM-Signature: ' . $wert);
+    if (!openssl_sign($kanon, $sig, $schluessel, OPENSSL_ALGO_SHA256)) return null;
+    return 'DKIM-Signature: ' . $wert . base64_encode($sig);
+}
+
+// Baut die ganze Nachricht (CRLF) und gibt sie zurück.
+function advent_mail_nachricht($an, $betreff, $text, $abmelden_url = null) {
     $kopf = [
         'From: ' . mb_encode_mimeheader('Adventskalender · entwurfsforschung.de', 'UTF-8', 'Q') . ' <' . ADVENT_ABSENDER . '>',
+        'To: ' . $an,
+        'Subject: ' . mb_encode_mimeheader($betreff, 'UTF-8', 'Q', "\r\n", 9),
+        'Date: ' . date('r'),
+        'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . ADVENT_DKIM_DOMAIN . '>',
         'Reply-To: ' . ADVENT_ANTWORT,
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
-        'X-Auto-Response-Suppress: OOF, AutoReply',
+        'Content-Transfer-Encoding: quoted-printable',
     ];
     if ($abmelden_url) {
         $kopf[] = 'List-Unsubscribe: <' . $abmelden_url . '>';
         $kopf[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
     }
-    $text = str_replace(["\r\n", "\r"], "\n", $text);
+    $body = quoted_printable_encode(str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $text)));
+    $body = str_replace(["\r\n", "\r", "\n"], ["\n", "\n", "\r\n"], $body);   // überall CRLF
+    $schluessel = advent_dkim_schluessel();
+    $sig = $schluessel ? advent_dkim_signatur($kopf, $body, $schluessel) : null;
+    $alle = $sig ? array_merge([$sig], $kopf) : $kopf;
+    $alle[] = 'X-Auto-Response-Suppress: OOF, AutoReply';   // unsigniert, darf von Relays geändert werden
+    return implode("\r\n", $alle) . "\r\n\r\n" . $body;
+}
+
+// Eine Mail als Text (UTF-8, quoted-printable, DKIM). Mit ADVENT_MAIL_ORDNER wird sie als Datei abgelegt statt verschickt.
+function advent_mail_senden($an, $betreff, $text, $abmelden_url = null) {
+    if (preg_match('/[\r\n]/', $an)) return false;
+    $nachricht = advent_mail_nachricht($an, $betreff, $text, $abmelden_url);
     $ordner = getenv('ADVENT_MAIL_ORDNER');
     if ($ordner) {
-        $datei = $ordner . '/' . sprintf('%.6f', microtime(true)) . '_' . bin2hex(random_bytes(3)) . '.txt';
-        return file_put_contents($datei, "To: $an\nSubject: $betreff\n" . implode("\n", $kopf) . "\n\n" . $text) !== false;
+        $datei = $ordner . '/' . sprintf('%.6f', microtime(true)) . '_' . bin2hex(random_bytes(3)) . '.eml';
+        return file_put_contents($datei, $nachricht) !== false;
     }
-    return mail($an, mb_encode_mimeheader($betreff, 'UTF-8', 'Q'), $text, implode("\r\n", $kopf), '-f' . ADVENT_ABSENDER);
+    $p = proc_open(['/usr/sbin/sendmail', '-t', '-i', '-f', ADVENT_ABSENDER], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $rohre);
+    if (!is_resource($p)) return false;
+    fwrite($rohre[0], str_replace("\r\n", "\n", $nachricht));   // sendmail erwartet LF, Exim macht beim Versand CRLF daraus
+    fclose($rohre[0]); stream_get_contents($rohre[1]); stream_get_contents($rohre[2]); fclose($rohre[1]); fclose($rohre[2]);
+    return proc_close($p) === 0;
 }
 
 function advent_token_ok($t) { return is_string($t) && preg_match('/^[0-9a-f]{32}$/', $t); }
