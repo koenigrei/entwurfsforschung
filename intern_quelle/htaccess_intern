@@ -1,0 +1,12 @@
+# entwurfsforschung.de/intern/ – nur mit Zugang „reinhard“ (Wunsch Reinhard 30.11.2026).
+# Unterbereiche erben den Schutz; intern/vorlesungen/ lässt zusätzlich „studierende“ zu (eigene .htaccess).
+# {HOME} wird beim Einrichten ersetzt; die Passwortdatei liegt außerhalb des Docroot und nicht im Repo.
+AuthType Basic
+AuthName "Entwurfsforschung intern"
+AuthUserFile {HOME}/.htpasswds/intern
+Require user reinhard
+<IfModule mod_headers.c>
+  Header always set Cache-Control "private, no-store"
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+Options -Indexes

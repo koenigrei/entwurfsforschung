@@ -1,0 +1,6 @@
+# entwurfsforschung.de/intern/vorlesungen/ – Studierende (gemeinsamer Zugang „studierende“, Passwort über Moodle) und reinhard.
+# Gleicher AuthName wie intern/, damit Reinhard sich nur einmal anmeldet; Studierende kommen damit nicht nach intern/.
+AuthType Basic
+AuthName "Entwurfsforschung intern"
+AuthUserFile {HOME}/.htpasswds/intern
+Require user reinhard studierende
