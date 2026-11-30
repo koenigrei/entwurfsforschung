@@ -1,0 +1,800 @@
+{
+ "spruchIndex": [
+  {
+   "id": "a",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "a",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "a",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 55
+  },
+  {
+   "id": "a",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 19
+  },
+  {
+   "id": "a",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "a",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "a",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 276
+  },
+  {
+   "id": "a",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 65
+  },
+  {
+   "id": "a",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "a",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 4
+  },
+  {
+   "id": "a",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 34
+  },
+  {
+   "id": "a",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 150
+  },
+  {
+   "id": "b",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "b",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 4
+  },
+  {
+   "id": "b",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 235
+  },
+  {
+   "id": "b",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 70
+  },
+  {
+   "id": "b",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "b",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "b",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 25
+  },
+  {
+   "id": "b",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 101
+  },
+  {
+   "id": "b",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "b",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "b",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 190
+  },
+  {
+   "id": "b",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 77
+  },
+  {
+   "id": "Zoë",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "Zoë",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "Zoë",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 263
+  },
+  {
+   "id": "Zoë",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 49
+  },
+  {
+   "id": "Zoë",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "Zoë",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "Zoë",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 257
+  },
+  {
+   "id": "Zoë",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 48
+  },
+  {
+   "id": "Zoë",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "Zoë",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 2
+  },
+  {
+   "id": "Zoë",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 180
+  },
+  {
+   "id": "Zoë",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 92
+  },
+  {
+   "id": "abc123",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "abc123",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 2
+  },
+  {
+   "id": "abc123",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 26
+  },
+  {
+   "id": "abc123",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 143
+  },
+  {
+   "id": "abc123",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "abc123",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "abc123",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 265
+  },
+  {
+   "id": "abc123",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 50
+  },
+  {
+   "id": "abc123",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "abc123",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "abc123",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 271
+  },
+  {
+   "id": "abc123",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 134
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 165
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 38
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 97
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 123
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 1
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 32
+  },
+  {
+   "id": "3f9c0e1d2b4a59687766554433221100",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 131
+  },
+  {
+   "id": "x",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "x",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "x",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 118
+  },
+  {
+   "id": "x",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 17
+  },
+  {
+   "id": "x",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "x",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 2
+  },
+  {
+   "id": "x",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 53
+  },
+  {
+   "id": "x",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 70
+  },
+  {
+   "id": "x",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "x",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 1
+  },
+  {
+   "id": "x",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 164
+  },
+  {
+   "id": "x",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 109
+  },
+  {
+   "id": "advent",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "advent",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 1
+  },
+  {
+   "id": "advent",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 243
+  },
+  {
+   "id": "advent",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 55
+  },
+  {
+   "id": "advent",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "advent",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "advent",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 40
+  },
+  {
+   "id": "advent",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 128
+  },
+  {
+   "id": "advent",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "advent",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 4
+  },
+  {
+   "id": "advent",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 145
+  },
+  {
+   "id": "advent",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 14
+  },
+  {
+   "id": "00000000",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "00000000",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 1
+  },
+  {
+   "id": "00000000",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 6
+  },
+  {
+   "id": "00000000",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 38
+  },
+  {
+   "id": "00000000",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "00000000",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 4
+  },
+  {
+   "id": "00000000",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 150
+  },
+  {
+   "id": "00000000",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 27
+  },
+  {
+   "id": "00000000",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "00000000",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "00000000",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 91
+  },
+  {
+   "id": "00000000",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 76
+  },
+  {
+   "id": "ffff",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "ffff",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 3
+  },
+  {
+   "id": "ffff",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 265
+  },
+  {
+   "id": "ffff",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 47
+  },
+  {
+   "id": "ffff",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "ffff",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 4
+  },
+  {
+   "id": "ffff",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 156
+  },
+  {
+   "id": "ffff",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 62
+  },
+  {
+   "id": "ffff",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "ffff",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "ffff",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 50
+  },
+  {
+   "id": "ffff",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 131
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 1,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 1,
+   "anzahl": 5,
+   "index": 4
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 1,
+   "anzahl": 300,
+   "index": 119
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 1,
+   "anzahl": 151,
+   "index": 93
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 7,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 7,
+   "anzahl": 5,
+   "index": 1
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 7,
+   "anzahl": 300,
+   "index": 286
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 7,
+   "anzahl": 151,
+   "index": 79
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 24,
+   "anzahl": 1,
+   "index": 0
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 24,
+   "anzahl": 5,
+   "index": 0
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 24,
+   "anzahl": 300,
+   "index": 199
+  },
+  {
+   "id": "Ünïcödé",
+   "tag": 24,
+   "anzahl": 151,
+   "index": 96
+  }
+ ],
+ "namen": [
+  {
+   "roh": "Anna",
+   "soll": "Anna"
+  },
+  {
+   "roh": "  Jean-Luc ",
+   "soll": "Jean-Luc"
+  },
+  {
+   "roh": "Zoë",
+   "soll": "Zoë"
+  },
+  {
+   "roh": "Anne Marie",
+   "soll": "Anne Marie"
+  },
+  {
+   "roh": "<b>x</b>",
+   "soll": null
+  },
+  {
+   "roh": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "soll": null
+  },
+  {
+   "roh": "",
+   "soll": null
+  },
+  {
+   "roh": "😀",
+   "soll": null
+  },
+  {
+   "roh": "Max1",
+   "soll": null
+  },
+  {
+   "roh": "-Anna",
+   "soll": null
+  },
+  {
+   "roh": "O'Brien",
+   "soll": "O'Brien"
+  }
+ ],
+ "tage": [
+  [
+   "2026-11-30",
+   1
+  ],
+  [
+   "2026-12-01",
+   1
+  ],
+  [
+   "2026-12-13",
+   13
+  ],
+  [
+   "2026-12-24",
+   24
+  ],
+  [
+   "2026-12-31",
+   24
+  ],
+  [
+   "2027-01-02",
+   24
+  ],
+  [
+   "kaputt",
+   1
+  ]
+ ]
+}
