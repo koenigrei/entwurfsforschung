@@ -397,8 +397,8 @@
    "jahr": 2026,
    "datum": "2026-11-22",
    "vorschau": {
-    "de": "Ein Straßennetz wächst über Gelände und Bevölkerungsdichte, die Blöcke werden zu Parzellen – nach Parish & Müller (2001), als Grundlage, um die Bergdörfer stilgerecht nachzubilden.",
-    "en": "A street network grows across terrain and population density, the blocks become lots – after Parish & Müller (2001), as a basis for recreating the mountain villages in their own style."
+    "de": "Vom Straßennetz zum Gebäude in acht Schritten: Felder, Straßen nach Parish & Müller (2001) und weiteren Verfahren, Blöcke, Parzellen, Baukörper und eine Formgrammatik für Gebäude bis LOD3 – dazu ein Vergleich der Verfahren und ein Testsatz aus 40 realen Orten von der Großstadt bis zum Haufendorf.",
+    "en": "From street network to building in eight steps: fields, streets after Parish & Müller (2001) and further methods, blocks, lots, building masses and a shape grammar for buildings up to LOD3 – plus a comparison of the methods and a test set of 40 real places, from city to clustered village."
    },
    "ziel": "lab/procedural-cities/",
    "start": "procedural_cities.html",
