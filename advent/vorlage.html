@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic">
+<meta name="description" content="Ein Adventskalender für dich: jeden Tag ein Türchen an einem Gartenatelier im Schnee, mit einem Unsinnsspruch des Tages.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Ein Adventskalender für dich">
+<meta property="og:description" content="Jeden Tag ein Türchen an einem Gartenatelier im Schnee – vom 1. bis 24. Dezember 2026.">
+<meta property="og:image" content="https://entwurfsforschung.de/lab/design-explorer/medien/advent/kalender/instagram_vorschau.jpg">
+<title>Adventskalender · entwurfsforschung.de</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>try { const t = localStorage.getItem("entwurfsforschung-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="advent.css?v={{V:advent.css}}">
+<style>{{HERKUNFT_CSS}}</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="marke-box">{{HERKUNFT}}</div>
+  <a class="ef" href="/" title="entwurfsforschung.de">entwurfsforschung.de</a>
+  <div class="werkzeug">
+    <button type="button" class="sprache" data-sprache="de" aria-pressed="true">DE</button><span class="trenn" aria-hidden="true">/</span><button type="button" class="sprache" data-sprache="en" aria-pressed="false">EN</button>
+    <button type="button" class="theme-btn" id="theme" aria-label="Hell/Dunkel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
+</header>
+
+<main id="inhalt">
+  <p class="mono oben" data-t="kopf_zeile">Adventskalender 2026 · Gartenatelier</p>
+  <h1 data-t="titel">Ein Adventskalender für dich</h1>
+
+  <section class="spruch" aria-live="polite">
+    <p class="mono" data-t="spruch_titel">Heute für dich</p>
+    <p class="spruch-text" id="spruch"></p>
+  </section>
+
+  <p class="meldung" id="meldung" role="status" hidden></p>
+
+  <section class="willkommen" id="willkommen" hidden aria-labelledby="willkommen-titel">
+    <h2 id="willkommen-titel" data-t="willkommen_titel">Klopf, klopf, Kalender!</h2>
+    <div id="willkommen-text"></div>
+    <form id="anmelden" novalidate>
+      <label class="feld"><span data-t="feld_name">Vorname (freiwillig)</span><input name="name" autocomplete="given-name" maxlength="40"></label>
+      <label class="feld"><span data-t="feld_email">E-Mail</span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
+      <label class="haken" id="haken" hidden><input type="checkbox" name="einwilligung"> <span><span data-t="einwilligung"></span> <a href="datenschutz.html" data-t="datenschutz_link">Datenschutzhinweis</a></span></label>
+      <label class="honig" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="fehler" id="fehler" role="alert" hidden></p>
+      <div class="knoepfe">
+        <button type="submit" class="knopf voll" data-t="knopf_ja">Los geht’s</button>
+        <button type="button" class="knopf" id="ohne" data-t="knopf_nein">Ohne Angaben weiter</button>
+      </div>
+    </form>
+  </section>
+  <p class="aendern-zeile"><button type="button" class="link" id="aendern" data-t="aendern" hidden>Name oder Erinnerung ändern</button></p>
+
+  <figure class="advent-kalender" id="kalender">
+    <div class="advent-flaeche frei" id="flaeche"><p class="laden" data-t="laden">Der Kalender wird ausgepackt …</p></div>
+    <figcaption class="bildhinweis" id="bildhinweis"></figcaption>
+  </figure>
+
+  <section class="folgen" aria-labelledby="folgen-titel">
+    <h2 id="folgen-titel" data-t="folgen_titel">Folge den Gartenateliers</h2>
+    <p data-t="folgen_text"></p>
+    <ul class="kanaele">
+      <li><a href="https://www.instagram.com/koenigreinhard/" rel="noopener" target="_blank"><span class="mono">Instagram</span>@koenigreinhard</a></li>
+      <li><a href="https://bsky.app/profile/rkoenig.bsky.social" rel="noopener" target="_blank"><span class="mono">Bluesky</span>@rkoenig.bsky.social</a></li>
+      <li><a href="https://fediscience.org/@koenig" rel="me noopener" target="_blank"><span class="mono">Mastodon</span>@koenig@fediscience.org</a></li>
+      <li><a href="https://www.facebook.com/profile.php?id=122093716653554824" rel="noopener" target="_blank"><span class="mono">Facebook</span>Design Explorations</a></li>
+      <li><a href="https://www.linkedin.com/in/reinhardkoenig/" rel="noopener" target="_blank"><span class="mono">LinkedIn</span>Reinhard König</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="fuss">
+  <p data-t="ki_hinweis"></p>
+  <p><span data-t="autoren"></span> · <a href="/impressum/" data-t="impressum">Impressum</a> · <a href="datenschutz.html" data-t="datenschutz">Datenschutz</a> · <a href="/lab/design-explorer/#/p/gartenatelier-konzeptstudie/advent">Design Explorer</a></p>
+</footer>
+
+<p class="hinweis" id="hinweis" role="status" aria-live="polite"></p>
+<dialog class="tuer-dialog" id="dialog" aria-labelledby="dialog-titel">
+  <form method="dialog" class="zu"><button type="submit" aria-label="Schließen">×</button></form>
+  <div id="dialog-inhalt"></div>
+</dialog>
+
+<script src="/lab/design-explorer/advent.js"></script>
+<script src="logik.js?v={{V:logik.js}}"></script>
+<script>window.ADVENT_V = { texte: "{{V:texte.json}}", sprueche: "{{V:sprueche.json}}" };</script>
+<script src="seite.js?v={{V:seite.js}}"></script>
+</body>
+</html>

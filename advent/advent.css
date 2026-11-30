@@ -1,0 +1,129 @@
+/* Persönlicher Adventskalender · Stil von entwurfsforschung.de (Geist, schwarz voreingestellt, Akzent KI Lab),
+   Türen wie im Design Explorer (AutoPublish/viewer/stil.css). Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic */
+@font-face { font-family: "Geist"; font-weight: 300; font-display: swap; src: url("/schrift/Geist-Light.ttf") format("truetype"); }
+@font-face { font-family: "Geist"; font-weight: 400; font-display: swap; src: url("/schrift/Geist-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-display: swap; src: url("/schrift/Geist-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; font-display: swap; src: url("/schrift/GeistMono-Regular.ttf") format("truetype"); }
+:root {
+  --paper: #000; --surface: #0f0f10; --ink: #fff; --ink-2: #c9c9ce; --muted: #8e8e96; --line: #2a2a2e;
+  --accent: #4649e1; --accent-text: #9ea0f3;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  --g: max(16px, env(safe-area-inset-left, 0px)); color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --paper: #fff; --surface: #f2f2f2; --ink: #171717; --ink-2: #424242; --muted: #75757d; --line: #dededf; --accent-text: #4649e1;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--sans); }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+/* Kopf: Logos Uni + InfAU, rechts DE/EN und Hell/Dunkel */
+.kopf { display: flex; align-items: stretch; min-height: 64px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.kopf .marke-box { display: flex; align-items: center; padding: 10px var(--g); border-right: 1px solid var(--line); }
+.kopf .herkunft { justify-content: flex-start; }
+.kopf .ef { display: flex; align-items: center; padding: 0 var(--g); font: 300 15px/1 var(--sans); color: var(--muted); text-decoration: none; letter-spacing: .02em; }
+.kopf .ef:hover { color: var(--ink); }
+.kopf .werkzeug { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 0 var(--g); }
+.sprache { background: none; border: 0; cursor: pointer; padding: 0 4px; font: 300 20px/1 var(--sans); color: var(--muted); }
+.sprache[aria-pressed="true"] { color: var(--accent-text); }
+.trenn { color: var(--muted); font-weight: 300; }
+.theme-btn { margin-left: 12px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 999px; background: none; cursor: pointer; }
+.theme-btn svg { width: 18px; height: 18px; }
+.theme-btn:hover { border-color: var(--ink); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 28px var(--g) 40px; }
+h1 { font: 300 clamp(30px, 5vw, 54px)/1.08 var(--sans); margin: 6px 0 20px; letter-spacing: -.01em; }
+h2 { font: 400 22px/1.25 var(--sans); margin: 0 0 10px; }
+.oben { margin-top: 4px; }
+
+.spruch { border-left: 2px solid var(--accent-text); padding: 4px 0 4px 18px; margin: 0 0 24px; max-width: 54rem; }
+.spruch-text { font: 300 clamp(19px, 2.3vw, 26px)/1.4 var(--sans); margin: 6px 0 0; min-height: 1.4em; }
+
+.meldung { border: 1px solid var(--accent-text); color: var(--ink); padding: 10px 14px; margin: 0 0 20px; max-width: 54rem; }
+
+.willkommen { border: 1px solid var(--line); background: var(--surface); padding: 22px clamp(16px, 3vw, 28px); margin: 0 0 22px; max-width: 54rem; }
+.willkommen p { margin: 0 0 10px; color: var(--ink-2); }
+#anmelden { display: grid; gap: 12px; margin-top: 16px; }
+.feld { display: grid; gap: 4px; }
+.feld span { font: 400 11px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.feld input { background: var(--paper); border: 1px solid var(--line); padding: 10px 12px; border-radius: 2px; outline: none; width: 100%; max-width: 30rem; }
+.feld input:focus { border-color: var(--accent-text); }
+.haken { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); max-width: 42rem; }
+.haken input { margin-top: 4px; accent-color: var(--accent); width: 16px; height: 16px; flex: 0 0 auto; }
+.haken a { color: var(--accent-text); }
+.honig { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fehler { color: #ff8a80; margin: 0; font-size: 14px; }
+:root[data-theme="light"] .fehler { color: #b3261e; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.knopf { border: 1px solid var(--accent-text); color: var(--accent-text); background: none; padding: 9px 18px; border-radius: 999px; cursor: pointer; }
+.knopf.voll { background: var(--accent); border-color: var(--accent); color: #fff; }
+.knopf:hover { filter: brightness(1.15); }
+.knopf[disabled] { opacity: .5; cursor: wait; }
+.aendern-zeile { margin: 0 0 14px; min-height: 1px; }
+.link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14px; }
+.link:hover { color: var(--ink); }
+
+/* Kalender – Türen frei über dem Bild wie im Design Explorer */
+.advent-kalender { margin: 0 0 8px; }
+.advent-flaeche { position: relative; overflow: hidden; background: #1b2230; border: 1px solid var(--line); }
+.advent-flaeche.frei { aspect-ratio: 1440 / 966; container-type: inline-size; }
+.laden { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; margin: 0; font: 400 13px/1 var(--mono); }
+.advent-hg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.advent-tueren { position: absolute; inset: 0; }
+.advent-tuer { position: absolute; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; overflow: hidden; color: #fffaf0;
+  border: 1.5px solid rgba(255, 255, 255, .9); border-radius: 2px; background: rgba(255, 255, 255, .03); perspective: 600px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .32), inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.advent-tuer .zahl { position: relative; z-index: 2; font: 500 clamp(11px, 2.5cqw, 30px)/1 var(--sans);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8), 0 0 8px rgba(0, 0, 0, .5); }
+.advent-tuer.gross .zahl { font-size: clamp(15px, 4cqw, 48px); }
+.advent-tuer .fluegel { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 1; background: transparent; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.advent-tuer .fluegel.links { left: 0; border-right: 1px solid rgba(255, 255, 255, .7); transform-origin: left center; }
+.advent-tuer .fluegel.rechts { right: 0; transform-origin: right center; }
+.advent-tuer > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.advent-tuer.offen .fluegel.links { transform: rotateY(-78deg); background: rgba(255, 255, 255, .5); }
+.advent-tuer.offen .fluegel.rechts { transform: rotateY(78deg); background: rgba(255, 255, 255, .5); }
+.advent-tuer.offen .zahl { position: absolute; left: 2px; top: 2px; font-size: clamp(9px, 1.3cqw, 15px); padding: 0 4px; background: rgba(0, 0, 0, .55); text-shadow: none; }
+.advent-tuer.heute:not(.offen) { border-color: #ffd76a; box-shadow: 0 0 0 2px rgba(255, 215, 106, .55), 0 0 18px rgba(255, 215, 106, .45); animation: pochen 2.4s ease-in-out infinite; }
+@keyframes pochen { 50% { box-shadow: 0 0 0 2px rgba(255, 215, 106, .2), 0 0 6px rgba(255, 215, 106, .2); } }
+.advent-tuer:hover:not(.zu) { background: rgba(255, 255, 255, .12); border-color: #fff; }
+.advent-tuer.zu { cursor: default; }
+.advent-tuer:focus-visible { outline: 3px solid #ffd76a; outline-offset: 2px; }
+.bildhinweis { font: 400 11px/1.4 var(--mono); color: var(--muted); margin-top: 6px; }
+.bildhinweis a { color: var(--muted); }
+@media (max-width: 700px) { .advent-tuer { border-width: 1px; } }
+@media (prefers-reduced-motion: reduce) { .advent-tuer .fluegel { transition: none; } .advent-tuer.heute { animation: none; } }
+
+.hinweis { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; z-index: 50; margin: 0; padding: .55rem 1rem; background: var(--ink); color: var(--paper);
+  font: 500 13px/1.3 var(--mono); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.hinweis.zeigen { opacity: 1; }
+.tuer-dialog { width: min(92vw, 760px); max-height: 92vh; padding: 1.2rem 1.4rem 1.4rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.tuer-dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.tuer-dialog h2 { margin-right: 2.5rem; }
+.tuer-dialog img { width: 100%; height: auto; max-height: 62vh; object-fit: contain; background: var(--surface); display: block; }
+.tuer-dialog .zu { position: absolute; top: .6rem; right: .6rem; margin: 0; }
+.tuer-dialog .zu button { width: 2.4rem; height: 2.4rem; font-size: 1.4rem; line-height: 1; cursor: pointer; border: 1px solid var(--line); background: var(--surface); }
+.tuer-spruch { font: 300 1.1rem/1.5 var(--sans); font-style: italic; margin: .9rem 0 .3rem; }
+.klein { font-size: 13px; color: var(--muted); }
+.tuer-dialog .knopf { display: inline-block; text-decoration: none; margin-top: .4rem; }
+
+.folgen { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 24px; }
+.folgen p { color: var(--ink-2); margin: 0 0 14px; }
+.kanaele { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.kanaele a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.kanaele a:hover { border-color: var(--accent-text); }
+.kanaele a .mono { color: var(--accent-text); }
+
+.fuss { border-top: 1px solid var(--line); padding: 18px var(--g) 30px; color: var(--muted); font-size: 13px; }
+.fuss p { max-width: 1180px; margin: 0 auto 6px; }
+.fuss a { color: var(--muted); }
+
+@media (max-width: 700px) {
+  .kopf { flex-wrap: wrap; }
+  .kopf .ef { display: none; }
+  .kopf .marke-box { border-right: 0; }
+}
