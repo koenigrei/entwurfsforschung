@@ -91,7 +91,15 @@ def titelbild(titel, ziel):
 RUECKWEG = ('<nav class="ef-zurueck" aria-label="Entwurfsforschung" style="display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;min-height:34px;padding:4px 16px;margin:0;'
             'background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:2147483000;font:500 12px/1 Geist Mono,ui-monospace,monospace;'
             'letter-spacing:.06em;text-transform:uppercase"><a href="{z}" style="color:#fff;text-decoration:none" '
-            'title="Zurück zum KI Lab auf entwurfsforschung.de · Back to the AI Lab">← Entwurfsforschung · KI Lab</a></nav>')
+            'title="Zurück zum KI Lab auf entwurfsforschung.de · Back to the AI Lab">← Entwurfsforschung · KI Lab</a>{SPRACHE}</nav>')
+# Leiste folgt der Sprache der App: die Apps setzen beim Umschalten <html lang="en">; das Skript tauscht dann die Wörter der Leiste
+# (Doku-Prüfung 30.11.2026, Wunsch Reinhard „alles auch englisch“). Gleicher Text wird auf dem Server in vorhandene Seiten eingesetzt.
+LEISTE_SPRACHE = ('<script class="ef-leiste-sprache">(function(){var n=document.currentScript.parentNode,T=[["KI Lab","AI Lab"],["Dokumentation","Documentation"],'
+                  '["Methode · Method","Method"]];function s(){var en=(document.documentElement.lang||"").slice(0,2)=="en";'
+                  'n.querySelectorAll("a,span").forEach(function(e){if(e.children.length)return;var t=e.getAttribute("data-de");'
+                  'if(t===null){t=e.textContent;e.setAttribute("data-de",t)}var x=t;if(en)T.forEach(function(p){x=x.split(p[0]).join(p[1])});'
+                  'if(e.textContent!==x)e.textContent=x})}s();new MutationObserver(s).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})();</script>')
+RUECKWEG = RUECKWEG.replace("{SPRACHE}", LEISTE_SPRACHE.replace("{", "{{").replace("}", "}}"))
 
 
 def rueckweg(z, methode=None, stand=""):
@@ -101,7 +109,7 @@ def rueckweg(z, methode=None, stand=""):
     if methode:
         rechts += (f'<a href="{methode}" style="margin-left:{"1.5em" if stand else "auto"};color:#9ea0f3;text-decoration:none" '
                    f'title="Wie das Projekt arbeitet · How the project works">Methode · Method</a>')
-    return t.replace("</a></nav>", "</a>" + rechts + "</nav>") if rechts else t
+    return t.replace('</a><script class="ef-leiste-sprache">', "</a>" + rechts + '<script class="ef-leiste-sprache">') if rechts else t
 
 
 def versionieren(t, ordner):
