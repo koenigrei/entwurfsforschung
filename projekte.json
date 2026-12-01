@@ -120,23 +120,25 @@
    "datum": "2026-11-29",
    "bild": "Apps/_werkzeuge/site/img/campus_sw_3d.webp",
    "vorschau": {
-    "de": "Städtebauliche Machbarkeitsstudien im Bestand: Der Tab Urban Block zeigt Ausgangslage, Funktionsumfang und Arbeitsstand einer App, die einen innerstädtischen Blockrand nachverdichtet. Der Tab Konzeptstudie Campus ist die Spielwiese für Wege, Parzellen und Gebäude auf einem Baufeld in Weimar.",
-    "en": "Urban feasibility studies in the existing city: the Urban Block tab shows starting point, functions and working state of an app that densifies an inner-city perimeter block. The Campus Concept Study tab is the playground for paths, plots and buildings on a site in Weimar."
+    "de": "Städtebauliche Machbarkeitsstudien im Bestand: Im Tab Urban Block lädt die App einen Münchner Block aus offenen Daten, plant, reißt ab und stockt auf, prüft Kennzahlen und Abstandsflächen nach der BayBO fortlaufend und erzeugt Varianten der Nachverdichtung mit Dächern, die zum Blockrand passen. Der Tab Konzeptstudie Campus ist die Spielwiese für ein Baufeld in Weimar.",
+    "en": "Urban feasibility studies in the existing city: in the Urban Block tab the app loads a Munich block from open data, plans, demolishes and adds storeys, keeps checking key figures and setback areas under the Bavarian building code, and generates densification variants with roofs that suit the perimeter block. The Campus Concept Study tab is the playground for a site in Weimar."
    },
    "ziel": "lab/quartierswerkstatt/",
    "start": "quartierswerkstatt.html",
-   "methode_von": "campus",
    "dateien": {
     "quartierswerkstatt.html": "Apps/quartierswerkstatt/dist/quartierswerkstatt.html",
     "app.html": "Apps/quartierswerkstatt/dist/app.html",
-    "campus.html": "Apps/quartierswerkstatt/dist/campus.html"
+    "campus.html": "Apps/quartierswerkstatt/dist/campus.html",
+    "Quartierswerkstatt_Quellcode.zip": "Apps/quartierswerkstatt/dist/Quartierswerkstatt_Quellcode.zip"
    },
    "ordner": {
     "doku": "Apps/quartierswerkstatt/dist/doku",
     "projekte": "Apps/quartierswerkstatt/dist/projekte"
    },
    "doku": "doku/#quartierswerkstatt",
-   "hinweis": "Seit 29.11.2026 an der Stelle der Kachel Konzeptstudie Campus: Seiten mit gemeinsamer Tab-Leiste, quartierswerkstatt.html (Tab Urban Block) und campus.html (Tab Konzeptstudie Campus, die Spielwiese mit Tab-Leiste); seit 30.11.2026 dazu app.html (Arbeitsstand der App im Tab Urban Block), die projekte/muenchen.json und projekte/muenchen_ortho.webp aus dem Ordner projekte/ lädt; Methode vorerst die der Campus-Studie (Entscheidung Reinhard)"
+   "hinweis": "Seit 29.11.2026 an der Stelle der Kachel Konzeptstudie Campus: Seiten mit gemeinsamer Tab-Leiste, quartierswerkstatt.html (Tab Urban Block, seit 1.12.2026 die App selbst, lädt projekte/muenchen.json und projekte/muenchen_ortho.webp) und campus.html (Tab Konzeptstudie Campus, die Spielwiese mit Tab-Leiste); app.html leitet auf quartierswerkstatt.html weiter; eigene Methode (METHODE.md) und Quellcode-Paket (Entscheidung Reinhard)",
+   "methode": "Apps/quartierswerkstatt/METHODE.md",
+   "quellcode": "Quartierswerkstatt_Quellcode.zip"
   },
   {
    "id": "campus",
