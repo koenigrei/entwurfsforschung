@@ -30,7 +30,7 @@ def hochladen():
     with tarfile.open(fileobj=puffer, mode="w") as tar:
         for n in sorted(os.listdir(os.path.join(HIER, "_bau"))):
             tar.add(os.path.join(HIER, "_bau", n), arcname=n)
-    print(ssh(f"set -e; mkdir -p ~/{ZIEL} ~/ki_advent; chmod 700 ~/ki_advent; cd ~/{ZIEL}; tar -xf -; chmod 644 *.php *.html *.js *.css *.json .htaccess; ls -la", puffer.getvalue()))
+    print(ssh(f"set -e; mkdir -p ~/{ZIEL} ~/ki_advent; chmod 700 ~/ki_advent; cd ~/{ZIEL}; tar -xf -; chmod 644 *.php *.html *.js *.css *.json .htaccess; chmod 755 en; chmod 644 en/*; ls -la", puffer.getvalue()))
     php = ssh("ls /usr/local/bin/php 2>/dev/null || command -v php").strip().splitlines()[0]
     zeile = CRON.replace("/usr/local/bin/php", php)
     vorher = ssh("crontab -l 2>/dev/null || true")

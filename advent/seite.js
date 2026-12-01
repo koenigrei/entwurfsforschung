@@ -44,8 +44,11 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let speicher; try { speicher = wurzel.localStorage; speicher.getItem("x"); } catch (e) { speicher = { getItem: () => null, setItem: () => {} }; }
+  /* Sprache: englische Seite /advent/en/ (ADVENT_SPRACHE) oder ?lang=en|de geht vor, sonst gespeichert, sonst Browser */
   let sprache = "de";
   try { const s = speicher.getItem("entwurfsforschung-sprache"); sprache = s === "en" || s === "de" ? s : ((navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en"); } catch (e) { /* de */ }
+  const vorgabe = (/[?&]lang=(de|en)(?:&|$)/.exec(location.search) || [])[1] || wurzel.ADVENT_SPRACHE;
+  if (vorgabe === "de" || vorgabe === "en") sprache = vorgabe;
   let z = ladeZustand(speicher);
   let T = null, V = null, D = null;
   const t = k => (T && T[sprache] && T[sprache][k]) || "";
@@ -206,8 +209,8 @@
     if (p.get("bestaetigt")) melde(t("bestaetigt"));
     else if (p.get("abgemeldet")) melde(t("abgemeldet"));
     else if (p.get("unbekannt")) melde(t("unbekannt"));
-    if (k || p.get("bestaetigt") || p.get("abgemeldet") || p.get("unbekannt")) {
-      const rest = new URLSearchParams(suche); ["k", "bestaetigt", "abgemeldet", "unbekannt"].forEach(x => rest.delete(x));
+    if (k || p.get("bestaetigt") || p.get("abgemeldet") || p.get("unbekannt") || p.get("lang")) {
+      const rest = new URLSearchParams(suche); ["k", "bestaetigt", "abgemeldet", "unbekannt", "lang"].forEach(x => rest.delete(x));
       history.replaceState(null, "", location.pathname + (rest.toString() ? "?" + rest : ""));
     }
     willkommenZeigen(!z.gesehen);

@@ -66,7 +66,33 @@ def bauen():
             if os.path.exists(os.path.join(BAU, n)):
                 html = html.replace(f"{{{{V:{n}}}}}", kurz(os.path.join(BAU, n)))
         open(os.path.join(BAU, ziel), "w", encoding="utf-8", newline="\n").write(html)
+    englisch()
     print("gebaut:", BAU, sorted(os.listdir(BAU)))
+
+
+# Englische Einstiegsseite /advent/en/ (Wunsch Reinhard König 1.12.2026, Link für den LinkedIn-Post): gleiche Seite, startet
+# englisch, englische Vorschau-Angaben; <base href="/advent/"> lässt alle relativen Adressen (Daten, api.php) auf /advent/ zeigen.
+ERSETZEN_EN = [
+    ('<html lang="de">', '<html lang="en">'),
+    ('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/advent/">'),
+    ('content="Ein Adventskalender für dich: jeden Tag ein Türchen an einem Gartenatelier im Schnee, mit einem Unsinnsspruch des Tages."',
+     'content="An Advent calendar for you: one little door a day on a garden studio in the snow, with a daily piece of nonsense."'),
+    ('<meta property="og:title" content="Ein Adventskalender für dich">', '<meta property="og:title" content="An Advent calendar for you">'),
+    ('content="Jeden Tag ein Türchen an einem Gartenatelier im Schnee – vom 1. bis 24. Dezember 2026."',
+     'content="One little door a day on a garden studio in the snow – from 1 to 24 December 2026."'),
+    ('<title>Adventskalender · entwurfsforschung.de</title>', '<title>Advent calendar · entwurfsforschung.de</title>'),
+    ('<script>window.ADVENT_V', '<script>window.ADVENT_SPRACHE = "en";</script>\n<script>window.ADVENT_V'),
+]
+
+
+def englisch():
+    html = open(os.path.join(BAU, "index.html"), encoding="utf-8").read()
+    for alt, neu in ERSETZEN_EN:
+        if alt not in html:
+            sys.exit(f"englische Seite: Stelle fehlt in index.html: {alt[:60]}")
+        html = html.replace(alt, neu, 1)
+    os.makedirs(os.path.join(BAU, "en"), exist_ok=True)
+    open(os.path.join(BAU, "en", "index.html"), "w", encoding="utf-8", newline="\n").write(html)
 
 
 if __name__ == "__main__":
