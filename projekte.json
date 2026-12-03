@@ -379,7 +379,8 @@
     "einzel.js": "Apps/bergdoerfer/dist/einzel.js",
     "nachbau.html": "Apps/bergdoerfer/dist/nachbau.html",
     "nachbau.js": "Apps/bergdoerfer/dist/nachbau.js",
-    "zentralitaet.js": "Apps/bergdoerfer/dist/zentralitaet.js"
+    "zentralitaet.js": "Apps/bergdoerfer/dist/zentralitaet.js",
+    "publikationen.js": "Apps/bergdoerfer/dist/publikationen.js"
    },
    "ordner": {
     "daten": "Apps/bergdoerfer/dist/daten",
