@@ -118,6 +118,13 @@ HERO = {"de": {"label": "KI Lab · Dokumentationen", "h1": "Wie die Apps <em>arb
                "progLabel": "Documentation", "zaehl": ["documentation", "documentations"], "soon": ["Documentation", "More"]}}
 
 
+# Publikationen im Kopf eines Lernbereichs, unter Autor und Stand (Wunsch Reinhard 3.12.2026 über bergdoerfer-1c): Feld p.publikationen
+# = {"titel", "eintraege": [{"art", "titel", "url", "doi"}]}; ohne das Feld bleibt der Kopf wie bisher. Nur auf der Sammelseite, page.html der Tutorials bleibt.
+PUB_KOPF = (('join("<br>")}</p>`; })()}</div>\n      <div class="ph-side">',
+             'join("<br>")}</p>`; })()}${p.publikationen && p.publikationen.eintraege && p.publikationen.eintraege.length ? `<div class="ph-pub"><span class="label">${esc(p.publikationen.titel)}</span><ul>${p.publikationen.eintraege.map(x => `<li><span class="art">${esc(x.art)}</span><span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a><span class="doi">doi:${esc(x.doi)}</span></span></li>`).join("")}</ul></div>` : ""}</div>\n      <div class="ph-side">'),
+            ('.ph-side { display: grid; gap: 6px; text-align: right; }\n',
+             '.ph-side { display: grid; gap: 6px; text-align: right; }\n.ph-pub { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); max-width: 74ch; }\n.ph-pub .label { color: var(--accent-text); }\n.ph-pub ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }\n.ph-pub li { display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 12px; font: 400 14px/20px var(--sans); color: var(--ink); }\n.ph-pub .art { font: 400 11px/20px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }\n.ph-pub a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }\n.ph-pub a:hover, .ph-pub a:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }\n.ph-pub .doi { margin-left: 8px; font: 400 12px/20px var(--mono); color: var(--muted); overflow-wrap: anywhere; }\n@media (max-width: 640px) { .ph-pub li { grid-template-columns: minmax(0, 1fr); gap: 0; } .ph-pub .doi { display: block; margin-left: 0; } }\n'))
+
 def _seite(Q, data, leiste, en):
     """Seite aus Tutorials/_werkzeuge/mockup/page.html; en: Beschriftungen der Vorlage wie in en_apps.py (Lernlabor) übersetzt."""
     mock = os.path.join(Q, "Tutorials", "_werkzeuge", "mockup")
@@ -131,6 +138,9 @@ def _seite(Q, data, leiste, en):
                  ('aria-label="Tutorials Übersicht"><span', 'aria-label="Documentation in the AI Lab"><span' if en else 'aria-label="Dokumentationen im KI Lab"><span'),
                  ('<span class="label">Tutorials</span></a>', '<span class="label">AI Lab · Documentation</span></a>' if en else '<span class="label">KI Lab · Dokumentationen</span></a>')):
         assert a in page, a
+        page = page.replace(a, b)
+    for a, b in PUB_KOPF:                                              # Publikationen im Kopf eines Lernbereichs (p.publikationen)
+        assert page.count(a) == 1, a[:40]
         page = page.replace(a, b)
     if en:                                                             # dieselben Tabellen wie die englische Fassung des KI Lernlabors
         sys.path.insert(0, os.path.join(Q, "Apps", "_werkzeuge"))
