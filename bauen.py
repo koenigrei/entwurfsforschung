@@ -701,13 +701,15 @@ def bauen(alt="/"):
 
 def publikationen(vorlage, alt, Q):
     """Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie Startseite und Archiv,
-    ohne die Dokumentationen (die sammelt lab/doku/). Daten aus publikationen.json, Kachel führt zur DOI. Mit „kennung“ und „quelle“
+    nur Preprints und Artikel: keine Dokumentationen (die sammelt lab/doku/), kein Quellcode, keine Datensätze (Reinhard 5.12.2026). Daten aus publikationen.json, Kachel führt zur DOI. Mit „kennung“ und „quelle“
     müssen Titel und DOI mit dem PUB-Eintrag der Quelldatei in Planungsgrundlagen übereinstimmen (eine Quelle, keine Abweichung).
     Kachelbild bilder/pub_<id>.png (publikationsbilder.py), sonst ein Titelbild."""
     import importlib.util
     P = json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"]
     mods, karten = {}, []
     for p in P:
+        if p["kategorie"]["de"] not in ("Preprint", "Artikel"):          # nur Preprints und Artikel, kein Quellcode, keine Daten (Reinhard 5.12.2026)
+            sys.exit(f"publikationen.json {p['id']}: Kategorie {p['kategorie']['de']!r} – auf die Seite kommen nur Preprints und Artikel")
         if p.get("kennung"):
             if p["quelle"] not in mods:
                 spec = importlib.util.spec_from_file_location("pub_" + str(len(mods)), os.path.join(Q, p["quelle"]))

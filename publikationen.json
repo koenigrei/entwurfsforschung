@@ -1,5 +1,5 @@
 {
- "hinweis": "Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie auf der Startseite, ohne die Dokumentationen (die stehen unter lab/doku/). Kachel führt zur DOI. „kennung“ + „quelle“: Titel und DOI müssen mit dem PUB-Eintrag dieser Datei in Planungsgrundlagen übereinstimmen (bauen.py prüft). Kachelbild bilder/pub_<id>.png aus publikationsbilder.py („pdf“ = erste Seite, „bild_quelle“ + „ausschnitt“ = Bildausschnitt). Reihenfolge der Liste = Sortierung „Reihenfolge“.",
+ "hinweis": "Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie auf der Startseite, nur als Preprint oder Artikel veröffentlichte Publikationen – keine Dokumentationen (die stehen unter lab/doku/), kein Quellcode, keine Datensätze (Wunsch Reinhard 5.12.2026). Kachel führt zur DOI. „kennung“ + „quelle“: Titel und DOI müssen mit dem PUB-Eintrag dieser Datei in Planungsgrundlagen übereinstimmen (bauen.py prüft). Kachelbild bilder/pub_<id>.png aus publikationsbilder.py („pdf“ = erste Seite, „bild_quelle“ + „ausschnitt“ = Bildausschnitt). Reihenfolge der Liste = Sortierung „Reihenfolge“.",
  "publikationen": [
   {
    "id": "afd-schrumpfung",
@@ -10,7 +10,10 @@
     "en": "Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025"
    },
    "autoren": "R. König",
-   "kategorie": {"de": "Preprint", "en": "Preprint"},
+   "kategorie": {
+    "de": "Preprint",
+    "en": "Preprint"
+   },
    "jahr": 2026,
    "datum": "2026-12-03",
    "doi": "10.5281/zenodo.24762658",
@@ -29,7 +32,10 @@
     "en": "Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany"
    },
    "autoren": "R. König",
-   "kategorie": {"de": "Preprint", "en": "Preprint"},
+   "kategorie": {
+    "de": "Preprint",
+    "en": "Preprint"
+   },
    "jahr": 2026,
    "datum": "2026-12-03",
    "doi": "10.5281/zenodo.24762662",
@@ -37,26 +43,6 @@
    "vorschau": {
     "de": "Siedeln Läden dort, wo das Straßennetz Passanten lenkt? Vorab festgelegte Prüfung der Bewegungsökonomie der Space Syntax in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern: Alle Kerntests für Läden und die Hypothese zur Geschosszahl sind gestützt, die Hypothesen zu Handel insgesamt, öffentlichen Nutzungen und Maßstab nicht.",
     "en": "Do shops settle where the street network channels passing trade? A pre-registered test of the space syntax movement economy in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants: all core shop tests and the hypothesis on storeys are supported; those on commerce overall, public uses and scale are not."
-   }
-  },
-  {
-   "id": "kleinstaedte-quellcode",
-   "kennung": "Q",
-   "quelle": "Apps/kleinstaedte/publikationen.py",
-   "titel": {
-    "de": "Small towns of Thuringia. Source code and derived data of the settlement analysis",
-    "en": "Small towns of Thuringia. Source code and derived data of the settlement analysis"
-   },
-   "autoren": "R. König",
-   "kategorie": {"de": "Software und Daten", "en": "Software and data"},
-   "jahr": 2026,
-   "datum": "2026-12-03",
-   "doi": "10.5281/zenodo.24762656",
-   "bild_quelle": "Apps/kleinstaedte/dist/doku/img/ks_k_wand.webp",
-   "ausschnitt": [355, 212, 1145, 952],
-   "vorschau": {
-    "de": "Quellcode und abgeleitete Daten der Siedlungsanalyse der 57 Thüringer Kleinstädte: Ergebnisdateien der Artikel zu Wahl und Zentralität, Eingänge je Stadt und die Daten der App – zum Nachrechnen und Weiterentwickeln. Datenbank unter ODbL 1.0 (OpenStreetMap), Code und Texte unter CC BY 4.0.",
-    "en": "Source code and derived data of the settlement analysis of 57 small towns in Thuringia: result files of the articles on voting and centrality, per-town inputs and the app data – to reproduce and build on. Database under ODbL 1.0 (OpenStreetMap), code and texts under CC BY 4.0."
    }
   }
  ]
