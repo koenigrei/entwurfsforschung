@@ -198,14 +198,31 @@
   const FELD_CACHE = new WeakMap();
   function feldVieleck(f) {
     const c0 = FELD_CACHE.get(f); if (c0 && c0.k === PX_M) return c0;
-    const k = PX_M, U = f.umriss.map(([x, y]) => [x * k, y * k]), z = 0.1 * k, nx = Math.ceil(BREITE / z - 1e-9), ny = Math.ceil(HOEHE / z - 1e-9);
+    const k = PX_M, U = f.umriss.map(([x, y]) => [x * k, y * k]), z = 0.1 * k;
+    // Zellgrenzen: Raster 0,1 m; neu (Grundrissstudie Runde 1, 5.12.2026, Schalter feld.hindernisGenau): dazu die Koordinaten der
+    // Umrisspunkte, und die Rasterlinien nur dort, wo eine schräge Kante liegt – so enden die Hindernisse genau an achsparallelen
+    // Umrisskanten statt am nächsten Rasterpunkt (sonst rückten Räume am Umriss bis 0,1 m auseinander)
+    let gx, gy;
+    if (f.hindernisGenau) {
+      const sx = new Set([0, BREITE]), sy = new Set([0, HOEHE]);
+      U.forEach((a, i) => { const b = U[(i + 1) % U.length]; sx.add(Math.min(BREITE, Math.max(0, a[0]))); sy.add(Math.min(HOEHE, Math.max(0, a[1])));
+        const w = Math.atan2(Math.abs(b[1] - a[1]), Math.abs(b[0] - a[0])) * 180 / Math.PI;
+        if (w > 2 && w < 88) { for (let x = Math.ceil(Math.min(a[0], b[0]) / z) * z; x < Math.max(a[0], b[0]); x += z) sx.add(x); for (let y = Math.ceil(Math.min(a[1], b[1]) / z) * z; y < Math.max(a[1], b[1]); y += z) sy.add(y); } });
+      const dicht = v => { const a = [...v].sort((p, q) => p - q), o = [a[0]]; for (const x of a) if (x - o[o.length - 1] > 1e-6) o.push(x); return o; };
+      const a = dicht(sx), b = dicht(sy);
+      gx = a.slice(1).map((x, i) => [a[i], x]); gy = b.slice(1).map((y, j) => [b[j], y]);
+    } else {                                                                 // wie bisher (dieselbe Rechnung, bitgleich)
+      const nx = Math.ceil(BREITE / z - 1e-9), ny = Math.ceil(HOEHE / z - 1e-9);
+      gx = Array.from({ length: nx }, (_, i) => [i * z, Math.min(BREITE, (i + 1) * z)]); gy = Array.from({ length: ny }, (_, j) => [j * z, Math.min(HOEHE, j * z + z)]);
+    }
+    const nx = gx.length, ny = gy.length;
     const H = [], offen = new Map();
     for (let j = 0; j < ny; j++) {
-      const y1 = j * z, y2 = Math.min(HOEHE, y1 + z), laeufe = [];
-      const aus = i => vielFlaeche(klippe(U, i * z, y1, Math.min(BREITE, (i + 1) * z), y2)) < 1e-6 * z * z;
+      const [y1, y2] = gy[j], laeufe = [];
+      const aus = i => vielFlaeche(klippe(U, gx[i][0], y1, gx[i][1], y2)) < 1e-6 * (f.hindernisGenau ? (gx[i][1] - gx[i][0]) * (y2 - y1) : z * z);
       for (let i = 0; i < nx; i++) { if (!aus(i)) continue; let i2 = i; while (i2 + 1 < nx && aus(i2 + 1)) i2++; laeufe.push(i + "-" + i2); i = i2; }
       const neu = new Map();
-      for (const l of laeufe) { const r = offen.get(l); if (r) { r[3] = y2; neu.set(l, r); } else { const [a, b] = l.split("-").map(Number); neu.set(l, [a * z, y1, Math.min(BREITE, (b + 1) * z), y2]); } }
+      for (const l of laeufe) { const r = offen.get(l); if (r) { r[3] = y2; neu.set(l, r); } else { const [a, b] = l.split("-").map(Number); neu.set(l, [gx[a][0], y1, gx[b][1], y2]); } }
       for (const [l, r] of offen) if (!neu.has(l)) H.push(r);
       offen.clear(); for (const [l, r] of neu) offen.set(l, r);
     }
