@@ -75,12 +75,16 @@ KOPF_CSS = """
   .ef-kopf .ef-nav { order: 3; flex: 1 0 100%; justify-content: flex-start; border-top: 1px solid var(--line); height: 44px; }
   .ef-kopf .ef-nav a { font-size: 16px; padding: 0 var(--g); }
   .ef-kopf .theme-btn .t-txt { display: none; }
-}
+}/* Kopf ohne Überlauf mit vier Menüpunkten (Publikationen, 5.12.2026): kleinere Navigation unter 1500 px, Navigation in eigener Zeile unter 860 px */
+@media (min-width: 901px) and (max-width: 1500px) { .ef-kopf .ef-nav a { font-size: 21px; padding: 0 clamp(8px, 1.3vw, 22px); } .ef-kopf .lang-sw { font-size: 21px; } }
+@media (min-width: 601px) and (max-width: 1180px) { .ef-kopf .marke b { font-size: 18px; } .ef-kopf .pill { font-size: 13px; } .ef-kopf .ef-nav a, .ef-kopf .lang-sw { font-size: 16px; } .ef-kopf .ef-nav a { padding: 0 8px; } .ef-kopf .theme-btn .t-txt { display: none; } }
+@media (min-width: 601px) and (max-width: 860px) { .ef-kopf .ef-zeile { flex-wrap: wrap; } .ef-kopf .marke-box { border-right: 0; flex: 1; } .ef-kopf .ef-nav { order: 3; flex: 1 0 100%; justify-content: flex-start; border-top: 1px solid var(--line); height: 44px; } .ef-kopf .ef-nav a { padding: 0 var(--g); } }
 """
 
 # Doku = Sammelseite der Dokumentationen lab/doku/ zwischen Archiv und Über (Wunsch Reinhard König 27.11.2026)
-NAV = {"de": (("", "Lab"), ("archiv/", "Archiv"), ("lab/doku/", "Doku")),   # ohne „Über“ (Wunsch Reinhard 28.11.2026)
-       "en": (("", "Lab"), ("archiv/", "Archive"), ("lab/doku/en.html", "Docs"))}
+# Publikationen = Sammelseite publikationen/ nach Doku (Wunsch Reinhard König 5.12.2026)
+NAV = {"de": (("", "Lab"), ("archiv/", "Archiv"), ("lab/doku/", "Doku"), ("publikationen/", "Publikationen")),   # ohne „Über“ (Wunsch Reinhard 28.11.2026)
+       "en": (("", "Lab"), ("archiv/", "Archive"), ("lab/doku/en.html", "Docs"), ("publikationen/", "Publications"))}
 
 
 def ersetze_kopf(html, Q, zur_wurzel, en=False):
