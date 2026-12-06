@@ -839,6 +839,20 @@
     for (const e of z.eltern) e.fd = distanzen(e, z.paare, p.rlap);
   }
 
+  /** Kandidat K1: Stochastic Ranking (Runarsson & Yao 2000, doi:10.1109/4235.873238) statt Sortierung nach der Strafsumme f3:
+      Blasensortierung mit höchstens λ Durchgängen; zwei Nachbarn werden nach f2 (Türabstände, fd) verglichen, wenn beide gültig
+      sind (f3 = 0) oder mit Wahrscheinlichkeit pf, sonst nach f3. Regler „rang“ = pf (0 = aus, dann unverändert). */
+  function stochRang(K, pf, zuf) {
+    for (let d = 0; d < K.length; d++) {
+      let getauscht = false;
+      for (let j = 0; j < K.length - 1; j++) {
+        const a = K[j], b = K[j + 1], nachF = (a.f3 <= 0 && b.f3 <= 0) || zuf() < pf;
+        if (nachF ? a.fd > b.fd : a.f3 > b.f3) { K[j] = b; K[j + 1] = a; getauscht = true; }
+      }
+      if (!getauscht) break;
+    }
+  }
+
   /** REvo.RunTopo + NextGenerationProportionate (Fassungen topologie und gang) */
   function generationTopologie(z, p) {
     const zuf = z.zufall, n = z.n, ges = z.gesperrt, E = z.eltern, P = z.paare;
@@ -869,7 +883,8 @@
     let nachD = mu - 1;
     if (K[0].fd < n * 1.5) nachD = rundeBank(mu * 0.4);
     const nachO = mu - nachD, neu = nimmBeste(K, nachO);
-    if (z.mindest) K.sort((a, b) => a.f3 - b.f3);                        // neu: Plan-Bewertung f3 statt f2 (ohne Untergrenze 1)
+    if (z.mindest && +p.rang > 0) stochRang(K, +p.rang, zuf);             // Kandidat K1 (Grundrissstudie D2): Stochastic Ranking
+    else if (z.mindest) K.sort((a, b) => a.f3 - b.f3);                   // neu: Plan-Bewertung f3 statt f2 (ohne Untergrenze 1)
     else sortiere(K, "fd");
     neu.push(...nimmBeste(K, nachD));
     sortiere(neu, "fo");
@@ -1573,9 +1588,48 @@
   let AUSGLEICH = true;                                                  // Flächenausgleich in der Haussuche (neu, 25.11.2026; nur Häuser, Palladio und dichte Packung bleiben wie abgestimmt)
   const knapp = w => w.fehlt === 0 && w.treppe < 0.05 && w.ue < 0.05 && w.lform < 0.02 && (!FUNKTION || !(w.funk >= 0.01));   // nur Fläche oder Breite fehlen
   const OG_VERSUCHE = 3;                                                 // Läufe für das OG je gültigem EG
+  /** Kandidat E1 (Grundrissstudie D2): Wettlauf paralleler Läufe (Successive Halving, Jamieson & Talwalkar 2016). Statt Läufe nacheinander
+      zu rechnen, startet ein Durchgang K Läufe; sie rechnen reihum bis zur Marke G/K Generationen, dann wird die schlechtere Hälfte
+      (kleinstes f3 der Eltern) verworfen und die Marke verdoppelt, bis einer die volle Generationenzahl mit Nachbessern erreicht.
+      Nur Wohnungen (ohne OG) mit Raumprogramm; Regler „wettlauf“ = K (0/1 = aus, dann unverändert). */
+  function wettlaufSchritt(S) {
+    const K = Math.max(2, Math.round(+S.param.wettlauf)), G = S.o.generationen;
+    let W = S.wl;
+    if (!W || !W.laeufe.length) {
+      if (S.laeufe >= S.o.laeufe) { S.fertig = true; return; }
+      W = S.wl = { laeufe: [], marke: Math.max(1, Math.round(G / K)), i: 0 };
+      for (let k = 0; k < K && S.laeufe < S.o.laeufe; k++) {
+        const zuf = S.neueZufall(S.saat), L = { saat: S.saat, zuf, z: erzeuge(S.param, zuf), eg: {} };
+        S.saat++; S.laeufe++;
+        if (!L.z.mindest || L.z.og) { S.fertig = true; S.wl = null; return; }
+        W.laeufe.push(L);
+      }
+    }
+    let L = null;
+    for (let n = 0; n < W.laeufe.length; n++) {
+      const c = W.laeufe[(W.i + n) % W.laeufe.length];
+      if (c.z.t < W.marke || W.laeufe.length === 1) { L = c; W.i = (W.i + n + 1) % W.laeufe.length; break; }
+    }
+    if (!L) {                                                             // alle an der Marke: schlechtere Hälfte verwerfen
+      const f = c => Math.min(...c.z.eltern.map(e => e.f3));
+      W.laeufe.sort((a, b) => f(a) - f(b)); W.laeufe = W.laeufe.slice(0, Math.ceil(W.laeufe.length / 2));
+      W.marke = Math.min(G, W.marke * 2); W.i = 0; return;
+    }
+    S.lauf = L;                                                           // für Aufrufer, die die Eltern des laufenden Laufs lesen
+    const r = etageSchritt(S, L.eg, L.z, L.zuf);
+    if (!r.fertig) return;
+    W.laeufe = W.laeufe.filter(c => c !== L); W.i = 0;
+    if (!r.treffer) return;
+    const treffer = r.treffer, z = L.z, plan = grundriss(treffer.ind, 300, TEILE_PX);
+    if (S.treffer.some(t => planAbstand(t.plan, plan) < 0.3)) S.doppelt++;
+    else S.treffer.push({ saat: L.saat, t: z.t, ind: treffer.ind, eltern: z.eltern.map(kopie), wert: treffer.wert, plan, nachgebessert: treffer.nachgebessert,
+                          programm: z.programm, paare: z.paare.map(q => q.slice()), og: null });
+    if (S.treffer.length >= S.ziel || (S.treffer.length && S.doppelt >= 2 * (S.o.anzahl || 1))) S.fertig = true;
+  }
   function sucheWeiter(S, budget) {
     let rest = budget;
     while (!S.fertig && rest > 0) {
+      if (+S.param.wettlauf > 1) { rest--; wettlaufSchritt(S); continue; }   // Kandidat E1
       if (!S.lauf) {
         if (S.laeufe >= S.o.laeufe) { S.fertig = true; break; }
         const zuf = S.neueZufall(S.saat);
