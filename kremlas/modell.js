@@ -1478,6 +1478,40 @@
     return best;
   }
   const hausAehnlich = (w, og) => og ? (w.aehnlich + og.wert.aehnlich) / 2 : w.aehnlich;
+  /** Kandidat K4 der Grundrissstudie (Runde D1, 5.12.2026): Ruin & Recreate (Schrimpf et al. 2000) statt Neustart. Regler ruin =
+      Zahl der Zyklen je Lauf (0 = aus, wie bisher). Endet ein Lauf ohne Treffer, werden aus dem besten Elter die Räume mit verletzten
+      Regeln (fehlende Tür, zu klein, zu schmal) und je ein Nachbar genommen – höchstens die Hälfte der Räume – und neu eingesetzt:
+      jeder Raum als Ganzes (alle Teile um denselben Versatz) nahe der Mitte seiner übrigen Partner, mit Streuung. Die Eltern sind der
+      beste Elter selbst und μ − 1 verschieden neu eingesetzte Kopien; dann läuft derselbe Lauf die halbe Generationenzahl weiter. */
+  function ruinieren(z, zuf) {
+    const b = z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]);
+    const R = grundriss(b, PLAN_DURCHGAENGE, TEILE_PX), w = planPruefung(b, z.paare, z.programm), T = tueren(R, z.paare, TUER_PX);
+    const hat = new Set(T.map(t => t.a + "," + t.b)), V = new Set(), fest = new Set((z.fest || []).map(f => f[0]));
+    for (const [a, c] of z.paare) if (!hat.has(a + "," + c)) { V.add(a); if (c >= 0) V.add(c); }
+    for (const x of w.raeume) if (x.zuKlein || x.zuSchmal) V.add(x.raum);
+    const nb = r => z.paare.filter(q => q.includes(r)).map(q => (q[0] === r ? q[1] : q[0])).filter(x => x >= 0);
+    for (const r of [...V]) { const N = nb(r); if (N.length) V.add(N[zuf.ganz(N.length)]); }
+    const beweglich = r => b.g.some(g => g.r === r && !fest.has(g.id) && !FEST.has(g.id));
+    let L = [...V].filter(beweglich);
+    for (let i = L.length - 1; i > 0; i--) { const j = zuf.ganz(i + 1); [L[i], L[j]] = [L[j], L[i]]; }
+    L = L.slice(0, Math.max(2, Math.ceil(z.nRaeume / 2)));
+    const raus = new Set(L), streu = (BREITE + HOEHE) / 8;
+    const mitte = (c, r) => { const Q = c.g.filter(g => g.r !== r && !raus.has(g.r) && nb(r).includes(g.r)); if (!Q.length) return null;
+      return { x: Q.reduce((s, g) => s + g.x, 0) / Q.length, y: Q.reduce((s, g) => s + g.y, 0) / Q.length }; };
+    const neu = [kopie(b)];
+    while (neu.length < z.mu) {
+      const c = kopie(b);
+      for (const r of L) {
+        const G = c.g.filter(g => g.r === r), haupt = G.find(g => g.id === r) || G[0], m = mitte(c, r) || { x: zuf() * BREITE, y: zuf() * HOEHE };
+        const dx = m.x + (zuf() * 2 - 1) * streu - haupt.x, dy = m.y + (zuf() * 2 - 1) * streu - haupt.y;
+        for (const g of G) { g.x = Math.min(BREITE - g.w / 2, Math.max(g.w / 2, g.x + dx)); g.y = Math.min(HOEHE - g.h / 2, Math.max(g.h / 2, g.y + dy)); g.vx = 0; g.vy = 0; }
+      }
+      formen(c, z.starr); symmetrisiere(c, z.sym, -1); formen(c, z.starr); fixiere(c, z.fest);
+      neu.push(c);
+    }
+    for (const c of neu) { bewerte(c); c.fd = distanzen(c, z.paare, z.rlap); c.f3 = planPruefung(c, z.paare, z.programm).f3; }
+    z.eltern = neu;
+  }
   /** Ein Geschoss eine Generation weiter in der Suche: prüfen, bei Rekonstruktion den ähnlichsten gültigen Plan merken, am Ende
       nachbessern. Ergebnis {fertig, treffer} (treffer null: Lauf ohne gültigen Plan). P hält den Stand der Phase (bester). */
   function etageSchritt(S, P, zz, zuf) {
@@ -1519,6 +1553,10 @@
         if (S.param.wand) { const r2 = wandSchieben(r.ind, zz.paare, zz.programm, zuf, S.o.versuche); if (r2.wert.gueltig) { treffer = { ind: r2.ind, wert: r2.wert, nachgebessert: true }; break; } }
       }
       if (!treffer && haus && P.egGueltig) treffer = P.egGueltig;          // Haus: gültiges EG ohne passendes OG → eigene OG-Läufe
+      if (!treffer && !haus && +S.param.ruin > 0 && (zz.rr || 0) < +S.param.ruin) {   // Kandidat K4: Ruin & Recreate statt Neustart
+        ruinieren(zz, zuf); zz.rr = (zz.rr || 0) + 1; zz.t = Math.round(S.o.generationen / 2);
+        return { fertig: false, treffer: null };
+      }
       return { fertig: true, treffer };
     }
     return { fertig: !!treffer, treffer };
