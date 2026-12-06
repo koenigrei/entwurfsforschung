@@ -91,7 +91,19 @@ def pruefe(site=SITE, projekte=None):
         b.append("archiv/index.html: weniger als 10 Kacheln")
     if not os.path.exists(os.path.join(site, "impressum", "index.html")):
         b.append("impressum/index.html fehlt")
-    for f in ("index.html", os.path.join("archiv", "index.html")):
+    pp = os.path.join(site, "publikationen", "index.html")             # Sammelseite Publikationen (Wunsch Reinhard 5.12.2026)
+    if not os.path.exists(pp):
+        b.append("publikationen/index.html fehlt")
+    else:
+        ph = open(pp, encoding="utf-8").read()
+        for e in json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"]:
+            if f'"{e["id"]}"' not in ph or f'"https://doi.org/{e["doi"]}"' not in ph:
+                b.append(f"publikationen/: Kachel {e['id']} oder ihre DOI fehlt")
+            if not os.path.exists(os.path.join(site, "bilder", f"pub_{e['id']}.webp")):
+                b.append(f"publikationen/: Kachelbild {e['id']} fehlt")
+    if 'href="publikationen/"' not in h and 'href="./publikationen/"' not in h:
+        b.append("index.html: Navigation ohne Publikationen")
+    for f in ("index.html", os.path.join("archiv", "index.html"), os.path.join("publikationen", "index.html")):
         if os.path.exists(os.path.join(site, f)) and open(os.path.join(site, f), encoding="utf-8").read().count("const DATA") != 1:
             b.append(f"{f}: DATA nicht genau einmal deklariert")
     for wurzel, _, dateien in os.walk(site):                          # keine Inhalte fremder Server (Datenschutz, 21.11.2026)

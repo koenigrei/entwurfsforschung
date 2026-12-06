@@ -667,6 +667,9 @@ def bauen(alt="/"):
           FILTER.format(id="archiv", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
           "../", "Archiv · Entwurfsforschung", "archiv", alt)
 
+    # ---------------------------------------------------------------- Publikationen (publikationen/, Wunsch Reinhard 5.12.2026)
+    npub = publikationen(vorlage, alt, Q)
+
     # ---------------------------------------------------------------- Frühe Simulationen (simulationen/, 21.11.2026)
     nsim = simulationen(vorlage, alt)
 
@@ -693,7 +696,36 @@ def bauen(alt="/"):
         'AddType "text/plain; charset=utf-8" .py .md .cjs .sh .txt\n'
         'AddType "text/javascript; charset=utf-8" .mjs\n')
     n = sum(len(f) for _, _, f in os.walk(SITE))
-    print(f"site/ gebaut: {len(lab)} Projekte, {len(karten)} Archiveinträge, {nsim} Simulationen, {nkat} Katalog-Apps, {n} Dateien")
+    print(f"site/ gebaut: {len(lab)} Projekte, {len(karten)} Archiveinträge, {npub} Publikationen, {nsim} Simulationen, {nkat} Katalog-Apps, {n} Dateien")
+
+
+def publikationen(vorlage, alt, Q):
+    """Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie Startseite und Archiv,
+    nur Preprints und Artikel: keine Dokumentationen (die sammelt lab/doku/), kein Quellcode, keine Datensätze (Reinhard 5.12.2026). Daten aus publikationen.json, Kachel führt zur DOI. Mit „kennung“ und „quelle“
+    müssen Titel und DOI mit dem PUB-Eintrag der Quelldatei in Planungsgrundlagen übereinstimmen (eine Quelle, keine Abweichung).
+    Kachelbild bilder/pub_<id>.png (publikationsbilder.py), sonst ein Titelbild."""
+    import importlib.util
+    P = json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"]
+    mods, karten = {}, []
+    for p in P:
+        if p["kategorie"]["de"] not in ("Preprint", "Artikel"):          # nur Preprints und Artikel, kein Quellcode, keine Daten (Reinhard 5.12.2026)
+            sys.exit(f"publikationen.json {p['id']}: Kategorie {p['kategorie']['de']!r} – auf die Seite kommen nur Preprints und Artikel")
+        if p.get("kennung"):
+            if p["quelle"] not in mods:
+                spec = importlib.util.spec_from_file_location("pub_" + str(len(mods)), os.path.join(Q, p["quelle"]))
+                m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); mods[p["quelle"]] = m
+            q = mods[p["quelle"]].PUB[p["kennung"]]
+            if q["doi"] != p["doi"] or q["titel"] != p["titel"]:
+                sys.exit(f"publikationen.json {p['id']}: Titel oder DOI weicht von {p['quelle']} PUB[{p['kennung']}] ab")
+        eigen = os.path.join(HIER, "bilder", f"pub_{p['id']}.png")
+        ziel = os.path.join(SITE, "bilder", f"pub_{p['id']}.webp")
+        w, h = kachelbild(eigen, ziel) if os.path.exists(eigen) else titelbild(p["titel"]["de"], ziel)
+        karten.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum", "vorschau")}
+                      | {"href": "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
+    seite(vorlage, os.path.join(SITE, "publikationen", "index.html"),
+          FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
+          "../", "Publikationen · Entwurfsforschung", "publikationen", alt)
+    return len(karten)
 
 
 def wissensbasis_seite(vorlage, alt, cfg):

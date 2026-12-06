@@ -1,0 +1,49 @@
+{
+ "hinweis": "Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie auf der Startseite, nur als Preprint oder Artikel veröffentlichte Publikationen – keine Dokumentationen (die stehen unter lab/doku/), kein Quellcode, keine Datensätze (Wunsch Reinhard 5.12.2026). Kachel führt zur DOI. „kennung“ + „quelle“: Titel und DOI müssen mit dem PUB-Eintrag dieser Datei in Planungsgrundlagen übereinstimmen (bauen.py prüft). Kachelbild bilder/pub_<id>.png aus publikationsbilder.py („pdf“ = erste Seite, „bild_quelle“ + „ausschnitt“ = Bildausschnitt). Reihenfolge der Liste = Sortierung „Reihenfolge“.",
+ "publikationen": [
+  {
+   "id": "afd-schrumpfung",
+   "kennung": "A",
+   "quelle": "Apps/kleinstaedte/publikationen.py",
+   "titel": {
+    "de": "Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025",
+    "en": "Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Preprint",
+    "en": "Preprint"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-03",
+   "doi": "10.5281/zenodo.24762658",
+   "pdf": "Publikationen/2026_A_artikel_wahl_raum_wandel/entwurf_v0.2/did_afd_grow_more_in_declining_places_v0.2.pdf",
+   "vorschau": {
+    "de": "Stieg der AfD-Anteil in Thüringer Gemeinden stärker, wo Bevölkerung, Wirtschaft oder Daseinsvorsorge zwischen 2013 und 2025 schrumpften? Vorab festgelegte Längsschnittstudie: Kein Zusammenhang ist gesichert; die wiederkehrende Richtung – mehr Anstieg bei Bevölkerungsverlust – hängt stark an den großen Zentren.",
+    "en": "Did the AfD vote rise more in Thuringian municipalities whose population, economy or public services declined between 2013 and 2025? A pre-registered longitudinal study: no association is established; the recurring direction – a larger rise where population fell – rests largely on the large centres."
+   }
+  },
+  {
+   "id": "laeden-zentralitaet",
+   "kennung": "B",
+   "quelle": "Apps/kleinstaedte/publikationen.py",
+   "titel": {
+    "de": "Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany",
+    "en": "Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Preprint",
+    "en": "Preprint"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-03",
+   "doi": "10.5281/zenodo.24762662",
+   "pdf": "Publikationen/2026_B_artikel_zentralitaet/entwurf_v0.1/do_shops_follow_centrality_v0.1.pdf",
+   "vorschau": {
+    "de": "Siedeln Läden dort, wo das Straßennetz Passanten lenkt? Vorab festgelegte Prüfung der Bewegungsökonomie der Space Syntax in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern: Alle Kerntests für Läden und die Hypothese zur Geschosszahl sind gestützt, die Hypothesen zu Handel insgesamt, öffentlichen Nutzungen und Maßstab nicht.",
+    "en": "Do shops settle where the street network channels passing trade? A pre-registered test of the space syntax movement economy in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants: all core shop tests and the hypothesis on storeys are supported; those on commerce overall, public uses and scale are not."
+   }
+  }
+ ]
+}
