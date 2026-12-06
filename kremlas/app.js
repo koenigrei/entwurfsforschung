@@ -516,7 +516,63 @@
   let suche = null, karten = [], gewaehlt = -1, schluessel = "";
   const schluesselVon = p => [p.fassung, p.grundrissTopo, p.belegung, p.minSeite, p.mindest, p.rlap, p.federRunden, p.mu, p.lform, p.naehe, p.starr, p.cluster, p.wand].join("|");
   const text = o => en() ? o.en : o.de;
-  function status(t) { $("l-status").textContent = t; }
+  let statusBasis = "";
+  function status(t) { if (t != null) statusBasis = t; $("l-status").textContent = statusBasis + serverZeile(); }
+
+  /* ---------- Exakter Löser auf dem Server (neu, 6.12.2026, Versuch der Grundrissstudie): OR-Tools CP-SAT auf entwurfsforschung.de
+     (dienst/cpsat/api.php). Findet die Suche bei einer Wohnung in den ersten 3 s keinen Grundriss, geht die Aufgabe (Umriss,
+     Raumprogramm, Nachbarschaften, Genstruktur; Modell.aufgabeVon) an den Dienst; die Suche läuft weiter. Seine Lösung wird wie in
+     der Grundrissstudie geprüft (Modell.trefferAusLoesung, mit Wände verschieben) und erscheint als Karte „Server“. ---------- */
+  const DIENST = "/dienst/cpsat/api.php", SERVER_NACH = 3000, SERVER_SOFORT = /[?&]server=sofort/.test(location.search);   // ?server=sofort: zum Testen immer gleich mitrechnen
+  let server = null, serverNr = 0;
+  const serverMoeglich = z => !!($("l-server") && $("l-server").checked && z && z.programm && z.mindest && !haus(z) && /^https?:$/.test(location.protocol));
+  function serverZeile() {
+    if (!server) return "";
+    const s = server.t0 ? Math.round((performance.now() - server.t0) / 1000) : 0, Z = {
+      sende: { de: "wird gesendet", en: "sending" }, rechnet: { de: `rechnet (${s} s)`, en: `solving (${s} s)` },
+      gefunden: { de: `Grundriss gefunden (${server.sek} s)`, en: `floor plan found (${server.sek} s)` },
+      ungueltig: { de: `keine gültige Lösung (${server.sek} s)`, en: `no valid solution (${server.sek} s)` },
+      unloesbar: { de: "keine Lösung im Zeitbudget", en: "no solution within the time budget" },
+      besetzt: { de: "besetzt, später noch einmal", en: "busy, try again later" }, zuviele: { de: "zu viele Anfragen, später noch einmal", en: "too many requests, try again later" },
+      fehler: { de: "nicht erreichbar", en: "not reachable" } }[server.zustand];
+    return Z ? text({ de: " · Server: ", en: " · Server: " }) + text(Z) : "";
+  }
+  function serverStart(S) {
+    const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
+    const z = L.z, ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
+    const zS = { feld: z.feld, fest: z.fest, programm: z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap };
+    const nr = ++serverNr, wand = !!S.param.wand, sch = schluessel;
+    server = { nr, zustand: "sende", t0: performance.now() }; S.server = nr;
+    const aktuell = () => server && server.nr === nr;
+    const fertig = (zustand, sek) => { if (!aktuell()) return; server.zustand = zustand; server.sek = sek; status(); };
+    let aufgabe;
+    try { aufgabe = Modell.aufgabeVon(zS, ind); } catch (e) { fertig("fehler"); return; }
+    fetch(DIENST + "?aktion=start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aufgabe) })
+      .then(r => r.json().then(d => ({ code: r.status, d })))
+      .then(({ code, d }) => {
+        if (!aktuell()) return;
+        if (code === 503) return fertig("besetzt"); if (code === 429) return fertig("zuviele");
+        if (code !== 202 || !d.id) return fertig("fehler");
+        server.zustand = "rechnet"; status();
+        const frage = () => {
+          if (!aktuell()) return;
+          fetch(DIENST + "?aktion=status&id=" + encodeURIComponent(d.id)).then(r => r.json()).then(e => {
+            if (!aktuell()) return;
+            if (e.status === "laeuft") { status(); setTimeout(frage, 3000); return; }
+            const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
+            if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
+            const T = Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800);
+            if (!T) return fertig("ungueltig", sek);
+            T.sek = sek;
+            if (suche && suche.server === nr) suche.S.treffer.push(T);
+            else if (schluesselVon(SIM.param) === sch) { karten.push(T); zeichneKarten(); }
+            fertig("gefunden", sek);
+          }).catch(() => fertig("fehler"));
+        };
+        setTimeout(frage, 2000);
+      })
+      .catch(() => fertig("fehler"));
+  }
   function zeichneKarten() {
     const box = $("l-karten"); box.innerHTML = "";
     const F = Sim.farben();
@@ -532,7 +588,7 @@
       if (T.og) imFeld(Modell.PROGRAMME[T.og.programm].feld || null, T.og.fest, () => { ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, { programm: T.og.programm, paare: T.og.paare, mindest: true }, {}, Fk, T.og.ind); rahmen(ctx, F, 6); ctx.restore(); }, window.SIM && SIM.zustand);
       const t = Modell.tueren(planVon(zk, T.ind), T.paare, Modell.TUER_PX).length;
       const u = document.createElement("span"); u.className = "mono";
-      u.textContent = `${i + 1} · ${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}` +
+      u.textContent = (T.quelle === "cpsat" ? `${i + 1} · Server (CP-SAT) · ${T.sek} s` : `${i + 1} · ${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}`) +
         ` · ${text({ de: "Türen", en: "doors" })} ${t}/${T.paare.length}` + (T.nachgebessert ? ` · ${text({ de: "nachgebessert", en: "refined" })}` : "") +
         (Modell.PROGRAMME[T.programm].vorbild ? ` · ${text({ de: "Ähnlichkeit", en: "similarity" })} ${proz(T.og ? (Modell.aehnlichkeit(T.ind, T.programm).mittel + Modell.aehnlichkeit(T.og.ind, T.og.programm).mittel) / 2 : Modell.aehnlichkeit(T.ind, T.programm).mittel)}` + (T.og ? text({ de: " (EG + OG)", en: " (GF + UF)" }) : "") : "");
       b.append(c, u);
@@ -561,6 +617,7 @@
     if (!suche) return;
     const S = suche, t0 = performance.now();
     while (performance.now() - t0 < 30 && !S.S.fertig) Modell.sucheWeiter(S.S, 5);
+    if (S.server == null && S.serverJa && (SERVER_SOFORT || !S.S.treffer.length && performance.now() - S.t0 > SERVER_NACH)) serverStart(S);
     const h = S.S.treffer.length;
     if (h !== karten.length) { karten = S.S.treffer.slice(); zeichneKarten(); }
     const L = S.S.lauf, ph = L && L.og ? text({ de: ` · EG gültig, Obergeschoss: Lauf ${L.og.versuch}, Generation ${L.og.z.t}`, en: ` · ground floor valid, upper floor: run ${L.og.versuch}, generation ${L.og.z.t}` }) : L && L.z.og ? text({ de: ` · Erdgeschoss: Generation ${L.z.t}`, en: ` · ground floor: generation ${L.z.t}` }) : "";
@@ -573,14 +630,16 @@
     const n = Math.max(1, Math.min(12, parseInt($("l-anzahl").value, 10) || 3)); $("l-anzahl").value = n;
     SIM.pause();
     const p = Object.assign({}, SIM.param);
-    suche = { anzahl: n, haus: haus(z), t0: performance.now(), S: Modell.sucheNeu(p, Zufall.zufall, { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
+    server = null; serverNr++;                                          // Antworten einer früheren Anfrage nicht mehr annehmen
+    suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: p, serverJa: serverMoeglich(z), server: null, S: Modell.sucheNeu(p, Zufall.zufall, { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
     schluessel = schluesselVon(p); karten = []; gewaehlt = -1; zeichneKarten();
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
   });
-  $("l-stopp").addEventListener("click", () => { if (suche) ende(true); });
+  $("l-stopp").addEventListener("click", () => { if (suche) { if (server && (server.zustand === "sende" || server.zustand === "rechnet")) { server = null; serverNr++; } ende(true); } });
   // Karten gehören zu den Einstellungen, mit denen gesucht wurde: ändern sich Fassung, Topologie oder Regler, verschwinden sie
-  setInterval(() => { if (!suche && karten.length && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; zeichneKarten(); status(""); } }, 500);
+  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; server = null; serverNr++; zeichneKarten(); status(""); } }, 500);
+  setInterval(() => { if (!suche && server && server.zustand === "rechnet") status(); }, 1000);   // Sekunden des Servers weiterzählen, auch nach dem Ende der Suche
   document.querySelectorAll(".sprache, #theme").forEach(e => e.addEventListener("click", () => setTimeout(zeichneKarten, 0)));
 
   // Maustaste los (pictureBox1_MouseUp): Sperre des gezogenen Raums aufheben
