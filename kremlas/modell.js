@@ -1700,6 +1700,37 @@
       FASSUNGEN[id] = Object.assign({}, FASSUNGEN.grundriss8, { versteckt: false, programm: f.programm, raeume: PROGRAMME[f.programm].raeume.length, grundrissTopo: "wohnung", mindest: true, lform: 0, naehe: 1, starr: true, cluster: 0, wand: !f.og, taschen: false }, f);   // Vorbilder: rekonstruieren voreingestellt; Wände verschieben bei Wohnungen an (Grundrissstudie 6.12.2026: +7,5 Pp. gültig auf dem Prüfteil; Häuser ungeprüft, daher aus)
   }
 
+  /* ---------------------------------------------------------------- Exakter Löser auf dem Server (neu, 6.12.2026, Grundrissstudie) */
+  /** Aufgabe für den CP-SAT-Dienst (dienst/cpsat/api.php, Format von cpsat.py, wie k3a_bruecke.cjs der Grundrissstudie): Feld,
+      Raumprogramm, Nachbarschaften und die Genstruktur eines Individuums des Laufs z (Räume, Teile, Anker); der Plan dient nur für
+      feste Räume. Nur Wohnungen mit Raumprogramm und Mindestmaßen. Maße in px des Laufs. */
+  function aufgabeVon(z, ind) {
+    setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
+    const prog = PROGRAMME[z.programm], fe = prog.feld || {}, R = grundriss(ind, 300, TEILE_PX);
+    const re = g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) });
+    return { px_m: PX_M, breite: BREITE, hoehe: HOEHE, wand: WAND, tuer: TUER_PX + (fe.tuerRand != null ? fe.tuerRand : 0.2) * PX_M,
+      eingang: EINGANG ? re(EINGANG) : null, hindernis: HINDERNIS.map(re), schraeg: R.some(q => q.poly), fest: [...FEST],
+      raeume: prog.raeume.map(q => ({ a: q[2], mb: q[3] || 0, fest: !!(q[4] && q[4].fest) })), paare: z.paare.map(q => q.slice()),
+      gene: ind.g.map(g => Object.assign({ id: g.id, r: g.r == null ? g.id : g.r, tr: !!g.tr }, g.bd != null ? { bd: !!g.bd } : {}, g.an != null ? { an: g.an } : {})),
+      plan: R.map(q => Object.assign({ id: q.id, r: q.r, x1: q.x1, y1: q.y1, x2: q.x2, y2: q.y2 }, q.zusatz ? { zusatz: true } : {})) };
+  }
+  /** Lösung des Dienstes (Rechtecke je Gen, px) zurück ins Individuum, feste Räume fixieren, prüfen; ungültig und mit wand noch Wände
+      verschieben (wie in der Grundrissstudie: CP-SAT 80,8 % gültig auf dem Entwicklungsteil). Ergebnis ein Treffer wie aus der Suche
+      (quelle "cpsat") oder null. */
+  function trefferAusLoesung(z, ind, rechtecke, zufall, wand, versuche) {
+    setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
+    const neu = new Map((rechtecke || []).map(q => [q.id, q]));
+    const g = ind.g.map(g0 => { const c = Object.assign({}, g0), q = neu.get(g0.id); if (!q) return c;
+      const w = q.x2 - q.x1, h = q.y2 - q.y1; return Object.assign(c, { x: (q.x1 + q.x2) / 2, y: (q.y1 + q.y2) / 2, w, h, a: w * h, vx: 0, vy: 0 }); });
+    let e = Object.assign(kopie(ind), { g }); fixiere(e, z.fest);
+    let w = planPruefung(e, z.paare, z.programm, 300);
+    if (!w.gueltig && wand) { const r = wandSchieben(e, z.paare, z.programm, zufall, versuche || 800); if (r.wert.gueltig) { e = r.ind; w = r.wert; } }
+    if (!w.gueltig) return null;
+    bewerte(e); e.fd = distanzen(e, z.paare, z.rlap); e.f3 = w.f3;
+    return { saat: 0, t: z.t, ind: e, eltern: z.eltern.map(kopie), wert: w, plan: grundriss(e, 300, TEILE_PX), nachgebessert: false,
+             programm: z.programm, paare: z.paare.map(q => q.slice()), og: null, quelle: "cpsat" };
+  }
+
   /* ---------------------------------------------------------------- Maus (Form1.pictureBox1_Mouse*) */
   /** Linke Maustaste über einem Raum der besten Lösung: Raum sperren und in allen Eltern an die Mausposition setzen */
   function ziehe(z, x, y, phase) {
@@ -1722,7 +1753,7 @@
            setzeBreite, setzeBreite50, pruefeRand, proportion, abstossen, entwickle, verschiebe, variiereGroesse, variiereGroesseVoll,
            inversion, kreuzung, nachbarn, ringAbstand, zusatzAbstand, zusatzUeberlappung, paarDistanz, distanzen, erfuellt,
            federVektor, federn, aussen, grundriss, tueren, planPruefung, nachbessern, planAbstand, waehleVerschiedene,
-           sucheNeu, sucheWeiter, zustandAusTreffer, ogPassend, setzeGrammatik: g => { GRAMMATIK = g || null; }, kanteSchieben, planAlsInd, wandSchieben, rechteck: g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) }), get FEST() { return FEST; }, kopple, treppeVon, flaecheAusgleichen, setzeAusgleich: v => { AUSGLEICH = !!v; }, setzeTaschen: v => { TASCHEN = !!v; }, setzeFest: f => { FEST = new Set((f || []).map(q => q[0])); }, lMoeglich, lRaeume, variiereAnteil, startPopulation, erzeuge, schritt, aendere, beste, ziehe, loslassen };
+           sucheNeu, sucheWeiter, zustandAusTreffer, ogPassend, setzeGrammatik: g => { GRAMMATIK = g || null; }, kanteSchieben, planAlsInd, wandSchieben, rechteck: g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) }), get FEST() { return FEST; }, kopple, treppeVon, flaecheAusgleichen, setzeAusgleich: v => { AUSGLEICH = !!v; }, setzeTaschen: v => { TASCHEN = !!v; }, setzeFest: f => { FEST = new Set((f || []).map(q => q[0])); }, lMoeglich, lRaeume, variiereAnteil, startPopulation, erzeuge, schritt, aendere, beste, ziehe, loslassen, aufgabeVon, trefferAusLoesung };
   if (typeof globalThis !== "undefined" && globalThis.KREMLAS_VORBILDER) for (const D of Object.values(globalThis.KREMLAS_VORBILDER)) registriere(D);
   return M;
 });

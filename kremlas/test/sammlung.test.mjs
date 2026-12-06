@@ -86,3 +86,17 @@ test("Sammlung: Haus mit zwei Geschossen (29.11.2026) – OG als versteckte Fass
   assert.equal(M.planPruefung(og, PO.paare, fog, 300).gueltig, true);
   M.setzeFeld(null); M.setzeFest(null);
 });
+
+test("Server-Löser (6.12.2026): aufgabeVon liefert das Format von cpsat.py, trefferAusLoesung führt Rechtecke zurück und prüft", () => {
+  const f = K.registriere(M, ID, E);
+  const p = Object.assign({}, M.STANDARD, ...M.REGLER.map(k => ({ [k]: M.FASSUNGEN[f][k] })), { fassung: f, naehe: 0 });
+  const z = M.erzeuge(p, zufall(1)), ind = z.eltern[0], a = M.aufgabeVon(z, ind);
+  for (const k of ["px_m", "breite", "hoehe", "wand", "tuer", "hindernis", "fest", "raeume", "paare", "gene", "plan"]) assert.ok(k in a, k);
+  assert.equal(a.raeume.length, M.PROGRAMME[z.programm].raeume.length);
+  assert.equal(a.gene.length, ind.g.length);
+  assert.ok(a.gene.every(g => Number.isInteger(g.id) && Number.isInteger(g.r)));
+  assert.doesNotThrow(() => JSON.parse(JSON.stringify(a)));
+  // Rückweg: die eigenen Planrechtecke als „Lösung“; Ergebnis ist ein Treffer (gültig) oder null (ungültig), nie ein Fehler
+  const T = M.trefferAusLoesung(z, ind, a.plan.filter(q => !q.zusatz), zufall(7), true, 50);
+  assert.ok(T === null || (T.quelle === "cpsat" && T.wert.gueltig && T.programm === z.programm));
+});
