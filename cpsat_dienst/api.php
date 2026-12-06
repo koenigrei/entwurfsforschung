@@ -12,7 +12,8 @@
 //
 // POST api.php?aktion=start   Körper JSON = Aufgabe (Format von cpsat.py)  → 202 {"id": "…", "budget_s": n}
 // GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler", …}
-// Grenzen: höchstens 64 KB je Aufgabe, 24 Räume, 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung.
+// Grenzen: höchstens 64 KB je Aufgabe, 24 Räume, 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung,
+// 300 gespeicherte Aufträge insgesamt.
 //
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026 · CC BY 4.0
 // Bewusst ohne neuere Sprachmittel, damit es ab PHP 7.4 läuft.
@@ -23,6 +24,7 @@ const MAX_ZUGLEICH = 2;
 const MAX_JE_STUNDE = 20;
 const LAUFZEIT = 320;          // Sekunden, danach wird die Rechnung beendet (Budget von cpsat.py höchstens 300 s)
 const AUFBEWAHREN = 7200;      // Sekunden
+const MAX_AUFTRAEGE = 300;     // gespeicherte Aufträge insgesamt (Dateien auf dem Webspace begrenzt), sonst 503
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -181,7 +183,7 @@ if (!is_array($a)) antwort(400, ['fehler' => 'aufgabe', 'feld' => $a]);
 
 @mkdir($basis . '/auftraege', 0700, true);
 aufraeumen($basis);
-if (laufend($basis) >= MAX_ZUGLEICH) antwort(503, ['fehler' => 'besetzt']);
+if (laufend($basis) >= MAX_ZUGLEICH || count(glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: []) >= MAX_AUFTRAEGE) antwort(503, ['fehler' => 'besetzt']);
 if (!zaehlen($basis)) antwort(429, ['fehler' => 'zu viele']);
 
 $id = bin2hex(random_bytes(10));

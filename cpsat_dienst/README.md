@@ -27,7 +27,7 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 - 2 Rechnungen zugleich, sonst 503.
 - 20 Starts je Absender und Stunde, sonst 429. Gespeichert wird nur ein Hash aus IP und Tagessalz.
 - 320 s und 3 GB je Rechnung, niedrige Priorität.
-- Aufträge werden nach 2 h gelöscht.
+- Aufträge werden nach 2 h gelöscht; höchstens 300 gespeicherte Aufträge, sonst 503.
 
 ## Abschalten und löschen
 
