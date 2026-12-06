@@ -1697,7 +1697,7 @@
     for (const f of Object.values(D.fassungen || {}))                     // Haus: das Obergeschoss läuft als eigene, versteckte Fassung mit
       if (f.og && !(D.fassungen || {})[f.og]) D.fassungen[f.og] = Object.assign({}, f, { programm: f.og, og: undefined, versteckt: true });
     for (const [id, f] of Object.entries(D.fassungen || {}))
-      FASSUNGEN[id] = Object.assign({}, FASSUNGEN.grundriss8, { versteckt: false, programm: f.programm, raeume: PROGRAMME[f.programm].raeume.length, grundrissTopo: "wohnung", mindest: true, lform: 0, naehe: 1, starr: true, cluster: 0, wand: false, taschen: false }, f);   // Vorbilder: rekonstruieren voreingestellt
+      FASSUNGEN[id] = Object.assign({}, FASSUNGEN.grundriss8, { versteckt: false, programm: f.programm, raeume: PROGRAMME[f.programm].raeume.length, grundrissTopo: "wohnung", mindest: true, lform: 0, naehe: 1, starr: true, cluster: 0, wand: !f.og, taschen: false }, f);   // Vorbilder: rekonstruieren voreingestellt; Wände verschieben bei Wohnungen an (Grundrissstudie 6.12.2026: +7,5 Pp. gültig auf dem Prüfteil; Häuser ungeprüft, daher aus)
   }
 
   /* ---------------------------------------------------------------- Maus (Form1.pictureBox1_Mouse*) */

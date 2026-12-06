@@ -573,7 +573,7 @@
     const n = Math.max(1, Math.min(12, parseInt($("l-anzahl").value, 10) || 3)); $("l-anzahl").value = n;
     SIM.pause();
     const p = Object.assign({}, SIM.param);
-    suche = { anzahl: n, haus: haus(z), t0: performance.now(), S: Modell.sucheNeu(p, Zufall.zufall, { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, generationen: mitVorbild(z) ? 400 : 200 }) };
+    suche = { anzahl: n, haus: haus(z), t0: performance.now(), S: Modell.sucheNeu(p, Zufall.zufall, { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
     schluessel = schluesselVon(p); karten = []; gewaehlt = -1; zeichneKarten();
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
