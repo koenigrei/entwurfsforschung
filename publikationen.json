@@ -15,9 +15,9 @@
     "en": "Preprint"
    },
    "jahr": 2026,
-   "datum": "2026-12-03",
-   "doi": "10.5281/zenodo.24762658",
-   "pdf": "Publikationen/2026_A_artikel_wahl_raum_wandel/entwurf_v0.2/did_afd_grow_more_in_declining_places_v0.2.pdf",
+   "datum": "2026-12-07",
+   "doi": "10.5281/zenodo.24949764",
+   "pdf": "Publikationen/2026_A_artikel_wahl_raum_wandel/infau_wp_v1.0/infau_wp_2026-01_did_afd_grow_more_in_declining_places_v1.0.pdf",
    "vorschau": {
     "de": "Stieg der AfD-Anteil in Thüringer Gemeinden stärker, wo Bevölkerung, Wirtschaft oder Daseinsvorsorge zwischen 2013 und 2025 schrumpften? Vorab festgelegte Längsschnittstudie: Kein Zusammenhang ist gesichert; die wiederkehrende Richtung – mehr Anstieg bei Bevölkerungsverlust – hängt stark an den großen Zentren.",
     "en": "Did the AfD vote rise more in Thuringian municipalities whose population, economy or public services declined between 2013 and 2025? A pre-registered longitudinal study: no association is established; the recurring direction – a larger rise where population fell – rests largely on the large centres."
@@ -37,12 +37,52 @@
     "en": "Preprint"
    },
    "jahr": 2026,
-   "datum": "2026-12-03",
-   "doi": "10.5281/zenodo.24762662",
-   "pdf": "Publikationen/2026_B_artikel_zentralitaet/entwurf_v0.1/do_shops_follow_centrality_v0.1.pdf",
+   "datum": "2026-12-07",
+   "doi": "10.5281/zenodo.24949765",
+   "pdf": "Publikationen/2026_B_artikel_zentralitaet/infau_wp_v1.0/infau_wp_2026-02_do_shops_follow_centrality_v1.0.pdf",
    "vorschau": {
     "de": "Siedeln Läden dort, wo das Straßennetz Passanten lenkt? Vorab festgelegte Prüfung der Bewegungsökonomie der Space Syntax in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern: Alle Kerntests für Läden und die Hypothese zur Geschosszahl sind gestützt, die Hypothesen zu Handel insgesamt, öffentlichen Nutzungen und Maßstab nicht.",
     "en": "Do shops settle where the street network channels passing trade? A pre-registered test of the space syntax movement economy in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants: all core shop tests and the hypothesis on storeys are supported; those on commerce overall, public uses and scale are not."
+   }
+  },
+  {
+   "id": "afd-europa-vergleich",
+   "titel": {
+    "de": "Within the European range, near its edge on migration. A pre-registered comparison of the AfD and its voters with the European radical right",
+    "en": "Within the European range, near its edge on migration. A pre-registered comparison of the AfD and its voters with the European radical right"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Preprint",
+    "en": "Preprint"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-07",
+   "doi": "10.5281/zenodo.24938785",
+   "pdf": "_prozess/paper_afd_europa/ap1/artikel/artikel.pdf",
+   "vorschau": {
+    "de": "Ist die AfD ein Nachzügler der europäischen radikalen Rechten oder ein Sonderfall? Vorab festgelegter Vergleich beider Seiten: Bei den Wählern liegt Deutschland auf allen fünf Kennzahlen in der europäischen Bandbreite, bei Migration nahe ihrem oberen Rand; als Partei teilt die AfD die restriktivste Einwanderungsposition, liegt beim Gesamtabstand aber im Mittelfeld (Rang 10 von 18). Die Parteiseite bleibt offen.",
+    "en": "Is the AfD a latecomer to the European radical right or a special case? A pre-registered comparison of both sides: among voters, Germany lies within the European range on all five measures, near its upper edge on migration; as a party, the AfD shares the most restrictive immigration position but is mid-field in its overall distance (rank 10 of 18). The party side remains open."
+   }
+  },
+  {
+   "id": "schrumpfung-europa",
+   "titel": {
+    "de": "Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026",
+    "en": "Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Preprint",
+    "en": "Preprint"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-07",
+   "doi": "10.5281/zenodo.24938789",
+   "pdf": "_prozess/paper_afd_europa/ap2/artikel/artikel.pdf",
+   "vorschau": {
+    "de": "Wuchs die radikale Rechte dort stärker, wo Orte Bevölkerung verloren? Vorab festgelegter Vergleich von rund 40.000 Gebieten in sechs Fällen (West- und Ostdeutschland, Österreich, Tschechien, Frankreich, Schweden), 2012–2026: Ein großer Zusammenhang zeigt sich nur in Ostdeutschland, kleine in Tschechien und Frankreich; die vorab festgelegte Fallregel ist nicht erfüllt.",
+    "en": "Did the radical right rise more where places lost population? A pre-registered comparison of about 40,000 local areas in six cases (West and East Germany, Austria, Czechia, France, Sweden), 2012–2026: a large association is found only in East Germany, small ones in Czechia and France; the pre-registered case rule is not met."
    }
   }
  ]
