@@ -378,6 +378,38 @@ The last idea nests KREMLAS within itself: first, larger room groups are packed 
 
 The nesting helps where KREMLAS alone hardly finds anything: for the small-scale ground floors of the Siza houses, 26 of 30 runs are valid, with KREMLAS alone 6; some are reconstructed exactly, Duarte's house for the very first time. In return, the upper floors drop from 21 to 14 of 30, because the connections to the fixed stair sit along the whole shared edge instead of at its access edge. For Palladio, the flats and the other building types it brings nothing. The bottleneck is the group level itself: for the flats, all groups were packed validly at the first attempt in only 35 of 1,405 attempts; most valid plans only emerge in the refinement of the whole programme. A fixed group boundary determines too early where the rooms of a group end, and that is exactly where the packing needs room to manoeuvre. As a control: without the refinement at the end, only 35 of the flats are valid (6 with 10 rooms or more, 4 slanted), and without the pull towards the model 50 instead of 64 for KREMLAS alone. The nesting finds the first valid plan for the flats after a median of 18 s, KREMLAS alone after 9–16 s. The nesting therefore remains an option that can be switched off, for programmes whose groups have a real order, such as a narrow passage along the edge and two blocks in Siza's houses.
 
+### Floor plan study: 1,050 flats with a proven solution
+
+The 100 flats above are enough to try out ideas, but not to tell small gains from chance. In December 2026 we therefore built a larger test bench. From the floor plan collection, 7,755 flats became tasks that are provably solvable: either the original passes the KREMLAS check, or KREMLAS, starting from the original, found a very similar valid plan. If the search fails on such a task, the search is to blame. We measure on two separate splits of 525 tasks each: a development split for trying things out and a test split that only confirms winners. The time budget is 10 s per room (30–300 s); any valid plan counts.
+
+Every round was pre-registered: candidates, code version with SHA-256 checksum and decision rule. We run two seeds, paired per task against the current base, with Holm correction ([Holm 1979](https://www.jstor.org/stable/4615733)). A candidate wins only with at least +3.4 percentage points, because that is how far KREMLAS varies with a different seed alone.
+
+First a diagnosis: for failed tasks we fixed the relative positions of the rooms in the best failed plan (left of, above) and let an exact optimiser search for matching dimensions. Only 6–7 % of these arrangements carry a valid plan, against 94 % for the proof plans. The bottleneck is the arrangement of the rooms, not their dimensions.
+
+| Stage (each confirmed on the test split) | valid | 11 rooms or more |
+|---|---|---|
+| KREMLAS until 5 Dec 2026 | 74.5 % | 38 % |
+| + shifting walls at the end of each run | 82.0 % | 52 % |
+| + shorter runs (200 instead of 400 generations) | 84.7 % | 58 % |
+| + 100 generations and 2,400 instead of 800 repair attempts | **88.8 %** | **67 %** |
+
+The last stage has been the app's default since 6 Dec 2026. All other candidates stayed within the noise or got worse (development split, gain over the current base in percentage points):
+
+| Idea | Gain |
+|---|---|
+| Ruin & recreate: take out rooms with violated rules and place them next to their partners ([Schrimpf et al. 2000](https://doi.org/10.1006/jcph.1999.6413)) | +1.5 |
+| Race: 8 starts, the worse half is discarded | −1.0 |
+| Stochastic ranking instead of a penalty sum ([Runarsson and Yao 2000](https://doi.org/10.1109/4235.873238)) | +1.8 |
+| repair more parents at the end of a run (5 or 10 instead of 3) | −4.2 / −6.6 |
+| twice as many repair attempts (4,800) | −3.4 |
+| drag a room into the largest free leftover area, as with the mouse (1 or 3 moves per run) | −2.1 / −2.2 |
+| repair fewer parents (1 or 2) | −0.4 / −1.5 |
+| even shorter runs (50 generations) | −3.1 |
+
+All gains came from the repair at the end of each run, and there the default is now ahead in every direction. More work on a stuck run, whether longer repair or moving a room on purpose, costs restarts within a fixed budget: on hard tasks 5–8 runs remain instead of 15. A fresh run with a new arrangement does better. Dragging by hand in the app is still useful, because there a person chooses room and target without spending computing time.
+
+For comparison, an exact solver got the same tasks and the same budget: CP-SAT from OR-Tools ([Perron and Didier](https://developers.google.com/optimization/cp/cp_solver)), one processor core, rectangles on a 5 cm grid, without any hint from the proof plan. It solves 80.8 % of the development tasks, 58 % with 11 rooms or more, and often different ones than KREMLAS. Computed together, both in turn on one core reach 94.8 % instead of 88.9 %. CP-SAT does not run in the browser. Since 6 Dec 2026 the app can therefore add a **server solver** (switch in the Dense packing and Collection tabs): if KREMLAS has no valid plan after 3 s, CP-SAT computes on entwurfsforschung.de as well. Its plan is checked by KREMLAS and appears as a card of its own. The service is limited (two jobs at a time, 20 per hour and address). Pre-registrations, reports and scripts are in the folder `Grundrisse/testfeld/` of the Planungsgrundlagen repository.
+
 ### What we conclude
 
 | Idea | Result | Status |
@@ -390,8 +422,11 @@ The nesting helps where KREMLAS alone hardly finds anything: for the small-scale
 | Rules as mutation | no effect | module, off |
 | Symmetrical zoning or zoning from the stair | no better reconstruction, slower | module, off |
 | Nested packing (first groups, then rooms) | helps with small-scale Siza ground floors, otherwise worse | module, off |
+| Shifting walls, shorter runs, more thorough repair at the end of a run (floor plan study) | 74.5 → 88.8 % valid plans for 525 test flats, 11 rooms or more 38 → 67 % | default |
+| Ruin & recreate, race, stochastic ranking, more or less repair, automatic dragging into the leftover area | within the noise or worse; restarts achieve more than work on a stuck run | parameters, off |
+| Exact solver CP-SAT on the server | 80.8 %, solves different tasks; with KREMLAS 94.8 % (computed) | switch "Server solver" |
 
-The dense packing alone is hard to beat for flats and models. Every prior decision that fixes the position of rooms before the packing negotiates it (starting position, zone, group) helps only if it matches the order of the programme: a hall on which everything depends, or a small-scale house in fixed areas. Otherwise it costs room to manoeuvre. Promising next steps are a "grid" zoning for Palladio and office buildings, bands made of several parts for chains of halls, halls with their own access, a rule that automatically chooses when a zoning applies, and above all test programmes and real floor plans of other building types that were not used for development.
+The dense packing alone is hard to beat for flats and models. The floor plan study confirms this for 1,050 flats: only the repair at the end of each run won, none of the changes to the search itself. Every prior decision that fixes the position of rooms before the packing negotiates it (starting position, zone, group) helps only if it matches the order of the programme: a hall on which everything depends, or a small-scale house in fixed areas. Otherwise it costs room to manoeuvre. Promising next steps are a "grid" zoning for Palladio and office buildings, bands made of several parts for chains of halls, halls with their own access, a rule that automatically chooses when a zoning applies, and above all test programmes and real floor plans of other building types that were not used for development.
 
 ## 11 Sources
 
@@ -415,6 +450,10 @@ The dense packing alone is hard to beat for flats and models. Every prior decisi
 - M. Standfest, M. Franzen, Y. Schröder, L. Gonzalez Medina, Y. Villanueva Hernandez, J. H. Buck, Y.-L. Tan, M. Niedzwiecka, R. Colmegna (2022): Swiss Dwellings: A large dataset of apartment models including aggregated geolocation-based simulation results covering viewshed, natural light, traffic noise, centrality and geometric analysis. Version 3.0.0. Zenodo, [doi:10.5281/zenodo.7788422](https://doi.org/10.5281/zenodo.7788422), CC BY 4.0.
 - S. J. Louis, J. McDonnell (2004): Learning with case-injected genetic algorithms. *IEEE Transactions on Evolutionary Computation* 8(4), 316–328, [doi:10.1109/TEVC.2004.823466](https://doi.org/10.1109/TEVC.2004.823466).
 - M. E. J. Newman (2004): Fast algorithm for detecting community structure in networks. *Physical Review E* 69, 066133, [doi:10.1103/PhysRevE.69.066133](https://doi.org/10.1103/PhysRevE.69.066133).
+- S. Holm (1979): A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics* 6(2), 65–70, [JSTOR 4615733](https://www.jstor.org/stable/4615733).
+- G. Schrimpf, J. Schneider, H. Stamm-Wilbrandt, G. Dueck (2000): Record breaking optimization results using the ruin and recreate principle. *Journal of Computational Physics* 159(2), 139–171, [doi:10.1006/jcph.1999.6413](https://doi.org/10.1006/jcph.1999.6413).
+- T. P. Runarsson, X. Yao (2000): Stochastic ranking for constrained evolutionary optimization. *IEEE Transactions on Evolutionary Computation* 4(3), 284–294, [doi:10.1109/4235.873238](https://doi.org/10.1109/4235.873238).
+- L. Perron, F. Didier: CP-SAT. Google OR-Tools, version 9.15, [developers.google.com/optimization/cp/cp_solver](https://developers.google.com/optimization/cp/cp_solver).
 - DIN 18040-2:2011-09: Barrierefreies Bauen – Planungsgrundlagen – Teil 2: Wohnungen (barrier-free building – design principles – part 2: dwellings).
 
 ### Code and data

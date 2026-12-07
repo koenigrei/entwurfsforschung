@@ -378,6 +378,38 @@ Die letzte Idee verschachtelt KREMLAS mit sich selbst: Erst werden größere Rau
 
 Die Verschachtelung hilft dort, wo KREMLAS allein kaum etwas findet: Bei den kleinteiligen Erdgeschossen der Siza-Häuser sind 26 von 30 Läufen gültig, mit KREMLAS allein 6; einige werden exakt rekonstruiert, Duartes Haus zum ersten Mal überhaupt. Dafür sinken die Obergeschosse von 21 auf 14 von 30, weil die Anschlüsse an die feste Treppe an der ganzen gemeinsamen Kante sitzen statt an ihrer Zugangskante. Bei Palladio, den Wohnungen und den anderen Bauaufgaben bringt sie nichts. Der Engpass ist die Gruppenebene selbst: Bei den Wohnungen wurden in nur 35 von 1.405 Versuchen alle Gruppen auf Anhieb gültig gepackt; die meisten gültigen Pläne entstehen erst in der Verfeinerung des ganzen Programms. Eine feste Gruppengrenze legt zu früh fest, wo die Räume einer Gruppe enden, und genau dort braucht die Packung Spielraum. Zur Kontrolle: Ohne die Verfeinerung am Ende sind von den Wohnungen nur 35 gültig (ab 10 Räumen 6, schräge 4), ohne Zug zum Vorbild 50 statt 64 bei KREMLAS allein. Den ersten gültigen Plan findet die Verschachtelung bei den Wohnungen im Median nach 18 s, KREMLAS allein nach 9–16 s. Die Verschachtelung bleibt deshalb eine abschaltbare Option für Programme, deren Gruppen eine echte Ordnung haben, wie ein schmaler Gang am Rand und zwei Blöcke bei Siza.
 
+### Grundrissstudie: 1.050 Wohnungen mit bewiesener Lösung
+
+Die 100 Wohnungen oben reichen, um Ideen auszuprobieren, aber nicht, um kleine Gewinne vom Zufall zu trennen. Im Dezember 2026 haben wir deshalb einen größeren Prüfstand gebaut. Aus der Grundrisssammlung wurden 7.755 Wohnungen zu Aufgaben, die nachweislich lösbar sind: Entweder besteht das Original die Prüfung von KREMLAS, oder KREMLAS fand ausgehend vom Original einen sehr ähnlichen gültigen Plan. Scheitert die Suche an einer solchen Aufgabe, liegt es an der Suche. Gemessen wird auf zwei getrennten Teilen zu je 525 Aufgaben: einem Entwicklungsteil zum Ausprobieren und einem Prüfteil, der nur Gewinner bestätigt. Das Zeitbudget beträgt 10 s je Raum (30–300 s), gesucht ist irgendein gültiger Plan.
+
+Jede Runde wurde vorab festgelegt: Kandidaten, Fassung des Codes mit SHA-256-Prüfsumme und Entscheidungsregel. Gerechnet wird mit zwei Saaten, gepaart je Aufgabe gegen die geltende Basis, mit Holm-Korrektur ([Holm 1979](https://www.jstor.org/stable/4615733)). Ein Kandidat gewinnt nur mit mindestens +3,4 Prozentpunkten, denn so weit schwankt KREMLAS allein durch eine andere Saat.
+
+Zuerst eine Diagnose: Bei gescheiterten Aufgaben hielten wir die Lagen der Räume im besten Fehlplan fest (links von, über) und ließen einen exakten Optimierer passende Maße suchen. Nur 6–7 % dieser Anordnungen tragen einen gültigen Plan, bei den Beweisplänen 94 %. Der Engpass ist die Anordnung der Räume, nicht ihre Maße.
+
+| Stufe (jeweils auf dem Prüfteil bestätigt) | gültig | ab 11 Räumen |
+|---|---|---|
+| KREMLAS bis 5.12.2026 | 74,5 % | 38 % |
+| + Wände verschieben am Ende jedes Laufs | 82,0 % | 52 % |
+| + kürzere Läufe (200 statt 400 Generationen) | 84,7 % | 58 % |
+| + 100 Generationen und 2.400 statt 800 Reparaturversuche | **88,8 %** | **67 %** |
+
+Die letzte Stufe ist seit dem 6.12.2026 die Voreinstellung der App. Alle anderen Kandidaten blieben im Rauschen oder wurden schlechter (Entwicklungsteil, Gewinn gegenüber der jeweiligen Basis in Prozentpunkten):
+
+| Idee | Gewinn |
+|---|---|
+| Ruin & Recreate: Räume mit verletzten Regeln herausnehmen und neben ihre Partner setzen ([Schrimpf et al. 2000](https://doi.org/10.1006/jcph.1999.6413)) | +1,5 |
+| Wettlauf: 8 Starts, die schlechtere Hälfte wird verworfen | −1,0 |
+| Stochastic Ranking statt Strafsumme ([Runarsson und Yao 2000](https://doi.org/10.1109/4235.873238)) | +1,8 |
+| mehr Eltern am Laufende reparieren (5 oder 10 statt 3) | −4,2 / −6,6 |
+| doppelt so viele Reparaturversuche (4.800) | −3,4 |
+| einen Raum in die größte freie Restfläche ziehen, wie mit der Maus (1 oder 3 Züge je Lauf) | −2,1 / −2,2 |
+| weniger Eltern reparieren (1 oder 2) | −0,4 / −1,5 |
+| noch kürzere Läufe (50 Generationen) | −3,1 |
+
+Alle Gewinne kamen von der Reparatur am Ende jedes Laufs, und dort liegt die Voreinstellung jetzt in jeder Richtung vorn. Mehr Arbeit an einem festgefahrenen Lauf, ob längere Reparatur oder gezieltes Umsetzen eines Raums, kostet im festen Budget Neustarts: Bei schweren Aufgaben bleiben 5–8 statt 15 Läufe. Ein frischer Lauf mit neuer Anordnung bringt mehr. Das Ziehen von Hand bleibt in der App trotzdem nützlich, denn dort wählt ein Mensch Raum und Ziel, ohne dass Rechenzeit verloren geht.
+
+Zum Vergleich bekam ein exakter Löser dieselben Aufgaben und dasselbe Budget: CP-SAT aus OR-Tools ([Perron und Didier](https://developers.google.com/optimization/cp/cp_solver)), ein Prozessorkern, Rechtecke auf einem 5-cm-Raster, ohne Hinweis auf den Beweisplan. Er löst im Entwicklungsteil 80,8 % der Aufgaben, ab 11 Räumen 58 %, und oft andere als KREMLAS. Rechnerisch ergeben beide nacheinander auf einem Kern 94,8 % statt 88,9 %. CP-SAT läuft nicht im Browser. Seit dem 6.12.2026 kann die App deshalb einen **Server-Löser** zuschalten (Schalter in den Tabs Dichte Packung und Sammlung): Findet KREMLAS nach 3 s keinen gültigen Plan, rechnet CP-SAT auf entwurfsforschung.de mit. Sein Plan wird von KREMLAS geprüft und erscheint als eigene Karte. Der Dienst ist begrenzt (zwei Aufträge zugleich, 20 je Stunde und Adresse). Vorab-Festlegungen, Berichte und Skripte liegen im Ordner `Grundrisse/testfeld/` des Repos Planungsgrundlagen.
+
 ### Was wir daraus schließen
 
 | Idee | Ergebnis | Status |
@@ -390,8 +422,11 @@ Die Verschachtelung hilft dort, wo KREMLAS allein kaum etwas findet: Bei den kle
 | Regeln als Mutation | kein Effekt | Modul, aus |
 | Zonierung symmetrisch bzw. von der Treppe aus | keine bessere Rekonstruktion, langsamer | Modul, aus |
 | verschachtelte Packung (erst Gruppen, dann Räume) | hilft bei kleinteiligen Siza-Erdgeschossen, sonst schlechter | Modul, aus |
+| Wände verschieben, kürzere Läufe, gründlichere Reparatur am Laufende (Grundrissstudie) | 74,5 → 88,8 % gültige Pläne bei 525 Prüfwohnungen, ab 11 Räumen 38 → 67 % | Voreinstellung |
+| Ruin & Recreate, Wettlauf, Stochastic Ranking, mehr oder weniger Reparatur, automatisches Ziehen in die Restfläche | im Rauschen oder schlechter; Neustarts tragen mehr als Arbeit an einem festgefahrenen Lauf | Regler, aus |
+| exakter Löser CP-SAT auf dem Server | 80,8 %, löst andere Aufgaben; mit KREMLAS rechnerisch 94,8 % | Schalter „Server-Löser“ |
 
-Die dichte Packung allein ist für Wohnungen und Vorbilder schwer zu schlagen. Jede Vorentscheidung, die die Lage von Räumen festlegt, bevor die Packung sie aushandelt (Startlage, Zone, Gruppe), hilft nur, wenn sie die Ordnung des Programms trifft: ein Flur, an dem alles hängt, oder ein kleinteiliges Haus in festen Bereichen. Sonst kostet sie Spielraum. Lohnend erscheinen eine Zonierung „Raster“ für Palladio und Bürobauten, Bänder aus mehreren Teilen für Flurketten, Hallen mit eigenem Zugang, eine Regel, die automatisch wählt, wann eine Zonierung greift, und vor allem Prüfprogramme und echte Grundrisse anderer Bauaufgaben, die nicht zur Entwicklung benutzt wurden.
+Die dichte Packung allein ist für Wohnungen und Vorbilder schwer zu schlagen. Die Grundrissstudie bestätigt das an 1.050 Wohnungen: Gewonnen hat nur die Reparatur am Ende jedes Laufs, keiner der Eingriffe in die Suche selbst. Jede Vorentscheidung, die die Lage von Räumen festlegt, bevor die Packung sie aushandelt (Startlage, Zone, Gruppe), hilft nur, wenn sie die Ordnung des Programms trifft: ein Flur, an dem alles hängt, oder ein kleinteiliges Haus in festen Bereichen. Sonst kostet sie Spielraum. Lohnend erscheinen eine Zonierung „Raster“ für Palladio und Bürobauten, Bänder aus mehreren Teilen für Flurketten, Hallen mit eigenem Zugang, eine Regel, die automatisch wählt, wann eine Zonierung greift, und vor allem Prüfprogramme und echte Grundrisse anderer Bauaufgaben, die nicht zur Entwicklung benutzt wurden.
 
 ## 11 Quellen
 
@@ -415,6 +450,10 @@ Die dichte Packung allein ist für Wohnungen und Vorbilder schwer zu schlagen. J
 - M. Standfest, M. Franzen, Y. Schröder, L. Gonzalez Medina, Y. Villanueva Hernandez, J. H. Buck, Y.-L. Tan, M. Niedzwiecka, R. Colmegna (2022): Swiss Dwellings: A large dataset of apartment models including aggregated geolocation-based simulation results covering viewshed, natural light, traffic noise, centrality and geometric analysis. Version 3.0.0. Zenodo, [doi:10.5281/zenodo.7788422](https://doi.org/10.5281/zenodo.7788422), CC BY 4.0.
 - S. J. Louis, J. McDonnell (2004): Learning with case-injected genetic algorithms. *IEEE Transactions on Evolutionary Computation* 8(4), 316–328, [doi:10.1109/TEVC.2004.823466](https://doi.org/10.1109/TEVC.2004.823466).
 - M. E. J. Newman (2004): Fast algorithm for detecting community structure in networks. *Physical Review E* 69, 066133, [doi:10.1103/PhysRevE.69.066133](https://doi.org/10.1103/PhysRevE.69.066133).
+- S. Holm (1979): A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics* 6(2), 65–70, [JSTOR 4615733](https://www.jstor.org/stable/4615733).
+- G. Schrimpf, J. Schneider, H. Stamm-Wilbrandt, G. Dueck (2000): Record breaking optimization results using the ruin and recreate principle. *Journal of Computational Physics* 159(2), 139–171, [doi:10.1006/jcph.1999.6413](https://doi.org/10.1006/jcph.1999.6413).
+- T. P. Runarsson, X. Yao (2000): Stochastic ranking for constrained evolutionary optimization. *IEEE Transactions on Evolutionary Computation* 4(3), 284–294, [doi:10.1109/4235.873238](https://doi.org/10.1109/4235.873238).
+- L. Perron, F. Didier: CP-SAT. Google OR-Tools, Version 9.15, [developers.google.com/optimization/cp/cp_solver](https://developers.google.com/optimization/cp/cp_solver).
 - DIN 18040-2:2011-09: Barrierefreies Bauen – Planungsgrundlagen – Teil 2: Wohnungen.
 
 ### Code und Daten
