@@ -193,8 +193,9 @@ $a['id'] = $id;
 file_put_contents($d . '/aufgabe.jsonl', json_encode($a) . "\n");
 touch($d . '/start');
 // Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
+// Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
 $py = escapeshellarg($basis . '/venv/bin/python'); $cp = escapeshellarg($basis . '/cpsat.py'); $dd = escapeshellarg($d);
-$innen = "ulimit -v 3000000; cd $dd && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 > log.txt 2>&1; touch loesung.jsonl.fertig";
+$innen = "ulimit -v 3000000; cd $dd && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 > log.txt 2>&1; touch loesung.jsonl.fertig";
 $befehl = 'setsid nohup timeout -k 10 ' . LAUFZEIT . ' nice -n 15 /bin/sh -c ' . escapeshellarg($innen) . ' > /dev/null 2>&1 < /dev/null &';
 exec($befehl);
 antwort(202, ['id' => $id, 'budget_s' => budget($a)]);

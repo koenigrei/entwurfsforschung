@@ -6,6 +6,7 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 
 - **Hintergrund:** Planungsgrundlagen, `Grundrisse/testfeld/kandidaten/BERICHT_D4.md`.
 - **Erwarteter Gewinn mit der App-Voreinstellung**, auf dem Entwicklungsteil: 88,9 % gültige Pläne mit 1 Kern, 94,8 % mit Dienst.
+- **Seit 7.12.2026 rechnet der Dienst ohne LP-Relaxation** (`--param linearization_level:0`, ein Worker). Auf dem Prüfteil steigt KREMLAS mit Dienst damit von 93,6 auf 96,1 %, bei ≥ 11 Räumen von 79 auf 86 %. Auf dem Server war der Löser im Median fast doppelt so schnell (Planungsgrundlagen `Grundrisse/testfeld/kandidaten/BERICHT_E3e.md`). Mehr Worker helfen hier nicht, weil das Konto nur etwa einen Kern bekommt.
 - **Freigabe Reinhard 6.12.2026:** öffentlich zum Testen. Brauchen wir den Dienst nicht mehr, wird er **gelöscht**; sonst kommt er in einen geschützten Bereich.
 
 ## Wo was liegt
@@ -13,7 +14,7 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 | Was | Wo |
 |---|---|
 | Schnittstelle | `dienst/cpsat/api.php` im Docroot von entwurfsforschung.de, mit `.htaccess` aus `htaccess_dienst`. Nicht über `bauen.py`, sondern von Hand hochgeladen. |
-| Löser und Python | `~/cpsat_dienst/` im Home des Kontos, außerhalb des Web: `cpsat.py`, `venv/` (Python 3.11, ortools 9.15.6755), `auftraege/`, `zaehler.json` |
+| Löser und Python | `~/cpsat_dienst/` im Home des Kontos, außerhalb des Web: `cpsat.py`, `venv/` (Python 3.11, ortools 9.15.6755; `cpsat.py` ab Commit a531f0d8 mit Option `--param`), `auftraege/`, `zaehler.json` |
 | Test | `test_api.php` (auf dem Server: `/opt/alt/php85/usr/bin/php test_api.php <aufgabe.jsonl>`) |
 
 ## Schnittstelle
