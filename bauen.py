@@ -787,6 +787,9 @@ def publikationen(vorlage, alt, Q):
     Kachelbild bilder/pub_<id>.png (publikationsbilder.py), sonst ein Titelbild."""
     import importlib.util
     P = json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"]
+    # Neueste zuerst (Reinhard 7.12.2026), das ist die Sortierung „Reihenfolge“: Einträge ohne Nummer (angekündigt, in Vorbereitung)
+    # vor den nummerierten, dann nach Working-Paper-Nummer absteigend, bei gleicher Nummer bzw. ohne Nummer nach Datum absteigend
+    P = sorted(P, key=lambda p: (p.get("nummer") or "9999-99", p.get("datum") or ""), reverse=True)
     mods, karten = {}, []
     for p in P:
         if p["kategorie"]["de"] not in ("Preprint", "Artikel"):          # nur Preprints und Artikel, kein Quellcode, keine Daten (Reinhard 5.12.2026)
@@ -802,6 +805,7 @@ def publikationen(vorlage, alt, Q):
         ziel = os.path.join(SITE, "bilder", f"pub_{p['id']}.webp")
         w, h = kachelbild(eigen, ziel) if os.path.exists(eigen) else titelbild(p["titel"]["de"], ziel)
         karten.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum", "vorschau")}
+                      | {"titel": p.get("anzeige", p["titel"])}       # Kacheltitel je Sprache (Reinhard 7.12.2026); „titel“ bleibt Originaltitel
                       | {"href": pub_html(p, Q) if p.get("html") else "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
     seite(vorlage, os.path.join(SITE, "publikationen", "index.html"),
           PUB_KACHEL_CSS + FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),

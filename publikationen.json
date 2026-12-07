@@ -1,5 +1,5 @@
 {
- "hinweis": "Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie auf der Startseite, nur als Preprint oder Artikel veröffentlichte Publikationen – keine Dokumentationen (die stehen unter lab/doku/), kein Quellcode, keine Datensätze (Wunsch Reinhard 5.12.2026). Kachel öffnet die HTML-Fassung unter publikationen/<id>/ („html“, Pfad in Planungsgrundlagen; Band oben mit Zenodo-Link, „nummer“/„version“ = InfAU Working Paper; „beilagen“ = weitere HTML-Dateien daneben), ohne „html“ führt sie zur DOI (Reinhard 7.12.2026). „kennung“ + „quelle“: Titel und DOI müssen mit dem PUB-Eintrag dieser Datei in Planungsgrundlagen übereinstimmen (bauen.py prüft). Kachelbild bilder/pub_<id>.png aus publikationsbilder.py („pdf“ = erste Seite, „bild_quelle“ + „ausschnitt“ = Bildausschnitt). Reihenfolge der Liste = Sortierung „Reihenfolge“.",
+ "hinweis": "Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie auf der Startseite, nur als Preprint oder Artikel veröffentlichte Publikationen – keine Dokumentationen (die stehen unter lab/doku/), kein Quellcode, keine Datensätze (Wunsch Reinhard 5.12.2026). Kachel öffnet die HTML-Fassung unter publikationen/<id>/ („html“, Pfad in Planungsgrundlagen; Band oben mit Zenodo-Link, „nummer“/„version“ = InfAU Working Paper; „beilagen“ = weitere HTML-Dateien daneben), ohne „html“ führt sie zur DOI (Reinhard 7.12.2026). „kennung“ + „quelle“: Titel und DOI müssen mit dem PUB-Eintrag dieser Datei in Planungsgrundlagen übereinstimmen (bauen.py prüft). Kachelbild bilder/pub_<id>.png aus publikationsbilder.py („pdf“ = erste Seite, „bild_quelle“ + „ausschnitt“ = Bildausschnitt). Sortierung „Reihenfolge“: neueste zuerst. bauen.py stellt Einträge ohne „nummer“ (angekündigt) nach vorn und sortiert dann nach „nummer“ (InfAU WP) absteigend, bei Gleichstand nach „datum“; die Reihenfolge in dieser Datei spielt keine Rolle (Reinhard 7.12.2026). Angekündigte Arbeitspapiere (Reinhard 7.12.2026): „angekuendigt“: true, Kategorie „Arbeitspapier in Vorbereitung“, keine DOI; die Kachel öffnet die Erklärseite publikationen_erklaerung/<id>/ (Konzept zur Diskussion), das Band oben nennt „in Vorbereitung“ statt Zenodo. „anzeige“ {de, en}: Titel auf der Kachel je Sprache (Reinhard 7.12.2026). „titel“ bleibt der Originaltitel des Papers (Prüfung gegen PUB); fehlt „anzeige“, zeigt die Kachel „titel“.",
  "publikationen": [
   {
    "id": "afd-schrumpfung",
@@ -7,6 +7,10 @@
    "quelle": "Apps/kleinstaedte/publikationen.py",
    "titel": {
     "de": "Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025",
+    "en": "Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025"
+   },
+   "anzeige": {
+    "de": "Wuchs die AfD in Orten im Niedergang stärker? Eine vorab festgelegte Längsschnittstudie der Thüringer Gemeinden, 2013–2025",
     "en": "Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025"
    },
    "autoren": "R. König",
@@ -44,6 +48,10 @@
     "de": "Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany",
     "en": "Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany"
    },
+   "anzeige": {
+    "de": "Folgen Läden der Zentralität? Eine Prüfung der Bewegungsökonomie in 57 Thüringer Kleinstädten",
+    "en": "Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany"
+   },
    "autoren": "R. König",
    "kategorie": {
     "de": "Preprint",
@@ -67,6 +75,10 @@
     "de": "Within the European range, near its edge on migration. A pre-registered comparison of the AfD and its voters with the European radical right",
     "en": "Within the European range, near its edge on migration. A pre-registered comparison of the AfD and its voters with the European radical right"
    },
+   "anzeige": {
+    "de": "Im europäischen Rahmen, bei Migration nahe am Rand. Ein vorab festgelegter Vergleich der AfD und ihrer Wähler mit der radikalen Rechten Europas",
+    "en": "Within the European range, near its edge on migration. A pre-registered comparison of the AfD and its voters with the European radical right"
+   },
    "autoren": "R. König",
    "kategorie": {
     "de": "Preprint",
@@ -88,6 +100,10 @@
    "id": "schrumpfung-europa",
    "titel": {
     "de": "Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026",
+    "en": "Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026"
+   },
+   "anzeige": {
+    "de": "Schrumpfende Orte, wachsende radikale Rechte? Ein großer Zusammenhang zeigt sich nur in Ostdeutschland. Ein vorab festgelegter Vergleich lokaler Gebiete in sechs europäischen Fällen, 2012–2026",
     "en": "Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026"
    },
    "autoren": "R. König",
