@@ -34,7 +34,8 @@
     const f = fassungVon(id), prog = Object.assign({}, e.programm);
     if (!prog.titel) prog.titel = e.titel || id;
     if (!prog.titel_en) prog.titel_en = e.titel_en || prog.titel;
-    const programme = { [f]: prog }, fassung = Object.assign({}, e.fassung || {}, { programm: f });
+    // naehe 0: freie Suche voreingestellt wie in der Grundrissstudie (Reinhard König 7.12.2026); rekonstruieren über den Regler „Nähe zum Vorbild“
+    const programme = { [f]: prog }, fassung = Object.assign({}, e.fassung || {}, { programm: f, naehe: 0 });
     if (e.programm_og) { programme[f + "_og"] = Object.assign({ titel: prog.titel + " · OG", titel_en: prog.titel_en + " · UF" }, e.programm_og); fassung.og = f + "_og"; }
     else delete fassung.og;
     M.registriere({ programme, fassungen: { [f]: fassung } });

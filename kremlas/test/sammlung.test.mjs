@@ -28,7 +28,7 @@ test("Sammlung: Eintrag als Fassung ks_<id>, Regler aus dem Stapellauf, Feld als
   assert.equal(f, "ks_" + ID);
   assert.equal(M.FASSUNGEN[f].programm, f);
   for (const [k, v] of Object.entries(E.fassung)) if (k !== "programm") assert.deepEqual(M.FASSUNGEN[f][k], v);
-  assert.equal(M.FASSUNGEN[f].naehe, 1); assert.equal(M.FASSUNGEN[f].mindest, true);
+  assert.equal(M.FASSUNGEN[f].naehe, 0); assert.equal(M.FASSUNGEN[f].mindest, true);   // freie Suche voreingestellt (7.12.2026)
   M.setzeFeld(M.PROGRAMME[f].feld);
   assert.ok(M.UMRISS && M.UMRISS.length >= 4 && M.FASSADE.length > 0 && M.EINGANG);
   assert.equal(JSON.stringify(Object.keys(M.FASSUNGEN).filter(q => !q.startsWith("ks_")).map(q => [q, M.FASSUNGEN[q]])), vorher);
