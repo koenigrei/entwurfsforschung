@@ -715,6 +715,11 @@ html{padding-top:var(--efz-hoehe,52px)!important;scroll-padding-top:calc(var(--e
 </style>"""
 
 
+PUB_KACHEL_CSS = ("<style>/* Publikationen (Reinhard 7.12.2026): Bilder oben bündig, alle gleich groß und auf gleicher Höhe; Titel unten auf einer Linie */"
+                  "#publikationen .karte .bild{flex:none;align-items:flex-start;height:276px;box-sizing:border-box}"
+                  "#publikationen .karte .unten{margin-top:auto}</style>")
+
+
 def pub_band(p, zurueck, beilagen):
     """Band oben in der HTML-Fassung einer Publikation (Reinhard 7.12.2026): gut sichtbarer Link zur Zenodo-Veröffentlichung,
     Rücklink, Reihe/Nummer/Version, Beilagen. Deutsch, englisch wenn die Seite auf Englisch gestellt ist (entwurfsforschung-sprache)."""
@@ -790,7 +795,7 @@ def publikationen(vorlage, alt, Q):
         karten.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum", "vorschau")}
                       | {"href": pub_html(p, Q) if p.get("html") else "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
     seite(vorlage, os.path.join(SITE, "publikationen", "index.html"),
-          FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
+          PUB_KACHEL_CSS + FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
           "../", "Publikationen · Entwurfsforschung", "publikationen", alt)
     return len(karten)
 
