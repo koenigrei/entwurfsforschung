@@ -739,19 +739,30 @@ def pub_band(p, zurueck, beilagen):
 
 
 def pub_html(p, Q):
-    """HTML-Fassung nach site/publikationen/<id>/artikel.html kopieren (index.html bleibt frei für eine Erklärseite), Band direkt nach <body> (Beilagen daneben, eigener Band
-    mit Rücklink zum Artikel). Gibt den Kachel-Link zurück."""
+    """HTML-Fassung nach site/publikationen/<id>/artikel.html kopieren, Band direkt nach <body> (Beilagen daneben, eigener Band
+    mit Rücklink zum Artikel). Gibt es publikationen_erklaerung/<id>/index.html (Erklärseite „Worum es geht“, Reinhard 7.12.2026),
+    kommt der ganze Ordner nach publikationen/<id>/, die Kachel führt dorthin und der Artikel verweist zurück. Gibt den Kachel-Link zurück."""
     d = os.path.join(SITE, "publikationen", p["id"])
     os.makedirs(d, exist_ok=True)
     zur_liste = ("../", {"de": "Publikationen", "en": "Publications"})
+    erkl = os.path.join(HIER, "publikationen_erklaerung", p["id"])
+    mit_erkl = os.path.exists(os.path.join(erkl, "index.html"))
+    worum = ("./", {"de": "Worum es geht", "en": "What it is about"})
     beil = [(b["datei"], b["titel"]) for b in p.get("beilagen", [])]
-    for datei, quelle, zurueck, bl in ([("artikel.html", p["html"], zur_liste, beil)]
-                                       + [(b["datei"], b["html"], ("artikel.html", {"de": "Artikel", "en": "Article"}), []) for b in p.get("beilagen", [])]):
-        t = open(os.path.join(Q, quelle), encoding="utf-8").read()
+    seiten = [("artikel.html", os.path.join(Q, p["html"]), worum if mit_erkl else zur_liste, beil)]
+    seiten += [(b["datei"], os.path.join(Q, b["html"]), ("artikel.html", {"de": "Artikel", "en": "Article"}), []) for b in p.get("beilagen", [])]
+    if mit_erkl:
+        for n in os.listdir(erkl):
+            if n != "index.html" and os.path.isfile(os.path.join(erkl, n)) and not n.endswith(".md"):
+                shutil.copy2(os.path.join(erkl, n), os.path.join(d, n))
+        seiten.append(("index.html", os.path.join(erkl, "index.html"), zur_liste,
+                       [("artikel.html", {"de": "Artikel lesen", "en": "Read the article"})]))
+    for datei, quelle, zurueck, bl in seiten:
+        t = open(quelle, encoding="utf-8").read()
         if t.count("<body>") != 1 or p["doi"] not in t:
             sys.exit(f"publikationen.json {p['id']}: {quelle} hat nicht genau ein <body> oder enthält die DOI {p['doi']} nicht")
         open(os.path.join(d, datei), "w", encoding="utf-8", newline="\n").write(t.replace("<body>", "<body>\n" + pub_band(p, zurueck, bl), 1))
-    return p["id"] + "/artikel.html"
+    return p["id"] + ("/" if mit_erkl else "/artikel.html")
 
 
 def publikationen(vorlage, alt, Q):

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")document.documentElement.lang="en"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Wuchs die AfD stärker, wo Orte verloren? · InfAU Working Paper 2026-01</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* Erklärseite zu InfAU WP 2026-01, Stil wie die Erklärseite der AfD-Europa-Papiere (6.12.2026) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html),html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.07;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--ink2);max-width:62ch}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sprache{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{font:inherit;background:none;border:0;color:var(--muted);padding:4px 11px;cursor:pointer}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.sprache span{color:var(--line);align-self:center}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+.klein{font-size:14px;color:var(--blue);padding:4px 6px}
+nav.sprung{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.sprung a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.sprung a:hover{color:var(--ink)}
+.q{font-size:clamp(19px,2.2vw,24px);font-weight:300;line-height:1.35;max-width:46ch;margin:6px 0 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45}
+/* Bild der Studie */
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px;margin-top:8px}
+.stufe{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--soft);font-size:14px;line-height:1.4}
+.stufe b{display:block;font-weight:600;font-size:15px;margin-bottom:2px}
+.stufe .mono{color:var(--muted)}
+.stufe.ziel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stufe.ziel .mono{color:inherit;opacity:.7}
+.arr{color:var(--muted);font-size:20px;align-self:center}
+.nichts{display:inline-block;margin-top:10px;border:1px dashed var(--grey);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--ink2)}
+.chain{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,.5fr) auto minmax(0,1.2fr);align-items:center;gap:10px;margin-top:26px}
+.node{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
+.node b{display:block;font-weight:600;font-size:17px;margin-bottom:4px}
+.node ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.node.w{background:var(--blueSoft)}
+.node.r{background:var(--redSoft)}
+.node.fr{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:30px;font-weight:300;text-align:center;padding:10px}
+.teile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.teil{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 14px}
+.teil .mono{color:var(--muted)}
+.teil b{display:block;font-weight:600}
+.teil small{display:block;color:var(--ink2);font-size:14px;line-height:1.4;margin-top:4px}
+.regel{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;background:var(--soft)}
+.regel b{font-weight:600}
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .mono{color:var(--muted)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.card.h .mono{color:var(--blue)}
+ul.plain{padding-left:18px;margin:6px 0;max-width:80ch}
+ul.plain li{margin:6px 0;color:var(--ink2)}
+ul.plain b{color:var(--ink);font-weight:600}
+/* Ergebnis */
+.urteil{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;border:1px solid var(--ink);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin-top:8px}
+.urteil .zahl{font-size:clamp(44px,6vw,72px);font-weight:300;line-height:1;letter-spacing:-.03em}
+.urteil .zahl small{display:block;font-size:14px;letter-spacing:0;color:var(--muted);margin-top:6px}
+.urteil h3{font-size:20px}
+.urteil p{color:var(--ink2);margin-bottom:6px}
+.tests{margin-top:22px;display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center}
+.trow .name{font-size:14px}
+.trow .name b{font-weight:600}
+.trow .zahlen{font-size:13px;color:var(--muted)}
+.sq{display:flex;flex-wrap:wrap;gap:3px}
+.sq i{width:11px;height:11px;border:1px solid var(--grey);border-radius:2px;display:block}
+.sq i.p{border:2px solid var(--blue);background:var(--blueSoft)}
+.sq i.o{border-style:dashed;opacity:.6}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-top:10px}
+.legende span{display:inline-flex;gap:6px;align-items:center}
+.legende i{width:11px;height:11px;border:1px solid var(--grey);border-radius:2px;display:inline-block}
+.legende i.p{border:2px solid var(--blue);background:var(--blueSoft)}
+.legende i.o{border-style:dashed;opacity:.6}
+.legende i.g{background:var(--ink);border-color:var(--ink)}
+.muster{margin-top:34px}
+.forest{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fg{font-size:13px;color:var(--muted);margin:12px 0 4px;font-weight:600}
+.fg:first-child{margin-top:0}
+.fr{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;padding:3px 0}
+.fl{font-size:14px}
+.fv{font-size:13px;font-family:"Geist Mono",ui-monospace,monospace;color:var(--ink2);white-space:nowrap}
+.fp{position:relative;height:22px;background:linear-gradient(var(--line),var(--line)) no-repeat 25% 0/1px 100%}
+.fp .ci{position:absolute;top:10px;height:2px;background:var(--blue);left:calc(var(--a)*1%);width:calc((var(--b) - var(--a))*1%)}
+.fp .pt{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);left:calc(var(--v)*1% - 6px)}
+.fr.leise .ci,.fr.leise .pt{background:var(--grey)}
+.fr.ex .pt{background:var(--bg);border:2px solid var(--red)}
+.fr.ex .ci{background:var(--red)}
+.fachse{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,150px);gap:12px;font-size:12px;color:var(--muted);margin-top:4px}
+.fachse .ax{position:relative;height:16px}
+.fachse .ax span{position:absolute;left:25%;transform:translateX(-50%)}
+.fachse .ax em{position:absolute;right:0;font-style:normal}
+.fachse .ax em.l{right:auto;left:0}
+.quellen li{margin:8px 0}
+footer{padding:28px max(5vw,16px) 40px;}
+footer .wrap{color:var(--muted);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:900px){.teile{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe{grid-template-columns:minmax(0,1fr)}.pipe .arr{transform:rotate(90deg);justify-self:center}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:minmax(0,1fr)}.chain .arr{transform:rotate(90deg);justify-self:center}.urteil{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.trow{grid-template-columns:minmax(0,1fr);gap:4px}.fr,.fachse{grid-template-columns:minmax(0,1fr) auto}.fr .fp,.fachse .ax{grid-column:1/-1;grid-row:2}.fachse .ax em.l{display:none}.fachse>span:first-child,.fachse>span:last-child{display:none}.teile{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <span class="mono" style="color:var(--muted)"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <div class="sprache" role="group" aria-label="Sprache / Language">
+        <button type="button" data-sprache="de" aria-pressed="true">DE</button><span>|</span><button type="button" data-sprache="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1><span lang="de">Wuchs die AfD dort stärker, wo Orte Einwohner, Arbeit und Einrichtungen verloren?</span><span lang="en">Did the AfD grow more in declining places?</span></h1>
+    <p class="lead" lang="de">Zwischen 2013 und 2025 stieg der AfD-Anteil in Thüringen von 6,2 % auf 38,6 %; diese Studie prüft für die 605 Gemeinden des Landes, ob er dort stärker stieg, wo es mit Bevölkerung, Altersstruktur, Wirtschaft oder Daseinsvorsorge bergab ging.</p>
+    <p class="lead" lang="en">Between 2013 and 2025 the AfD share in Thuringia rose from 6.2 % to 38.6 %; this study asks, for all 605 municipalities of the state, whether it rose more where population, age structure, economy or public services deteriorated.</p>
+    <p class="meta" lang="de">InfAU Working Paper Nr. 2026-01 · Version 1.0 · 7.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper No. 2026-01 · Version 1.0 · 7 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <div class="knoepfe">
+      <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the article</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.24949764"><span lang="de">Auf Zenodo: PDF, Daten, Zitieren ↗</span><span lang="en">On Zenodo: PDF, data, citation ↗</span></a>
+      <a class="klein" href="supplement.html"><span lang="de">Ergänzendes Material</span><span lang="en">Supplementary material</span></a>
+    </div>
+  </div>
+</header>
+<nav class="sprung" aria-label="Abschnitte">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Aufbau</span><span lang="en">Design</span></a>
+  <a href="#fragen"><span lang="de">Fragen</span><span lang="en">Questions</span></a>
+  <a href="#ergebnis"><span lang="de">Was herauskam</span><span lang="en">Results</span></a>
+  <a href="#lesen"><span lang="de">Wie man es liest</span><span lang="en">How to read it</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limits</span></a>
+  <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
+</nav>
+
+<section class="band" id="warum">
+  <div class="wrap two">
+    <div>
+      <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+      <div lang="de">
+        <p>In jedem Thüringer Vergleichsgebiet mit vollständigen Ergebnissen stieg der AfD-Anteil zwischen den Bundestagswahlen 2013 und 2025, um +13,7 bis +45,9 Prozentpunkte. Der Anstieg war allgemein, aber nicht gleichmäßig.</p>
+        <p>Hinter der Debatte über „abgehängte Orte“ steht eine eingängige Erzählung: Wo der Zug nicht mehr hält, das Krankenhaus geschlossen hat und die Jungen weggezogen sind, wenden sich Wähler von den etablierten Parteien ab. Die meisten Belege vergleichen aber das Niveau der Stimmen mit dem Zustand eines Ortes zu einem Zeitpunkt. Ein solcher Querschnitt kann Orte, die sich verändert haben, nicht von Orten unterscheiden, die schon immer anders waren.</p>
+        <p>Für die Planung ist die Frage naheliegend, denn Bahnhalte, Schulen und Krankenhausstandorte sind Entscheidungen über Orte. Die Studie fragt deshalb nach der <b>Veränderung</b>: Stieg der AfD-Anteil stärker, wo Gemeinden im selben Zeitraum stärker verloren?</p>
+      </div>
+      <div lang="en">
+        <p>In every Thuringian comparison area with complete results, the AfD share rose between the Bundestag elections of 2013 and 2025, by +13.7 to +45.9 percentage points. The rise was general. It was not uniform.</p>
+        <p>The debate on “left-behind places” rests on an intuitive story: where the train no longer stops, the hospital has closed and the young have moved away, voters turn away from the mainstream parties. Most of the evidence, however, relates the level of a vote to the condition of a place at one point in time. Such a cross-section cannot distinguish places that changed from places that have always differed.</p>
+        <p>For planning the question is close at hand, because railway stops, schools and hospital sites are decisions about places. The study therefore asks about <b>change</b>: did the AfD share rise more where municipalities lost more over the same years?</p>
+      </div>
+    </div>
+    <figure>
+      <img src="w_karte_en.png" width="1760" height="1184" alt="Karte Thüringens: Veränderung des AfD-Anteils zwischen den Bundestagswahlen 2013 und 2025 je Vergleichsgebiet, rot stärker, blau schwächer als im Land; schraffierte Gebiete ohne Wert" lang="de">
+      <img src="w_karte_en.png" width="1760" height="1184" alt="Map of Thuringia: change in the AfD share between the 2013 and 2025 Bundestag elections per comparison area, red more and blue less than in the state; hatched areas without a value" lang="en">
+      <figcaption lang="de">Abbildung aus dem Artikel (englisch beschriftet): Veränderung des AfD-Anteils je Vergleichsgebiet zwischen den Bundestagswahlen 2013 und 2025, in Prozentpunkten. Mitte der Skala ist das Land insgesamt (+32,4). Schraffiert: Briefwahl in einer der beiden Wahlen unvollständig, kein Wert. Punkte: die 57 Kleinstädte. Beschreibend, keine Rangliste.</figcaption>
+      <figcaption lang="en">Figure from the article: change in the AfD share (percentage points) per comparison area between the 2013 and 2025 Bundestag elections. Midpoint of the scale: the state as a whole (+32.4). Hatched: postal votes incomplete in one of the two elections, no value. Dots: the 57 small towns. Descriptive, not a ranking.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="bild">
+  <div class="wrap">
+    <h2><span lang="de">Das Bild der Studie</span><span lang="en">The study at a glance</span></h2>
+    <p class="q" lang="de">Erst werden die Wahlergebnisse vergleichbar gemacht, ohne eine Stimme zu schätzen. Dann prüfen vier Wege, ob Verlust und AfD-Anstieg zusammengehen.</p>
+    <p class="q" lang="en">First the election results are made comparable without estimating a single vote. Then four routes test whether decline and the AfD rise go together.</p>
+
+    <div class="pipe" role="img" aria-label="Aufbereitung in drei Stufen: 605 Gemeinden, Gebietsstand 2025, Briefwahl zusammenlegen, Vergleichsgebiete" lang="de">
+      <div class="stufe"><span class="mono">Start</span><b>605 Gemeinden</b>zehn Hauptwahlen 2013 bis 2025, Ergebnisse je Gemeinde</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="stufe"><span class="mono">Stufe I</span><b>Gebietsstand 2025</b>jede Wahl auf die Gemeindegrenzen vom 31.12.2025 umgerechnet, Stimmen addiert</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="stufe"><span class="mono">Stufe II</span><b>Briefwahl zuordnen</b>wo eine Verwaltungsgemeinschaft die Briefwahl gemeinsam auszählt, werden ihre Gemeinden zusammengelegt</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="stufe ziel"><span class="mono">Stufe III</span><b>Vergleichsgebiete</b>kleinste Gruppen mit vollständigem Ergebnis; Gebiete und ausgesonderte Zeilen ergeben je Wahl genau das Landesergebnis</div>
+    </div>
+    <div class="pipe" role="img" aria-label="Preparation in three stages: 605 municipalities, boundaries of 2025, merging for postal votes, comparison areas" lang="en">
+      <div class="stufe"><span class="mono">Start</span><b>605 municipalities</b>ten main elections 2013 to 2025, results per municipality</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="stufe"><span class="mono">Stage I</span><b>Boundaries of 2025</b>every election recast to the municipal boundaries of 31 December 2025, votes added up</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="stufe"><span class="mono">Stage II</span><b>Assign postal votes</b>where an association of municipalities counts postal votes jointly, its members are merged</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="stufe ziel"><span class="mono">Stage III</span><b>Comparison areas</b>smallest groups with a complete result; with the rows taken out they add up exactly to the state total in every election</div>
+    </div>
+    <span class="nichts" lang="de">Geschätzt wird nichts. Der Preis: Die Veränderungsmodelle nutzen nur Gebiete mit vollständigen Ergebnissen, 72 bis 79 % der Wahlberechtigten.</span>
+    <span class="nichts" lang="en">Nothing is estimated. The price: the change models use only areas with complete results, 72 to 79 % of the electorate.</span>
+
+    <div class="chain" role="img" aria-label="Frage: Gebiet verliert, Fragezeichen, AfD-Anteil steigt stärker" lang="de">
+      <div class="node w"><b>Ein Gebiet verliert, 2013 bis 2025</b><ul><li>Bevölkerung, Junge, junge Frauen</li><li>Alter, Beschäftigung, Steuerkraft, Einkommen</li><li>Hausärzte, Schulen, Bahnhalte, Krankenhäuser</li></ul></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node fr">?</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node r"><b>Der AfD-Anteil steigt stärker</b><span class="meta">gemessen in Prozentpunkten zwischen zwei Wahlen; dazu die Wahlbeteiligung</span></div>
+    </div>
+    <div class="chain" role="img" aria-label="Question: an area declines, question mark, the AfD share rises more" lang="en">
+      <div class="node w"><b>An area declines, 2013 to 2025</b><ul><li>population, the young, young women</li><li>age, employment, tax capacity, income</li><li>GPs, schools, railway stops, hospitals</li></ul></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node fr">?</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node r"><b>The AfD share rises more</b><span class="meta">measured in percentage points between two elections; turnout as well</span></div>
+    </div>
+
+    <div class="teile" lang="de">
+      <div class="teil"><span class="mono">A · 72 Tests</span><b>Veränderung gegen Veränderung</b><small>Bundestag 2013 → 2025, Landtag 2014 → 2024, Europa 2014 → 2024: Anstieg gegen Verlust im selben Zeitraum</small></div>
+      <div class="teil"><span class="mono">B · 22 Tests</span><b>Panel über zehn Wahlen</b><small>Gehen Wahlergebnis und Lage eines Gebiets über alle Wahlen gemeinsam auf und ab?</small></div>
+      <div class="teil"><span class="mono">C · 42 Tests</span><b>Kurzes Fenster</b><small>Daseinsvorsorge, die es nur als kurze Reihen ab 2017 oder 2018 gibt</small></div>
+      <div class="teil"><span class="mono">D · 20 Tests</span><b>Ereignisstudie</b><small>Gebiete mit einer Schließung oder Eröffnung gegen ähnliche Gebiete ohne</small></div>
+    </div>
+    <div class="teile" lang="en">
+      <div class="teil"><span class="mono">A · 72 tests</span><b>Change against change</b><small>Bundestag 2013 → 2025, state parliament 2014 → 2024, European Parliament 2014 → 2024: rise against decline over the same years</small></div>
+      <div class="teil"><span class="mono">B · 22 tests</span><b>Panel, ten elections</b><small>Do an area’s vote and condition move together across all elections?</small></div>
+      <div class="teil"><span class="mono">C · 42 tests</span><b>Short window</b><small>public services, which exist only as short series from 2017 or 2018</small></div>
+      <div class="teil"><span class="mono">D · 20 tests</span><b>Event study</b><small>areas with a closure or opening against similar areas without one</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fragen">
+  <div class="wrap">
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <div class="grid" lang="de">
+      <div class="card"><span class="mono">H1 · Bevölkerung</span><h3>Wo Menschen fehlen</h3><p>Steigt der AfD-Anteil stärker, wo die Bevölkerung abnahm, die Jungen und die jungen Frauen weggingen und der Wanderungssaldo negativ war?</p></div>
+      <div class="card"><span class="mono">H2 · Alter und Wirtschaft</span><h3>Wo es zurückfällt</h3><p>Steigt er stärker, wo die Bevölkerung alterte und Beschäftigung, Steuerkraft, Einkommen und Kaufkraft zurückblieben?</p></div>
+      <div class="card"><span class="mono">H3 · Daseinsvorsorge</span><h3>Wo Einrichtungen fehlen</h3><p>Steigt er stärker, wo Hausärzte, Apotheken, Schulen, Bahnhalte oder Krankenhausstandorte verloren gingen?</p></div>
+      <div class="card"><span class="mono">H4 · Wahlbeteiligung</span><h3>Ohne Richtung, außer nach Schließungen</h3><p>Für die Beteiligung war keine Richtung festgelegt. Nur nach Schließungen wurde eine niedrigere Beteiligung erwartet, wie sie Foertsch (2024) nach Schulschließungen fand.</p></div>
+    </div>
+    <div class="grid" lang="en">
+      <div class="card"><span class="mono">H1 · Population</span><h3>Where people are missing</h3><p>Does the AfD share rise more where the population declined, the young and young women left and net migration was negative?</p></div>
+      <div class="card"><span class="mono">H2 · Age and economy</span><h3>Where places fall behind</h3><p>Does it rise more where the population aged and employment, tax capacity, income and purchasing power fell behind?</p></div>
+      <div class="card"><span class="mono">H3 · Public services</span><h3>Where facilities were lost</h3><p>Does it rise more where general practitioners, pharmacies, schools, railway stops or hospital sites were lost?</p></div>
+      <div class="card"><span class="mono">H4 · Turnout</span><h3>No direction, except after closures</h3><p>No direction was fixed for turnout. Only after closures was lower turnout expected, as Foertsch (2024) found after school closures.</p></div>
+    </div>
+    <div class="regel" lang="de"><b>Vorab festgelegt am 2. Dezember 2026</b>, nach der Datenaufbereitung und bevor die Veränderungsmodelle gerechnet wurden: Fragen, Größen, Modelle, alle 156 Tests und die Entscheidungsregel. Ein Zusammenhang gilt als <b>gesichert</b>, wenn sein q unter 0,05 liegt. q ist der p-Wert nach der Korrektur für viele Tests (Benjamini und Hochberg): Je mehr Tests, desto strenger die Hürde, damit Zufallstreffer nicht als Befund durchgehen. Der Code rechnet genau die gelisteten Tests und bricht ab, wenn sich die Festlegung geändert hat.</div>
+    <div class="regel" lang="en"><b>Pre-registered on 2 December 2026</b>, after the data preparation and before the models of change were run: hypotheses, variables, models, all 156 tests and the decision rule. An association counts as <b>established</b> if its q is below 0.05. q is the p-value adjusted for many tests (Benjamini and Hochberg): the more tests, the higher the bar, so that chance hits do not pass as findings. The code runs exactly the listed tests and stops if the pre-registration has changed.</div>
+  </div>
+</section>
+
+<section class="band" id="ergebnis">
+  <div class="wrap">
+    <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
+    <div class="urteil">
+      <div class="zahl">0 / 156<small lang="de">Tests mit q &lt; 0,05</small><small lang="en">tests with q &lt; 0.05</small></div>
+      <div lang="de">
+        <h3>Kein Zusammenhang ist gesichert.</h3>
+        <p>Keiner der 156 vorab festgelegten Tests erreicht die Schwelle. Am nächsten kommt der Panel-Test der Bevölkerung mit q = 0,06, an der Schwelle: Mit mehr Bootstrap-Wiederholungen und anderen Startwerten schwankt sein q um 0,05 (explorativ). Das vorab festgelegte Urteil bleibt.</p>
+        <p>Ohne Korrektur hätten 20 der 143 Tests mit p-Wert p &lt; 0,05; ohne jeden Zusammenhang wären etwa 7,2 zu erwarten. Weil die Tests Gebiete und verwandte Größen teilen, ist das ein Hinweis, kein Beleg.</p>
+      </div>
+      <div lang="en">
+        <h3>No association is established.</h3>
+        <p>None of the 156 pre-registered tests reaches the threshold. The closest is the panel test of population, q = 0.06, at the threshold: recomputed with more bootstrap replications and several seeds, its q varies around 0.05 (exploratory). The pre-registered verdict stands.</p>
+        <p>Without adjustment, 20 of the 143 tests with a p-value have p &lt; 0.05, where about 7.2 would be expected without any association. The tests share areas and related variables, so this count is a pointer, not evidence.</p>
+      </div>
+    </div>
+
+    <div class="tests" role="img" aria-label="156 Tests als Kästchen je Teil; hervorgehoben die Tests mit unkorrigiert p unter 0,05; kein Test gesichert" lang="de">
+      <div class="trow"><span class="name"><b>A</b> Veränderung gegen Veränderung</span><div class="sq"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahlen">72 Tests · 12 mit p &lt; 0,05 · Zufall: 3,6</span></div>
+      <div class="trow"><span class="name"><b>B</b> Panel über zehn Wahlen</span><div class="sq"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahlen">22 Tests · 4 mit p &lt; 0,05 · Zufall: 1,1</span></div>
+      <div class="trow"><span class="name"><b>C</b> Kurzes Fenster</span><div class="sq"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahlen">42 Tests · 4 mit p &lt; 0,05 · Zufall: 2,1</span></div>
+      <div class="trow"><span class="name"><b>D</b> Ereignisstudie</span><div class="sq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div><span class="zahlen">20 Tests · 13 ohne Schätzung · 0 mit p &lt; 0,05</span></div>
+    </div>
+    <div class="tests" role="img" aria-label="156 tests as squares by part; highlighted the tests with unadjusted p below 0.05; no test established" lang="en">
+      <div class="trow"><span class="name"><b>A</b> Change against change</span><div class="sq"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahlen">72 tests · 12 with p &lt; 0.05 · chance: 3.6</span></div>
+      <div class="trow"><span class="name"><b>B</b> Panel, ten elections</span><div class="sq"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahlen">22 tests · 4 with p &lt; 0.05 · chance: 1.1</span></div>
+      <div class="trow"><span class="name"><b>C</b> Short window</span><div class="sq"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahlen">42 tests · 4 with p &lt; 0.05 · chance: 2.1</span></div>
+      <div class="trow"><span class="name"><b>D</b> Event study</span><div class="sq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div><span class="zahlen">20 tests · 13 without estimate · 0 with p &lt; 0.05</span></div>
+    </div>
+    <div class="legende" lang="de"><span><i></i>Test</span><span><i class="p"></i>unkorrigiert p &lt; 0,05</span><span><i class="o"></i>zu wenige Fälle, keine Schätzung</span><span><i class="g"></i>gesichert (q &lt; 0,05): keiner</span><span>„Zufall“: so viele Treffer wären ohne jeden Zusammenhang zu erwarten (5 %)</span></div>
+    <div class="legende" lang="en"><span><i></i>test</span><span><i class="p"></i>unadjusted p &lt; 0.05</span><span><i class="o"></i>too few events, no estimate</span><span><i class="g"></i>established (q &lt; 0.05): none</span><span>“chance”: hits expected without any association (5 %)</span></div>
+
+    <div class="muster">
+      <h3 style="font-size:20px"><span lang="de">Die eine wiederkehrende Richtung: Bevölkerungsverlust</span><span lang="en">The one recurring direction: population loss</span></h3>
+      <div lang="de">
+        <p>Wo die Bevölkerung schrumpfte, stieg die AfD im Mittel stärker, um etwa 4 bis 6 Prozentpunkte je 10 % Einwohnerverlust in den Veränderungsmodellen und um 9 im nach Wahlberechtigten gewichteten Panel. Ohne die Ober- und Mittelzentren sind es nur 3 bis 4: Die großen, wachsenden Zentren tragen einen erheblichen Teil des Zusammenhangs. Die Richtung ist nicht gesichert.</p>
+        <p>Zur Einordnung: Ein Verlust von 10 % ist häufig. Im Bundestagsvergleich verloren 20,8 % der 101 Gebiete mindestens so viel. Der Anstieg selbst streut zwischen den Gebieten mit einer gewichteten Standardabweichung von 7,49 Prozentpunkten.</p>
+      </div>
+      <div lang="en">
+        <p>On average, places that lost population saw a larger rise: about 4 to 6 percentage points per 10 % loss in the change models and 9 in the electorate-weighted panel. Without the regional and middle-order centres it is only 3 to 4, so the large, growing centres carry much of the association. The direction is not established.</p>
+        <p>For scale: a 10 % loss is common. In the Bundestag pair, 20.8 % of the 101 areas lost at least that much. The rise itself varies across areas with a weighted standard deviation of 7.49 percentage points.</p>
+      </div>
+
+      <div class="forest" role="img" aria-label="Punktdiagramm: Prozentpunkte mehr AfD-Anstieg je 10 % Einwohnerverlust mit 95-%-Intervallen" lang="de">
+        <div class="fg">Haupttests, gewichtet (vorab festgelegt)</div>
+        <div class="fr"><span class="fl">Bundestag 2013 → 2025</span><div class="fp" style="--a:35.875;--b:95.5;--v:63.3125"><i class="ci"></i><i class="pt"></i></div><span class="fv">+6,13 [+1,74; +11,28]</span></div>
+        <div class="fr"><span class="fl">Landtag 2014 → 2024</span><div class="fp" style="--a:35;--b:80.4375;--v:56.75"><i class="ci"></i><i class="pt"></i></div><span class="fv">+5,08 [+1,60; +8,87]</span></div>
+        <div class="fr"><span class="fl">Europa 2014 → 2024</span><div class="fp" style="--a:27.625;--b:82.625;--v:49.75"><i class="ci"></i><i class="pt"></i></div><span class="fv">+3,96 [+0,42; +9,22]</span></div>
+        <div class="fr"><span class="fl">Panel, zehn Wahlen</span><div class="fp" style="--a:48.9375;--b:94.6875;--v:79.875"><i class="ci"></i><i class="pt"></i></div><span class="fv">+8,78 [+3,83; +11,15]</span></div>
+        <div class="fg">Ohne Ober- und Mittelzentren (vorab festgelegte Prüfung)</div>
+        <div class="fr leise"><span class="fl">Bundestag 2013 → 2025</span><div class="fp" style="--a:30.3125;--b:64.75;--v:46.4375"><i class="ci"></i><i class="pt"></i></div><span class="fv">+3,43 [+0,85; +6,36]</span></div>
+        <div class="fr leise"><span class="fl">Landtag 2014 → 2024</span><div class="fp" style="--a:32.25;--b:65.5625;--v:50.125"><i class="ci"></i><i class="pt"></i></div><span class="fv">+4,02 [+1,16; +6,49]</span></div>
+        <div class="fr leise"><span class="fl">Europa 2014 → 2024</span><div class="fp" style="--a:27.625;--b:57.375;--v:44.6875"><i class="ci"></i><i class="pt"></i></div><span class="fv">+3,15 [+0,42; +5,18]</span></div>
+        <div class="fr leise"><span class="fl">Panel, zehn Wahlen</span><div class="fp" style="--a:30;--b:54.6875;--v:43.5"><i class="ci"></i><i class="pt"></i></div><span class="fv">+2,96 [+0,80; +4,75]</span></div>
+        <div class="fg">Explorativ: eigener Trend je Gebiet</div>
+        <div class="fr ex"><span class="fl">Panel mit Gebietstrends</span><div class="fp" style="--a:9.5625;--b:51.375;--v:30.3125"><i class="ci"></i><i class="pt"></i></div><span class="fv">+0,85 [−2,47; +4,22]</span></div>
+        <div class="fachse"><span></span><div class="ax"><em class="l">← schwächer</em><span>0</span><em>stärker →</em></div><span></span></div>
+      </div>
+      <div class="forest" role="img" aria-label="Dot plot: percentage points more AfD rise per 10 % population loss with 95 % intervals" lang="en">
+        <div class="fg">Main tests, weighted (pre-registered)</div>
+        <div class="fr"><span class="fl">Bundestag 2013 → 2025</span><div class="fp" style="--a:35.875;--b:95.5;--v:63.3125"><i class="ci"></i><i class="pt"></i></div><span class="fv">+6.13 [+1.74, +11.28]</span></div>
+        <div class="fr"><span class="fl">State parliament 2014 → 2024</span><div class="fp" style="--a:35;--b:80.4375;--v:56.75"><i class="ci"></i><i class="pt"></i></div><span class="fv">+5.08 [+1.60, +8.87]</span></div>
+        <div class="fr"><span class="fl">European Parl. 2014 → 2024</span><div class="fp" style="--a:27.625;--b:82.625;--v:49.75"><i class="ci"></i><i class="pt"></i></div><span class="fv">+3.96 [+0.42, +9.22]</span></div>
+        <div class="fr"><span class="fl">Panel, ten elections</span><div class="fp" style="--a:48.9375;--b:94.6875;--v:79.875"><i class="ci"></i><i class="pt"></i></div><span class="fv">+8.78 [+3.83, +11.15]</span></div>
+        <div class="fg">Without regional and middle-order centres (pre-registered check)</div>
+        <div class="fr leise"><span class="fl">Bundestag 2013 → 2025</span><div class="fp" style="--a:30.3125;--b:64.75;--v:46.4375"><i class="ci"></i><i class="pt"></i></div><span class="fv">+3.43 [+0.85, +6.36]</span></div>
+        <div class="fr leise"><span class="fl">State parliament 2014 → 2024</span><div class="fp" style="--a:32.25;--b:65.5625;--v:50.125"><i class="ci"></i><i class="pt"></i></div><span class="fv">+4.02 [+1.16, +6.49]</span></div>
+        <div class="fr leise"><span class="fl">European Parl. 2014 → 2024</span><div class="fp" style="--a:27.625;--b:57.375;--v:44.6875"><i class="ci"></i><i class="pt"></i></div><span class="fv">+3.15 [+0.42, +5.18]</span></div>
+        <div class="fr leise"><span class="fl">Panel, ten elections</span><div class="fp" style="--a:30;--b:54.6875;--v:43.5"><i class="ci"></i><i class="pt"></i></div><span class="fv">+2.96 [+0.80, +4.75]</span></div>
+        <div class="fg">Exploratory: each area’s own trend</div>
+        <div class="fr ex"><span class="fl">Panel with area trends</span><div class="fp" style="--a:9.5625;--b:51.375;--v:30.3125"><i class="ci"></i><i class="pt"></i></div><span class="fv">+0.85 [−2.47, +4.22]</span></div>
+        <div class="fachse"><span></span><div class="ax"><em class="l">← weaker</em><span>0</span><em>stronger →</em></div><span></span></div>
+      </div>
+      <p class="meta" style="margin-top:8px" lang="de">Prozentpunkte mehr AfD-Anstieg je 10 % Einwohnerverlust, Punkt mit 95-%-Intervall (Wild-Cluster-Bootstrap, ohne Korrektur für viele Tests). Rechts der Nulllinie: stärkerer Anstieg, wo die Bevölkerung abnahm. Zahlen aus Tabelle „The population pattern“ des Artikels.</p>
+      <p class="meta" style="margin-top:8px" lang="en">Percentage points of AfD change per 10 % population loss, point with 95 % interval (wild cluster bootstrap, not adjusted for multiple tests). Right of the zero line: a stronger rise where the population declined. Numbers from the table “The population pattern” in the article.</p>
+    </div>
+
+    <div class="grid" lang="de">
+      <div class="card h"><span class="mono">Explorativ</span><h3>Langfristige Unterschiede, nicht der eigene Trend</h3><p>Mit einem eigenen Trend je Gebiet sinkt der Panel-Wert auf +0,85 Prozentpunkte je 10 % Verlust, das Intervall schließt null ein. Das Muster beruht also auf Unterschieden in der langfristigen Entwicklung zwischen Gebieten. Ob ein Gebiet auch auf jüngste Verluste reagierte, lässt sich mit diesen Daten nicht entscheiden.</p></div>
+      <div class="card h"><span class="mono">Bevölkerung ist nicht Abwanderung</span><h3>Der Wanderungssaldo trägt das Muster nicht</h3><p>Das Maß, das der Abwanderung am nächsten kommt, zeigt die Richtung nicht. Bevölkerungsverlust enthält auch Sterbeüberschuss durch Alterung und Zuzug von Nichtdeutschen, die nicht wählen dürfen. Eine Deutung allein über Abwanderung stützen die Daten nicht.</p></div>
+      <div class="card h"><span class="mono">Daseinsvorsorge und Schließungen</span><h3>Kaum Aussagekraft</h3><p>Im kurzen Fenster (C) ist kein Test gesichert; die Veränderungen sind klein und die Reihen kurz. In der Ereignisstudie (D) hatten 13 der 20 Tests zu wenige Fälle für eine Schätzung, keiner der übrigen 7 hat p &lt; 0,05. Über Schließungen sagt die Studie in keiner Richtung etwas.</p></div>
+      <div class="card h"><span class="mono">Explorativ · Querschnitt</span><h3>Einkommen: das Niveau, nicht die Veränderung</h3><p>In den Kleinstädten ist der AfD-Anteil 2024/25 niedriger, wo das Einkommen je Steuerpflichtigem höher ist (r = −0,51 bei der Bundestagswahl, 45 von 57 Städten). Weil der Anteil 2013 überall niedrig war, bildet dieses Niveau weitgehend den Anstieg ab. Mit der Veränderung des Einkommens war in den vorab festgelegten Tests kein Zusammenhang gesichert.</p></div>
+    </div>
+    <div class="grid" lang="en">
+      <div class="card h"><span class="mono">Exploratory</span><h3>Long-run differences, not an area’s own trend</h3><p>With area-specific trends, the panel value falls to +0.85 percentage points per 10 % loss, an interval that includes zero. The pattern therefore rests on differences in long-run trends between areas. Whether an area also responded to recent losses cannot be decided with these data.</p></div>
+      <div class="card h"><span class="mono">Population is not out-migration</span><h3>Net migration does not carry the pattern</h3><p>The measure closest to out-migration does not show the direction. Population loss also contains natural decrease through ageing and inflows of non-citizens, who do not vote. A reading through out-migration alone is not supported by the data.</p></div>
+      <div class="card h"><span class="mono">Public services and closures</span><h3>Little to learn</h3><p>In the short window (C) no test is established; the changes are small and the series short. In the event study (D), 13 of the 20 tests had too few events to be estimated, and none of the other 7 has p &lt; 0.05. About closures the study says nothing in either direction.</p></div>
+      <div class="card h"><span class="mono">Exploratory · cross-section</span><h3>Income: the level, not the change</h3><p>In the small towns the AfD share of 2024/25 is lower where the income per taxpayer is higher (r = −0.51 in the Bundestag election, 45 of 57 towns). Because the share was low everywhere in 2013, this level largely reflects the rise. With the change in income, no association was established in the pre-registered tests.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lesen">
+  <div class="wrap">
+    <h2><span lang="de">Wie man das liest</span><span lang="en">How to read this</span></h2>
+    <div class="grid" lang="de">
+      <div class="card"><span class="mono">Nicht gesichert ≠ kein Zusammenhang</span><h3>Große Zusammenhänge sind nicht ausgeschlossen</h3><p>Ein nicht signifikantes Ergebnis zeigt kein Fehlen. Für die Bevölkerung schließen die Intervalle ohne Korrektur null aus und reichen bis zur Größe einer Standardabweichung des Anstiegs. Der Panel-Test scheitert vor allem an der Größe der Testfamilie: 156 × 0,0004 = 0,0624. Das ist kein Grund, das Urteil nachträglich zu ändern, aber eine Lehre für den nächsten Entwurf.</p></div>
+      <div class="card"><span class="mono">Gebiete, nicht Menschen</span><h3>Keine Aussage über Wähler oder Wirkungen</h3><p>Alle Aussagen beschreiben Zusammenhänge zwischen Gebieten, nicht das Verhalten einzelner Menschen, und keine ist eine Aussage über Ursachen. Ob die Bleibenden anders wählen oder sich die Wählerschaft verändert hat, können Gemeindedaten nicht trennen.</p></div>
+      <div class="card"><span class="mono">Gewichtung</span><h3>Die großen Zentren zählen viel</h3><p>Die Haupttests sind nach Wahlberechtigten gewichtet und beantworten eine Frage über Wähler, nicht über Orte. Ohne die Ober- und Mittelzentren ist das Muster in jedem Test kleiner, im Panel um mehr als die Hälfte. Ein Teil ist also ein Auseinanderlaufen zwischen wenigen wachsenden Zentren und dem Rest des Landes.</p></div>
+      <div class="card"><span class="mono">Keine Rangliste</span><h3>Die Karte beschreibt, sie bewertet nicht</h3><p>Die Studie ordnet keine Orte. Die Karte zeigt den Anstieg, der in Teil A untersucht wird. Analysen, die nicht vorab festgelegt waren, sind im Artikel und hier als „explorativ“ gekennzeichnet.</p></div>
+    </div>
+    <div class="grid" lang="en">
+      <div class="card"><span class="mono">Not established ≠ no association</span><h3>Large associations are not excluded</h3><p>A non-significant result does not show absence. For population, the unadjusted intervals exclude zero and include associations of the size of one standard deviation of the rise. The panel test fails mainly through the size of the family of tests: 156 × 0.0004 = 0.0624. This is not a reason to re-adjudicate the result, but a lesson for the next design.</p></div>
+      <div class="card"><span class="mono">Areas, not people</span><h3>No statement about voters or effects</h3><p>All statements describe associations between areas, not the behaviour of individuals, and none is a claim about effects. Whether those who stayed changed their vote or the electorate changed cannot be separated with municipal data.</p></div>
+      <div class="card"><span class="mono">Weighting</span><h3>The large centres weigh heavily</h3><p>The main tests are weighted by electorate, which answers a question about voters rather than places. Without the regional and middle-order centres the pattern is smaller in every test, in the panel by more than half. Part of it is therefore a divergence between the few growing centres and the rest of the state.</p></div>
+      <div class="card"><span class="mono">Not a ranking</span><h3>The map describes, it does not judge</h3><p>The study does not rank places. The map shows the rise examined in part A. Analyses that were not pre-registered are marked “exploratory” in the article and here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="grenzen">
+  <div class="wrap">
+    <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limits of the study</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Abdeckung.</b> Die Veränderungsmodelle nutzen 96 bis 113 von 180 bis 189 Gebieten, die 72 bis 79 % der Wahlberechtigten umfassen. Werden die übrigen über ihre Urnenwahl wieder aufgenommen, bleibt das Bevölkerungsmuster in Richtung und Größe (explorativ).</li>
+      <li><b>Nicht ganz blind.</b> Einige Ergebnisdaten waren beim Schreiben der Fragen bekannt, darunter der Querschnitt der Kleinstädte; die Richtung von H1 ist daher nicht ohne Kenntnis der Daten gewählt. Die Festlegung sagt das selbst.</li>
+      <li><b>Daten mit Brüchen.</b> INKAR endet 2023, die Wahlen 2024 und 2025 teilen sich die Werte von 2023; Raten je Einwohner tragen den Bruch des Zensus 2022.</li>
+      <li><b>Nicht beobachtet.</b> Kandidaten, Wahlkämpfe und der Wandel des Parteiensystems, etwa das Aufkommen des BSW und der Niedergang der Linken; die AfD von 2013 war eine andere Partei als die von 2025.</li>
+      <li><b>Räumliche Abhängigkeit.</b> Benachbarte Gebiete ähneln sich mehr, als die Modelle annehmen; die Intervalle sind wahrscheinlich etwas zu schmal. Mit Planungsregionen als festen Effekten schließen alle drei Intervalle der Bevölkerungsmodelle in Teil A null ein.</li>
+      <li><b>Was gemessen wird.</b> Der Anteil an den gültigen Stimmen mischt Umentscheiden und Mobilisierung in einer Zeit steigender Wahlbeteiligung. Schließungen fallen zu selten zwischen zwei Wahlen, um sie zu prüfen.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Coverage.</b> The change models use 96 to 113 of 180 to 189 areas, holding 72 to 79 % of the electorate. Re-entering the others through their in-person votes keeps the population pattern in sign and size (exploratory).</li>
+      <li><b>Not fully blind.</b> Some outcome data were known when the hypotheses were written, including the cross-section of the small towns, so the direction of H1 cannot be read as blind to the data. The pre-registration says so itself.</li>
+      <li><b>Breaks in the data.</b> INKAR ends in 2023, so the elections of 2024 and 2025 share the values of 2023; rates per inhabitant carry the census break of 2022.</li>
+      <li><b>Not observed.</b> Candidates, campaigns and party-system change, such as the arrival of the BSW and the decline of Die Linke; the AfD of 2013 differed from the party of 2025.</li>
+      <li><b>Spatial dependence.</b> Neighbouring areas are more alike than the models assume, so the intervals are probably somewhat too narrow. With planning regions as fixed effects, all three intervals of the population models in part A include zero.</li>
+      <li><b>What is measured.</b> The share of valid votes mixes conversion and mobilisation at a time of rising turnout. Closures fall too rarely between two elections to be tested.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="daten">
+  <div class="wrap">
+    <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
+    <ul class="plain quellen" lang="de">
+      <li><b>Wahlergebnisse:</b> Thüringer Landesamt für Statistik (2025), Wahlen in Thüringen, <a href="https://wahlen.thueringen.de">wahlen.thueringen.de</a>: zehn Hauptwahlen 2013 bis 2025 je Gemeinde, umgerechnet auf den Gebietsstand vom 31.12.2025.</li>
+      <li><b>Strukturdaten:</b> Bundesinstitut für Bau-, Stadt- und Raumforschung (2025), INKAR, Ausgabe 2025, <a href="https://www.inkar.de/">inkar.de</a>: Bevölkerung, Wanderung, Alter, Arbeitsmarkt, Steuerkraft, Einkommen und Kaufkraft, aggregiert auf den Gebietsstand 2025.</li>
+      <li><b>Schließungen:</b> eigene Sammlung <span class="mono">schliessungen.json</span> (CC BY 4.0) mit Datum und Quelle: Bahnhalte und Krankenhausstandorte 2000 bis 2024, Schulen ab 2005 nach dem Schulverzeichnis des Thüringer Landesamts für Statistik (2024).</li>
+      <li><b>Gegenprobe:</b> German Election Database GERDA, Heddesheimer et al. (2025), <a href="https://doi.org/10.1038/s41597-025-04811-5">doi:10.1038/s41597-025-04811-5</a>: 189 Ergebnisse aus 101 Gemeinden weichen höchstens 0,1 Prozentpunkte ab.</li>
+      <li><b>Methode:</b> nach Wahlberechtigten gewichtete Regressionen; Unsicherheit über einen Wild-Cluster-Bootstrap über die 22 Kreise mit 9.999 Wiederholungen; Korrektur über alle 156 Tests nach Benjamini und Hochberg (1995), <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">doi:10.1111/j.2517-6161.1995.tb02031.x</a>.</li>
+      <li><b>Vorab-Festlegung und Dokumentation:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/wandel/VORAB.md">wandel/VORAB.md</a> mit SHA-256-Prüfsumme; König (2026), Small Towns of Thuringia. Documentation of the settlement analysis, <a href="https://doi.org/10.5281/zenodo.24762465">doi:10.5281/zenodo.24762465</a>.</li>
+    </ul>
+    <ul class="plain quellen" lang="en">
+      <li><b>Election results:</b> Thüringer Landesamt für Statistik (2025), Wahlen in Thüringen, <a href="https://wahlen.thueringen.de">wahlen.thueringen.de</a>: ten main elections 2013 to 2025 per municipality, recast to the boundaries of 31 December 2025.</li>
+      <li><b>Structural data:</b> Federal Institute for Research on Building, Urban Affairs and Spatial Development (BBSR, 2025), INKAR, 2025 edition, <a href="https://www.inkar.de/">inkar.de</a>: population, migration, age, labour market, tax capacity, income and purchasing power, aggregated to the boundaries of 2025.</li>
+      <li><b>Closures:</b> own collection <span class="mono">schliessungen.json</span> (CC BY 4.0), each with date and source: railway stops and hospital sites 2000 to 2024, schools from 2005 from the school directory of the Thuringian State Office for Statistics (2024).</li>
+      <li><b>External check:</b> German Election Database GERDA, Heddesheimer et al. (2025), <a href="https://doi.org/10.1038/s41597-025-04811-5">doi:10.1038/s41597-025-04811-5</a>: 189 results from 101 municipalities differ by at most 0.1 percentage points.</li>
+      <li><b>Method:</b> regressions weighted by eligible voters; uncertainty from a wild cluster bootstrap over the 22 districts with 9,999 replications; false discovery rate control over all 156 tests after Benjamini and Hochberg (1995), <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">doi:10.1111/j.2517-6161.1995.tb02031.x</a>.</li>
+      <li><b>Pre-registration and documentation:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/wandel/VORAB.en.md">wandel/VORAB.en.md</a> (German original with SHA-256 checksum: <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/wandel/VORAB.md">VORAB.md</a>); König (2026), Small Towns of Thuringia. Documentation of the settlement analysis, <a href="https://doi.org/10.5281/zenodo.24762465">doi:10.5281/zenodo.24762465</a>.</li>
+    </ul>
+    <h3 style="margin-top:22px"><span lang="de">Literatur, auf die sich die Frage stützt</span><span lang="en">Literature behind the question</span></h3>
+    <ul class="plain quellen">
+      <li>Rodríguez-Pose, A. (2018). The revenge of the places that don’t matter (and what to do about it). <i>Cambridge Journal of Regions, Economy and Society</i>, 11(1), 189–209. <a href="https://doi.org/10.1093/cjres/rsx024">doi:10.1093/cjres/rsx024</a></li>
+      <li>Dijkstra, L., Poelman, H. &amp; Rodríguez-Pose, A. (2020). The geography of EU discontent. <i>Regional Studies</i>, 54(6), 737–753. <a href="https://doi.org/10.1080/00343404.2019.1654603">doi:10.1080/00343404.2019.1654603</a></li>
+      <li>Höhne, B., Kölzer, J. &amp; Träger, H. (2025). Geography of Shrinkage: Local Population Decline and Electoral Support for the Anti-establishment Parties AfD and BSW in East German State Elections. <i>German Politics</i>, 34(3), 449–477. <a href="https://doi.org/10.1080/09644008.2025.2489409">doi:10.1080/09644008.2025.2489409</a></li>
+      <li>Dancygier, R., Dehdari, S. H., Laitin, D. D., Marbach, M. &amp; Vernby, K. (2025). Emigration and radical right populism. <i>American Journal of Political Science</i>, 69(1), 252–267. <a href="https://doi.org/10.1111/ajps.12852">doi:10.1111/ajps.12852</a></li>
+      <li>Foertsch, M. (2024). Local High School Closures and Voter Turnout: Evidence from East German Municipalities. ifo Working Paper 411. <a href="https://ifo.de/DocDL/WP-2024-411_schoolclosures_foertsch.pdf">ifo.de</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <p lang="de"><b>Zitiervorschlag:</b> König, R. (2026). Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025 (InfAU Working Paper No. 2026-01, Version 1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.24949764">https://doi.org/10.5281/zenodo.24949764</a></p>
+  <p lang="en"><b>Suggested citation:</b> König, R. (2026). Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025 (InfAU Working Paper No. 2026-01, Version 1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.24949764">https://doi.org/10.5281/zenodo.24949764</a></p>
+  <p lang="de">Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Erklärseite zum Artikel; maßgeblich ist der Artikel. Erstellt von Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic.</p>
+  <p lang="en">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Explainer for the article; the article is authoritative. Prepared by Prof. Dr. Reinhard König in collaboration with Claude by Anthropic.</p>
+</div></footer>
+<script>
+(function(){
+  var titel={de:"Worum es geht: Wuchs die AfD stärker, wo Orte verloren? · InfAU Working Paper 2026-01",en:"What it is about: Did the AfD grow more in declining places? · InfAU Working Paper 2026-01"};
+  function setze(l){
+    document.documentElement.lang=l;
+    document.title=titel[l];
+    document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.sprache===l))});
+  }
+  document.querySelectorAll(".sprache button").forEach(function(b){
+    b.addEventListener("click",function(){var l=b.dataset.sprache;try{localStorage.setItem("entwurfsforschung-sprache",l)}catch(e){}setze(l)});
+  });
+  setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")document.documentElement.lang="en"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Die AfD im europäischen Vergleich (InfAU Working Paper 2026-03)</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* VOICE eine Erklärseite für Planer und Nachbarfächer, ruhig und genau, so vorsichtig wie der Artikel
+   IDEA die Schalttafel des Forschungsplans vom 6.12., jetzt mit dem tatsächlichen Ergebnis markiert
+   PICTURE Wählerseite (blau) und Parteiseite (zinnober) laufen in die Vierfeldertafel; das Ergebnis liegt außerhalb der vier Felder (grau, offen)
+   COLOUR Papier weiß / Nacht schwarz, Tinte, Blau des KI Lab für die Wählerseite, Zinnober für die Parteiseite, Grau für „offen“
+   TYPE Geist 300/600 + Geist Mono für Kennungen
+   LAYOUT Kopf, Sprungleiste, dann Bänder; unter 700 px alles einspaltig */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html),html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--ink2);max-width:62ch}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sprache{display:flex;align-items:center;gap:2px;font-size:14px;color:var(--muted)}
+.sprache button{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:6px}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.titel{font-size:clamp(17px,1.8vw,20px);font-weight:300;margin:0 0 14px;max-width:60ch}
+.titel i{font-style:normal;color:var(--ink2)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:999px;padding:8px 18px;text-decoration:none;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+nav.sprung{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.sprung a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.sprung a:hover{color:var(--ink)}
+.kurz{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--soft);margin-top:22px;max-width:860px}
+.kurz b{font-weight:600}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap}
+/* Tafel */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.side{padding:18px}
+.side.w{background:var(--blueSoft)}
+.side.p{background:var(--redSoft)}
+.side h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.st{border-left:3px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:9px 12px;margin:10px 0}
+.p .st{border-left-color:var(--red)}
+.st .mono{color:var(--muted)}
+.st b{font-weight:600}
+.st small{display:block;color:var(--ink2);font-size:14px;line-height:1.4;margin-top:2px}
+.st .erg{display:block;margin-top:5px;font-size:14px;font-weight:600}
+.st.leise{border-left-style:dashed}
+.st.offen-st{border-left:3px dashed var(--grey)}
+.mid{padding:18px;display:flex;flex-direction:column;justify-content:center;gap:12px;border-inline:1px solid var(--line)}
+.m2{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:14px}
+.m2 .h{color:var(--muted);font-size:13px;align-self:end;padding:2px 4px}
+.m2 .r{color:var(--muted);font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:2px}
+.m2 .r.an{color:var(--blue);font-weight:600}
+.cell{border-radius:8px;padding:10px;line-height:1.35;border:1px solid var(--line)}
+.cell b{display:block;font-weight:600;margin-bottom:2px}
+.cell em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:4px}
+.cell.zu{opacity:.45}
+.cell.zu b{text-decoration:line-through}
+.cell.wenn{border:1.5px dashed var(--grey)}
+.reihe-an{outline:2px solid var(--blue);outline-offset:2px}
+.ergebnis{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px;line-height:1.4}
+.ergebnis b{font-weight:600}
+.offen{border:1px dashed var(--grey);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink2)}
+/* Karten */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .mono{color:var(--muted)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.card.w{border-top:3px solid var(--blue)}
+.card.p{border-top:3px solid var(--red)}
+.card.o{border-top:3px dashed var(--grey)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:28px}
+ul.plain{padding-left:18px;margin:6px 0}
+ul.plain li{margin:6px 0;color:var(--ink2);max-width:72ch}
+ul.plain li b{color:var(--ink)}
+/* Schaubild Wählerseite */
+.chart{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.zeile{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,12em);gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.zeile:last-of-type{border-bottom:0}
+.zeile .lab{font-size:14px;line-height:1.35}
+.zeile .lab .mono{color:var(--muted)}
+.zeile .urteil{font-size:13px;color:var(--ink2);line-height:1.35}
+.spur{position:relative;height:30px}
+.spur .achse{position:absolute;left:0;right:0;top:15px;height:1px;background:var(--line)}
+.spur .null{position:absolute;top:4px;bottom:4px;width:1px;background:var(--grey);opacity:.6}
+.spur .bereich{position:absolute;top:7px;height:16px;background:color-mix(in srgb,var(--blue) 18%,transparent);border-radius:3px}
+.spur .mittel{position:absolute;top:5px;height:20px;width:2px;background:var(--ink2);margin-left:-1px}
+.spur .de{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--blue);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--blue)}
+.zahlen{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-top:10px}
+.legende i{display:inline-block;vertical-align:middle;margin-right:6px}
+.legende .lb{width:22px;height:10px;background:color-mix(in srgb,var(--blue) 18%,transparent);border-radius:2px}
+.legende .lm{width:2px;height:12px;background:var(--ink2)}
+.legende .ld{width:11px;height:11px;border-radius:50%;background:var(--blue)}
+figure{margin:18px 0 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px;max-width:90ch}
+/* Parteiseite */
+.raenge{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin-top:12px}
+.raenge span{height:26px;border:1px solid var(--line);border-radius:3px}
+.raenge span.gross{border-color:var(--red)}
+.raenge span.klein{border-color:var(--grey);border-style:dashed}
+.raenge span.afd{background:var(--red);border-color:var(--red)}
+.rlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35}
+.item b{display:block;font-weight:600}
+.item small{color:var(--muted)}
+.item.top{border-color:var(--red)}
+.div{position:relative;height:22px;background:var(--soft);border-radius:4px}
+.div .z{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--grey)}
+.div .s{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--muted)}
+.div .b{position:absolute;top:5px;bottom:5px;border-radius:2px;background:var(--red)}
+.div .b.mod{background:color-mix(in srgb,var(--red) 45%,transparent)}
+.dz{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,4.5em);gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.dz .v{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;text-align:right}
+.hbar{position:relative;height:20px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hbar span{position:absolute;left:0;top:4px;bottom:4px;border-radius:3px}
+.quellen li{font-size:14px}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer p{max-width:100ch}
+@media(max-width:960px){.board{grid-template-columns:minmax(0,1fr)}.mid{border-inline:0;border-block:1px solid var(--line)}}
+@media(max-width:760px){.dz{grid-template-columns:minmax(0,4em) minmax(0,1fr) minmax(0,4em)}.two{grid-template-columns:minmax(0,1fr)}.zeile{grid-template-columns:minmax(0,1fr)}.zeile .urteil{order:3}.raenge{gap:2px}.raenge span{height:20px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <span class="mono" style="color:var(--muted)"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <div class="sprache" role="group" aria-label="Sprache / Language">
+        <button type="button" data-sprache="de" aria-pressed="true">DE</button><span aria-hidden="true">|</span><button type="button" data-sprache="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1><span lang="de">Ist die AfD ein Sonderfall in Europa – bei ihren Wählern oder als Partei?</span><span lang="en">Is the AfD a special case in Europe – among its voters or as a party?</span></h1>
+    <p class="lead" lang="de">Ein vorab festgelegter Vergleich der AfD und ihrer Wählerschaft mit der radikalen Rechten in anderen europäischen Ländern. Wählerseite: nicht als abweichend erkannt. Parteiseite: offen.</p>
+    <p class="lead" lang="en">A pre-registered comparison of the AfD and its voters with the radical right in other European countries. Voter side: not identified as deviating. Party side: open.</p>
+    <p class="titel"><span lang="de">Titel des Artikels: <i>„Within the European range, near its edge on migration“</i> (Innerhalb der europäischen Bandbreite, nahe ihrem Rand bei Migration)</span><span lang="en">Title of the paper: <i>“Within the European range, near its edge on migration”</i></span></p>
+    <p class="meta" style="margin-bottom:4px">InfAU Working Paper <span lang="de">Nr.</span><span lang="en">No.</span> 2026-03 · Version 1.0 · <span lang="de">7.12.2026</span><span lang="en">7 December 2026</span></p>
+    <p class="meta" lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <div class="knoepfe">
+      <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the paper</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.24938785"><span lang="de">Auf Zenodo: PDF, Daten, Zitieren ↗</span><span lang="en">On Zenodo: PDF, data, citation ↗</span></a>
+    </div>
+  </div>
+</header>
+
+<nav class="sprung" aria-label="Abschnitte / Sections">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Aufbau</span><span lang="en">Design</span></a>
+  <a href="#geprueft"><span lang="de">Geprüft</span><span lang="en">Tested</span></a>
+  <a href="#ergebnis"><span lang="de">Ergebnisse</span><span lang="en">Results</span></a>
+  <a href="#lesen"><span lang="de">Lesart</span><span lang="en">Reading</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
+  <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
+</nav>
+
+<!-- 2 Warum -->
+<section class="band" id="warum">
+  <div class="wrap">
+    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+    <div lang="de">
+      <p>Deutschland galt lange als Ausnahme in Westeuropa: ein großes Land ohne erfolgreiche radikal rechte Partei auf Bundesebene. Das änderte sich 2013 mit der Gründung der AfD; bei der Bundestagswahl im Februar 2025 erhielt sie 20,8&nbsp;% der Zweitstimmen. Zwei Lesarten stehen nebeneinander. Als <b>Nachzügler</b> hätte die AfD zu ihren Schwesterparteien in anderen Ländern aufgeschlossen. Als <b>Sonderfall</b> bliebe sie besonders, etwa weil sie, anders als die italienischen Fratelli d’Italia, die Gründungserzählung der Erinnerungskultur ihres Landes angreift.</p>
+      <p>Beide Lesarten treffen sich selten: Die eine schaut meist auf die Wähler, die andere meist auf die Partei. Dieses Arbeitspapier prüft beide Seiten in einem Aufbau und mit Regeln, die vor der Auswertung feststanden.</p>
+      <p>Für die Planung zählt vor allem die Wählerseite. Ist sie nicht besonders deutsch, dann können örtliche Bedingungen, die anderswo für die Wahl der radikalen Rechten eine Rolle spielen, auch in Deutschland eine Rolle spielen. Ob sie das tun, ist eine Frage auf der Ebene der Orte, die diese Studie nicht beantwortet; das zweite Arbeitspapier der Reihe (<a href="https://doi.org/10.5281/zenodo.24938789">InfAU Working Paper Nr. 2026-04</a>) untersucht sie in mehreren Ländern.</p>
+    </div>
+    <div lang="en">
+      <p>Germany was long described as the exception in Western Europe: a large country without a successful radical right party at the national level. That changed in 2013 with the founding of the AfD; in the Bundestag election of February 2025 it received 20.8&nbsp;% of the second votes. Two readings coexist. As a <b>latecomer</b>, the AfD would have caught up with its sister parties in other countries. As a <b>special case</b>, it would remain distinctive, for instance because, unlike the Italian Fratelli d'Italia, it contests the founding narrative of its country's memory regime.</p>
+      <p>The two readings rarely meet: one mostly looks at voters, the other mostly at the party. This working paper examines both sides in one design, with rules fixed before the analysis.</p>
+      <p>For planning, the voter side matters most. If it is not specifically German, local conditions that matter for the radical right vote elsewhere may matter in Germany too. Whether they do is a question at the level of places, which this study does not address; the second working paper of the series (<a href="https://doi.org/10.5281/zenodo.24938789">InfAU Working Paper No. 2026-04</a>) examines it in several countries.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Bild -->
+<section class="band" id="bild">
+  <div class="wrap">
+    <h2><span lang="de">Das Bild der Studie: zwei Seiten, eine Tafel</span><span lang="en">The study at a glance: two sides, one table</span></h2>
+    <p lang="de">Wählerseite und Parteiseite werden getrennt geprüft und dann in einer vorab festgelegten Vierfeldertafel zusammengeführt. Markiert ist, wo das tatsächliche Ergebnis liegt.</p>
+    <p lang="en">The voter side and the party side are tested separately and then combined in a four-cell table fixed in advance. The marks show where the actual result lies.</p>
+    <div class="board">
+      <div class="side w">
+        <h3><span lang="de">Wählerseite</span><span lang="en">Voter side</span> <span class="pill" style="color:var(--blue)"><span lang="de">Befragungen</span><span lang="en">surveys</span></span></h3>
+        <div class="st"><span class="mono">H1</span> <b>Migration</b>
+          <small lang="de">Hängt die Wahl der radikalen Rechten in Deutschland ähnlich stark mit der Haltung zu Einwanderung zusammen wie in den anderen Ländern?</small>
+          <small lang="en">Is radical right voting in Germany linked to migration attitudes about as strongly as in the other countries?</small>
+          <span class="erg" style="color:var(--blue)"><span lang="de">nicht als abweichend erkannt (ungenau)</span><span lang="en">not identified as deviating (imprecise)</span></span></div>
+        <div class="st"><span class="mono">H2</span> <b><span lang="de">Geschlecht</span><span lang="en">Gender</span></b>
+          <small lang="de">Haltung zu Rechten von Schwulen und Lesben, feindseliger Sexismus, Unterschied zwischen Männern und Frauen</small>
+          <small lang="en">Attitudes to gay and lesbian rights, hostile sexism, gap between men and women</small>
+          <span class="erg" style="color:var(--blue)"><span lang="de">nicht als abweichend erkannt</span><span lang="en">not identified as deviating</span></span></div>
+        <p class="meta" style="margin:8px 0 0"><span lang="de">Deutschland gegen 18 andere Länder (ESS Runde 11)</span><span lang="en">Germany against 18 other countries (ESS round 11)</span></p>
+      </div>
+      <div class="mid">
+        <div class="m2">
+          <span></span><span class="h"><span lang="de">Partei auffällig</span><span lang="en">Party conspicuous</span></span><span class="h"><span lang="de">Partei nicht als auffällig erkannt</span><span lang="en">Party not identified as conspicuous</span></span>
+          <span class="r an"><span lang="de">Wähler nicht abweichend</span><span lang="en">Voters not deviating</span></span>
+          <div class="cell zu"><b><span lang="de">Arbeitsthese</span><span lang="en">Asymmetry thesis</span></b><span lang="de">Wähler wie anderswo, Partei besonders</span><span lang="en">voters as elsewhere, party special</span><em lang="de">nicht erreichbar: Gesamtabstand nur Rang 10</em><em lang="en">out of reach: overall distance only rank 10</em></div>
+          <div class="cell wenn"><b><span lang="de">Keine Hinweise auf Asymmetrie</span><span lang="en">No evidence of an asymmetry</span></b><em lang="de">wäre das Ergebnis gewesen, hätte H5b nicht gegolten</em><em lang="en">would have been the result had H5b not held</em></div>
+          <span class="r"><span lang="de">Wähler abweichend</span><span lang="en">Voters deviating</span></span>
+          <div class="cell zu"><b><span lang="de">Beides besonders</span><span lang="en">Special on both sides</span></b></div>
+          <div class="cell zu"><b><span lang="de">Besonders bei den Wählern</span><span lang="en">Special mainly among voters</span></b></div>
+        </div>
+        <div class="ergebnis" lang="de"><b>Tatsächliches Ergebnis, außerhalb der vier Felder:</b> Wählerseite nicht als abweichend erkannt. Parteiseite <b>offen</b>, weil H5b nicht kodiert wurde.</div>
+        <div class="ergebnis" lang="en"><b>Actual result, outside the four cells:</b> voter side not identified as deviating. Party side <b>open</b>, because H5b was not coded.</div>
+        <div class="offen" lang="de">Hätte H5b gegolten, wäre die Parteiseite höchstens „teilweise auffällig“ gewesen, ebenfalls außerhalb der vier Felder.</div>
+        <div class="offen" lang="en">Had H5b held, the party side would at most have been “partly conspicuous”, also outside the four cells.</div>
+      </div>
+      <div class="side p">
+        <h3><span lang="de">Parteiseite</span><span lang="en">Party side</span> <span class="pill" style="color:var(--red)"><span lang="de">Experten, Abstimmungen</span><span lang="en">experts, votes</span></span></h3>
+        <div class="st"><span class="mono">H3</span> <b><span lang="de">Gesamtabstand</span><span lang="en">Overall distance</span></b>
+          <small lang="de">Wie weit liegt die AfD vom Zentrum der radikal rechten Parteienfamilie entfernt? Rang unter 18 großen Parteien.</small>
+          <small lang="en">How far does the AfD lie from the centre of the radical right party family? Rank among 18 large parties.</small>
+          <span class="erg" style="color:var(--red)"><span lang="de">Rang 10 von 18, in der Mitte</span><span lang="en">rank 10 of 18, in the middle</span></span></div>
+        <div class="st offen-st"><span class="mono">H5b</span> <b><span lang="de">Erinnerungspolitik</span><span lang="en">Memory politics</span></b>
+          <small lang="de">Greift nur die AfD die Gründungserzählung der Erinnerungskultur ihres Landes an?</small>
+          <small lang="en">Does only the AfD contest the founding narrative of its country's memory regime?</small>
+          <span class="erg" style="color:var(--muted)"><span lang="de">offen: nicht kodiert</span><span lang="en">open: not coded</span></span></div>
+        <div class="st leise"><span class="mono">H4 · H5a · H5c</span> <b><span lang="de">nur beschrieben</span><span lang="en">described only</span></b>
+          <small lang="de">Themenprofil, Entwicklung seit 2014, Abstimmungen im Europäischen Parlament</small>
+          <small lang="en">Issue profile, development since 2014, votes in the European Parliament</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Geprüft -->
+<section class="band" id="geprueft">
+  <div class="wrap">
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <p lang="de">Alle Fragen, Maße, Schwellen und Lesarten wurden vorab festgelegt, am 6.12.2026 eingefroren und mit Prüfsumme veröffentlicht (<a href="https://entwurfsforschung.de/lab/arbeitspapiere/afd-europa/ap1/VORAB.md">Vorab-Festlegung</a>). Die <b>Wählerseite war blind</b>: Keine Einstellungsfrage war ausgewertet, als die Regeln feststanden. Die <b>Parteiseite war nicht blind</b>: Die Expertenwerte der AfD waren schon bekannt. Sie wird deshalb nur beschreibend berichtet.</p>
+    <p lang="en">All questions, measures, thresholds and readings were fixed in advance, frozen on 6 December 2026 and published with a checksum (<a href="https://entwurfsforschung.de/lab/arbeitspapiere/afd-europa/ap1/VORAB.en.md">pre-registration</a>). The <b>voter side was blind</b>: no attitude item had been analysed when the rules were fixed. The <b>party side was not blind</b>: the AfD's expert values were already known. It is therefore reported as description.</p>
+    <div class="grid3">
+      <div class="card w"><span class="mono">H1 · H2</span><h3><span lang="de">Wähler: im erwartbaren Bereich?</span><span lang="en">Voters: within the expected range?</span></h3>
+        <p lang="de">Für jedes Land wird gemessen, wie stark die Wahl der radikalen Rechten mit einer Haltung zusammengeht: Migration (zwei Maße), Rechte von Schwulen und Lesben, feindseliger Sexismus, Unterschied zwischen Männern und Frauen. Aus den 18 anderen Ländern ergibt sich ein Bereich, in dem ein weiteres Land typischerweise läge (ein 95-%-Vorhersageintervall). Liegt Deutschland darin, heißt das: <b>nicht als abweichend erkannt</b>.</p>
+        <p lang="en">For each country we measure how strongly radical right voting goes together with an attitude: migration (two measures), gay and lesbian rights, hostile sexism, the gap between men and women. The 18 other countries give a range in which a further country would typically lie (a 95&nbsp;% prediction interval). If Germany lies inside, it is <b>not identified as deviating</b>.</p></div>
+      <div class="card p"><span class="mono">H3 · H4</span><h3><span lang="de">Partei: wie ungewöhnlich ist ihr Profil?</span><span lang="en">Party: how unusual is its profile?</span></h3>
+        <p lang="de">Aus Expertenurteilen zu fünf Themen (Einwanderung, Multikulturalismus, gesellschaftliche Werte, EU, Wirtschaft) wird der Abstand jeder großen Partei vom Zentrum der Familie berechnet. Dieser Abstand zählt in beide Richtungen: Eine Partei kann weit weg liegen, weil sie radikaler oder weil sie gemäßigter ist. H4 vergleicht drei Themenblöcke: Migration, Demokratie, Geschlecht.</p>
+        <p lang="en">From expert judgements on five issues (immigration, multiculturalism, social values, the EU, the economy), each large party's distance from the family centre is computed. The distance counts in both directions: a party can be far away because it is more radical or because it is more moderate. H4 compares three issue blocks: migration, democracy, gender.</p></div>
+      <div class="card p"><span class="mono">H5a · H5c</span><h3><span lang="de">Entwicklung und Abstimmungen</span><span lang="en">Development and voting</span></h3>
+        <p lang="de">H5a: Wurde die AfD von 2014 bis 2024 um mindestens 0,5 Punkte radikaler, während die Mehrheit von sechs Parteien mit faschistischen oder neonazistischen Wurzeln gemäßigter wurde? H5c: Stimmen AfD und Rassemblement National im Europäischen Parlament so oft gleich wie das typische Paar der Patriots-Fraktion?</p>
+        <p lang="en">H5a: Did the AfD become at least 0.5 points more radical between 2014 and 2024, while most of six parties with fascist or neo-Nazi roots became more moderate? H5c: Do the AfD and the Rassemblement National vote alike in the European Parliament as often as the median pair of the Patriots group?</p></div>
+      <div class="card o"><span class="mono">H5b</span><h3><span lang="de">Erinnerungspolitik</span><span lang="en">Memory politics</span></h3>
+        <p lang="de">Geplant: Zwei KI-Modelle (Claude und Codex) kodieren unabhängig, ob eine Partei die Gründungserzählung der Erinnerungskultur ihres Landes angreift. <b>Die Parteiseite gilt nur dann als „auffällig“, wenn die AfD beim Gesamtabstand unter den drei größten liegt und H5b gilt.</b></p>
+        <p lang="en">Planned: two AI models (Claude and Codex) code independently whether a party contests the founding narrative of its country's memory regime. <b>The party side counts as “conspicuous” only if the AfD's overall distance is among the three largest and H5b holds.</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Ergebnisse -->
+<section class="band" id="ergebnis">
+  <div class="wrap">
+    <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
+
+    <h3 style="margin-top:8px;color:var(--blue)"><span lang="de">Wählerseite: im Bereich, bei Migration nahe seinem oberen Rand</span><span lang="en">Voter side: within the range, near its upper edge on migration</span></h3>
+    <p lang="de">Bei keinem der fünf Maße fällt Deutschland aus dem Bereich, den die 18 anderen Länder erwarten lassen. Bei beiden Migrationsmaßen hat Deutschland aber die höchste Punktschätzung, knapp vor den nächsten Ländern.</p>
+    <p lang="en">On none of the five measures does Germany fall outside the range expected from the 18 other countries. On both migration measures, however, Germany has the highest point estimate, close to the next countries.</p>
+
+    <div class="chart" role="group" aria-label="Wählerseite, fünf Maße / Voter side, five measures">
+      <div class="zeile">
+        <div class="lab"><span class="mono">H1a</span> <span lang="de">Migration → Wahl (Log-Odds je SD)</span><span lang="en">Migration → vote (log-odds per SD)</span></div>
+        <div><div class="spur"><span class="achse"></span><span class="null" style="left:16.67%"></span><span class="bereich" style="left:12%;width:74%"></span><span class="mittel" style="left:49%"></span><span class="de" style="left:76%"></span></div>
+          <div class="zahlen"><span lang="de">Bereich −0,14 bis 2,08</span><span lang="en">range −0.14 to 2.08</span><span lang="de">Mittel 0,97 · DE 1,78</span><span lang="en">mean 0.97 · DE 1.78</span></div></div>
+        <div class="urteil"><span lang="de">nicht als abweichend erkannt, ungenau</span><span lang="en">not identified as deviating, imprecise</span></div>
+      </div>
+      <div class="zeile">
+        <div class="lab"><span class="mono">H1b</span> <span lang="de">Abstand bei Migration (SD)</span><span lang="en">Gap on migration (SD)</span></div>
+        <div><div class="spur"><span class="achse"></span><span class="null" style="left:0%"></span><span class="bereich" style="left:15.33%;width:70.67%"></span><span class="mittel" style="left:50.67%"></span><span class="de" style="left:80.67%"></span></div>
+          <div class="zahlen"><span lang="de">Bereich 0,23 bis 1,29</span><span lang="en">range 0.23 to 1.29</span><span lang="de">Mittel 0,76 · DE 1,21</span><span lang="en">mean 0.76 · DE 1.21</span></div></div>
+        <div class="urteil"><span lang="de">nicht als abweichend erkannt, ungenau</span><span lang="en">not identified as deviating, imprecise</span></div>
+      </div>
+      <div class="zeile">
+        <div class="lab"><span class="mono">H2a</span> <span lang="de">Abstand bei Rechten von Schwulen und Lesben (SD)</span><span lang="en">Gap on gay and lesbian rights (SD)</span></div>
+        <div><div class="spur"><span class="achse"></span><span class="null" style="left:25%"></span><span class="bereich" style="left:5%;width:81%"></span><span class="mittel" style="left:45.5%"></span><span class="de" style="left:46%"></span></div>
+          <div class="zahlen"><span lang="de">Bereich −0,40 bis 1,22</span><span lang="en">range −0.40 to 1.22</span><span lang="de">Mittel 0,41 · DE 0,42</span><span lang="en">mean 0.41 · DE 0.42</span></div></div>
+        <div class="urteil"><span lang="de">nicht als abweichend erkannt, ungenau</span><span lang="en">not identified as deviating, imprecise</span></div>
+      </div>
+      <div class="zeile">
+        <div class="lab"><span class="mono">H2b</span> <span lang="de">Abstand bei feindseligem Sexismus (SD)</span><span lang="en">Gap on hostile sexism (SD)</span></div>
+        <div><div class="spur"><span class="achse"></span><span class="null" style="left:33.33%"></span><span class="bereich" style="left:24.67%;width:61.33%"></span><span class="mittel" style="left:55.33%"></span><span class="de" style="left:76%"></span></div>
+          <div class="zahlen"><span lang="de">Bereich −0,13 bis 0,79</span><span lang="en">range −0.13 to 0.79</span><span lang="de">Mittel 0,33 · DE 0,64</span><span lang="en">mean 0.33 · DE 0.64</span></div></div>
+        <div class="urteil"><span lang="de">nicht als abweichend erkannt</span><span lang="en">not identified as deviating</span></div>
+      </div>
+      <div class="zeile">
+        <div class="lab"><span class="mono">H2c</span> <span lang="de">Männer minus Frauen (Prozentpunkte)</span><span lang="en">Men minus women (percentage points)</span></div>
+        <div><div class="spur"><span class="achse"></span><span class="null" style="left:25%"></span><span class="bereich" style="left:13.5%;width:66.5%"></span><span class="mittel" style="left:47%"></span><span class="de" style="left:28.5%"></span></div>
+          <div class="zahlen"><span lang="de">Bereich −2,3 bis 11,0</span><span lang="en">range −2.3 to 11.0</span><span lang="de">Mittel 4,4 · DE 0,7</span><span lang="en">mean 4.4 · DE 0.7</span></div></div>
+        <div class="urteil"><span lang="de">nicht als abweichend erkannt</span><span lang="en">not identified as deviating</span></div>
+      </div>
+      <div class="legende">
+        <span><i class="lb"></i><span lang="de">erwartbarer Bereich aus 18 Ländern (95-%-Vorhersageintervall)</span><span lang="en">expected range from 18 countries (95&nbsp;% prediction interval)</span></span>
+        <span><i class="lm"></i><span lang="de">Mittel der 18 anderen Länder</span><span lang="en">mean of the 18 other countries</span></span>
+        <span><i class="ld"></i><span lang="de">Deutschland</span><span lang="en">Germany</span></span>
+        <span><span lang="de">dünne graue Linie: null</span><span lang="en">thin grey line: zero</span></span>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:20px">
+      <div>
+        <p lang="de"><b>Migration.</b> Wer eine um eine Standardabweichung restriktivere Haltung zu Migration hat, hat in Deutschland etwa die sechsfache Chance, AfD zu wählen (Odds Ratio 5,9); in den anderen Ländern liegt der Durchschnitt bei etwa 2,6. Deutschland liegt damit vorn, aber nicht klar getrennt von Finnland (1,65) und Frankreich (1,56). Um als abweichend zu gelten, hätte es eine Odds Ratio über etwa 8,0 gebraucht. Beim Abstand der Haltungen liegt Deutschland mit 1,21 knapp vor Frankreich (1,20) und nahe der Obergrenze von 1,29. Die Bereiche sind breit, weil sich die Länder stark unterscheiden.</p>
+        <p lang="en"><b>Migration.</b> A voter whose migration attitudes are one standard deviation more restrictive has about six times the odds of voting AfD (odds ratio 5.9); in the other countries the average is about 2.6. Germany is thus ahead, but not clearly separable from Finland (1.65) and France (1.56). To count as deviating it would have needed an odds ratio above about 8.0. On the gap in attitudes, Germany at 1.21 is just ahead of France (1.20) and close to the upper limit of 1.29. The ranges are wide because countries differ strongly.</p>
+        <p lang="de"><b>Geschlecht.</b> Bei den Rechten von Schwulen und Lesben liegt Deutschland nahe am Durchschnitt. Beim feindseligen Sexismus unterscheiden sich AfD-Wähler etwa doppelt so stark wie im Durchschnitt, übertroffen nur von Spanien, aber im Bereich. Der Unterschied zwischen Männern und Frauen ist in dieser Befragung klein.</p>
+        <p lang="en"><b>Gender.</b> On gay and lesbian rights, Germany is close to the average. On hostile sexism, AfD voters differ about twice as much as on average, second only to Spain, but within the range. The gap between men and women is small in this survey.</p>
+      </div>
+      <div>
+        <p lang="de"><b>Weitere Befragungen.</b> Vier weitere Befragungen erkennen keine Abweichung. Das ist schwächer, als es klingt: Migration messen nur zwei davon, und sie setzen Deutschland an entgegengesetzte Enden – ESS Runde 10 auf Platz 2 von 19 beim Abstand, die Europawahlstudie 2024 auf den letzten Platz von 20.</p>
+        <p lang="en"><b>Further surveys.</b> Four further surveys identify no deviation. This is weaker than it sounds: only two of them measure migration, and they place Germany at opposite ends – ESS round 10 second of 19 on the gap, the European Parliament Election Study 2024 last of 20.</p>
+        <p lang="de"><b>Stichprobe.</b> In der deutschen Stichprobe geben 1.600 Befragte eine gültige Wahl an, 85 davon für die AfD. Gemeint ist die Bundestagswahl 2021, bei der die AfD 10,3&nbsp;% erhielt.</p>
+        <p lang="en"><b>Sample.</b> In the German sample, 1,600 respondents report a valid party vote, 85 of them for the AfD. The vote refers to the 2021 Bundestag election, when the AfD received 10.3&nbsp;%.</p>
+      </div>
+    </div>
+
+    <figure>
+      <img src="h1_h2_ess11.png" alt="Fünf Punktdiagramme der Wählerseite (ESS Runde 11): für jedes der 19 Länder ein Wert mit 95-%-Intervall, Deutschland blau hervorgehoben, dahinter als blaue Fläche das Vorhersageintervall aus den 18 anderen Ländern. Bei beiden Migrationsmaßen steht Deutschland oben, aber innerhalb der Fläche. / Five dot plots of the voter side (ESS round 11): each of the 19 countries with its 95&nbsp;% interval, Germany highlighted in blue, the prediction interval from the 18 other countries as a blue band. On both migration measures Germany is at the top but inside the band." loading="lazy">
+      <figcaption lang="de">Abbildung aus dem Artikel (englisch beschriftet): Wählerseite in ESS Runde 11, Länder nach ihrem Wert sortiert. Die blaue Fläche ist das Vorhersageintervall aus den 18 anderen Ländern.</figcaption>
+      <figcaption lang="en">Figure from the paper: voter side in ESS round 11, countries sorted by their value. The blue band is the prediction interval derived from the 18 other countries.</figcaption>
+    </figure>
+
+    <h3 style="margin-top:36px;color:var(--red)"><span lang="de">Parteiseite: bei Einwanderung oben (geteilt), insgesamt Mittelfeld</span><span lang="en">Party side: at the top on immigration (shared), mid-field overall</span></h3>
+    <p lang="de"><b>H3 Gesamtabstand: Rang 10 von 18, in der Mitte.</b> Die AfD liegt mit D = 0,56 auf einem typischen Thema etwa eine halbe Standardabweichung vom Zentrum der Familie entfernt. Ganz vorn liegen nicht die radikalsten Parteien, sondern die mit den ungewöhnlichsten Profilen, etwa weil sie bei einzelnen Themen gemäßigter oder wirtschaftlich weiter links sind.</p>
+    <p lang="en"><b>H3 overall distance: rank 10 of 18, in the middle.</b> At D = 0.56, the AfD lies about half a standard deviation from the family centre on a typical item. The leaders are not the most radical parties but those with the most unusual profiles, for instance because they are less radical or economically further left on single items.</p>
+    <div class="raenge" aria-hidden="true">
+      <span class="gross"></span><span class="gross"></span><span class="gross"></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="afd"></span><span></span><span></span><span></span><span></span><span></span><span class="klein"></span><span class="klein"></span><span class="klein"></span>
+    </div>
+    <div class="rlab"><span lang="de">Rang 1: größter Abstand</span><span lang="en">rank 1: largest distance</span><span>AfD</span><span lang="de">Rang 18: kleinster</span><span lang="en">rank 18: smallest</span></div>
+    <p class="meta" style="margin-top:8px" lang="de">Größte Abstände: PiS 1,27 · FrP 0,96 · Fidesz-KDNP 0,90. AfD 0,56. Kleinste: SD 0,41 · FdI 0,38 · EKRE 0,33.</p>
+    <p class="meta" style="margin-top:8px" lang="en">Largest distances: PiS 1.27 · FrP 0.96 · Fidesz-KDNP 0.90. AfD 0.56. Smallest: SD 0.41 · FdI 0.38 · EKRE 0.33.</p>
+
+    <div class="items">
+      <div class="item top"><b><span lang="de">Einwanderung</span><span lang="en">Immigration policy</span></b><span lang="de">9,95 von 10</span><span lang="en">9.95 of 10</span><br><small><span lang="de">Rang 1, geteilt mit SD</span><span lang="en">rank 1, shared with SD</span></small></div>
+      <div class="item"><b><span lang="de">Multikulturalismus</span><span lang="en">Multiculturalism</span></b><span lang="de">9,89</span><span lang="en">9.89</span><br><small><span lang="de">Rang 3 (geteilt)</span><span lang="en">rank 3 (shared)</span></small></div>
+      <div class="item"><b>GAL–TAN</b><span lang="de">9,39</span><span lang="en">9.39</span><br><small><span lang="de">Rang 5</span><span lang="en">rank 5</span></small></div>
+      <div class="item"><b><span lang="de">EU-Position</span><span lang="en">EU position</span></b><span lang="de">1,89 (Skala 1 bis 7)</span><span lang="en">1.89 (scale 1 to 7)</span><br><small><span lang="de">Rang 4</span><span lang="en">rank 4</span></small></div>
+      <div class="item"><b><span lang="de">Wirtschaft</span><span lang="en">Economy</span></b><span lang="de">7,63</span><span lang="en">7.63</span><br><small><span lang="de">Rang 7</span><span lang="en">rank 7</span></small></div>
+    </div>
+    <p class="meta" style="margin-top:6px" lang="de">GAL–TAN: von grün, alternativ, libertär bis traditionell, autoritär, nationalistisch.</p>
+    <p class="meta" style="margin-top:6px" lang="en">GAL–TAN: from green, alternative and libertarian to traditional, authoritarian and nationalist positions.</p>
+
+    <div class="grid3">
+      <div class="card p"><span class="mono">H3b</span><h3><span lang="de">Rang 2, geteilt mit sechs anderen</span><span lang="en">Rank 2, shared with six others</span></h3>
+        <p lang="de">Die AfD liegt bei zwei von vier Themen im radikalsten Viertel der Familie, ebenso Chega, SD, PVV, Vox, Reform UK und VB; nur die FPÖ hat drei. Die Lesart trennt daher wenig.</p>
+        <p lang="en">The AfD lies in the most radical quarter on two of four items, as do Chega, SD, PVV, Vox, Reform UK and VB; only the FPÖ has three. The reading therefore separates little.</p></div>
+      <div class="card p"><span class="mono">H4</span><h3><span lang="de">Muster nicht wie erwartet</span><span lang="en">Pattern not as expected</span></h3>
+        <p lang="de">Migration: am Rand, wie erwartet (9,95, über dem 90. Perzentil von 9,76). Demokratie: in der Mitte (7,64), nicht am Rand. Geschlecht: „dazwischen“, auf der weniger traditionellen Seite (6,79), vor allem wegen des Themas Religion.</p>
+        <p lang="en">Migration: at the margin, as expected (9.95, above the 90th percentile of 9.76). Democracy: in the middle (7.64), not at the margin. Gender: “in between”, on the less traditional side (6.79), mainly because of the religion item.</p></div>
+      <div class="card p"><span class="mono">H5c</span><h3><span lang="de">Nicht erfüllt</span><span lang="en">Not met</span></h3>
+        <p lang="de">In 6.680 gemeinsamen namentlichen Abstimmungen stimmten AfD und RN in 69,4&nbsp;% gleich, das typische Paar der Patriots in 76,1&nbsp;%. Der Maßstab sind Paare innerhalb einer Fraktion, die ihre Stimmen abstimmt; AfD und RN gehören verschiedenen Fraktionen an.</p>
+        <p lang="en">In 6,680 common roll-call votes, the AfD and the RN took the same position in 69.4&nbsp;% of cases, the median Patriots pair in 76.1&nbsp;%. The benchmark is pairs within one group, which coordinates its votes; the AfD and the RN belong to different groups.</p>
+        <div style="margin-top:10px">
+          <div class="dz" style="grid-template-columns:minmax(0,6em) minmax(0,1fr) minmax(0,4em)"><span>AfD–RN</span><div class="hbar"><span style="width:69.4%;background:var(--red)"></span></div><span class="v" lang="de">69,4&nbsp;%</span><span class="v" lang="en">69.4&nbsp;%</span></div>
+          <div class="dz" style="grid-template-columns:minmax(0,6em) minmax(0,1fr) minmax(0,4em)"><span lang="de">Patriots, Median</span><span lang="en">Patriots, median</span><div class="hbar"><span style="width:76.1%;background:var(--grey)"></span></div><span class="v" lang="de">76,1&nbsp;%</span><span class="v" lang="en">76.1&nbsp;%</span></div>
+        </div></div>
+    </div>
+
+    <div class="chart" style="margin-top:18px">
+      <h3><span class="mono" style="color:var(--muted)">H5a</span> <span lang="de">Entwicklung: nicht erfüllt, wie vorab absehbar</span><span lang="en">Development: not met, as foreseeable in advance</span></h3>
+      <p lang="de" style="font-size:15px;color:var(--ink2)">Veränderung eines Radikalitätsindex (Einwanderung, GAL–TAN, umgekehrte EU-Position) bis 2024. Die AfD wurde seit 2014 um 0,29 Punkte radikaler, weniger als die geforderten 0,5. Von den sechs Parteien faschistischer oder neonazistischer Herkunft wurden nur zwei um mindestens 0,5 gemäßigter: RN (seit 2006) und ELAM (seit 2019). Zwei von sechs ist nicht mehr als die Hälfte.</p>
+      <p lang="en" style="font-size:15px;color:var(--ink2)">Change in a radicalism index (immigration policy, GAL–TAN, reversed EU position) up to 2024. Since 2014, the AfD became 0.29 points more radical, less than the required 0.5. Of the six parties of fascist or neo-Nazi origin, only two became at least 0.5 points more moderate: the RN (since 2006) and ELAM (since 2019). Two of six is not more than half.</p>
+      <div class="dz"><span>AfD</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b" style="left:50%;width:14.5%"></span></div><span class="v" lang="de">+0,29</span><span class="v" lang="en">+0.29</span></div>
+      <div class="dz"><span>RN</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b mod" style="left:18.5%;width:31.5%"></span></div><span class="v" lang="de">−0,63</span><span class="v" lang="en">−0.63</span></div>
+      <div class="dz"><span>ELAM</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b mod" style="left:19.5%;width:30.5%"></span></div><span class="v" lang="de">−0,61</span><span class="v" lang="en">−0.61</span></div>
+      <div class="dz"><span>FdI</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b mod" style="left:29%;width:21%"></span></div><span class="v" lang="de">−0,42</span><span class="v" lang="en">−0.42</span></div>
+      <div class="dz"><span>SD</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b mod" style="left:35.5%;width:14.5%"></span></div><span class="v" lang="de">−0,29</span><span class="v" lang="en">−0.29</span></div>
+      <div class="dz"><span>FPÖ</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b mod" style="left:42.5%;width:7.5%"></span></div><span class="v" lang="de">−0,15</span><span class="v" lang="en">−0.15</span></div>
+      <div class="dz"><span>VB</span><div class="div"><span class="s" style="left:25%"></span><span class="s" style="left:75%"></span><span class="z"></span><span class="b" style="left:50%;width:4%"></span></div><span class="v" lang="de">+0,08</span><span class="v" lang="en">+0.08</span></div>
+      <div class="legende"><span lang="de">← gemäßigter · radikaler → · gestrichelt: Schwelle ±0,5</span><span lang="en">← more moderate · more radical → · dashed: margin ±0.5</span></div>
+    </div>
+
+    <h3 style="margin-top:36px;color:var(--muted)"><span lang="de">H5b Erinnerungspolitik: offen, nicht kodiert</span><span lang="en">H5b memory politics: open, not coded</span></h3>
+    <div lang="de">
+      <p>Es wurde kein Quellenkorpus zusammengestellt und keine Partei kodiert. Das in der Festlegung bestimmte Suchwerkzeug erreicht 58 der 122 vorgesehenen Medienadressen nicht, darunter alle Medien in Deutschland, Frankreich, Spanien und Großbritannien sowie die Agenturen Reuters und AFP. Mit Kenntnis aller übrigen Ergebnisse fragte der Autor bei der Universitätsbibliothek an, ob eine lizenzierte Pressedatenbank (Nexis Uni) dafür genutzt werden darf. Am 7.12.2026 entschied er, <b>ebenfalls mit Kenntnis der übrigen Ergebnisse</b>, die Studie abzuschließen, ohne die Antwort abzuwarten.</p>
+      <p>Der Artikel legt außerdem offen: Laut Festlegung hätte H5b vor allen anderen Teilen ausgewertet werden sollen. Tatsächlich wurden zuerst alle anderen Teile ausgewertet, ein Versehen in der Planung, das in der internen Begutachtung auffiel (Abweichung R1).</p>
+      <p>Die Studie sagt deshalb nichts darüber, ob die AfD als einzige große Partei die Gründungserzählung der Erinnerungskultur ihres Landes angreift.</p>
+    </div>
+    <div lang="en">
+      <p>No corpus was compiled and no party was coded. The search tool fixed in the protocol cannot reach 58 of the 122 listed media domains, among them all media in Germany, France, Spain and the United Kingdom and the agencies Reuters and AFP. With knowledge of all other results, the author asked the university library whether a licensed press database (Nexis Uni) could be used for this purpose. On 7 December 2026, <b>again with knowledge of the other results</b>, he decided to close the study without waiting for the answer.</p>
+      <p>The paper also discloses that, according to the pre-registration, H5b should have been evaluated before all other parts. In fact, all other parts were evaluated first, an oversight in planning noticed during the internal review (deviation R1).</p>
+      <p>The study therefore says nothing about whether the AfD, alone among the large parties, contests the founding narrative of its country's memory regime.</p>
+    </div>
+
+    <div class="kurz">
+      <p style="margin:0" lang="de"><b>Gesamtlesart: Wählerseite nicht als abweichend erkannt. Parteiseite offen.</b> Weil H5b offen ist, ist nach der vorab festgelegten Regel auch die Parteiseite offen; das Gesamtergebnis liegt außerhalb der vier Felder. Wegen Rang 10 hätte die Parteiseite ohnehin nicht „auffällig“ werden können, höchstens „teilweise auffällig“.</p>
+      <p style="margin:0" lang="en"><b>Overall reading: voter side not identified as deviating. Party side open.</b> Because H5b is open, the party side is open under the pre-registered rule, and the overall reading lies outside the four cells. Because of rank 10, the party side could not have been “conspicuous” in any case, at most “partly conspicuous”.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Lesart -->
+<section class="band" id="lesen">
+  <div class="wrap">
+    <h2><span lang="de">Wie man das liest</span><span lang="en">How to read this</span></h2>
+    <div class="grid3">
+      <div class="card"><h3><span lang="de">„Nicht als abweichend erkannt“ heißt nicht „gleich“</span><span lang="en">“Not identified as deviating” does not mean “the same”</span></h3>
+        <p lang="de">Die Regel erkennt nur grobe Abweichungen; drei der fünf Maße sind als ungenau markiert. Ohne vorab gesetzte Gleichwertigkeitsgrenzen kann die Studie nicht zeigen, dass AfD oder AfD-Wähler den anderen ähneln oder aufgeholt haben. Ein mäßig stärkerer Zusammenhang mit Migrationshaltungen ist nicht ausgeschlossen.</p>
+        <p lang="en">The rule detects only gross deviations; three of the five measures are flagged imprecise. Without equivalence bounds set in advance, the study cannot show that the AfD or its voters resemble the others or have caught up. A moderately stronger link with migration attitudes cannot be excluded.</p></div>
+      <div class="card"><h3><span lang="de">Migration: auf beiden Seiten nahe am Rand</span><span lang="en">Migration: near the edge on both sides</span></h3>
+        <p lang="de">Wer „die AfD ist wie die anderen“ mitnimmt, übersieht die höchsten Punktschätzungen bei den Wählern und die geteilte Spitze der Partei. Wer „die AfD ist die extremste“ mitnimmt, übersieht die Gleichstände, die wechselnden Ränge und die breiten Bereiche.</p>
+        <p lang="en">A reader who takes away “the AfD is like the others” overlooks the highest point estimates among voters and the party's shared top position. A reader who takes away “the AfD is the most extreme” overlooks the ties, the varying ranks and the wide intervals.</p></div>
+      <div class="card"><h3><span lang="de">Mittelfeld heißt nicht gemäßigt</span><span lang="en">Mid-field does not mean moderate</span></h3>
+        <p lang="de">Der Gesamtabstand misst, wie ungewöhnlich ein Profil ist, nicht wie radikal. Weil die Familie selbst radikal ist, liegt eine Partei, die bei jedem Thema radikal ist, nahe an ihrem Zentrum. Eine Häufung radikaler Positionen kann dieses Maß nicht erfassen.</p>
+        <p lang="en">The overall distance measures how unusual a profile is, not how radical. Because the family is itself radical, a party that is radical on every issue lies close to its centre. The measure cannot register an accumulation of radical positions.</p></div>
+      <div class="card o"><h3><span lang="de">Offen ist eine Lücke, kein Befund</span><span lang="en">Open is a gap, not a finding</span></h3>
+        <p lang="de">Die offene Parteiseite spiegelt, dass die Erinnerungspolitik nicht untersucht wurde. Sie bestätigt die Sonderfall-Lesart nicht und widerlegt sie nicht.</p>
+        <p lang="en">The open party side reflects that memory politics was not examined. It neither confirms nor refutes the special-case reading.</p></div>
+      <div class="card"><h3><span lang="de">Zusammenhänge, keine Ursachen</span><span lang="en">Associations, not causes</span></h3>
+        <p lang="de">Alle Aussagen betreffen Zusammenhänge und Positionen, keine Wirkungen. Sie sagen nichts darüber, ob eine Partei im politischen oder normativen Sinn annehmbar ist.</p>
+        <p lang="en">All statements concern associations and positions, not causes. They say nothing about whether a party is acceptable in a political or normative sense.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Grenzen -->
+<section class="band" id="grenzen">
+  <div class="wrap">
+    <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Reihenfolge und Abschluss.</b> H5b wurde entgegen der Festlegung nicht zuerst und am Ende gar nicht ausgewertet. Die Entscheidung, nicht auf den Zugang zur Pressedatenbank zu warten, fiel mit Kenntnis der übrigen Ergebnisse.</li>
+      <li><b>Expertenurteile.</b> Die Parteiseite beruht auf Einschätzungen von Fachleuten, nicht auf dem, was Parteien tun. Das Thema Justiz fiel heraus, weil der AfD-Wert auf zu wenigen Urteilen beruht; gerade dort hätte sie auffallen können.</li>
+      <li><b>Parteiseite nicht blind.</b> Die Werte der AfD waren beim Festlegen bekannt; Rang 10 war absehbar. Die Parteiseite ist eine Beschreibung ohne Fehlerraten.</li>
+      <li><b>Zeitpunkt der Befragung.</b> Die Befragten nennen ihre Wahl von 2021, als die AfD die Hälfte ihres Anteils von 2025 hatte. Nur 85 von 1.600 (5,3&nbsp;%, ungewichtet) geben eine AfD-Wahl an, gegenüber einem amtlichen Ergebnis von 10,3&nbsp;%. Nennen AfD-Wähler mit schwächeren Überzeugungen ihre Wahl seltener, könnten Zusammenhang und Abstand in Deutschland überschätzt sein.</li>
+      <li><b>Vergleichbarkeit.</b> Ob die Fragen in allen Ländern dasselbe messen, wurde nicht geprüft; die Befragungen unterscheiden sich in Art und Aufbau.</li>
+      <li><b>Mehrere Entscheidungen.</b> Fünf Maße wurden ohne Korrektur entschieden; das betrifft ein positives Ergebnis stärker als das vorliegende.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Order and closure.</b> Contrary to the pre-registration, H5b was not evaluated first, and in the end not at all. The decision not to wait for access to the press database was taken with knowledge of the other results.</li>
+      <li><b>Expert judgements.</b> The party side rests on expert placements, not on what parties do. The judiciary item was dropped because the AfD's value rests on too few judgements; this is where it might have stood out.</li>
+      <li><b>A party side that was not blind.</b> The AfD's values were known when the rules were written; rank 10 was foreseeable. The party side is a description without error rates.</li>
+      <li><b>Timing of the survey.</b> Respondents report their vote at the 2021 election, when the AfD received half of its 2025 share. Only 85 of 1,600 (5.3&nbsp;%, unweighted) report an AfD vote, against an official result of 10.3&nbsp;%. If AfD voters with weaker convictions report their vote less often, the German association and gap may be overstated.</li>
+      <li><b>Comparability.</b> Measurement invariance across countries was not tested, and the surveys differ in mode and design.</li>
+      <li><b>Multiple decisions.</b> Five measures were decided without correction; this matters more for a positive finding than for the present one.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 Daten -->
+<section class="band" id="daten">
+  <div class="wrap">
+    <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
+    <ul class="plain quellen" lang="de">
+      <li><b>European Social Survey, Runde 11</b> (2023/24, 19 Länder mit mindestens 50 Wählern der radikalen Rechten): Hauptquelle der Wählerseite. ESS ERIC (2026), <a href="https://doi.org/10.21338/ess11e04_2">doi:10.21338/ess11e04_2</a>, mit der tschechischen Zusatzdatei.</li>
+      <li><b>Weitere Befragungen</b> zur Gegenprobe, jede für sich mit derselben Regel: Europawahlstudie 2024 (Popa et al. 2024, <a href="https://doi.org/10.4232/1.14409">doi:10.4232/1.14409</a>), ISSP 2022 (<a href="https://doi.org/10.4232/5.ZA10000.2.0.0">doi:10.4232/5.ZA10000.2.0.0</a>), CSES Modul 6 (<a href="https://doi.org/10.7804/cses.module6.2026-11-17">doi:10.7804/cses.module6.2026-11-17</a>), ESS Runde 10 (<a href="https://doi.org/10.21338/ess10e03_3">doi:10.21338/ess10e03_3</a>).</li>
+      <li><b>Chapel Hill Expert Survey 2024</b>: Expertenurteile zu Parteipositionen; bestimmt auch, welche Parteien zur radikal rechten Familie zählen. Rovny et al. (2025), <a href="https://doi.org/10.1016/j.electstud.2025.102981">doi:10.1016/j.electstud.2025.102981</a>; für H5a die Trenddatei (Jolly et al. 2022, <a href="https://doi.org/10.1016/j.electstud.2021.102420">doi:10.1016/j.electstud.2021.102420</a>).</li>
+      <li><b>HowTheyVote.eu</b>: namentliche Abstimmungen im Europäischen Parlament, Export vom 5.12.2026, <a href="https://howtheyvote.eu/data">howtheyvote.eu/data</a>, Open Database License 1.0.</li>
+      <li><b>Methode der Wählerseite</b>: Modell mit zufälligen Ländereffekten (DerSimonian &amp; Laird 1986, <a href="https://doi.org/10.1016/0197-2456(86)90046-2">doi:10.1016/0197-2456(86)90046-2</a>) und Vorhersageintervall (Higgins et al. 2009, <a href="https://doi.org/10.1111/j.1467-985X.2008.00552.x">doi:10.1111/j.1467-985X.2008.00552.x</a>).</li>
+      <li><b>Hintergrund</b>: Mudde (2007), <a href="https://doi.org/10.1017/CBO9780511492037">doi:10.1017/CBO9780511492037</a>; Arzheimer (2015), <a href="https://doi.org/10.1080/01402382.2015.1004230">doi:10.1080/01402382.2015.1004230</a>; Arzheimer &amp; Berning (2019), <a href="https://doi.org/10.1016/j.electstud.2019.04.004">doi:10.1016/j.electstud.2019.04.004</a>; Weisskircher (2023), <a href="https://doi.org/10.4324/9781003120049-1">doi:10.4324/9781003120049-1</a>; Baldini (2026), <a href="https://doi.org/10.3389/fpos.2026.1823054">doi:10.3389/fpos.2026.1823054</a>.</li>
+      <li><b>Code und abgeleitete Daten</b>: eigener Zenodo-Eintrag, <a href="https://doi.org/10.5281/zenodo.24938783">doi:10.5281/zenodo.24938783</a>. Die Befragungs- und Expertendaten dürfen nicht weitergegeben werden und sind bei ihren Anbietern erhältlich.</li>
+    </ul>
+    <ul class="plain quellen" lang="en">
+      <li><b>European Social Survey, round 11</b> (2023/24, 19 countries with at least 50 radical right voters): main source of the voter side. ESS ERIC (2026), <a href="https://doi.org/10.21338/ess11e04_2">doi:10.21338/ess11e04_2</a>, with the separate Czech file.</li>
+      <li><b>Further surveys</b> as convergent evidence, each checked on its own with the same rule: European Parliament Election Study 2024 (Popa et al. 2024, <a href="https://doi.org/10.4232/1.14409">doi:10.4232/1.14409</a>), ISSP 2022 (<a href="https://doi.org/10.4232/5.ZA10000.2.0.0">doi:10.4232/5.ZA10000.2.0.0</a>), CSES module 6 (<a href="https://doi.org/10.7804/cses.module6.2026-11-17">doi:10.7804/cses.module6.2026-11-17</a>), ESS round 10 (<a href="https://doi.org/10.21338/ess10e03_3">doi:10.21338/ess10e03_3</a>).</li>
+      <li><b>Chapel Hill Expert Survey 2024</b>: expert placements of party positions; also defines which parties belong to the radical right family. Rovny et al. (2025), <a href="https://doi.org/10.1016/j.electstud.2025.102981">doi:10.1016/j.electstud.2025.102981</a>; for H5a the trend file (Jolly et al. 2022, <a href="https://doi.org/10.1016/j.electstud.2021.102420">doi:10.1016/j.electstud.2021.102420</a>).</li>
+      <li><b>HowTheyVote.eu</b>: roll-call votes of the European Parliament, export of 5 December 2026, <a href="https://howtheyvote.eu/data">howtheyvote.eu/data</a>, Open Database License 1.0.</li>
+      <li><b>Voter-side method</b>: random-effects model (DerSimonian &amp; Laird 1986, <a href="https://doi.org/10.1016/0197-2456(86)90046-2">doi:10.1016/0197-2456(86)90046-2</a>) and prediction interval (Higgins et al. 2009, <a href="https://doi.org/10.1111/j.1467-985X.2008.00552.x">doi:10.1111/j.1467-985X.2008.00552.x</a>).</li>
+      <li><b>Background</b>: Mudde (2007), <a href="https://doi.org/10.1017/CBO9780511492037">doi:10.1017/CBO9780511492037</a>; Arzheimer (2015), <a href="https://doi.org/10.1080/01402382.2015.1004230">doi:10.1080/01402382.2015.1004230</a>; Arzheimer &amp; Berning (2019), <a href="https://doi.org/10.1016/j.electstud.2019.04.004">doi:10.1016/j.electstud.2019.04.004</a>; Weisskircher (2023), <a href="https://doi.org/10.4324/9781003120049-1">doi:10.4324/9781003120049-1</a>; Baldini (2026), <a href="https://doi.org/10.3389/fpos.2026.1823054">doi:10.3389/fpos.2026.1823054</a>.</li>
+      <li><b>Code and derived data</b>: separate Zenodo record, <a href="https://doi.org/10.5281/zenodo.24938783">doi:10.5281/zenodo.24938783</a>. The survey and expert data cannot be redistributed and are available from their providers.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p><b lang="de">Zitiervorschlag</b><b lang="en">Suggested citation</b><br>König, R. (2026). Within the European range, near its edge on migration: A pre-registered comparison of the AfD and its voters with the European radical right (InfAU Working Paper No. 2026-03, Version 1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.24938785">https://doi.org/10.5281/zenodo.24938785</a></p>
+  <p lang="de">Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Erstellt mit KI: Analysen, Code und Text entstanden mit dem KI-Modell Claude (Anthropic); für den Inhalt ist der Autor verantwortlich.</p>
+  <p lang="en">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Prepared with AI: analyses, code and text were produced with the AI model Claude (Anthropic); the author is responsible for the content.</p>
+ </div>
+</footer>
+
+<script>
+(function(){
+  var titel={de:"Worum es geht: Die AfD im europäischen Vergleich (InfAU Working Paper 2026-03)",en:"What it is about: The AfD in European comparison (InfAU Working Paper 2026-03)"};
+  function setze(s){
+    document.documentElement.lang=s;
+    document.title=titel[s];
+    document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sprache===s?"true":"false")});
+  }
+  document.querySelectorAll(".sprache button").forEach(function(b){
+    b.addEventListener("click",function(){
+      try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.sprache)}catch(e){}
+      setze(b.dataset.sprache);
+    });
+  });
+  setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>

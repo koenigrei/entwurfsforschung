@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Folgen Läden der Zentralität? · InfAU Working Paper 2026-02</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* VOICE  ruhig und genau, für Planer und Nachbarfächer
+   IDEA   ein Straßennetz als Schaltplan: wo laufen die Wege zusammen, und stehen dort die Läden?
+   PICTURE zwei kleine Netzpläne (Integration / Choice) mit Kern und ganzem Ausschnitt; Balken der Ergebnisse
+   COLOUR Papier weiß / Nacht schwarz, Blau des KI Lab für Zentralität und „gestützt“, Zinnober für Läden und „Gegenrichtung“, Grau für Zufall
+   TYPE   Geist 300/600 + Geist Mono für Kennungen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--ink2);max-width:64ch}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
+.sprache button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.q{font-size:clamp(19px,2.2vw,24px);font-weight:300;line-height:1.35;max-width:46ch;margin:4px 0 18px}
+/* Kette */
+.chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:10px;margin-top:8px}
+.node{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
+.node b{display:block;font-weight:600;font-size:17px;margin-bottom:2px}
+.node small{display:block;color:var(--ink2);font-size:14px;line-height:1.4}
+.node.leise{background:transparent;border-style:dashed;border-color:var(--grey)}
+.node.laden{background:var(--redSoft)}
+.arr{color:var(--muted);font-size:22px;align-self:center}
+.test{margin-top:10px;border:1.5px solid var(--blue);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--ink)}
+.test b{color:var(--blue)}
+/* Netzpläne */
+.netze{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.netz{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px}
+.netz svg{display:block;width:100%;height:auto;margin:8px 0 10px}
+.netz p{font-size:15px;color:var(--ink2);margin:0 0 6px}
+.netz .fenster{fill:none;stroke:var(--grey);stroke-dasharray:2 4;stroke-width:1}
+.netz .kern{fill:var(--blueSoft);fill-opacity:.55;stroke:var(--blue);stroke-dasharray:5 4;stroke-width:1}
+.netz line{stroke-linecap:round}
+.netz .nh,.netz .nx{stroke:var(--blue)}
+.netz .nm{stroke:var(--blue);stroke-opacity:.5}
+.netz .nl{stroke:var(--grey)}
+.netz .fw{stroke-dasharray:3 4}
+.netz .markt{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+.netz .laden{fill:var(--red)}
+.netz .lab{font:12px "Geist",system-ui,sans-serif;fill:var(--muted)}
+.netz .lab.k{font-size:8.5px;fill:var(--ink)}
+.netz .lab.b{fill:var(--blue);font-weight:600}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende i{display:inline-block;width:22px;border-top:6px solid var(--blue);border-radius:2px}
+.legende i.m{border-top-width:3.5px;opacity:.5}
+.legende i.l{border-top:1.6px solid var(--grey)}
+.legende i.f{border-top:1.6px dashed var(--grey)}
+.legende i.sq{width:9px;height:9px;border:0;background:var(--red);border-radius:0}
+figure{margin:26px 0 0}
+figure img{display:block;width:100%;max-width:820px;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:82ch}
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .mono{color:var(--muted)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.regel{margin-top:18px;border-left:3px solid var(--blue);padding:4px 0 4px 14px;color:var(--ink2);max-width:80ch}
+/* Ergebnisse */
+.urteile{display:grid;gap:10px;margin-top:16px}
+.urteil{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,9em);gap:8px 16px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.urteil b{font-weight:600}
+.urteil small{display:block;color:var(--muted);font-size:13px}
+.stapel{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--soft)}
+.stapel .g{background:var(--blue)}
+.stapel .o{background:var(--red)}
+.pill{justify-self:start;border:1px solid currentColor;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap}
+.pill.ja{color:var(--blue);font-weight:600}
+.pill.nein{color:var(--muted)}
+.balken{margin-top:14px;display:grid;gap:12px}
+.zeile{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.spur{position:relative;height:24px;background:var(--soft);border-radius:4px}
+.spur .v{position:absolute;left:0;top:5px;bottom:5px;border-radius:3px;background:var(--blue)}
+.spur .v.z{background:var(--grey)}
+.spur .ci{position:absolute;top:11px;height:2px;background:var(--ink)}
+.spur .ci::before,.spur .ci::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--ink)}
+.spur .ci::before{left:0}.spur .ci::after{right:0}
+.spur .wert{position:absolute;top:2px;font-size:13px;font-weight:600;padding-left:6px;white-space:nowrap}
+.achse{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-left:calc(12em + 12px)}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:26px}
+.kasten{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.gross{font-size:clamp(28px,3.4vw,38px);font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.zahlen div{border-top:2px solid var(--blue);padding-top:8px;font-size:14px;color:var(--ink2)}
+.zahlen div.r{border-top-color:var(--red)}
+ul.plain{padding-left:18px;margin:6px 0}
+ul.plain li{margin:6px 0;color:var(--ink2);max-width:80ch}
+ul.plain li b{color:var(--ink)}
+.quellen li{font-size:15px}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:820px){.netze,.zwei{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);justify-self:center}}
+@media(max-width:620px){.urteil{grid-template-columns:minmax(0,1fr)}.zeile{grid-template-columns:minmax(0,1fr);gap:4px}.achse{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
+    </div>
+    <h1><span lang="de">Siedeln sich Läden in Kleinstädten an den zentralen Straßen an?</span><span lang="en">Do shops in small towns settle on the most central streets?</span></h1>
+    <p class="lead" lang="de">Eine vorab festgelegte Prüfung der „Bewegungsökonomie“ nach Hillier in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern: Liegen Läden dort, wo das Straßennetz die Wege bündelt?</p>
+    <p class="lead" lang="en">A pre-registered test of Hillier’s “movement economy” in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants: do shops lie where the street network channels movement?</p>
+    <p class="meta" lang="de">InfAU Working Paper Nr. 2026-02 · Version 1.0 · 7.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper No. 2026-02 · Version 1.0 · 7 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <div class="knoepfe">
+      <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the article</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.24949765"><span lang="de">Auf Zenodo: PDF, Daten, Zitieren ↗</span><span lang="en">On Zenodo: PDF, data, citation ↗</span></a>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Abschnitte / sections">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
+  <a href="#fragen"><span lang="de">Geprüft</span><span lang="en">Tested</span></a>
+  <a href="#ergebnis"><span lang="de">Ergebnisse</span><span lang="en">Results</span></a>
+  <a href="#lesart"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
+  <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
+</nav>
+
+<section class="band" id="warum">
+  <div class="wrap">
+    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+    <div lang="de">
+      <p>Space Syntax ist eine Familie von Verfahren, die aus dem Grundriss des Straßennetzes ablesen, welche Straßen leicht zu erreichen sind und durch welche viele Wege führen. Dahinter steht eine Kette von Annahmen: Die Gestalt des Netzes macht manche Straßen zugänglicher als andere, dort gehen mehr Menschen entlang, und Nutzungen, die von Laufkundschaft leben, siedeln sich dort an. Hillier und Kollegen nannten das erste Glied <b>natürliche Bewegung</b>, Hillier sprach später von Städten als <b>Bewegungsökonomien</b> (movement economies).</p>
+      <p>Für die Planung ist das eine nützliche Behauptung: Wenn sie stimmt, kann man an einem Netzplan erkennen, welche Straße eine Geschäftsstraße tragen kann. Belegt wurde der Zusammenhang aber vor allem in großen Städten, meist jeweils in einer einzigen. Kleinstädte sind anders: eine Hauptstraße, ein Markt, wenige Durchgangsstraßen, kurze Wege und Supermärkte am Stadtrand. Der einzige direkte Vorläufer, den wir kennen, untersuchte drei Thüringer Städte mit etwa 10.000 Einwohnern (Schneider, Abdulmawla und Donath 2017). Drei Städte sind eine schmale Grundlage.</p>
+    </div>
+    <div lang="en">
+      <p>Space syntax is a family of methods that read from the layout of the street network which streets are easy to reach and which carry many routes. Behind it lies a chain of claims: the configuration of the network makes some streets more accessible than others, more people pass along them, and uses that live from passing trade settle there. Hillier and colleagues called the first link <b>natural movement</b>; Hillier later spoke of cities as <b>movement economies</b>.</p>
+      <p>For planning this is a useful claim: if it holds, a network plan shows which street can carry a shopping street. The association has, however, been reported mostly in large cities, usually one city at a time. Small towns are a different setting: one main street, a market square, a few through roads, short distances and supermarkets at the edge of town. The only direct precedent we know studied three Thuringian towns of about 10,000 inhabitants (Schneider, Abdulmawla and Donath 2017). Three towns are a small basis.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="bild">
+  <div class="wrap">
+    <h2><span lang="de">Das Bild der Studie</span><span lang="en">The picture of the study</span></h2>
+    <p class="q" lang="de">Die Theorie hat drei Glieder. Gemessen werden nur das erste und das letzte.</p>
+    <p class="q" lang="en">The theory has three links. Only the first and the last are measured.</p>
+    <div class="chain" role="img" aria-label="Straßennetz, dann Bewegung (nicht gemessen), dann Läden; geprüft wird der Zusammenhang zwischen Netz und Läden / Street network, then movement (not measured), then shops; the study tests the association between network and shops">
+      <div class="node"><b lang="de">Lage im Straßennetz</b><b lang="en">Position in the street network</b><small lang="de">Zentralität eines Straßenstücks, berechnet aus dem Netz</small><small lang="en">centrality of a street segment, computed from the network</small></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node leise"><b lang="de">Bewegung</b><b lang="en">Movement</b><small lang="de">mehr Menschen kommen vorbei; in dieser Studie nicht gemessen</small><small lang="en">more people pass by; not measured in this study</small></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node laden"><b lang="de">Nutzung</b><b lang="en">Land use</b><small lang="de">Läden, Gewerbe, öffentliche Bauten, Geschosse</small><small lang="en">shops, commerce, public buildings, storeys</small></div>
+    </div>
+    <p class="test" lang="de"><b>Geprüft:</b> Liegen Läden und andere Nutzungen häufiger an Straßenstücken mit hoher Zentralität, als der Zufall sie dorthin legen würde?</p>
+    <p class="test" lang="en"><b>Tested:</b> do shops and other uses lie at highly central street segments more often than chance would place them?</p>
+
+    <h3 style="margin-top:30px" lang="de">Zwei Maße für „zentral“</h3>
+    <h3 style="margin-top:30px" lang="en">Two measures of “central”</h3>
+    <p lang="de">Das Netz wird an Kreuzungen und Knicken in kurze, gerade Stücke geteilt, die <b>Segmente</b>. Für jedes Segment wird im Umkreis von 800&nbsp;m Wegstrecke gerechnet, oft mit zehn Minuten Fußweg gleichgesetzt. „Angular“ heißt: Ein Weg gilt als umso länger, je stärker man unterwegs abbiegen muss. Das Schaubild ist schematisch, keine echte Stadt.</p>
+    <p lang="en">The network is split at intersections and bends into short straight pieces, the <b>segments</b>. For each segment the measures are computed within a radius of 800&nbsp;m along the network, often equated with a ten-minute walk. “Angular” means that a route counts as longer the more it turns along the way. The diagram is schematic, not a real town.</p>
+    <div class="netze">
+      <div class="netz">
+        <h3><span lang="de">Integration: Wie leicht ist es hier hinzukommen?</span><span lang="en">Integration: how easy is it to get here?</span></h3>
+        <svg viewBox="0 0 420 300" role="img" aria-label="Schematisches Straßennetz, eingefärbt nach Integration / Schematic street network coloured by integration">
+<rect x="8" y="8" width="404" height="284" rx="6" class="fenster"/>
+<circle cx="210" cy="150" r="112" class="kern"/>
+<line x1="60" y1="150" x2="120" y2="150" class="nm" stroke-width="3.5"/>
+<line x1="120" y1="150" x2="160" y2="150" class="nh" stroke-width="6"/>
+<line x1="160" y1="150" x2="185" y2="150" class="nh" stroke-width="6"/>
+<line x1="185" y1="150" x2="196" y2="150" class="nh" stroke-width="6"/>
+<line x1="224" y1="150" x2="235" y2="150" class="nh" stroke-width="6"/>
+<line x1="235" y1="150" x2="260" y2="150" class="nh" stroke-width="6"/>
+<line x1="260" y1="150" x2="300" y2="150" class="nh" stroke-width="6"/>
+<line x1="300" y1="150" x2="362" y2="150" class="nm" stroke-width="3.5"/>
+<line x1="210" y1="58" x2="210" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="210" y1="105" x2="210" y2="137" class="nh" stroke-width="6"/>
+<line x1="210" y1="163" x2="210" y2="195" class="nh" stroke-width="6"/>
+<line x1="210" y1="195" x2="210" y2="250" class="nm" stroke-width="3.5"/>
+<line x1="210" y1="250" x2="210" y2="272" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="105" x2="185" y2="105" class="nh" stroke-width="6"/>
+<line x1="185" y1="105" x2="210" y2="105" class="nh" stroke-width="6"/>
+<line x1="210" y1="105" x2="235" y2="105" class="nh" stroke-width="6"/>
+<line x1="235" y1="105" x2="260" y2="105" class="nh" stroke-width="6"/>
+<line x1="160" y1="195" x2="185" y2="195" class="nh" stroke-width="6"/>
+<line x1="185" y1="195" x2="210" y2="195" class="nh" stroke-width="6"/>
+<line x1="210" y1="195" x2="235" y2="195" class="nh" stroke-width="6"/>
+<line x1="235" y1="195" x2="260" y2="195" class="nh" stroke-width="6"/>
+<line x1="160" y1="105" x2="160" y2="150" class="nh" stroke-width="6"/>
+<line x1="160" y1="150" x2="160" y2="195" class="nh" stroke-width="6"/>
+<line x1="260" y1="105" x2="260" y2="150" class="nh" stroke-width="6"/>
+<line x1="260" y1="150" x2="260" y2="195" class="nh" stroke-width="6"/>
+<line x1="185" y1="105" x2="185" y2="150" class="nh" stroke-width="6"/>
+<line x1="185" y1="150" x2="185" y2="195" class="nh" stroke-width="6"/>
+<line x1="235" y1="105" x2="235" y2="150" class="nh" stroke-width="6"/>
+<line x1="235" y1="150" x2="235" y2="195" class="nh" stroke-width="6"/>
+<line x1="300" y1="150" x2="300" y2="118" class="nm" stroke-width="3.5"/>
+<line x1="300" y1="118" x2="300" y2="88" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="88" x2="348" y2="88" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="118" x2="338" y2="118" class="nl" stroke-width="1.6"/>
+<line x1="120" y1="150" x2="120" y2="184" class="nm" stroke-width="3.5"/>
+<line x1="120" y1="184" x2="120" y2="214" class="nm" stroke-width="3.5"/>
+<line x1="120" y1="214" x2="78" y2="214" class="nl" stroke-width="1.6"/>
+<line x1="120" y1="184" x2="84" y2="184" class="nl" stroke-width="1.6"/>
+<line x1="160" y1="195" x2="132" y2="238" class="nm fw" stroke-width="3.5"/>
+<line x1="260" y1="105" x2="286" y2="68" class="nm fw" stroke-width="3.5"/>
+<line x1="235" y1="195" x2="250" y2="232" class="nl fw" stroke-width="1.6"/>
+<line x1="28" y1="272" x2="210" y2="272" class="nx" stroke-width="6"/>
+<line x1="210" y1="272" x2="392" y2="272" class="nx" stroke-width="6"/>
+<rect x="196" y="137" width="28" height="26" rx="2" class="markt"/>
+<rect x="168" y="137" width="8" height="8" class="laden"/>
+<rect x="240" y="137" width="8" height="8" class="laden"/>
+<rect x="172" y="153" width="8" height="8" class="laden"/>
+<rect x="242" y="153" width="8" height="8" class="laden"/>
+<rect x="214" y="117" width="8" height="8" class="laden"/>
+<rect x="196" y="168" width="8" height="8" class="laden"/>
+<rect x="135" y="137" width="8" height="8" class="laden"/>
+<rect x="275" y="153" width="8" height="8" class="laden"/>
+<rect x="326" y="259" width="8" height="8" class="laden"/>
+<text x="300" y="50" class="lab" lang="de">Kern: 1.000 m</text>
+<text x="300" y="50" class="lab" lang="en">core: 1,000 m</text>
+<text x="404" y="288" class="lab" text-anchor="end" lang="de">ganzer Ausschnitt ±2 km</text>
+<text x="404" y="288" class="lab" text-anchor="end" lang="en">whole window ±2 km</text>
+<text x="210" y="154" class="lab k" text-anchor="middle" lang="de">Markt</text>
+<text x="210" y="154" class="lab k" text-anchor="middle" lang="en">market</text>
+<text x="30" y="264" class="lab b" lang="de">gerade Randstraße</text>
+<text x="30" y="264" class="lab b" lang="en">straight edge road</text>
+        </svg>
+        <p lang="de">Wie wenig man von diesem Segment aus abbiegen muss, um alle anderen Segmente im Umkreis zu erreichen. Hoch zum Beispiel an Straßen, von denen aus man ohne viel Abbiegen viele andere erreicht. Hoch aber auch an einer langen, geraden Straße am Rand: Dort sind im Umkreis wenige Segmente, und die sind ohne viel Abbiegen erreichbar. Diese Eigenheit spielt bei den Ergebnissen eine Rolle.</p>
+        <p lang="en">How little one has to turn from this segment to reach all other segments within the radius. High, for example, on streets from which many others can be reached without much turning. But also high on a long straight road at the edge: few segments lie within reach there, and they can be reached without much turning. This property matters for the results.</p>
+      </div>
+      <div class="netz">
+        <h3><span lang="de">Choice: Wie viele Wege führen hier durch?</span><span lang="en">Choice: how many routes pass through here?</span></h3>
+        <svg viewBox="0 0 420 300" role="img" aria-label="Schematisches Straßennetz, eingefärbt nach Choice / Schematic street network coloured by choice">
+<rect x="8" y="8" width="404" height="284" rx="6" class="fenster"/>
+<circle cx="210" cy="150" r="112" class="kern"/>
+<line x1="60" y1="150" x2="120" y2="150" class="nh" stroke-width="6"/>
+<line x1="120" y1="150" x2="160" y2="150" class="nh" stroke-width="6"/>
+<line x1="160" y1="150" x2="185" y2="150" class="nh" stroke-width="6"/>
+<line x1="185" y1="150" x2="196" y2="150" class="nh" stroke-width="6"/>
+<line x1="224" y1="150" x2="235" y2="150" class="nh" stroke-width="6"/>
+<line x1="235" y1="150" x2="260" y2="150" class="nh" stroke-width="6"/>
+<line x1="260" y1="150" x2="300" y2="150" class="nh" stroke-width="6"/>
+<line x1="300" y1="150" x2="362" y2="150" class="nh" stroke-width="6"/>
+<line x1="210" y1="58" x2="210" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="210" y1="105" x2="210" y2="137" class="nh" stroke-width="6"/>
+<line x1="210" y1="163" x2="210" y2="195" class="nh" stroke-width="6"/>
+<line x1="210" y1="195" x2="210" y2="250" class="nh" stroke-width="6"/>
+<line x1="210" y1="250" x2="210" y2="272" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="105" x2="185" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="185" y1="105" x2="210" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="210" y1="105" x2="235" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="235" y1="105" x2="260" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="195" x2="185" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="185" y1="195" x2="210" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="210" y1="195" x2="235" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="235" y1="195" x2="260" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="105" x2="160" y2="150" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="150" x2="160" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="260" y1="105" x2="260" y2="150" class="nm" stroke-width="3.5"/>
+<line x1="260" y1="150" x2="260" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="185" y1="105" x2="185" y2="150" class="nl" stroke-width="1.6"/>
+<line x1="185" y1="150" x2="185" y2="195" class="nl" stroke-width="1.6"/>
+<line x1="235" y1="105" x2="235" y2="150" class="nl" stroke-width="1.6"/>
+<line x1="235" y1="150" x2="235" y2="195" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="150" x2="300" y2="118" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="118" x2="300" y2="88" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="88" x2="348" y2="88" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="118" x2="338" y2="118" class="nl" stroke-width="1.6"/>
+<line x1="120" y1="150" x2="120" y2="184" class="nm" stroke-width="3.5"/>
+<line x1="120" y1="184" x2="120" y2="214" class="nl" stroke-width="1.6"/>
+<line x1="120" y1="214" x2="78" y2="214" class="nl" stroke-width="1.6"/>
+<line x1="120" y1="184" x2="84" y2="184" class="nl" stroke-width="1.6"/>
+<line x1="160" y1="195" x2="132" y2="238" class="nl fw" stroke-width="1.6"/>
+<line x1="260" y1="105" x2="286" y2="68" class="nl fw" stroke-width="1.6"/>
+<line x1="235" y1="195" x2="250" y2="232" class="nl fw" stroke-width="1.6"/>
+<line x1="28" y1="272" x2="210" y2="272" class="nl" stroke-width="1.6"/>
+<line x1="210" y1="272" x2="392" y2="272" class="nl" stroke-width="1.6"/>
+<rect x="196" y="137" width="28" height="26" rx="2" class="markt"/>
+<rect x="168" y="137" width="8" height="8" class="laden"/>
+<rect x="240" y="137" width="8" height="8" class="laden"/>
+<rect x="172" y="153" width="8" height="8" class="laden"/>
+<rect x="242" y="153" width="8" height="8" class="laden"/>
+<rect x="214" y="117" width="8" height="8" class="laden"/>
+<rect x="196" y="168" width="8" height="8" class="laden"/>
+<rect x="135" y="137" width="8" height="8" class="laden"/>
+<rect x="275" y="153" width="8" height="8" class="laden"/>
+<rect x="326" y="259" width="8" height="8" class="laden"/>
+<text x="300" y="50" class="lab" lang="de">Kern: 1.000 m</text>
+<text x="300" y="50" class="lab" lang="en">core: 1,000 m</text>
+<text x="404" y="288" class="lab" text-anchor="end" lang="de">ganzer Ausschnitt ±2 km</text>
+<text x="404" y="288" class="lab" text-anchor="end" lang="en">whole window ±2 km</text>
+<text x="210" y="154" class="lab k" text-anchor="middle" lang="de">Markt</text>
+<text x="210" y="154" class="lab k" text-anchor="middle" lang="en">market</text>
+<text x="364" y="142" class="lab b" text-anchor="end" lang="de">Durchgangsstraße</text>
+<text x="364" y="142" class="lab b" text-anchor="end" lang="en">through road</text>
+        </svg>
+        <p lang="de">Wie viele der kürzesten Wege (mit dem geringsten Abbiegen) zwischen allen Paaren von Segmenten im Umkreis durch dieses Segment führen. Hoch an Durchgangsstraßen, niedrig in Gassen und Stichstraßen. Wo viele Segmente im Umkreis liegen, also im dichten Kern, gibt es auch mehr Wege, die durchführen können.</p>
+        <p lang="en">How many of the shortest routes (with the least turning) between all pairs of segments within the radius pass through this segment. High on through roads, low in lanes and cul-de-sacs. Where many segments lie within reach, as in the dense core, there are also more routes that can pass through.</p>
+      </div>
+    </div>
+    <div class="legende">
+      <span><i></i><span lang="de">hoher Wert</span><span lang="en">high value</span></span>
+      <span><i class="m"></i><span lang="de">mittel</span><span lang="en">medium</span></span>
+      <span><i class="l"></i><span lang="de">niedrig</span><span lang="en">low</span></span>
+      <span><i class="f"></i><span lang="de">Fußweg (gehört zum Netz)</span><span lang="en">footpath (part of the network)</span></span>
+      <span><i class="sq"></i><span lang="de">Laden</span><span lang="en">shop</span></span>
+    </div>
+    <p class="meta" style="margin-top:10px" lang="de">Van Nes und Yamu (2021) beschreiben Integration als Maß für Bewegung <i>zu</i> einem Ort und Choice als Maß für Bewegung <i>durch</i> einen Ort; wirtschaftliche Zentren entstehen dort, wo beides hoch ist.</p>
+    <p class="meta" style="margin-top:10px" lang="en">Van Nes and Yamu (2021) describe integration as marking to-movement and choice as marking through-movement, with economic centres locating where both are high.</p>
+
+    <figure>
+      <img src="b_stadt_hell.jpg" width="1400" height="1299" loading="lazy" alt="Schwarzplan von Hildburghausen, 4 × 4 km, Straßensegmente farbig nach angular choice im Radius 800&nbsp;m, Gebäude farbig nach Nutzung aus dem Kataster / Figure-ground plan of Hildburghausen, 4 × 4 km, street segments coloured by angular choice (radius 800&nbsp;m), buildings coloured by use from the cadastre">
+      <figcaption lang="de">Eine der 57 Städte in der App: Hildburghausen, Ausschnitt 4 × 4 km. Straßensegmente farbig nach angular choice im Radius 800&nbsp;m auf dem bereinigten Netz, Gebäude farbig nach Nutzung aus dem Kataster (ALKIS). Abbildung aus dem Artikel (Titelbild, Legende englisch). Daten: ALKIS © GDI-Th, © OpenStreetMap-Mitwirkende.</figcaption>
+      <figcaption lang="en">One of the 57 towns in the app: Hildburghausen, 4 × 4 km. Street segments coloured by angular choice (radius 800&nbsp;m) on the cleaned network, buildings coloured by use from the cadastre (ALKIS). Figure from the article (title figure). Data: ALKIS © GDI-Th, © OpenStreetMap contributors.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="fragen">
+  <div class="wrap">
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <p lang="de">Alle Fragen, Maße, Tests und Leseregeln wurden am 3.12.2026 festgelegt und mit Prüfsumme veröffentlicht, bevor ein einziger Test gerechnet war. Eine frühere, offene Auswertung derselben Städte hatte für Läden nur schwache Zusammenhänge gefunden, nachdem für jedes Merkmal das stärkste von zwanzig Maßen ausgewählt worden war. Ein fairer Test musste das vorher festlegen.</p>
+    <p lang="en">All questions, measures, tests and reading rules were fixed on 3 December 2026 and published with a checksum before any test was run. An earlier exploratory analysis of the same towns had found weak associations for shops after picking, for each outcome, the strongest of twenty measures. A fair test had to fix all this in advance.</p>
+    <div class="grid">
+      <div class="card"><span class="mono">H1</span><h3 lang="de">Handel</h3><h3 lang="en">Commerce</h3><p lang="de">Läden und Gastronomie, Handels- und Geschäftsgebäude sowie Wohn- und Geschäftshäuser liegen an zentraleren Segmenten.</p><p lang="en">Shops and food outlets, commercial buildings and mixed-use buildings with housing lie at more central segments.</p></div>
+      <div class="card"><span class="mono">H2</span><h3 lang="de">Öffentliche Nutzungen</h3><h3 lang="en">Public uses</h3><p lang="de">Öffentliche Gebäude und Gemeinschaftseinrichtungen (Rathaus, Bibliothek, Gotteshaus, Kino, Polizei, Feuerwehr …) ebenso.</p><p lang="en">Likewise public buildings and community facilities (town hall, library, place of worship, cinema, police, fire station …).</p></div>
+      <div class="card"><span class="mono">H3</span><h3 lang="de">Dichte</h3><h3 lang="en">Density</h3><p lang="de">Die Zahl der Geschosse steigt mit der Zentralität.</p><p lang="en">The number of storeys rises with centrality.</p></div>
+      <div class="card"><span class="mono">H4</span><h3 lang="de">Maßstab</h3><h3 lang="en">Scale</h3><p lang="de">H1 und H2 gelten im Kern stärker als in der ganzen Stadt.</p><p lang="en">H1 and H2 are stronger in the core than in the whole town.</p></div>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="mono" lang="de">Zwei Ausschnitte</span><span class="mono" lang="en">Two windows</span><p lang="de"><b>Kern</b>: Segmente bis 1.000&nbsp;m von der Mitte, im Median 52&nbsp;% aller Segmente einer Stadt, also der innere Kilometer mit dem größten Teil der Bebauung, nicht nur die Altstadt. <b>Ganzer Ausschnitt</b>: ±2 km.</p><p lang="en"><b>Core</b>: segments within 1,000&nbsp;m of the centre, a median of 52&nbsp;% of a town’s segments, i.e. the inner kilometre with most of the built-up area, not only the historic centre. <b>Whole window</b>: ±2 km.</p></div>
+      <div class="card"><span class="mono" lang="de">Test „oberstes Zehntel“</span><span class="mono" lang="en">Test “top tenth”</span><p lang="de">Welcher Anteil der Segmente mit Laden liegt im zentralsten Zehntel des Netzes? Läge der Laden zufällig, wären es höchstens 0,10.</p><p lang="en">What share of the segments with a shop lies in the most central tenth of the network? Under random location it would be at most 0.10.</p></div>
+      <div class="card"><span class="mono" lang="de">Test „Vorkommen“</span><span class="mono" lang="en">Test “occurrence”</span><p lang="de">Um welchen Faktor steigen die Chancen auf einen Laden, wenn ein Segment um ein typisches Stück (eine Standardabweichung) zentraler ist? Kein Zusammenhang: Faktor 1.</p><p lang="en">By what factor do the odds of a shop rise when a segment is one typical step (one standard deviation) more central? No association: a factor of 1.</p></div>
+    </div>
+    <p class="regel" lang="de">Jeder Test wird erst in jeder Stadt einzeln gerechnet und dann über die Städte geprüft; die Stadt ist die Einheit. Insgesamt 54 Tests, streng gegen Zufallstreffer korrigiert. Eine Hypothese gilt nur dann als <b>gestützt</b>, wenn mindestens ein entscheidender Test gestützt ist <b>und</b> kein Test ihrer Familie in die Gegenrichtung zeigt. So kann ein einzelner günstiger Test kein Urteil tragen.</p>
+    <p class="regel" lang="en">Each test is first computed in each town and then tested across towns; the town is the unit. 54 tests in all, strictly corrected for chance findings. A hypothesis counts as <b>supported</b> only if at least one decisive test is supported <b>and</b> no test of its family points in the opposite direction. A single favourable test cannot carry a verdict.</p>
+  </div>
+</section>
+
+<section class="band" id="ergebnis">
+  <div class="wrap">
+    <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
+    <p class="q" lang="de">Nach den vorab festgelegten Regeln ist nur die Hypothese zu den Geschossen gestützt. Für Läden im inneren Kilometer zeigt sich dagegen ein klares Muster.</p>
+    <p class="q" lang="en">By the pre-registered rules, only the hypothesis on storeys is supported. For shops in the inner kilometre, however, a clear pattern shows.</p>
+    <p lang="de">Von den 54 Tests sind 34 gestützt, 9 zeigen in die Gegenrichtung.</p>
+    <p lang="en">Of the 54 tests, 34 are supported and 9 point in the opposite direction.</p>
+
+    <div class="urteile" role="list">
+      <div class="urteil" role="listitem">
+        <div><b>H1 <span lang="de">Handel</span><span lang="en">commerce</span></b><small lang="de">19 von 24 gestützt · 1 in Gegenrichtung</small><small lang="en">19 of 24 supported · 1 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:79.17%"></span><span class="o" style="width:4.17%"></span></div>
+        <span class="pill nein"><span lang="de">nicht gestützt</span><span lang="en">not supported</span></span>
+      </div>
+      <div class="urteil" role="listitem">
+        <div><b>H2 <span lang="de">Öffentliche Nutzungen</span><span lang="en">public uses</span></b><small lang="de">7 von 16 gestützt · 4 in Gegenrichtung</small><small lang="en">7 of 16 supported · 4 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:43.75%"></span><span class="o" style="width:25%"></span></div>
+        <span class="pill nein"><span lang="de">nicht gestützt</span><span lang="en">not supported</span></span>
+      </div>
+      <div class="urteil" role="listitem">
+        <div><b>H3 <span lang="de">Geschosse</span><span lang="en">density</span></b><small lang="de">3 von 4 gestützt · 0 in Gegenrichtung</small><small lang="en">3 of 4 supported · 0 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:75%"></span></div>
+        <span class="pill ja"><span lang="de">gestützt</span><span lang="en">supported</span></span>
+      </div>
+      <div class="urteil" role="listitem">
+        <div><b>H4 <span lang="de">Maßstab</span><span lang="en">scale</span></b><small lang="de">5 von 10 gestützt · 4 in Gegenrichtung</small><small lang="en">5 of 10 supported · 4 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:50%"></span><span class="o" style="width:40%"></span></div>
+        <span class="pill nein"><span lang="de">nicht gestützt</span><span lang="en">not supported</span></span>
+      </div>
+    </div>
+    <div class="legende"><span><i></i><span lang="de">gestützt</span><span lang="en">supported</span></span><span><i style="border-top-color:var(--red)"></i><span lang="de">Gegenrichtung</span><span lang="en">opposite direction</span></span><span><i class="l" style="border-top:6px solid var(--soft)"></i><span lang="de">kein Befund</span><span lang="en">no finding</span></span></div>
+
+    <div class="zwei">
+      <div>
+        <h3 lang="de">Läden im Kern: alle 4 Kerntests gestützt</h3>
+        <h3 lang="en">Shops in the core: all 4 core tests supported</h3>
+        <p lang="de">Anteil der Segmente mit Laden im zentralsten Zehntel (Median über die Städte, mit 95-%-Spanne):</p>
+        <p lang="en">Share of shop segments in the most central tenth (median across towns, with 95&nbsp;% interval):</p>
+        <div class="balken" role="img" aria-label="Zufall höchstens 0,10; Integration 0,222; Choice 0,271 / random at most 0.10; integration 0.222; choice 0.271">
+          <div class="zeile"><span lang="de">Zufall (höchstens)</span><span lang="en">random (at most)</span><div class="spur"><span class="v z" style="width:33.33%"></span><span class="wert" style="left:33.33%"><span lang="de">0,10</span><span lang="en">0.10</span></span></div></div>
+          <div class="zeile"><span>Integration R800</span><div class="spur"><span class="v" style="width:74%"></span><span class="ci" style="left:69.33%;width:20.33%"></span><span class="wert" style="left:52%;color:var(--bg)"><span lang="de">0,222</span><span lang="en">0.222</span></span></div></div>
+          <div class="zeile"><span>Choice R800</span><div class="spur"><span class="v" style="width:90.33%"></span><span class="ci" style="left:83.33%;width:16%"></span><span class="wert" style="left:69%;color:var(--bg)"><span lang="de">0,271</span><span lang="en">0.271</span></span></div></div>
+        </div>
+        <div class="achse"><span>0</span><span lang="de">0,10</span><span lang="en">0.10</span><span lang="de">0,20</span><span lang="en">0.20</span><span lang="de">0,30</span><span lang="en">0.30</span></div>
+        <p class="meta" style="margin-top:8px" lang="de">Spannen: Integration 0,208 bis 0,269, Choice 0,250 bis 0,298. Mit jedem der beiden Maße liegt der Anteil in 55 von 57 Städten über 0,10.</p>
+        <p class="meta" style="margin-top:8px" lang="en">Intervals: integration 0.208 to 0.269, choice 0.250 to 0.298. With either measure the share exceeds 0.10 in 55 of 57 towns.</p>
+      </div>
+      <div>
+        <div class="zahlen">
+          <div><span class="gross"><span lang="de">1,55</span><span lang="en">1.55</span></span><br><span lang="de">Faktor der Chancen auf einen Laden je Standardabweichung Integration im Kern (Spanne 1,43 bis 1,67)</span><span lang="en">odds ratio for a shop per standard deviation of integration in the core (interval 1.43 to 1.67)</span></div>
+          <div><span class="gross"><span lang="de">1,35</span><span lang="en">1.35</span></span><br><span lang="de">dasselbe mit Choice (Spanne 1,25 bis 1,46)</span><span lang="en">the same with choice (interval 1.25 to 1.46)</span></div>
+          <div><span class="gross">7 / 8</span><br><span lang="de">Ladentests insgesamt gestützt, keiner in der Gegenrichtung</span><span lang="en">shop tests supported overall, none in the opposite direction</span></div>
+          <div><span class="gross">26</span><br><span lang="de">passende Gegenproben, in denen alle vier Kerntests für Läden hielten</span><span lang="en">matching robustness checks in which all four core shop tests held</span></div>
+        </div>
+        <p class="meta" style="margin-top:12px" lang="de">Auch in einem engeren Kern von 500 m bleiben Läden an zentralen Segmenten überrepräsentiert (Anteil im obersten Zehntel: Choice 0,182, Integration 0,250).</p>
+        <p class="meta" style="margin-top:12px" lang="en">Even in a narrower core of 500 m, shops remain over-represented at central segments (share in the top tenth: choice 0.182, integration 0.250).</p>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:26px">
+      <div class="card"><span class="mono" lang="de">Warum H1 trotzdem scheitert</span><span class="mono" lang="en">Why H1 still fails</span><p lang="de">An einem einzigen von 24 Tests: Im ganzen Ausschnitt liegen Wohn- und Geschäftshäuser seltener im obersten Zehntel der Integration, als der Zufall erwarten ließe (Anteil 0,072 statt 0,10). Nach der strengen Regel reicht das.</p><p lang="en">On a single one of 24 tests: in the whole window, mixed-use buildings lie in the top tenth of integration less often than chance would place them (share 0.072 instead of 0.10). Under the strict rule, that is enough.</p></div>
+      <div class="card"><span class="mono" lang="de">H2 öffentliche Nutzungen</span><span class="mono" lang="en">H2 public uses</span><p lang="de">Scheitert an 4 Tests, alle mit Integration im ganzen Ausschnitt. Mit Choice liegen öffentliche Gebäude dagegen häufiger an zentralen Segmenten.</p><p lang="en">Fails on 4 tests, all with integration in the whole window. With choice, by contrast, public buildings lie more often at central segments.</p></div>
+      <div class="card"><span class="mono" lang="de">H3 Geschosse</span><span class="mono" lang="en">H3 storeys</span><p lang="de">Gestützt, aber die Zusammenhänge sind klein: Median der Rangkorrelation (Spearman) mit Choice 0,192 im Kern und 0,266 im ganzen Ausschnitt.</p><p lang="en">Supported, but the correlations are small: median Spearman correlation with choice of 0.192 in the core and 0.266 in the whole window.</p></div>
+      <div class="card"><span class="mono" lang="de">H4 Maßstab</span><span class="mono" lang="en">H4 scale</span><p lang="de">Scheitert an 4 Choice-Tests, in denen der Zusammenhang im ganzen Ausschnitt stärker war als im Kern. Mit Integration waren alle fünf Maßstabstests gestützt.</p><p lang="en">Fails on 4 choice tests in which the whole window showed the stronger association. With integration, all five scale tests were supported.</p></div>
+    </div>
+
+    <div class="kasten" style="margin-top:26px">
+      <h3 lang="de">Nachträglich angesehen (nicht vorab festgelegt): Wo liegt das zentralste Zehntel?</h3>
+      <h3 lang="en">Looked at afterwards (not pre-registered): where does the most central tenth lie?</h3>
+      <p lang="de">Anteil, der im inneren Kilometer liegt (ganzer Ausschnitt, Median über die Städte):</p>
+      <p lang="en">Share lying within the inner kilometre (whole window, median across towns):</p>
+      <div class="balken" role="img" aria-label="Alle Segmente 52&nbsp;%, oberstes Zehntel Integration 22&nbsp;%, oberstes Zehntel Choice 97&nbsp;% / all segments 52&nbsp;%, top tenth of integration 22&nbsp;%, top tenth of choice 97&nbsp;%">
+        <div class="zeile"><span lang="de">alle Segmente</span><span lang="en">all segments</span><div class="spur"><span class="v z" style="width:52%"></span><span class="wert" style="left:52%">52&nbsp;%</span></div></div>
+        <div class="zeile"><span lang="de">oberstes Zehntel Integration</span><span lang="en">top tenth of integration</span><div class="spur"><span class="v" style="width:22%;background:var(--red)"></span><span class="wert" style="left:22%">22&nbsp;%</span></div></div>
+        <div class="zeile"><span lang="de">oberstes Zehntel Choice</span><span lang="en">top tenth of choice</span><div class="spur"><span class="v" style="width:97%"></span><span class="wert" style="left:85%;color:var(--bg)">97&nbsp;%</span></div></div>
+      </div>
+      <p style="margin-top:14px" lang="de">Das zentralste Zehntel der Integration liegt im Median 1.540 m von der Mitte entfernt (alle Segmente: 948 m) und besteht zu 58&nbsp;% aus Hauptstraßen (alle Segmente: 15&nbsp;%): lange, gerade, dünn vernetzte Straßen am Rand, wie im Schaubild oben. Das der Choice liegt fast ganz im inneren Kilometer.</p>
+      <p style="margin-top:14px" lang="en">The most central tenth of integration lies a median of 1,540 m from the centre (all segments: 948 m) and consists of 58&nbsp;% main roads (all segments: 15&nbsp;%): long, straight, sparsely connected roads at the edge, as in the diagram above. That of choice lies almost entirely within the inner kilometre.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lesart">
+  <div class="wrap">
+    <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
+    <div class="grid">
+      <div class="card"><h3 lang="de">Das Urteil steht</h3><h3 lang="en">The verdict stands</h3><p lang="de">Nach den vorab festgelegten Regeln stützt die Studie die Hypothese der Bewegungsökonomie in der geprüften Form nicht: Von vier Hypothesen ist nur die zu den Geschossen gestützt, und das mit kleinen Korrelationen. Eine Hypothese nur für Läden war nicht vorab festgelegt und ist hier nicht geprüft.</p><p lang="en">By the rules fixed in advance, the study does not support the movement-economy hypothesis as stated: of four hypotheses only that on storeys is supported, and with small correlations. A hypothesis restricted to shops was not pre-registered and is not tested here.</p></div>
+      <div class="card"><h3 lang="de">Läden im inneren Kilometer</h3><h3 lang="en">Shops in the inner kilometre</h3><p lang="de">Innerhalb des inneren Kilometers hängt die Lage der Läden durchgehend mit der Zentralität zusammen, mit beiden Maßen und in jeder Gegenprobe. Das ist die engere Aussage, die alle Prüfungen tragen.</p><p lang="en">Within the inner kilometre, shop locations are consistently associated with centrality, with both measures and in every robustness check. This is the narrower reading supported by all checks.</p></div>
+      <div class="card"><h3 lang="de">Über die ganze Stadt trennen die Maße schlecht</h3><h3 lang="en">Across the whole town the measures separate poorly</h3><p lang="de">Im ganzen Ausschnitt können die Maße Zentralität nicht von der Nähe zur Mitte trennen. Integration hebt Randstraßen hervor, Choice markiert vor allem den inneren Kilometer. Die Gegenbefunde sagen daher vielleicht mehr über das Verhalten der Maße in diesem Ausschnitt als über ein Fehlen natürlicher Bewegung. Diese Deutung beruht auf nachträglichen Auswertungen.</p><p lang="en">Across the whole window the measures cannot separate centrality from proximity to the centre. Integration highlights roads at the edge; choice mainly marks the inner kilometre. The contrary findings may therefore reflect how the measures behave in this window rather than an absence of natural movement. This reading rests on exploratory analyses done afterwards.</p></div>
+      <div class="card"><h3 lang="de">Für die Planung</h3><h3 lang="en">For planning</h3><p lang="de">Wer Space Syntax in Kleinstädten nutzt, sollte den Radius für den Maßstab der Siedlung wählen, begründen und vorher festlegen: Hier begünstigten kleinere Radien Choice und benachteiligten Integration. Es geht um Zusammenhänge, nicht um Wirkungen, und es gibt keine Rangliste der Städte.</p><p lang="en">Anyone using space syntax in small towns should choose and justify the radius for the settlement scale and state it in advance: here, smaller radii favoured choice and penalised integration. The findings are associations, not effects, and there is no ranking of towns.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="grenzen">
+  <div class="wrap">
+    <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Keine Bewegungsdaten.</b> Die Studie ist ein Querschnitt ohne Passantenzählung. Sie kann nicht sagen, in welche Richtung ein Zusammenhang läuft. Zählungen in einigen Städten würden zeigen, welches Maß in diesem Maßstab die Fußgängerströme abbildet.</li>
+      <li><b>Weiter Ladenbegriff.</b> Gezählt werden auch Dienstleistungen, leere Läden und Supermärkte am Stadtrand. OpenStreetMap wird von Freiwilligen gepflegt; eine Gegenprobe mit Overture Maps ergab größere Effekte.</li>
+      <li><b>Zuordnung.</b> Ein Gebäude wird jedem Segment zugeordnet, von dem aus es sichtbar ist, und kann so an vielen Segmenten zählen. Weil Fußwege zum Netz gehören, landet ein Laden manchmal an einem Weg hinter dem Haus statt an seiner Straße (17&nbsp;% der Segmente mit Laden sind Wege).</li>
+      <li><b>Aufbau.</b> Der Kern liegt im ganzen Ausschnitt; deshalb sagt der Maßstabstest H4 vor allem etwas darüber, wie die beiden Maße im Raum verteilt sind, und wenig über den Maßstab selbst.</li>
+      <li><b>Radius.</b> 800&nbsp;m ist ein üblicher Fußwegradius, aber größer als die 200 bis 300 m, bei denen Schneider und Kollegen in drei Thüringer Städten die stärksten Zusammenhänge fanden.</li>
+      <li><b>Vorwissen.</b> Die Zusammenhänge der früheren offenen Auswertung waren beim Festlegen bekannt; das steht offen in der Festlegung.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>No movement data.</b> The study is a cross-section without pedestrian counts. It cannot say in which direction any dependence runs. Movement counts in a sample of towns would show which measure tracks pedestrian flows at this scale.</li>
+      <li><b>Broad shop outcome.</b> It includes services, vacant shops and supermarkets at the edge of town. OpenStreetMap is volunteered information; a check with Overture Maps gave larger effect sizes.</li>
+      <li><b>Assignment.</b> A building is assigned to every segment from which it is seen, so it can count at many segments. Because footways are part of the network, a shop is sometimes assigned to a path behind it rather than its street (17&nbsp;% of shop segments are paths).</li>
+      <li><b>Design.</b> The core is nested in the whole window, so the scale test H4 mainly reflects how the two measures are distributed in space, not scale itself.</li>
+      <li><b>Radius.</b> 800&nbsp;m is a common walking radius but larger than the 200 to 300 m at which Schneider and colleagues found the strongest associations in three Thuringian towns.</li>
+      <li><b>Prior knowledge.</b> The exploratory associations were known when the pre-registration was written; it says so openly.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="daten">
+  <div class="wrap">
+    <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Städte:</b> alle 57 Gemeinden Thüringens mit Stadtrecht und 5.000 bis 25.000 Einwohnern am 31.12.2025; die Mitte ist der Ortspunkt der Kernstadt in OpenStreetMap.</li>
+      <li><b>Straßennetz:</b> OpenStreetMap (ODbL), bereinigt zu Mittellinien (Fahrbahnen und Gehwege zusammengelegt, Kreisverkehre als ein Knoten), mit Fußwegen, Pfaden, Radwegen und Treppen, geteilt in Segmente.</li>
+      <li><b>Gebäude:</b> amtliches Liegenschaftskataster ALKIS Thüringen (© GDI-Th, CC BY 4.0) für Nutzung und Geschosse, zugeordnet über Sichtstrahlen bis 100 m, nach dem Vorbild von Schneider und Kollegen.</li>
+      <li><b>Läden und Gemeinschaftseinrichtungen:</b> OpenStreetMap, jeweils dem nächsten Segment innerhalb von 100 m zugeordnet; Overture Maps (© Overture Maps Foundation) als Gegenprobe.</li>
+      <li><b>Zentralität:</b> angular integration (normiert nach Hillier, Yang und Turner 2012) und angular choice im Radius 800&nbsp;m.</li>
+      <li><b>Prüfung:</b> je Stadt gerechnet, über die Städte mit einem Rangtest geprüft und für 54 Tests korrigiert; neun Gegenproben (unter anderem andere Radien, engerer Kern, Rohnetz, andere Zuordnung, Overture) außerhalb der Leseregeln.</li>
+      <li><b>Festlegung:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.md">VORAB.md</a> vom 3.12.2026 mit SHA-256-Prüfsumme, am selben Tag im <a href="https://web.archive.org/web/20261203110256/https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.md">Internet Archive</a> gesichert.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Towns:</b> all 57 municipalities in Thuringia with town rights and 5,000 to 25,000 inhabitants on 31 December 2025; the centre is the place node of the core town in OpenStreetMap.</li>
+      <li><b>Street network:</b> OpenStreetMap (ODbL), cleaned into centre lines (carriageways and pavements merged, roundabouts as one node), including footways, paths, cycleways and steps, split into segments.</li>
+      <li><b>Buildings:</b> the official cadastre ALKIS Thuringia (© GDI-Th, CC BY 4.0) for use and storeys, assigned by sight rays up to 100 m, adapted from Schneider and colleagues.</li>
+      <li><b>Shops and community facilities:</b> OpenStreetMap, each assigned to the nearest segment within 100 m; Overture Maps (© Overture Maps Foundation) as a check.</li>
+      <li><b>Centrality:</b> angular integration (normalised after Hillier, Yang and Turner 2012) and angular choice at a radius of 800&nbsp;m.</li>
+      <li><b>Testing:</b> computed per town, tested across towns with a rank test and corrected for 54 tests; nine robustness checks (among them other radii, narrower core, raw network, other assignment, Overture) outside the reading rules.</li>
+      <li><b>Pre-registration:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.en.md">VORAB</a> of 3 December 2026 with SHA-256 checksum, saved the same day in the <a href="https://web.archive.org/web/20261203110315/https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.en.md">Internet Archive</a>.</li>
+    </ul>
+
+    <h3 style="margin-top:24px"><span lang="de">Wichtigste Literatur</span><span lang="en">Key references</span></h3>
+    <ul class="plain quellen">
+      <li>Hillier, B., Penn, A., Hanson, J., Grajewski, T., Xu, J. (1993). Natural Movement: Or, Configuration and Attraction in Urban Pedestrian Movement. <i>Environment and Planning B</i> 20(1), 29–66. <a href="https://doi.org/10.1068/b200029">doi:10.1068/b200029</a></li>
+      <li>Hillier, B. (1996). Cities as Movement Economies. <i>Urban Design International</i> 1(1), 41–60. <a href="https://doi.org/10.1057/udi.1996.5">doi:10.1057/udi.1996.5</a></li>
+      <li>Hillier, B., Yang, T., Turner, A. (2012). Normalising Least Angle Choice in Depthmap. <i>Journal of Space Syntax</i> 3(2), 155–193. <a href="https://discovery.ucl.ac.uk/id/eprint/1389938/">UCL Discovery</a></li>
+      <li>van Nes, A., Yamu, C. (2021). <i>Introduction to Space Syntax in Urban Studies</i>. Springer. <a href="https://doi.org/10.1007/978-3-030-59140-3">doi:10.1007/978-3-030-59140-3</a></li>
+      <li>Schneider, S., Abdulmawla, A., Donath, D. (2017). The Effect of the Street Network on Movement Patterns and Land Use in Small Cities: A Comparative Study of Three 10k Cities in Thuringia, Germany. <i>Proceedings of the 11th International Space Syntax Symposium</i>, Lisbon, 110.1–110.15. <a href="https://web.archive.org/web/20171207150739/http://11ssslisbon.pt/docs/proceedings/papers/110.pdf">PDF (Internet Archive)</a></li>
+      <li>Porta, S. et al. (2009). Street Centrality and Densities of Retail and Services in Bologna, Italy. <i>Environment and Planning B</i> 36(3), 450–465. <a href="https://doi.org/10.1068/b34098">doi:10.1068/b34098</a></li>
+      <li>König, R. (2026). Small towns of Thuringia. Documentation of the settlement analysis. Zenodo. <a href="https://doi.org/10.5281/zenodo.24762465">doi:10.5281/zenodo.24762465</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p><b lang="de">Zitiervorschlag</b><b lang="en">Suggested citation</b><br>König, R. (2026). Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany (InfAU Working Paper No. 2026-02, Version 1.0). Zenodo. https://doi.org/10.5281/zenodo.24949765</p>
+  <p lang="de">Text und Schaubilder dieser Seite: CC BY 4.0. Alle Zahlen stammen aus dem Artikel; bei Abweichungen gilt der Artikel. Daten: ALKIS Thüringen © GDI-Th (CC BY 4.0); © OpenStreetMap-Mitwirkende (ODbL); © Overture Maps Foundation.</p>
+  <p lang="en">Text and diagrams on this page: CC BY 4.0. All numbers are taken from the article; where they differ, the article prevails. Data: ALKIS Thuringia © GDI-Th (CC BY 4.0); © OpenStreetMap contributors (ODbL); © Overture Maps Foundation.</p>
+</div>
+</footer>
+<script>
+(function(){
+  var titel={de:"Worum es geht: Folgen Läden der Zentralität? · InfAU Working Paper 2026-02",en:"What it is about: Do shops follow centrality? · InfAU Working Paper 2026-02"};
+  function setze(l){
+    document.documentElement.lang=l;document.title=titel[l];
+    document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l?"true":"false")});
+  }
+  document.querySelectorAll(".sprache button").forEach(function(b){
+    b.addEventListener("click",function(){try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.l)}catch(e){}setze(b.dataset.l)});
+  });
+  setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>

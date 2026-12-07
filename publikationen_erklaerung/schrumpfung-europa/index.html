@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")document.documentElement.lang="en"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wächst die radikale Rechte dort, wo Orte schrumpfen? · InfAU Working Paper 2026-04</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* Erklärseite „Worum es geht“ zu InfAU Working Paper 2026-04 (Schrumpfung und radikale Rechte, sechs Fälle).
+   Gestaltung nach _prozess/paper_afd_europa/erklaerung/index.html: Geist, Bänder, Karten, Schaubilder aus HTML/CSS, hell und dunkel. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang="de"] [lang="en"]{display:none!important}
+html[lang="en"] [lang="de"]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--ink2);max-width:62ch}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kicker{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;color:var(--blue);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.status{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--soft)}
+.status b{font-weight:600}
+.status ul{margin:8px 0 0;padding-left:18px}
+.status li{margin:4px 0}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+.btn{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-size:15px}
+.btn:hover{background:var(--blueSoft)}
+.lang{display:flex;gap:2px;align-items:center;justify-content:flex-end;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.lang button{font:inherit;background:none;border:1px solid transparent;border-radius:6px;padding:2px 8px;color:var(--ink2);cursor:pointer}
+.lang button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:14px 12px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.q{font-size:clamp(20px,2.4vw,26px);font-weight:300;line-height:1.3;max-width:44ch;margin:6px 0 18px}
+/* Wirkungskette */
+.chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
+.node{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--soft)}
+.node b{display:block;font-weight:600;font-size:17px}
+.node.q2{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:28px;font-weight:300;padding:10px}
+.arr{color:var(--muted);font-size:22px}
+.conf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.conf div{border:1px dashed var(--grey);border-radius:10px;padding:10px;font-size:14px;color:var(--ink2);line-height:1.35}
+.conf b{display:block;color:var(--ink);font-weight:600}
+.conf-h{margin:18px 0 0;font-size:14px;color:var(--muted)}
+/* Karten */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .mono{color:var(--muted)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:24px}
+ul.plain{padding-left:18px;margin:6px 0}
+ul.plain li{margin:6px 0;color:var(--ink2);max-width:72ch}
+ul.plain li b{color:var(--ink);font-weight:600}
+.rule{border-left:3px solid var(--blue);padding:8px 14px;margin:16px 0;background:var(--soft);border-radius:0 8px 8px 0;max-width:72ch}
+/* Ergebnis: Kennzahlen */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .n{font-size:clamp(36px,4.4vw,52px);font-weight:300;line-height:1;letter-spacing:-.02em;margin-bottom:8px}
+.stat.hi .n{color:var(--blue)}
+.stat p{font-size:15px;color:var(--ink2);margin:0}
+.reading{font-size:17px;max-width:70ch;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.reading i{color:var(--ink2)}
+/* Fall-Tafeln mit Intervallen */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.case{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column}
+.case.ok{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.case h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.case h3 .party{font-weight:400;color:var(--muted);font-size:14px}
+.case dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:8px 0 12px;font-size:14px}
+.case dt{color:var(--muted)}
+.case dd{margin:0}
+.ci{margin-top:auto}
+.crow{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.crow .rl{color:var(--muted)}
+.crow .val{font-family:"Geist Mono",ui-monospace,monospace;text-align:right}
+.track{position:relative;height:24px}
+.track .tb{position:absolute;top:0;bottom:0;left:70%;width:21%;background:color-mix(in srgb,var(--grey) 22%,transparent)}
+.track .gl{position:absolute;top:0;bottom:0;width:0}
+.track .gl.m{left:10%;border-left:1px dashed var(--grey)}
+.track .gl.z{left:30%;border-left:1px solid var(--line);border-left-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.track .gl.p{left:50%;border-left:1px dashed var(--grey)}
+.iv{position:absolute;top:11px;height:2px;left:calc(var(--lo) * 1%);width:calc((var(--hi) - var(--lo)) * 1%);background:var(--ink)}
+.iv::before,.iv::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}
+.iv::before{left:-1px}.iv::after{right:-1px}
+.pt{position:absolute;top:6px;width:12px;height:12px;border-radius:50%;left:calc(var(--v) * 1% - 6px);box-shadow:0 0 0 2px var(--bg)}
+.pt.ok{background:var(--blue)}
+.pt.no{background:var(--bg);border:2px solid var(--grey)}
+.crow.axis{margin-top:2px}
+.ticks{position:relative;height:16px;color:var(--muted);font-size:12px}
+.ticks span{position:absolute;left:calc(var(--x) * 1%);transform:translateX(-50%)}
+.ivs{color:var(--muted);margin:8px 0 6px;font-size:12px}
+.verdict{font-weight:600;font-size:14px;margin:0 0 4px}
+.case.ok .verdict{color:var(--blue)}
+.note{font-size:14px;color:var(--ink2);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin-top:12px;align-items:center}
+.legend .k{display:inline-flex;gap:6px;align-items:center}
+.legend .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.legend .dot.ok{background:var(--blue)}
+.legend .dot.no{border:2px solid var(--grey)}
+.legend .dash{width:0;height:14px;border-left:1px dashed var(--grey);display:inline-block}
+.legend .area{width:16px;height:12px;background:color-mix(in srgb,var(--grey) 22%,transparent);display:inline-block}
+figure{margin:28px 0 0;max-width:980px}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:90ch}
+.refs li{margin:6px 0;color:var(--ink2);font-size:15px;max-width:90ch}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:900px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.top,.two,.stats{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);justify-self:center}.conf{grid-template-columns:repeat(2,minmax(0,1fr))}.lang{justify-content:flex-start}}
+@media(max-width:560px){.cases{grid-template-columns:minmax(0,1fr)}.conf{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><span aria-hidden="true">|</span><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+    <div class="top">
+      <div>
+        <p class="kicker"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></p>
+        <h1><span lang="de">Wächst die radikale Rechte dort, wo Orte schrumpfen?</span><span lang="en">Shrinking places, rising radical right?</span></h1>
+        <p class="lead" lang="de">Ein vorab festgelegter Vergleich von 40.181 lokalen Gebieten in sechs europäischen Fällen, 2012–2026. Die kurze Antwort: Ein großer Zusammenhang zeigt sich nur in Ostdeutschland.</p>
+        <p class="lead" lang="en">A large association is found only in East Germany. A pre-registered comparison of 40,181 local areas in six European cases, 2012–2026.</p>
+        <div class="buttons">
+          <a class="btn" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the paper</span></a>
+          <a class="btn" href="https://doi.org/10.5281/zenodo.24938789"><span lang="de">Auf Zenodo: PDF, Daten, Zitieren ↗</span><span lang="en">On Zenodo: PDF, data, cite ↗</span></a>
+        </div>
+        <p class="meta">InfAU Working Paper <span lang="de">Nr.</span><span lang="en">No.</span> 2026-04 · Version 1.0 · <span lang="de">7.12.2026</span><span lang="en">7 December 2026</span></p>
+        <p class="meta" lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+        <p class="meta" lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+        <p class="meta" lang="de">Originaltitel (englisch): „Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026“</p>
+        <p class="meta" lang="en">Subtitle: A pre-registered comparison of local areas in six European cases, 2012–2026</p>
+      </div>
+      <div class="status">
+        <b lang="de">Kurz gesagt</b><b lang="en">In short</b>
+        <ul lang="de">
+          <li>Der erwartete Zusammenhang ist in <b>3 von 6</b> Fällen gestützt: Ostdeutschland, Tschechien, Frankreich.</li>
+          <li><b>Groß nur in Ostdeutschland:</b> rund 4,6 Prozentpunkte mehr AfD-Anstieg je 10 % Einwohnerverlust.</li>
+          <li>Die vorab festgelegte Regel „mindestens vier von sechs“ ist <b>nicht erfüllt</b>.</li>
+          <li>Alle Aussagen betreffen Gebiete, nicht Menschen, und keine ist kausal.</li>
+        </ul>
+        <ul lang="en">
+          <li>The expected association is supported in <b>3 of 6</b> cases: East Germany, Czechia, France.</li>
+          <li><b>Large only in East Germany:</b> an AfD rise about 4.6 percentage points larger per 10 % loss of inhabitants.</li>
+          <li>The pre-registered rule "at least four of six" is <b>not met</b>.</li>
+          <li>All statements concern areas, not people, and none is causal.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Abschnitte / Sections">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Aufbau</span><span lang="en">Design</span></a>
+  <a href="#fragen"><span lang="de">Geprüft</span><span lang="en">Tested</span></a>
+  <a href="#ergebnis"><span lang="de">Was herauskam</span><span lang="en">Results</span></a>
+  <a href="#lesart"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limits</span></a>
+  <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
+</nav>
+
+<section class="band" id="warum">
+  <div class="wrap">
+    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+    <div lang="de">
+      <p>Eine verbreitete Erklärung für den Aufstieg der radikalen Rechten lautet: Wo Orte zurückfallen, wächst die Unzufriedenheit (Rodríguez-Pose 2018). Für die Planung hat das eine anschauliche Form: Wo die Jungen wegziehen, die Schule schließt und der Bus seltener fährt, wenden sich Wähler der radikalen Rechten zu. Gälte das allgemein, wäre Schrumpfung nicht nur eine Frage von Wohnungen und Versorgung, sondern auch der Demokratie.</p>
+      <p>Die meisten Belege vergleichen aber Orte zu einem einzigen Zeitpunkt oder stammen aus einem einzigen Land. Eine vorab festgelegte Studie zu Thüringen fand keinen gesicherten Zusammenhang, aber eine wiederkehrende Richtung: mehr AfD-Anstieg, wo Einwohner verloren gingen. Ob das thüringisch, ostdeutsch oder allgemein ist, prüft dieses Papier in sechs Fällen mit demselben Verfahren.</p>
+    </div>
+    <div lang="en">
+      <p>A widespread explanation for the rise of the radical right holds that discontent grows where places fall behind (Rodríguez-Pose 2018). For planners the argument has an intuitive spatial form: where the young move away, the school closes and the bus runs less often, voters turn to the radical right. If that held generally, population decline would matter not only for housing and services, but also for democracy.</p>
+      <p>Most of the evidence, however, compares places at a single point in time or comes from a single country. A pre-registered study of Thuringia found no established association, but a recurring direction: a larger AfD rise where the population declined. Whether that is Thuringian, East German or common, this paper tests in six cases with the same design.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="bild">
+  <div class="wrap">
+    <h2><span lang="de">Das Bild der Studie</span><span lang="en">The design at a glance</span></h2>
+    <p class="q" lang="de">Stieg der Stimmenanteil der größten radikal rechten Partei dort stärker, wo die Bevölkerung stärker abnahm?</p>
+    <p class="q" lang="en">Did the vote share of the largest radical-right party rise more where the population declined more?</p>
+    <div class="chain" role="img" aria-label="Gebiet verliert Einwohner, Fragezeichen, radikale Rechte gewinnt stärker / Area loses inhabitants, question mark, radical right gains more">
+      <div class="node"><b><span lang="de">Gebiet verliert Einwohner</span><span lang="en">Area loses inhabitants</span></b><span class="meta"><span lang="de">Veränderung über rund ein Jahrzehnt, etwa 2012 → 2023</span><span lang="en">change over about a decade, e.g. 2012 → 2023</span></span></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node q2">?</div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node"><b><span lang="de">Radikale Rechte gewinnt stärker</span><span lang="en">Radical right gains more</span></b><span class="meta"><span lang="de">Anstieg zwischen zwei Wahlen, in Prozentpunkten</span><span lang="en">rise between two elections, in percentage points</span></span></div>
+    </div>
+    <p class="conf-h"><span lang="de">Störgrößen: Verglichen wird jedes Gebiet nur mit Gebieten, die gleich gestartet sind.</span><span lang="en">Confounders: each area is compared only with areas that started alike.</span></p>
+    <div class="conf">
+      <div><b><span lang="de">Ausgangsanteil</span><span lang="en">Starting share</span></b><span lang="de">Stimmenanteil der Partei bei der ersten Wahl</span><span lang="en">the party's vote share at the first election</span></div>
+      <div><b><span lang="de">Größe</span><span lang="en">Size</span></b><span lang="de">Einwohnerzahl zu Beginn</span><span lang="en">population at the start</span></div>
+      <div><b><span lang="de">Zentrale Funktion</span><span lang="en">Central function</span></b><span lang="de">Stufe im System der zentralen Orte, vier Stufen je Land</span><span lang="en">level in the central-place system, four levels per country</span></div>
+      <div><b>Region</b><span lang="de">dieselbe NUTS-2-Region der EU-Statistik</span><span lang="en">the same NUTS-2 region of EU statistics</span></div>
+    </div>
+    <p style="margin-top:20px" lang="de">Sechs Fälle: West- und Ostdeutschland getrennt (AfD; Berlin gehört zu keinem), Österreich (FPÖ), Tschechien (Freiheit und direkte Demokratie, SPD, nicht die deutsche SPD), Frankreich (FN/RN mit Marine Le Pen) und Schweden (SD). Verglichen werden nationale Wahlen von 2012–2014 mit denen von 2022–2026, dazu die Europawahlen 2014 und 2024. Alle Wahlen sind auf feste Gebietsgrenzen umgerechnet, nur durch Addieren, ohne geschätzte Stimmen. Gewichtet wird nach Wahlberechtigten: Das Ergebnis beschreibt die Wählerschaft, nicht den durchschnittlichen Ort.</p>
+    <p style="margin-top:20px" lang="en">Six cases: West and East Germany separately (AfD; Berlin belongs to neither), Austria (FPÖ), Czechia (Freedom and Direct Democracy, SPD, not the German Social Democrats), France (FN/RN with Marine Le Pen) and Sweden (SD). National elections of 2012–2014 are compared with those of 2022–2026, plus the European Parliament elections of 2014 and 2024. All elections are recast to fixed boundaries by adding up votes; nothing is estimated. Areas are weighted by eligible voters, so the result describes the electorate rather than the average place.</p>
+  </div>
+</section>
+
+<section class="band" id="fragen">
+  <div class="wrap">
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <p lang="de">Alle 41 Tests und Regeln wurden am 7. Dezember 2026 festgelegt und öffentlich archiviert, bevor gerechnet wurde.</p>
+    <p lang="en">All 41 tests and rules were fixed and publicly archived on 7 December 2026, before the analysis was run.</p>
+    <div class="grid3">
+      <div class="card"><span class="mono">H1 · <span lang="de">Hauptfrage</span><span lang="en">main hypothesis</span></span><h3><span lang="de">Schrumpfung</span><span lang="en">Decline</span></h3><p lang="de">Mehr Anstieg, wo die Bevölkerung stärker abnahm? Zwölf Tests: sechs Fälle, zwei Wahlreihen.</p><p lang="en">A larger rise where the population declined more? Twelve tests: six cases, two series.</p></div>
+      <div class="card"><span class="mono">H2 – H6</span><h3><span lang="de">Genauer hingesehen</span><span lang="en">A closer look</span></h3><p lang="de">Gilt es auch ohne Ober- und Mittelzentren (H2)? Bei Abweichung vom eigenen Bevölkerungstrend (H3)? Und wie hängen Alterung (H4), Arbeitsmarkt (H5) und, nur in Deutschland, Hausärzte und Grundschulen (H6) mit dem Anstieg zusammen?</p><p lang="en">Does it hold without regional and middle-order centres (H2)? For deviations from an area's own population trend (H3)? And how do ageing (H4), the labour market (H5) and, in Germany only, general practitioners and primary schools (H6) relate to the rise?</p></div>
+      <div class="card"><span class="mono">V1 – V3</span><h3><span lang="de">Vergleiche</span><span lang="en">Comparisons</span></h3><p lang="de">Unterscheiden sich die Fälle? Ist der Osten stärker als der Westen? Gleicht Ostdeutschland Österreich und Tschechien?</p><p lang="en">Do the cases differ? Is the East stronger than the West? Is East Germany equivalent to Austria and Czechia?</p></div>
+    </div>
+    <div class="rule" lang="de"><b>Das Maß:</b> <b>Prozentpunkte mehr Anstieg je 10 % Einwohnerverlust</b> (im Artikel „pp10“). <b>Gesichert</b> heißt: übersteht die Korrektur für viele Tests (q &lt; 0,05). <b>Groß</b> heißt: die ganze Unsicherheitsspanne (95-%-Intervall) liegt über + 2; <b>klein</b>: ganz zwischen − 2 und + 2; sonst <b>unbestimmt</b>. <b>Die Regel:</b> „übereinstimmende Befunde in mindestens vier der sechs untersuchten Fälle“. Ein Fall zählt, wenn eine der zwei Wahlreihen den Zusammenhang sichert und keine das Gegenteil.</div>
+    <div class="rule" lang="en"><b>The measure:</b> <b>percentage points of larger rise per 10 % population loss</b> ("pp10" in the paper). <b>Established</b> means: survives the correction for multiple testing (q &lt; 0.05). <b>Large</b> means: the whole uncertainty range (95 % interval) lies above + 2; <b>small</b>: entirely between − 2 and + 2; otherwise <b>undetermined</b>. <b>The rule:</b> "consistent findings in at least four of the six cases studied". A case counts if one of its two series establishes the association and neither establishes the opposite.</div>
+  </div>
+</section>
+
+<section class="band" id="ergebnis">
+  <div class="wrap">
+    <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
+    <div class="stats">
+      <div class="stat"><div class="n"><span lang="de">3 von 6</span><span lang="en">3 of 6</span></div><p lang="de">Fällen stützen den erwarteten Zusammenhang, je in beiden Wahlreihen: Ostdeutschland, Tschechien, Frankreich. Die Regel „mindestens vier von sechs“ ist nicht erfüllt. Keiner der zwölf Haupttests zeigt gesichert das Gegenteil.</p><p lang="en">cases support the expected association, each in both series: East Germany, Czechia, France. The rule "at least four of six" is not met. None of the twelve main tests establishes the opposite.</p></div>
+      <div class="stat hi"><div class="n"><span lang="de">4,6</span><span lang="en">4.6</span></div><p lang="de">Prozentpunkte mehr AfD-Anstieg je 10 % Einwohnerverlust in Ostdeutschland, in beiden Wahlreihen. Der einzige große Zusammenhang.</p><p lang="en">percentage points of larger AfD rise per 10 % loss of inhabitants in East Germany, in both series. The only large association.</p></div>
+      <div class="stat"><div class="n"><span lang="de">0,2–0,6</span><span lang="en">0.2–0.6</span></div><p lang="de">Punkte je 10 % Verlust in Tschechien und Frankreich: gesichert, aber klein. In Frankreich national von der Gewichtung abhängig.</p><p lang="en">points per 10 % loss in Czechia and France: established, but small. In France nationally dependent on weighting.</p></div>
+    </div>
+    <div class="reading" lang="de"><i>So liest man die Zahl für Ostdeutschland:</i> Bei gleichen modellierten Ausgangsbedingungen hatte ein Gemeindeverband, der zwischen 2012 und 2023 10 % seiner Einwohner verlor, zwischen 2013 und 2025 einen um etwa 4,6 Prozentpunkte stärkeren AfD-Anstieg als einer mit unveränderter Einwohnerzahl. Das ist ein gewichteter Vergleich von Gebieten, keine Aussage über einzelne Wählerinnen und Wähler. Ein solcher Verlust war dort nicht selten: 16 % der Gebiete verloren mindestens so viel.</div>
+    <div class="reading" lang="en"><i>How to read the East German value:</i> for the same modelled starting conditions, a Gemeindeverband that lost 10 % of its inhabitants between 2012 and 2023 had an AfD rise between 2013 and 2025 about 4.6 percentage points larger than one with unchanged population. This is a weighted comparison of areas, no statement about individual voters. Such a loss was not rare there: 16 % of the areas lost at least that much.</div>
+
+    <h3 style="margin-top:26px"><span lang="de">Die Ergebnisse je Fall</span><span lang="en">Results per case</span></h3>
+    <p class="meta" lang="de">Prozentpunkte mehr Anstieg je 10 % Einwohnerverlust, mit 95-%-Intervall, je Fall für die nationale Wahl und die Europawahl. Alle Tafeln haben dieselbe Skala.</p>
+    <p class="meta" lang="en">Percentage points of larger rise per 10 % population loss, with 95 % interval, for the national and the European election in each case. All panels share the same scale.</p>
+    <div class="cases">
+      <article class="case no">
+        <h3><span lang="de">Westdeutschland</span><span lang="en">West Germany</span> <span class="party">AfD</span></h3>
+        <dl>
+          <dt><span lang="de">Einheit</span><span lang="en">Unit</span></dt><dd><span lang="de">Gemeindeverbände: 3.431 Gebiete in 324 Kreisen</span><span lang="en">Gemeindeverbände: 3,431 areas in 324 districts</span></dd>
+          <dt><span lang="de">Wahlen</span><span lang="en">Elections</span></dt><dd><span lang="de">Bundestag 2013 → 2025, Europawahl 2014 → 2024</span><span lang="en">Bundestag 2013 → 2025, EP 2014 → 2024</span></dd>
+          <dt><span lang="de">Einwohner</span><span lang="en">Population</span></dt><dd>2012 → 2023</dd>
+          <dt><span lang="de">Anstieg</span><span lang="en">Rise</span></dt><dd><span lang="de">13,7 Prozentpunkte im Mittel; 1 % der Gebiete verloren mindestens 10 %</span><span lang="en">13.7 percentage points on average; 1 % of areas lost at least 10 %</span></dd>
+        </dl>
+        <div class="ci">
+          <div class="crow"><span class="rl"><span lang="de">national</span><span lang="en">national</span></span><div class="track"><i class="tb"></i><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:24.5;--hi:39.1"></span><span class="pt no" style="--v:31.8"></span></div><span class="val"><span lang="de">0,18</span><span lang="en">0.18</span></span></div><div class="crow"><span class="rl"><span lang="de">Europa</span><span lang="en">EP</span></span><div class="track"><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:23.0;--hi:35.7"></span><span class="pt no" style="--v:29.3"></span></div><span class="val"><span lang="de">−0,07</span><span lang="en">−0.07</span></span></div>
+          <div class="crow axis" aria-hidden="true"><span></span><div class="ticks"><span style="--x:10">−2</span><span style="--x:30">0</span><span style="--x:50">+2</span><span style="--x:70">+4</span><span style="--x:90">+6</span></div><span></span></div>
+        </div>
+        <p class="ivs mono"><span lang="de">national 0,18 [−0,55; 0,91] · Europa −0,07 [−0,70; 0,57]</span><span lang="en">national 0.18 [−0.55; 0.91] · EP −0.07 [−0.70; 0.57]</span></p>
+        <p class="verdict"><span lang="de">nicht gesichert · Intervalle innerhalb ± 2</span><span lang="en">not established · intervals within ± 2</span></p>
+        <p class="note"><span lang="de">Mit Wahlberechtigten statt Einwohnern gemessen: 3,97 (vorab festgelegte Gegenprobe, explorativ gedeutet).</span><span lang="en">Measured with eligible voters instead of inhabitants: 3.97 (pre-registered check, interpreted exploratively).</span></p>
+      </article>
+      <article class="case ok">
+        <h3><span lang="de">Ostdeutschland</span><span lang="en">East Germany</span> <span class="party">AfD</span></h3>
+        <dl>
+          <dt><span lang="de">Einheit</span><span lang="en">Unit</span></dt><dd><span lang="de">Gemeindeverbände: 784 Gebiete in 74 Kreisen</span><span lang="en">Gemeindeverbände: 784 areas in 74 districts</span></dd>
+          <dt><span lang="de">Wahlen</span><span lang="en">Elections</span></dt><dd><span lang="de">Bundestag 2013 → 2025, Europawahl 2014 → 2024</span><span lang="en">Bundestag 2013 → 2025, EP 2014 → 2024</span></dd>
+          <dt><span lang="de">Einwohner</span><span lang="en">Population</span></dt><dd>2012 → 2023</dd>
+          <dt><span lang="de">Anstieg</span><span lang="en">Rise</span></dt><dd><span lang="de">30,8 Prozentpunkte im Mittel; 16 % der Gebiete verloren mindestens 10 %</span><span lang="en">30.8 percentage points on average; 16 % of areas lost at least 10 %</span></dd>
+        </dl>
+        <div class="ci">
+          <div class="crow"><span class="rl"><span lang="de">national</span><span lang="en">national</span></span><div class="track"><i class="tb"></i><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:67.9;--hi:83.3"></span><span class="pt ok" style="--v:75.6"></span></div><span class="val"><span lang="de">4,56</span><span lang="en">4.56</span></span></div><div class="crow"><span class="rl"><span lang="de">Europa</span><span lang="en">EP</span></span><div class="track"><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:67.4;--hi:84.6"></span><span class="pt ok" style="--v:76.0"></span></div><span class="val"><span lang="de">4,60</span><span lang="en">4.60</span></span></div>
+          <div class="crow axis" aria-hidden="true"><span></span><div class="ticks"><span style="--x:10">−2</span><span style="--x:30">0</span><span style="--x:50">+2</span><span style="--x:70">+4</span><span style="--x:90">+6</span></div><span></span></div>
+        </div>
+        <p class="ivs mono"><span lang="de">national 4,56 [3,79; 5,33] · Europa 4,60 [3,74; 5,46]</span><span lang="en">national 4.56 [3.79; 5.33] · EP 4.60 [3.74; 5.46]</span></p>
+        <p class="verdict"><span lang="de">gestützt · groß, beide Intervalle ganz über + 2</span><span lang="en">supported · large, both intervals entirely above + 2</span></p>
+        <p class="note"><span lang="de">Ungewichtet 4,31; jede vorab festgelegte Gegenprobe bleibt über + 2.</span><span lang="en">Unweighted 4.31; every pre-registered check stays above + 2.</span></p>
+      </article>
+      <article class="case no">
+        <h3><span lang="de">Österreich</span><span lang="en">Austria</span> <span class="party">FPÖ</span></h3>
+        <dl>
+          <dt><span lang="de">Einheit</span><span lang="en">Unit</span></dt><dd><span lang="de">Bezirke: 107 Gebiete in 35 NUTS-3-Regionen</span><span lang="en">districts: 107 areas in 35 NUTS-3 regions</span></dd>
+          <dt><span lang="de">Wahlen</span><span lang="en">Elections</span></dt><dd><span lang="de">Nationalrat 2013 → 2024, Europawahl 2014 → 2024</span><span lang="en">Nationalrat 2013 → 2024, EP 2014 → 2024</span></dd>
+          <dt><span lang="de">Einwohner</span><span lang="en">Population</span></dt><dd>2013 → 2024</dd>
+          <dt><span lang="de">Anstieg</span><span lang="en">Rise</span></dt><dd><span lang="de">8,1 Prozentpunkte im Mittel; 0 % der Gebiete verloren mindestens 10 %</span><span lang="en">8.1 percentage points on average; 0 % of areas lost at least 10 %</span></dd>
+        </dl>
+        <div class="ci">
+          <div class="crow"><span class="rl"><span lang="de">national</span><span lang="en">national</span></span><div class="track"><i class="tb"></i><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:11.6;--hi:55.3"></span><span class="pt no" style="--v:29.3"></span></div><span class="val"><span lang="de">−0,07</span><span lang="en">−0.07</span></span></div><div class="crow"><span class="rl"><span lang="de">Europa</span><span lang="en">EP</span></span><div class="track"><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:5.9;--hi:44.4"></span><span class="pt no" style="--v:19.2"></span></div><span class="val"><span lang="de">−1,08</span><span lang="en">−1.08</span></span></div>
+          <div class="crow axis" aria-hidden="true"><span></span><div class="ticks"><span style="--x:10">−2</span><span style="--x:30">0</span><span style="--x:50">+2</span><span style="--x:70">+4</span><span style="--x:90">+6</span></div><span></span></div>
+        </div>
+        <p class="ivs mono"><span lang="de">national −0,07 [−1,84; 2,53] · Europa −1,08 [−2,41; 1,44]</span><span lang="en">national −0.07 [−1.84; 2.53] · EP −1.08 [−2.41; 1.44]</span></p>
+        <p class="verdict"><span lang="de">nicht gesichert · Größe unbestimmt</span><span lang="en">not established · magnitude undetermined</span></p>
+        <p class="note"><span lang="de">Nur etwa 5 wirksame Cluster; ohne Wien kehrt sich das Vorzeichen um. Mit diesem Aufbau nicht entscheidbar.</span><span lang="en">Only about 5 effective clusters; without Vienna the sign reverses. Not decidable with this design.</span></p>
+      </article>
+      <article class="case ok">
+        <h3><span lang="de">Tschechien</span><span lang="en">Czechia</span> <span class="party">SPD</span></h3>
+        <dl>
+          <dt><span lang="de">Einheit</span><span lang="en">Unit</span></dt><dd><span lang="de">Gemeinden: 5.506 in 77 Okresy</span><span lang="en">municipalities: 5,506 in 77 okresy</span></dd>
+          <dt><span lang="de">Wahlen</span><span lang="en">Elections</span></dt><dd><span lang="de">Abgeordnetenhaus 2013 → 2025, Europawahl 2014 → 2024</span><span lang="en">Chamber of Deputies 2013 → 2025, EP 2014 → 2024</span></dd>
+          <dt><span lang="de">Einwohner</span><span lang="en">Population</span></dt><dd>2012 → 2024</dd>
+          <dt><span lang="de">Anstieg</span><span lang="en">Rise</span></dt><dd><span lang="de">0,9 Prozentpunkte im Mittel; 3 % der Gebiete verloren mindestens 10 %</span><span lang="en">0.9 percentage points on average; 3 % of areas lost at least 10 %</span></dd>
+        </dl>
+        <div class="ci">
+          <div class="crow"><span class="rl"><span lang="de">national</span><span lang="en">national</span></span><div class="track"><i class="tb"></i><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:31.4;--hi:33.9"></span><span class="pt ok" style="--v:32.7"></span></div><span class="val"><span lang="de">0,27</span><span lang="en">0.27</span></span></div><div class="crow"><span class="rl"><span lang="de">Europa</span><span lang="en">EP</span></span><div class="track"><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:30.5;--hi:32.8"></span><span class="pt ok" style="--v:31.7"></span></div><span class="val"><span lang="de">0,17</span><span lang="en">0.17</span></span></div>
+          <div class="crow axis" aria-hidden="true"><span></span><div class="ticks"><span style="--x:10">−2</span><span style="--x:30">0</span><span style="--x:50">+2</span><span style="--x:70">+4</span><span style="--x:90">+6</span></div><span></span></div>
+        </div>
+        <p class="ivs mono"><span lang="de">national 0,27 [0,14; 0,39] · Europa 0,17 [0,05; 0,28]</span><span lang="en">national 0.27 [0.14; 0.39] · EP 0.17 [0.05; 0.28]</span></p>
+        <p class="verdict"><span lang="de">gestützt · klein, Intervalle innerhalb ± 2</span><span lang="en">supported · small, intervals within ± 2</span></p>
+        <p class="note"><span lang="de">Mit ANO statt SPD: 3,33 (vorab festgelegte Gegenprobe, explorativ gedeutet).</span><span lang="en">With ANO instead of the SPD: 3.33 (pre-registered check, interpreted exploratively).</span></p>
+      </article>
+      <article class="case ok">
+        <h3><span lang="de">Frankreich</span><span lang="en">France</span> <span class="party">FN/RN</span></h3>
+        <dl>
+          <dt><span lang="de">Einheit</span><span lang="en">Unit</span></dt><dd><span lang="de">Gemeinden (communes): 30.063 in 96 Départements</span><span lang="en">communes: 30,063 in 96 départements</span></dd>
+          <dt><span lang="de">Wahlen</span><span lang="en">Elections</span></dt><dd><span lang="de">Präsidentschaftswahl, 1. Wahlgang 2012 → 2022 (Marine Le Pen), Europawahl 2014 → 2024</span><span lang="en">presidential, 1st round 2012 → 2022 (Marine Le Pen), EP 2014 → 2024</span></dd>
+          <dt><span lang="de">Einwohner</span><span lang="en">Population</span></dt><dd>2011 → 2021</dd>
+          <dt><span lang="de">Anstieg</span><span lang="en">Rise</span></dt><dd><span lang="de">5,3 Prozentpunkte im Mittel; 10 % der Gebiete verloren mindestens 10 %</span><span lang="en">5.3 percentage points on average; 10 % of areas lost at least 10 %</span></dd>
+        </dl>
+        <div class="ci">
+          <div class="crow"><span class="rl"><span lang="de">national</span><span lang="en">national</span></span><div class="track"><i class="tb"></i><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:31.8;--hi:36.3"></span><span class="pt ok" style="--v:34.0"></span></div><span class="val"><span lang="de">0,40</span><span lang="en">0.40</span></span></div><div class="crow"><span class="rl"><span lang="de">Europa</span><span lang="en">EP</span></span><div class="track"><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:33.0;--hi:38.0"></span><span class="pt ok" style="--v:35.5"></span></div><span class="val"><span lang="de">0,55</span><span lang="en">0.55</span></span></div>
+          <div class="crow axis" aria-hidden="true"><span></span><div class="ticks"><span style="--x:10">−2</span><span style="--x:30">0</span><span style="--x:50">+2</span><span style="--x:70">+4</span><span style="--x:90">+6</span></div><span></span></div>
+        </div>
+        <p class="ivs mono"><span lang="de">national 0,40 [0,18; 0,63] · Europa 0,55 [0,30; 0,80]</span><span lang="en">national 0.40 [0.18; 0.63] · EP 0.55 [0.30; 0.80]</span></p>
+        <p class="verdict"><span lang="de">gestützt · klein, Intervalle innerhalb ± 2</span><span lang="en">supported · small, intervals within ± 2</span></p>
+        <p class="note"><span lang="de">Von der Gewichtung abhängig: Zählt jede Gemeinde gleich, ergibt sich national 0,07, nicht von null zu unterscheiden.</span><span lang="en">Dependent on weighting: if every commune counts equally, the national value is 0.07, not distinguishable from zero.</span></p>
+      </article>
+      <article class="case no">
+        <h3><span lang="de">Schweden</span><span lang="en">Sweden</span> <span class="party">SD</span></h3>
+        <dl>
+          <dt><span lang="de">Einheit</span><span lang="en">Unit</span></dt><dd><span lang="de">Kommunen: 290 in 21 Län</span><span lang="en">municipalities: 290 in 21 län</span></dd>
+          <dt><span lang="de">Wahlen</span><span lang="en">Elections</span></dt><dd><span lang="de">Reichstag 2014 → 2026, Europawahl 2014 → 2024</span><span lang="en">Riksdag 2014 → 2026, EP 2014 → 2024</span></dd>
+          <dt><span lang="de">Einwohner</span><span lang="en">Population</span></dt><dd>2013 → 2025</dd>
+          <dt><span lang="de">Anstieg</span><span lang="en">Rise</span></dt><dd><span lang="de">4,9 Prozentpunkte im Mittel; 2 % der Gebiete verloren mindestens 10 %</span><span lang="en">4.9 percentage points on average; 2 % of areas lost at least 10 %</span></dd>
+        </dl>
+        <div class="ci">
+          <div class="crow"><span class="rl"><span lang="de">national</span><span lang="en">national</span></span><div class="track"><i class="tb"></i><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:26.0;--hi:44.4"></span><span class="pt no" style="--v:31.2"></span></div><span class="val"><span lang="de">0,12</span><span lang="en">0.12</span></span></div><div class="crow"><span class="rl"><span lang="de">Europa</span><span lang="en">EP</span></span><div class="track"><i class="gl m"></i><i class="gl z"></i><i class="gl p"></i><span class="iv" style="--lo:25.8;--hi:39.0"></span><span class="pt no" style="--v:30.4"></span></div><span class="val"><span lang="de">0,04</span><span lang="en">0.04</span></span></div>
+          <div class="crow axis" aria-hidden="true"><span></span><div class="ticks"><span style="--x:10">−2</span><span style="--x:30">0</span><span style="--x:50">+2</span><span style="--x:70">+4</span><span style="--x:90">+6</span></div><span></span></div>
+        </div>
+        <p class="ivs mono"><span lang="de">national 0,12 [−0,40; 1,44] · Europa 0,04 [−0,42; 0,90]</span><span lang="en">national 0.12 [−0.40; 1.44] · EP 0.04 [−0.42; 0.90]</span></p>
+        <p class="verdict"><span lang="de">nicht gesichert · innerhalb ± 2, aber unsicher</span><span lang="en">not established · within ± 2, but uncertain</span></p>
+        <p class="note"><span lang="de">Nur etwa 5 wirksame Cluster; für das frühere Paar 2010 → 2022 ergibt sich 1,75.</span><span lang="en">Only about 5 effective clusters; the earlier pair 2010 → 2022 gives 1.75.</span></p>
+      </article>
+    </div>
+    <div class="legend">
+      <span class="k"><span class="dot ok"></span><span lang="de">gestützt</span><span lang="en">supported</span></span>
+      <span class="k"><span class="dot no"></span><span lang="de">nicht gesichert</span><span lang="en">not established</span></span>
+      <span class="k"><span class="dash"></span><span lang="de">± 2: Grenze zwischen klein und groß</span><span lang="en">± 2: bound between small and large</span></span>
+      <span class="k"><span class="area"></span><span lang="de">Thüringen-Studie, 4,0–6,1 (nur nationale Wahl)</span><span lang="en">Thuringia study, 4.0–6.1 (national election only)</span></span>
+    </div>
+    <p class="meta" style="margin-top:8px" lang="de">Strich: 95-%-Intervall, nicht für viele Tests korrigiert. „Wirksame Cluster“: wie viele gleich gewichtige Gruppen benachbarter Gebiete die Schätzung tragen; bei etwa 5 sind Intervalle unsicherer, als ihre Breite nahelegt.</p>
+    <p class="meta" style="margin-top:8px" lang="en">Line: 95 % interval, not adjusted for multiple testing. "Effective clusters": how many equally weighted groups of neighbouring areas carry the estimate; with about 5, intervals are less certain than their width suggests.</p>
+
+    <div class="two">
+      <div lang="de">
+        <h3>Ostdeutschland im Vergleich</h3>
+        <p>Im Osten ist der Zusammenhang um 4,38 Punkte stärker als im Westen [3,33; 5,43], gesichert. Gleichwertigkeit mit dem Mittel aus Österreich und Tschechien ist nicht gegeben (Unterschied 4,46). Ein Mittel über alle sechs Fälle (0,95) beschreibt keinen Fall gut, denn die Werte streuen deutlich stärker, als ihre Unsicherheit erwarten ließe (I² = 96 %).</p>
+      </div>
+      <div lang="en">
+        <h3>East Germany compared</h3>
+        <p>In the East the association is 4.38 points stronger than in the West [3.33; 5.43], established. Equivalence with the mean of Austria and Czechia is not established (difference 4.46). An average over all six cases (0.95) describes none of them well, because the values scatter far beyond their uncertainty (I² = 96 %).</p>
+      </div>
+      <div lang="de">
+        <h3>Die weiteren Tests in Kürze</h3>
+        <ul class="plain">
+          <li><b>Ohne Zentren (H2):</b> Das Muster bleibt, groß nur in Ostdeutschland (4,06). Es ist also nicht nur ein Gegensatz zwischen wachsenden Städten und dem Rest.</li>
+          <li><b>Eigener Trend (H3):</b> Das erwartete Muster zeigt sich nirgends; der Test ist schwach.</li>
+          <li><b>Alterung, Arbeitsmarkt, Versorgung (H4–H6):</b> uneinheitlich. Im Osten stieg die AfD stärker, wo die Alterung stärker zunahm und die Dichte von Hausärzten und Grundschulen stärker sank.</li>
+        </ul>
+      </div>
+      <div lang="en">
+        <h3>The other tests in brief</h3>
+        <ul class="plain">
+          <li><b>Outside centres (H2):</b> the pattern remains, large only in East Germany (4.06). It is thus not only a contrast between growing cities and the rest.</li>
+          <li><b>Own trend (H3):</b> the expected pattern appears nowhere; the test is weak.</li>
+          <li><b>Ageing, labour market, services (H4–H6):</b> mixed. In the East the AfD rose more where ageing increased more and where the density of general practitioners and primary schools fell more.</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure>
+      <img src="karte_de_ost.png" width="1939" height="1277" alt="Zwei Karten Ostdeutschlands ohne Ortsnamen. Links der Anstieg des AfD-Anteils zwischen den Bundestagswahlen 2013 und 2025 in sieben gleich großen Klassen, rechts die Einwohnerveränderung 2012 bis 2023, rot für Abnahme, blau für Wachstum. Die wachsenden Gebiete um die größeren Städte haben meist kleinere Anstiege. / Two maps of East Germany without place names: left the rise of the AfD share between the Bundestag elections of 2013 and 2025 in seven equal classes, right population change 2012 to 2023, red for decline, blue for growth. Growing areas around the larger cities mostly show smaller rises.">
+      <figcaption lang="de">Abbildung aus dem Artikel (englisch beschriftet): Ostdeutschland, Anstieg des AfD-Anteils zwischen den Bundestagswahlen 2013 und 2025 (links) und Einwohnerveränderung 2012 → 2023 (rechts; rot: Abnahme, blau: Wachstum). Die kleinsten Anstiege liegen in und um die wachsenden größeren Städte, die größten in vielen schrumpfenden ländlichen Gebieten, aber nicht in allen. Weiß: nicht Teil des Falls (Berlin). Geometrie: Eurostat GISCO, LAU 2024 (© EuroGeographics), nur zur Darstellung.</figcaption>
+      <figcaption lang="en">Figure from the paper: East Germany, change in the AfD share between the Bundestag elections of 2013 and 2025 (left) and population change 2012 → 2023 (right; red: decline, blue: growth). The smallest rises lie in and around the growing larger cities, the largest in many shrinking rural areas, though not in all of them. White: not part of the case (Berlin). Geometry: Eurostat GISCO, LAU 2024 (© EuroGeographics), for display only.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="lesart">
+  <div class="wrap">
+    <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
+    <div class="grid3">
+      <div class="card"><span class="mono"><span lang="de">Kernaussage</span><span lang="en">Main point</span></span><h3><span lang="de">Ostdeutschland ist die Ausnahme, nicht die Regel</span><span lang="en">East Germany is the exception, not the rule</span></h3><p lang="de">Für sich genommen und über ein Jahrzehnt gemessen, ist Bevölkerungsrückgang in diesen sechs Fällen ein schwacher gemeinsamer Nenner für das Wachstum der radikalen Rechten.</p><p lang="en">Taken by itself and measured over a decade, population decline is a weak common denominator of radical-right growth in these six cases.</p></div>
+      <div class="card"><span class="mono"><span lang="de">Nullbefunde</span><span lang="en">Null findings</span></span><h3><span lang="de">„Nicht gesichert“ heißt nicht „kein Zusammenhang“</span><span lang="en">"Not established" does not mean "no association"</span></h3><p lang="de">Im Westen schließen die Intervalle Werte ostdeutscher Größe aus, in Schweden weniger sicher, und in Österreich lässt sich nichts Scharfes sagen. Nullbefunde liest man Fall für Fall.</p><p lang="en">In the West the intervals exclude values of East German size, in Sweden less firmly, and in Austria the data cannot say anything sharp. Null findings are read case by case.</p></div>
+      <div class="card"><span class="mono"><span lang="de">Planung</span><span lang="en">Planning</span></span><h3><span lang="de">Planen für die, die bleiben</span><span lang="en">Plan for those who stay</span></h3><p lang="de">Schrumpfung ist ein Grund, für die Menschen zu planen, die bleiben, keine Vorhersage, wie sie wählen. Wer „den“ Zusammenhang zitiert, sollte Einheit und Gewichtung nennen: Sie verändern die Antwort.</p><p lang="en">Shrinkage is a reason to plan for those who stay, not a forecast of how they will vote. Whoever cites "the" relation should name the unit and the weighting: they change the answer.</p></div>
+      <div class="card"><span class="mono"><span lang="de">Was nicht folgt</span><span lang="en">What does not follow</span></span><h3><span lang="de">Keine Ursache, keine Personen</span><span lang="en">No cause, no individuals</span></h3><p lang="de">Die Ergebnisse zeigen nicht, dass Schrumpfung radikal rechte Stimmen verursacht, dass Bewohner schrumpfender Orte anders wählen oder dass „Peripherie“ gleich „radikale Rechte“ ist.</p><p lang="en">The results do not show that decline causes radical-right votes, that residents of shrinking places vote differently, or that "periphery" equals "radical right".</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="grenzen">
+  <div class="wrap">
+    <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Gebiete, nicht Personen;</b> Zusammenhänge, keine Ursachen.</li>
+      <li><b>Einheiten unterscheiden sich</b>, und die Größe hängt davon ab: Auf Ebene der Kreise ist der ostdeutsche Wert fast doppelt so groß (8,4 statt 4,6). Größen zwischen Fällen sind nur grob vergleichbar.</li>
+      <li><b>Parteien und Wahlen</b> wandelten sich; Frankreich geht mit der Präsidentschaftswahl ein.</li>
+      <li><b>Österreich und Schweden</b> erlauben nur grobe Aussagen, das war vorab bekannt.</li>
+      <li><b>Keine unabhängige Wiederholung:</b> Thüringen ist Teil des ostdeutschen Falls, und die erwartete Richtung stammt aus der Thüringen-Studie.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Areas, not persons;</b> associations, not causes.</li>
+      <li><b>Units differ</b>, and size depends on them: at district level the East German value is almost twice as large (8.4 instead of 4.6). Sizes can be compared across cases only roughly.</li>
+      <li><b>Parties and elections</b> changed; France enters with presidential elections.</li>
+      <li><b>Austria and Sweden</b> allow only rough statements, as was known in advance.</li>
+      <li><b>No independent replication:</b> Thuringia is part of the East German case, and the expected direction came from the Thuringia study.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="daten">
+  <div class="wrap">
+    <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
+    <div class="two" style="margin-top:6px">
+      <div>
+        <ul class="plain" lang="de">
+          <li><b>Wahlergebnisse</b> amtlich von der Bundeswahlleiterin, dem österreichischen Innenministerium, dem Tschechischen Statistikamt, dem französischen Innenministerium und der schwedischen Wahlbehörde Valmyndigheten.</li>
+          <li><b>Einwohner und Strukturdaten</b> aus INKAR (BBSR) für Deutschland, Statistik Austria, dem Tschechischen Statistikamt, INSEE und Statistics Sweden.</li>
+          <li><b>Parteifamilien</b> aus dem Chapel Hill Expert Survey 2024 (Rovny et al. 2025): je Fall die größte Partei der radikal rechten Familie.</li>
+          <li><b>Kartengrundlage</b> Eurostat GISCO, lokale Verwaltungseinheiten (LAU) 2024, © EuroGeographics, nur zur Darstellung.</li>
+          <li><b>Methode:</b> Regression der Veränderung des Stimmenanteils auf die Bevölkerungsveränderung mit den vier Störgrößen, gewichtet nach Wahlberechtigten; 95-%-Intervalle mit einem Wild-Cluster-Bootstrap (9.999 Wiederholungen); Korrektur für viele Tests nach Benjamini–Hochberg.</li>
+          <li><b>Vorab-Festlegung</b> auf Deutsch (verbindlich) und Englisch, mit Prüfsumme veröffentlicht und im Internet Archive gesichert: <a href="https://entwurfsforschung.de/lab/arbeitspapiere/afd-europa/ap2/VORAB.md">VORAB.md</a>.</li>
+          <li><b>Code und Daten</b> in einem eigenen Zenodo-Eintrag: <a href="https://doi.org/10.5281/zenodo.24938787">10.5281/zenodo.24938787</a>.</li>
+        </ul>
+        <ul class="plain" lang="en">
+          <li><b>Election results</b>, official, from Die Bundeswahlleiterin, the Austrian Federal Ministry of the Interior, the Czech Statistical Office, the French Ministère de l'Intérieur and the Swedish Election Authority (Valmyndigheten).</li>
+          <li><b>Population and structural data</b> from INKAR (BBSR) for Germany, Statistik Austria, the Czech Statistical Office, INSEE and Statistics Sweden.</li>
+          <li><b>Party families</b> from the 2024 Chapel Hill Expert Survey (Rovny et al. 2025): in each case the largest party of the radical-right family.</li>
+          <li><b>Map base</b> Eurostat GISCO, local administrative units (LAU) 2024, © EuroGeographics, for display only.</li>
+          <li><b>Method:</b> regression of the change in vote share on population change with the four controls, weighted by eligible voters; 95 % intervals from a wild cluster bootstrap (9,999 replications); Benjamini–Hochberg correction for multiple testing.</li>
+          <li><b>Pre-registration</b> in German (binding) and English, published with checksums and archived in the Internet Archive: <a href="https://entwurfsforschung.de/lab/arbeitspapiere/afd-europa/ap2/VORAB.en.md">VORAB.en.md</a>.</li>
+          <li><b>Code and data</b> in a Zenodo record of their own: <a href="https://doi.org/10.5281/zenodo.24938787">10.5281/zenodo.24938787</a>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3><span lang="de">Wichtige Literatur aus dem Artikel</span><span lang="en">Key literature from the paper</span></h3>
+        <ul class="plain refs">
+          <li>Rodríguez-Pose, A. (2018). The revenge of the places that don't matter (and what to do about it). <i>Cambridge Journal of Regions, Economy and Society</i>, 11(1), 189–209. <a href="https://doi.org/10.1093/cjres/rsx024">doi:10.1093/cjres/rsx024</a></li>
+          <li>Dijkstra, L., Poelman, H. &amp; Rodríguez-Pose, A. (2020). The geography of EU discontent. <i>Regional Studies</i>, 54(6), 737–753. <a href="https://doi.org/10.1080/00343404.2019.1654603">doi:10.1080/00343404.2019.1654603</a></li>
+          <li>Dancygier, R., Dehdari, S. H., Laitin, D. D., Marbach, M. &amp; Vernby, K. (2025). Emigration and radical right populism. <i>American Journal of Political Science</i>, 69(1), 252–267. <a href="https://doi.org/10.1111/ajps.12852">doi:10.1111/ajps.12852</a></li>
+          <li>Arzheimer, K. &amp; Bernemann, T. (2024). ‘Place’ does matter for populist radical right sentiment, but how? Evidence from Germany. <i>European Political Science Review</i>, 16(2), 167–186. <a href="https://doi.org/10.1017/S1755773923000279">doi:10.1017/S1755773923000279</a></li>
+          <li>Pike, A. et al. (2024). ‘Left behind places’: A geographical etymology. <i>Regional Studies</i>, 58(6), 1167–1179. <a href="https://doi.org/10.1080/00343404.2023.2167972">doi:10.1080/00343404.2023.2167972</a></li>
+          <li>Robinson, W. S. (1950). Ecological correlations and the behavior of individuals. <i>American Sociological Review</i>, 15(3), 351–357. <a href="https://doi.org/10.2307/2087176">doi:10.2307/2087176</a></li>
+          <li>König, R. (2026). Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia's municipalities, 2013–2025. Preprint, Version 0.2. Zenodo. <a href="https://doi.org/10.5281/zenodo.24762658">doi:10.5281/zenodo.24762658</a></li>
+          <li>Rovny, J. et al. (2025). The 2024 Chapel Hill Expert Survey on political party positioning in Europe: Twenty-five years of party positional data. <i>Electoral Studies</i>, 97, 102981. <a href="https://doi.org/10.1016/j.electstud.2025.102981">doi:10.1016/j.electstud.2025.102981</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b><span lang="de">Zitiervorschlag</span><span lang="en">Suggested citation</span></b><br>König, R. (2026). Shrinking places, rising radical right? A large association is found only in East Germany. A pre-registered comparison of local areas in six European cases, 2012–2026 (InfAU Working Paper No. 2026-04, Version 1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.24938789">https://doi.org/10.5281/zenodo.24938789</a></p>
+    <p lang="de">Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Erstellt mit KI: Analysen, Code und Text entstanden in Zusammenarbeit mit Claude von Anthropic; für den Inhalt ist der Autor verantwortlich.</p>
+    <p lang="en">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Prepared with AI: analyses, code and text were produced in collaboration with Claude by Anthropic; the author is responsible for the content.</p>
+  </div>
+</footer>
+<script>
+(function(){
+  var titles={de:"Wächst die radikale Rechte dort, wo Orte schrumpfen? · InfAU Working Paper 2026-04",en:"Shrinking places, rising radical right? · InfAU Working Paper 2026-04"};
+  function setLang(l){
+    document.documentElement.lang=l;
+    document.title=titles[l];
+    document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.l===l))});
+  }
+  document.querySelectorAll(".lang button").forEach(function(b){
+    b.addEventListener("click",function(){try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.l)}catch(e){}setLang(b.dataset.l)});
+  });
+  setLang(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>
