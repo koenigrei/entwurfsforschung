@@ -699,9 +699,65 @@ def bauen(alt="/"):
     print(f"site/ gebaut: {len(lab)} Projekte, {len(karten)} Archiveinträge, {npub} Publikationen, {nsim} Simulationen, {nkat} Katalog-Apps, {n} Dateien")
 
 
+PUB_BAND_CSS = """<style>
+.efz-band{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 18px;
+ background:#fff;border-bottom:1px solid #cfcfd2;font:14px/1.3 "Geist",system-ui,"Segoe UI",sans-serif;color:#171717;box-sizing:border-box}
+.efz-band a{color:inherit;text-decoration:none}
+.efz-band .efz-zurueck{color:#4649e1}
+.efz-band .efz-reihe{font-family:"Geist Mono",ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#75757d}
+.efz-band .efz-rechts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.efz-band .efz-knopf{border:1.5px solid #4649e1;color:#4649e1;border-radius:6px;padding:6px 12px;font-weight:500}
+.efz-band .efz-knopf:hover{background:#d0d1f7}
+.efz-band .efz-knopf small{font-family:"Geist Mono",ui-monospace,Consolas,monospace;font-weight:400;font-size:11px;margin-left:6px;opacity:.8}
+html{padding-top:var(--efz-hoehe,52px)!important;scroll-padding-top:calc(var(--efz-hoehe,52px) + 8px)}
+@media (max-width:760px){.efz-band{gap:6px 10px;padding:6px 10px;font-size:13px}.efz-band .efz-reihe,.efz-band .efz-knopf small{display:none}.efz-band .efz-rechts{margin-left:0;gap:6px}.efz-band .efz-knopf{padding:3px 8px;border-width:1px}}
+@media print{.efz-band{display:none}html{padding-top:0!important}}
+</style>"""
+
+
+def pub_band(p, zurueck, beilagen):
+    """Band oben in der HTML-Fassung einer Publikation (Reinhard 7.12.2026): gut sichtbarer Link zur Zenodo-Veröffentlichung,
+    Rücklink, Reihe/Nummer/Version, Beilagen. Deutsch, englisch wenn die Seite auf Englisch gestellt ist (entwurfsforschung-sprache)."""
+    esc = html.escape
+    doi = p["doi"]
+    reihe = (f'InfAU Working Paper <span data-de="Nr." data-en="No.">Nr.</span> {p["nummer"]} · Version {p["version"]}'
+             if p.get("nummer") else esc(p["kategorie"]["de"]))
+    links = "".join(f'<a class="efz-knopf" href="{esc(h)}" data-de="{esc(t["de"])}" data-en="{esc(t["en"])}">{esc(t["de"])}</a>'
+                    for h, t in beilagen)
+    return (PUB_BAND_CSS + '<nav class="efz-band" aria-label="Zenodo">'
+            f'<a class="efz-zurueck" href="{esc(zurueck[0])}" data-de="← {esc(zurueck[1]["de"])}" data-en="← {esc(zurueck[1]["en"])}">← {esc(zurueck[1]["de"])}</a>'
+            f'<span class="efz-reihe">{reihe}</span><span class="efz-rechts">{links}'
+            f'<a class="efz-knopf" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener" data-de="Auf Zenodo: PDF, Daten, Zitieren ↗" '
+            f'data-en="On Zenodo: PDF, data, citation ↗">Auf Zenodo: PDF, Daten, Zitieren ↗</a></span></nav>'
+            '<script>(function(){var b=document.currentScript.previousElementSibling,en=false;'
+            'try{en=localStorage.getItem("entwurfsforschung-sprache")==="en"}catch(e){}'
+            'b.querySelectorAll("[data-en]").forEach(function(a){var t=en?a.dataset.en:a.dataset.de,k=a.querySelector("small");'
+            'a.textContent=t;if(k)a.appendChild(k)});'
+            'var d=b.querySelector(\'a[href^="https://doi.org/"]\');var s=document.createElement("small");s.textContent="'
+            + esc(doi.replace("10.5281/", "")) + '";d.appendChild(s);'
+            'function h(){document.documentElement.style.setProperty("--efz-hoehe",b.offsetHeight+"px")}h();addEventListener("resize",h)})();</script>')
+
+
+def pub_html(p, Q):
+    """HTML-Fassung nach site/publikationen/<id>/artikel.html kopieren (index.html bleibt frei für eine Erklärseite), Band direkt nach <body> (Beilagen daneben, eigener Band
+    mit Rücklink zum Artikel). Gibt den Kachel-Link zurück."""
+    d = os.path.join(SITE, "publikationen", p["id"])
+    os.makedirs(d, exist_ok=True)
+    zur_liste = ("../", {"de": "Publikationen", "en": "Publications"})
+    beil = [(b["datei"], b["titel"]) for b in p.get("beilagen", [])]
+    for datei, quelle, zurueck, bl in ([("artikel.html", p["html"], zur_liste, beil)]
+                                       + [(b["datei"], b["html"], ("artikel.html", {"de": "Artikel", "en": "Article"}), []) for b in p.get("beilagen", [])]):
+        t = open(os.path.join(Q, quelle), encoding="utf-8").read()
+        if t.count("<body>") != 1 or p["doi"] not in t:
+            sys.exit(f"publikationen.json {p['id']}: {quelle} hat nicht genau ein <body> oder enthält die DOI {p['doi']} nicht")
+        open(os.path.join(d, datei), "w", encoding="utf-8", newline="\n").write(t.replace("<body>", "<body>\n" + pub_band(p, zurueck, bl), 1))
+    return p["id"] + "/artikel.html"
+
+
 def publikationen(vorlage, alt, Q):
     """Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie Startseite und Archiv,
-    nur Preprints und Artikel: keine Dokumentationen (die sammelt lab/doku/), kein Quellcode, keine Datensätze (Reinhard 5.12.2026). Daten aus publikationen.json, Kachel führt zur DOI. Mit „kennung“ und „quelle“
+    nur Preprints und Artikel: keine Dokumentationen (die sammelt lab/doku/), kein Quellcode, keine Datensätze (Reinhard 5.12.2026). Daten aus publikationen.json, Kachel öffnet
+    die HTML-Fassung publikationen/<id>/ mit Zenodo-Band (pub_html, Reinhard 7.12.2026), ohne „html“ die DOI. Mit „kennung“ und „quelle“
     müssen Titel und DOI mit dem PUB-Eintrag der Quelldatei in Planungsgrundlagen übereinstimmen (eine Quelle, keine Abweichung).
     Kachelbild bilder/pub_<id>.png (publikationsbilder.py), sonst ein Titelbild."""
     import importlib.util
@@ -721,7 +777,7 @@ def publikationen(vorlage, alt, Q):
         ziel = os.path.join(SITE, "bilder", f"pub_{p['id']}.webp")
         w, h = kachelbild(eigen, ziel) if os.path.exists(eigen) else titelbild(p["titel"]["de"], ziel)
         karten.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum", "vorschau")}
-                      | {"href": "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
+                      | {"href": pub_html(p, Q) if p.get("html") else "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
     seite(vorlage, os.path.join(SITE, "publikationen", "index.html"),
           FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
           "../", "Publikationen · Entwurfsforschung", "publikationen", alt)
