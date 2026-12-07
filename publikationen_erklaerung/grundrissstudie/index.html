@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Findet ein Grundrissgenerator einen gültigen Plan? · Grundrissstudie (in Vorbereitung)</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* VOICE  ruhig und genau, für Kolleginnen und Kollegen, die Konzept und Zwischenstand mitdiskutieren
+   IDEA   ein Prüfstand: echte Wohnungen werden zu Aufgaben mit bewiesener Lösung, und jede Verbesserung muss sich dort beweisen
+   PICTURE Wohnung → Aufgabe → generierter Plan; Trichter der Aufgaben; Treppe der bestätigten Stufen
+   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Gültiges und Bestätigtes, Zinnober für Verstöße
+   TYPE   Geist 300/600 + Geist Mono für Kennungen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--blue2:light-dark(#d9dbfb,#23255a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--ink2);max-width:64ch}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
+.sprache button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+.hinweis{margin-top:18px;border:1.5px dashed var(--blue);border-radius:10px;padding:10px 14px;max-width:80ch;font-size:15px;color:var(--ink2)}
+.hinweis b{color:var(--ink)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.klein{font-size:14px;color:var(--muted)}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+/* Bild der Studie */
+.weg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,1.6vw,20px);align-items:center;margin-top:20px}
+.tafel{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;background:var(--bg)}
+.tafel svg{display:block;width:100%;height:auto}
+.tafel figcaption{font-size:14.5px;margin-top:8px;color:var(--ink2);line-height:1.4}
+.tafel figcaption b{color:var(--ink);display:block;font-size:15.5px}
+.pfeil{font-size:30px;font-weight:300;color:var(--blue);text-align:center;line-height:1}
+/* Balken */
+.rows{display:grid;gap:10px;margin-top:6px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;font-size:15px}
+.bar{height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue);border-radius:8px}
+.bar span.h{background:var(--blue2)}
+.bar span.s{background:var(--red)}
+.paar{display:grid;gap:3px}
+.paar .bar{height:11px}
+.row .w{font-size:14px;color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row.neu .lab{font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:8px 0 10px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{display:inline-block;width:22px;height:8px;border-radius:4px;background:var(--blue)}
+.leg i.h{background:var(--blue2)}
+/* Ablauf */
+.ablauf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
+.st{position:relative;border:1px solid var(--line);border-radius:12px;padding:14px 12px}
+.st .n{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;color:var(--blue)}
+.st strong{display:block;font-size:16px;line-height:1.25;margin:2px 0 4px;font-weight:600}
+.st span{font-size:14px;color:var(--ink2);display:block;line-height:1.45}
+.st:not(:last-child)::after{content:"";position:absolute;right:-9px;top:30px;width:8px;height:8px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);transform:rotate(45deg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card.kern{border:2px solid var(--blue)}
+.card .mono{color:var(--muted)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+.chip b{font-weight:600;color:var(--ink)}
+.zahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:14px;margin:16px 0}
+.zahl div{border-top:3px solid var(--blue);padding-top:8px}
+.zahl strong{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums}
+.zahl span{font-size:14px;color:var(--muted)}
+/* Zeitleiste */
+.zeit{display:grid;gap:0;margin-top:14px;max-width:820px}
+.zp{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;position:relative;padding-bottom:14px}
+.zp::before{content:"";position:absolute;left:9px;top:14px;bottom:0;border-left:2px solid var(--line)}
+.zp:last-child::before{display:none}
+.zp i{width:20px;height:20px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);margin-top:2px;position:relative}
+.zp.fertig i{background:var(--blue)}
+.zp.jetzt i{background:var(--blueSoft)}
+.zp b{display:block}
+.zp span{color:var(--ink2);font-size:15px}
+ul.plain{padding-left:18px;margin:6px 0}
+ul.plain li{margin:6px 0;color:var(--ink2);max-width:80ch}
+ul.plain li b{color:var(--ink)}
+.quellen li{font-size:15px}
+.plan-punkt{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:14px 0}
+.plan-punkt p{color:var(--ink2);margin:4px 0 0}
+.plan-punkt .mono{color:var(--blue)}
+.plan-punkt.nicht{border-left-color:var(--red)}
+.plan-punkt.nicht .mono{color:var(--red)}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:900px){.ablauf{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(3)::after{display:none}.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.weg{grid-template-columns:minmax(0,1fr)}.pfeil{transform:rotate(90deg)}}
+@media(max-width:620px){.row{grid-template-columns:minmax(0,1fr) 6.5em}.row .lab{grid-column:1/-1}.ablauf{grid-template-columns:minmax(0,1fr)}.st::after{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
+    </div>
+    <h1><span lang="de">Findet ein Grundrissgenerator für echte Wohnungen einen gültigen Plan?</span><span lang="en">Can a floor plan generator find a valid plan for real flats?</span></h1>
+    <p class="lead" lang="de">Ein fairer Prüfstand aus 7.755 Wohnungen mit bewiesener Lösung, und wie weit sich der evolutionäre Grundrissgenerator KREMLAS darauf verbessern lässt: Runde für Runde vorab festgelegt, gemessen und an Aufgaben bestätigt, die nie zur Auswahl dienten.</p>
+    <p class="lead" lang="en">A fair test bed of 7,755 flats with a proven solution, and how far the evolutionary floor plan generator KREMLAS can be improved on it: round by round, pre-registered, measured and confirmed on tasks that were never used for selection.</p>
+    <p class="meta" lang="de">InfAU Working Paper · in Vorbereitung · Konzept und Zwischenstand zur Diskussion, Stand 7.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper · in preparation · concept and interim results for discussion, as of 7 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <div class="knoepfe">
+      <a class="knopf" href="../../lab/grundrissstudie/kremlas/sammlung/"><span lang="de">KREMLAS ausprobieren</span><span lang="en">Try KREMLAS</span></a>
+      <a class="knopf" href="../../lab/grundrissstudie/kremlas/doku/"><span lang="de">Dokumentation KREMLAS</span><span lang="en">KREMLAS documentation</span></a>
+    </div>
+    <p class="hinweis" lang="de"><b>Zwischenstand, noch nicht begutachtet.</b> Diese Seite stellt Konzept und erste Ergebnisse vor, damit Kolleginnen und Kollegen sie mitdiskutieren können. Alle Zahlen stammen aus abgeschlossenen, vorab festgelegten Runden. Bis zum Arbeitspapier kommen weitere Runden hinzu, und Formulierungen können sich ändern.</p>
+    <p class="hinweis" lang="en"><b>Interim results, not yet reviewed.</b> This page presents the concept and first results so that colleagues can discuss them. All numbers come from completed, pre-registered rounds. More rounds will follow before the working paper, and wording may change.</p>
+  </div>
+</header>
+<nav class="scroll" aria-label="Abschnitte / sections">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
+  <a href="#pruefstand"><span lang="de">Prüfstand</span><span lang="en">Test bed</span></a>
+  <a href="#ergebnisse"><span lang="de">Zwischenstand</span><span lang="en">Results so far</span></a>
+  <a href="#lesen"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
+  <a href="#stand"><span lang="de">Wo die Arbeit steht</span><span lang="en">Where the work stands</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
+  <a href="#quellen"><span lang="de">Daten</span><span lang="en">Data</span></a>
+  <a href="#diskussion"><span lang="de">Zur Diskussion</span><span lang="en">For discussion</span></a>
+  <a href="#planung"><span lang="de">Planung</span><span lang="en">Planning</span></a>
+</nav>
+
+<section class="band" id="warum"><div class="wrap zwei">
+  <div>
+    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+    <p lang="de">Programme, die Grundrisse erzeugen, werden meist an wenigen schönen Beispielen gezeigt. Wie oft sie bei echten Wohnungen überhaupt einen Plan finden, der alle Regeln erfüllt, wird selten gemessen. Wer ein solches Werkzeug im Entwurf nutzt, muss das aber wissen: Ein Generator, der bei großen Wohnungen still scheitert, kostet Zeit statt sie zu sparen.</p>
+    <p lang="en">Programs that generate floor plans are usually shown with a few attractive examples. How often they find a plan that satisfies every rule for real flats is rarely measured. Anyone who uses such a tool in design needs to know: a generator that silently fails on large flats costs time instead of saving it.</p>
+    <p lang="de">KREMLAS ist ein evolutionäres Verfahren der dichten Packung aus einem DFG-Projekt an der Bauhaus-Universität (2009–2011). Räume werden als Rechtecke in einen Umriss gepackt, virtuelle Federn ziehen Räume zusammen, die eine Tür teilen sollen. Es läuft heute im Browser auf entwurfsforschung.de.</p>
+    <p lang="en">KREMLAS is an evolutionary dense-packing method from a DFG project at Bauhaus-Universität Weimar (2009–2011). Rooms are packed as rectangles into an outline, and virtual springs pull together rooms that should share a door. Today it runs in the browser on entwurfsforschung.de.</p>
+  </div>
+  <div>
+    <h3 lang="de">Was „gültig“ heißt</h3>
+    <h3 lang="en">What “valid” means</h3>
+    <p lang="de">Ein Plan ist gültig, wenn er die Prüfung von KREMLAS besteht: jeder Raum im Umriss, keine Überlappung, mindestens 95 % der geforderten Fläche, die lichte Mindestbreite eingehalten, jede geforderte Tür mit genügend gemeinsamer Wand. Gültig heißt noch nicht gut oder bewohnbar. Ob sich die Räume auch möblieren lassen, prüft eine spätere Stufe.</p>
+    <p lang="en">A plan is valid if it passes the KREMLAS check: every room inside the outline, no overlaps, at least 95% of the required area, the minimum clear width respected, and every required door backed by enough shared wall. Valid does not yet mean good or habitable. Whether the rooms can also be furnished is checked in a later stage.</p>
+    <p class="klein" lang="de">Zeitbudget je Aufgabe wie in der App: 10 Sekunden je Raum, mindestens 30 und höchstens 300 Sekunden.</p>
+    <p class="klein" lang="en">Time budget per task as in the app: 10 seconds per room, at least 30 and at most 300 seconds.</p>
+  </div>
+</div></section>
+
+<section class="band" id="bild"><div class="wrap">
+  <h2><span lang="de">Das Bild der Studie: aus einer echten Wohnung wird eine Aufgabe mit bewiesener Lösung</span><span lang="en">The picture of the study: a real flat becomes a task with a proven solution</span></h2>
+  <div class="weg">
+    <figure class="tafel">
+      <svg viewBox="0 0 240 170" role="img" aria-label="Grundriss einer echten Wohnung / floor plan of a real flat">
+        <g fill="var(--soft)" stroke="var(--ink)" stroke-width="2">
+          <rect x="10" y="10" width="100" height="80"/><rect x="110" y="10" width="70" height="80"/><rect x="180" y="10" width="50" height="60"/>
+          <rect x="10" y="90" width="60" height="70"/><rect x="70" y="90" width="80" height="70"/><rect x="150" y="70" width="80" height="90"/>
+        </g>
+        <g stroke="var(--bg)" stroke-width="5"><line x1="110" y1="40" x2="110" y2="58"/><line x1="40" y1="90" x2="58" y2="90"/><line x1="150" y1="110" x2="150" y2="128"/><line x1="190" y1="70" x2="208" y2="70"/></g>
+      </svg>
+      <figcaption lang="de"><b>Wohnung</b>aus Swiss Dwellings, mit Umriss, Räumen und Türen</figcaption>
+      <figcaption lang="en"><b>Flat</b>from Swiss Dwellings, with outline, rooms and doors</figcaption>
+    </figure>
+    <div class="pfeil" aria-hidden="true">→</div>
+    <figure class="tafel">
+      <svg viewBox="0 0 240 170" role="img" aria-label="Aufgabe: Umriss und Raumprogramm / task: outline and room programme">
+        <rect x="10" y="10" width="220" height="150" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <g fill="var(--blueSoft)" stroke="var(--blue)" stroke-width="1.5">
+          <circle cx="60" cy="55" r="22"/><circle cx="140" cy="45" r="17"/><circle cx="200" cy="40" r="13"/><circle cx="45" cy="125" r="16"/><circle cx="110" cy="120" r="19"/><circle cx="190" cy="115" r="20"/>
+        </g>
+        <g stroke="var(--blue)" stroke-width="2"><line x1="82" y1="55" x2="123" y2="47"/><line x1="60" y1="77" x2="47" y2="109"/><line x1="129" y1="120" x2="170" y2="116"/><line x1="200" y1="53" x2="194" y2="95"/></g>
+      </svg>
+      <figcaption lang="de"><b>Aufgabe</b>Umriss, Räume mit Fläche und Mindestbreite, geforderte Türen. Die Lage der Räume ist offen.</figcaption>
+      <figcaption lang="en"><b>Task</b>outline, rooms with area and minimum width, required doors. Where the rooms go is left open.</figcaption>
+    </figure>
+    <div class="pfeil" aria-hidden="true">→</div>
+    <figure class="tafel">
+      <svg viewBox="0 0 240 170" role="img" aria-label="Generierter gültiger Plan / generated valid plan">
+        <g fill="var(--blueSoft)" stroke="var(--blue)" stroke-width="2">
+          <rect x="10" y="10" width="80" height="90"/><rect x="90" y="10" width="90" height="70"/><rect x="180" y="10" width="50" height="70"/>
+          <rect x="10" y="100" width="80" height="60"/><rect x="90" y="80" width="60" height="80"/><rect x="150" y="80" width="80" height="80"/>
+        </g>
+        <g stroke="var(--bg)" stroke-width="5"><line x1="90" y1="35" x2="90" y2="53"/><line x1="30" y1="100" x2="48" y2="100"/><line x1="150" y1="110" x2="150" y2="128"/><line x1="195" y1="80" x2="213" y2="80"/></g>
+      </svg>
+      <figcaption lang="de"><b>Generierter Plan</b>KREMLAS sucht ohne Kenntnis des Originals. Die Prüfung entscheidet: gültig oder nicht.</figcaption>
+      <figcaption lang="en"><b>Generated plan</b>KREMLAS searches without knowing the original. The check decides: valid or not.</figcaption>
+    </figure>
+  </div>
+  <p class="klein" style="margin-top:14px" lang="de">Schaubild: schematisch, keine Wohnung aus dem Datensatz.</p>
+  <p class="klein" style="margin-top:14px" lang="en">Diagram: schematic, not a flat from the data set.</p>
+</div></section>
+
+<section class="band" id="pruefstand"><div class="wrap">
+  <h2><span lang="de">Der Prüfstand: jede Aufgabe ist lösbar, jede Verbesserung muss sich beweisen</span><span lang="en">The test bed: every task is solvable, every improvement has to prove itself</span></h2>
+  <div class="zwei">
+    <div>
+      <p lang="de">Zuerst bestanden nur 46 % der Originalwohnungen die Prüfung. Schuld war die Übersetzung in Aufgaben, nicht die Pläne, etwa doppelt gezählte Wände. Nach der Reparatur suchte KREMLAS dort, wo das Original immer noch knapp scheiterte, ausgehend vom Original einen gültigen, sehr ähnlichen Plan, den <b>Beweisplan</b>. So hat jede Aufgabe nachweislich eine Lösung. Scheitert die freie Suche, liegt es an der Suche.</p>
+      <p lang="en">At first only 46% of the original flats passed the check. The fault lay in the translation into tasks, not in the plans, for example walls counted twice. After the repair, where an original still narrowly failed, KREMLAS searched from the original for a valid, very similar plan, the <b>proof plan</b>. Every task therefore has a demonstrable solution. If the free search fails, the search is to blame.</p>
+    </div>
+    <div>
+      <div class="rows" aria-label="Vom Datensatz zum Prüfstand / from the data set to the test bed">
+        <div class="row"><span class="lab" lang="de">Swiss Dwellings</span><span class="lab" lang="en">Swiss Dwellings</span><span class="bar"><span style="width:100%"></span></span><span class="w"><span lang="de">44.735</span><span lang="en">44,735</span></span></div>
+        <div class="row"><span class="lab" lang="de">verschiedene Wohnungen</span><span class="lab" lang="en">distinct flats</span><span class="bar"><span style="width:29%"></span></span><span class="w"><span lang="de">12.980</span><span lang="en">12,980</span></span></div>
+        <div class="row"><span class="lab" lang="de">in Aufgaben übersetzt</span><span class="lab" lang="en">translated into tasks</span><span class="bar"><span style="width:20.1%"></span></span><span class="w"><span lang="de">8.991</span><span lang="en">8,991</span></span></div>
+        <div class="row"><span class="lab" lang="de">mit bewiesener Lösung</span><span class="lab" lang="en">with proven solution</span><span class="bar"><span style="width:17.3%"></span></span><span class="w"><span lang="de">7.755</span><span lang="en">7,755</span></span></div>
+        <div class="row"><span class="lab" lang="de">je Testteil</span><span class="lab" lang="en">per test part</span><span class="bar"><span style="width:1.2%"></span></span><span class="w"><span lang="de">2 × 525</span><span lang="en">2 × 525</span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ablauf">
+    <div class="st"><span class="n">1</span><strong lang="de">Zwei Teile</strong><strong lang="en">Two parts</strong><span lang="de">Entwicklung zum Ausprobieren, Prüfung nur zur Bestätigung, je 525 Aufgaben</span><span lang="en">development for trying things out, test part only for confirmation, 525 tasks each</span></div>
+    <div class="st"><span class="n">2</span><strong lang="de">Eingefrorene Basis</strong><strong lang="en">Frozen baseline</strong><span lang="de">KREMLAS in fester Fassung, zwei unabhängige Zufallssaaten</span><span lang="en">KREMLAS in a fixed version, two independent random seeds</span></div>
+    <div class="st"><span class="n">3</span><strong lang="de">Rauschen messen</strong><strong lang="en">Measure noise</strong><span lang="de">dieselbe Fassung noch einmal (A/A): Wie stark schwankt das Ergebnis allein durch Zufall?</span><span lang="en">the same version again (A/A): how much does the result vary by chance alone?</span></div>
+    <div class="st"><span class="n">4</span><strong lang="de">Vorab festlegen</strong><strong lang="en">Pre-register</strong><span lang="de">Kandidaten, Regel und Code werden mit Prüfsumme (SHA-256) eingefroren, bevor gerechnet wird</span><span lang="en">candidates, decision rule and code are frozen with a checksum (SHA-256) before anything is run</span></div>
+    <div class="st"><span class="n">5</span><strong lang="de">Gepaart vergleichen</strong><strong lang="en">Paired comparison</strong><span lang="de">jede Aufgabe mit sich selbst, mehrere Kandidaten nach Holm korrigiert</span><span lang="en">each task against itself, several candidates corrected with Holm’s method</span></div>
+    <div class="st"><span class="n">6</span><strong lang="de">Bestätigen</strong><strong lang="en">Confirm</strong><span lang="de">nur der Gewinner wird auf dem Prüfteil gerechnet; besteht er, ist er die neue Basis</span><span lang="en">only the winner is run on the test part; if it holds, it becomes the new baseline</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="ergebnisse"><div class="wrap">
+  <h2><span lang="de">Zwischenstand: von 74,5 auf 96,4 % gültige Pläne</span><span lang="en">Results so far: from 74.5 to 96.4% valid plans</span></h2>
+  <div class="zwei">
+    <div>
+      <p lang="de">Jede Stufe ist gegen die vorige gepaart getestet und auf dem Prüfteil bestätigt. Die Werte gelten für den Prüfteil, je Mittel zweier Saaten.</p>
+      <p lang="en">Each step was tested in pairs against the previous one and confirmed on the test part. Values refer to the test part, each the mean of two seeds.</p>
+      <div class="zahl">
+        <div><strong><span lang="de">74,5 %</span><span lang="en">74.5%</span></strong><span lang="de">KREMLAS, wie es war</span><span lang="en">KREMLAS as it was</span></div>
+        <div><strong><span lang="de">88,8 %</span><span lang="en">88.8%</span></strong><span lang="de">KREMLAS allein, neu eingestellt</span><span lang="en">KREMLAS alone, retuned</span></div>
+        <div><strong><span lang="de">96,4 %</span><span lang="en">96.4%</span></strong><span lang="de">mit Server-Löser, ein Kern</span><span lang="en">with server solver, one core</span></div>
+      </div>
+      <p lang="de"><b>Die Anordnung ist der Engpass.</b> Liest man aus dem besten gescheiterten Plan nur ab, welcher Raum links, rechts, über oder unter welchem liegt, und sucht dazu exakte Maße, gelingt das nur in 6–7 % der Fälle. Bei den Beweisplänen gelingt es in 94 %. Die gescheiterten Pläne sind also nicht „fast richtig“; die Räume liegen falsch zueinander.</p>
+      <p lang="en"><b>The arrangement is the bottleneck.</b> If one reads from the best failed plan only which room lies left of, right of, above or below which, and then searches for exact dimensions, this succeeds in only 6–7% of cases. For the proof plans it succeeds in 94%. The failed plans are therefore not “almost right”; the rooms are in the wrong relation to each other.</p>
+      <p lang="de"><b>Gewonnen haben Regler, die am Ende eines Laufs reparieren</b>: Wände verschieben, kürzere Läufe mit mehr Neustarts, gründlichere Reparatur. Den Rest bringt ein exakter Löser auf dem Server (CP-SAT aus Google OR-Tools). Er rechnet parallel zur Suche im Browser; der erste gültige Plan zählt.</p>
+      <p lang="en"><b>The winners were settings that repair at the end of a run</b>: shifting walls, shorter runs with more restarts, more thorough repair. The rest comes from an exact solver on the server (CP-SAT from Google OR-Tools). It runs in parallel to the search in the browser; the first valid plan counts.</p>
+    </div>
+    <div>
+      <div class="leg"><span><i></i><span lang="de">alle Aufgaben</span><span lang="en">all tasks</span></span><span><i class="h"></i><span lang="de">Wohnungen mit ≥ 11 Räumen</span><span lang="en">flats with ≥ 11 rooms</span></span></div>
+      <div class="rows" aria-label="Bestätigte Stufen auf dem Prüfteil / confirmed steps on the test part">
+        <div class="row"><span class="lab" lang="de">Basis</span><span class="lab" lang="en">Baseline</span><span class="paar"><span class="bar"><span style="width:74.5%"></span></span><span class="bar"><span class="h" style="width:38%"></span></span></span><span class="w"><span lang="de">74,5 · 38,0</span><span lang="en">74.5 · 38.0</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ Wände verschieben</span><span class="lab" lang="en">+ shift walls</span><span class="paar"><span class="bar"><span style="width:82%"></span></span><span class="bar"><span class="h" style="width:52.4%"></span></span></span><span class="w"><span lang="de">82,0 · 52,4</span><span lang="en">82.0 · 52.4</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ kürzere Läufe</span><span class="lab" lang="en">+ shorter runs</span><span class="paar"><span class="bar"><span style="width:84.7%"></span></span><span class="bar"><span class="h" style="width:58.2%"></span></span></span><span class="w"><span lang="de">84,7 · 58,2</span><span lang="en">84.7 · 58.2</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ gründlichere Reparatur</span><span class="lab" lang="en">+ more thorough repair</span><span class="paar"><span class="bar"><span style="width:88.8%"></span></span><span class="bar"><span class="h" style="width:67.3%"></span></span></span><span class="w"><span lang="de">88,8 · 67,3</span><span lang="en">88.8 · 67.3</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ Server-Löser</span><span class="lab" lang="en">+ server solver</span><span class="paar"><span class="bar"><span style="width:93.6%"></span></span><span class="bar"><span class="h" style="width:79.3%"></span></span></span><span class="w"><span lang="de">93,6 · 79,3</span><span lang="en">93.6 · 79.3</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ ohne LP-Relaxation</span><span class="lab" lang="en">+ without LP relaxation</span><span class="paar"><span class="bar"><span style="width:96.1%"></span></span><span class="bar"><span class="h" style="width:86.1%"></span></span></span><span class="w"><span lang="de">96,1 · 86,1</span><span lang="en">96.1 · 86.1</span></span></div>
+        <div class="row neu"><span class="lab" lang="de">+ Nachrechnung bei „unlösbar“</span><span class="lab" lang="en">+ re-solve after “infeasible”</span><span class="paar"><span class="bar"><span style="width:96.4%"></span></span><span class="bar"><span class="h" style="width:86.5%"></span></span></span><span class="w"><span lang="de">96,4 · 86,5</span><span lang="en">96.4 · 86.5</span></span></div>
+      </div>
+      <p class="klein" style="margin-top:12px" lang="de">Mit vier Prozessorkernen statt einem erreicht der Server-Löser 97,3 % (≥ 11 Räume: 90,4 %). Der jetzige Server hat praktisch einen Kern; diese Fassung ist für einen Server der Universität vorgemerkt.</p>
+      <p class="klein" style="margin-top:12px" lang="en">With four processor cores instead of one, the server solver reaches 97.3% (≥ 11 rooms: 90.4%). The current server has practically one core; this version is earmarked for a university server.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card kern">
+      <h3 lang="de">In der echten App bestätigt</h3><h3 lang="en">Confirmed in the real app</h3>
+      <p lang="de">36 Wohnungen, an denen KREMLAS offline scheitert, wurden per Browser-Steuerung in der Live-App bedient, einzeln und paarweise wie zwei Nutzerinnen. Gültiger Plan im Budget: einzeln 14 von 18, paarweise 15 von 18. Der erste Lauf deckte Serverrechnungen auf, die nach einem Treffer weiterliefen; seit sie abgebrochen werden, liefert der Server paarweise 7- statt 3-mal.</p>
+      <p lang="en">36 flats on which KREMLAS fails offline were operated in the live app by browser automation, singly and in pairs like two users. Valid plan within budget: singly 14 of 18, in pairs 15 of 18. The first run revealed server jobs that kept running after a hit; since they are cancelled, the server delivers 7 instead of 3 times in pairs.</p>
+    </div>
+    <div class="card">
+      <h3 lang="de">Was nicht geholfen hat</h3><h3 lang="en">What did not help</h3>
+      <p lang="de">Eingriffe in die Suche selbst blieben im Rauschen oder schadeten. Auch das ist ein Ergebnis: Es zeigt, wo die Grenzen des Verfahrens liegen.</p>
+      <p lang="en">Interventions in the search itself stayed within the noise or did harm. That is a result too: it shows where the limits of the method lie.</p>
+      <div class="chips" lang="de"><span class="chip">Ruin &amp; Recreate</span><span class="chip">Stochastic Ranking</span><span class="chip">Wettlauf der Läufe</span><span class="chip">mehr Eltern reparieren: <b>−3,4 bis −6,6</b> Pp.</span><span class="chip">Ziehen in die Restfläche: <b>−2,1 bis −2,2</b> Pp.</span><span class="chip">Konfliktkerne merken</span><span class="chip">Rechteckdual: 16 von 175</span></div>
+      <div class="chips" lang="en"><span class="chip">Ruin &amp; Recreate</span><span class="chip">stochastic ranking</span><span class="chip">race of runs</span><span class="chip">repair more parents: <b>−3.4 to −6.6</b> pp.</span><span class="chip">drag into free space: <b>−2.1 to −2.2</b> pp.</span><span class="chip">remember conflict cores</span><span class="chip">rectangular dual: 16 of 175</span></div>
+    </div>
+    <div class="card">
+      <h3 lang="de">Warum das Modell manchmal irrt</h3><h3 lang="en">Why the model sometimes errs</h3>
+      <p lang="de">Der exakte Löser hielt manche lösbare Aufgabe für unlösbar, weil er Räume nie in die Streifen am Rand des Umrisses ragen lässt, die KREMLAS später abschneidet. Beweist er Unlösbarkeit, rechnet er jetzt mit 10 cm Spielraum nach. So findet er auf dem Prüfteil für 15 von 34 solchen Aufgaben im Zeitbudget einen gültigen Plan; die meisten davon löste KREMLAS ohnehin, kein Fall ging verloren.</p>
+      <p lang="en">The exact solver judged some solvable tasks infeasible, because it never lets rooms extend into the strips at the edge of the outline that KREMLAS later clips. When it proves infeasibility, it now re-solves with 10 cm of slack. On the test part it thus finds a valid plan within budget for 15 of 34 such tasks; KREMLAS already solved most of them, and no case was lost.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="lesen"><div class="wrap zwei">
+  <div>
+    <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Prozentpunkte sind Aufgaben mehr oder weniger.</b> 525 Aufgaben × 2 Saaten: ein Prozentpunkt entspricht gut zehn gelösten Fällen.</li>
+      <li><b>Der Prüfteil entscheidet.</b> Auf ihm wurde nie ausgewählt. Was dort hält, ist kein Glückstreffer der Entwicklungsrunde.</li>
+      <li><b>Große Wohnungen sind der Prüfstein.</b> Bis 8 Räume fand schon die ursprüngliche Fassung meist einen Plan. Die Unterschiede entstehen ab 9 Räumen.</li>
+      <li><b>„Kein Gewinn“ heißt nicht „wirkungslos“.</b> Ein Kandidat kann helfen, aber weniger als die vorab festgelegte Schwelle. Dann bleibt die Basis.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Percentage points are tasks gained or lost.</b> 525 tasks × 2 seeds: one percentage point is a little over ten solved cases.</li>
+      <li><b>The test part decides.</b> It was never used for selection. What holds there is not a lucky hit of the development round.</li>
+      <li><b>Large flats are the touchstone.</b> Up to 8 rooms the original version already found a plan in most cases. The differences arise from 9 rooms upwards.</li>
+      <li><b>“No gain” does not mean “no effect”.</b> A candidate may help, but by less than the pre-registered threshold. Then the baseline stays.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 lang="de">Was man nicht daraus lesen sollte</h3>
+    <h3 lang="en">What one should not read into it</h3>
+    <p lang="de">96,4 % heißt nicht, dass 96 von 100 erzeugten Plänen gute Wohnungen sind. Es heißt: Für so viele Aufgaben findet das Werkzeug im Zeitbudget einen Plan, der alle Regeln der Prüfung erfüllt. Ob er gut belichtet, gut möbliert oder schön ist, misst diese Zahl nicht.</p>
+    <p lang="en">96.4% does not mean that 96 out of 100 generated plans are good flats. It means: for that many tasks the tool finds, within the time budget, a plan that satisfies every rule of the check. Whether it is well lit, well furnished or beautiful is not measured by this number.</p>
+  </div>
+</div></section>
+
+<section class="band" id="stand"><div class="wrap">
+  <h2><span lang="de">Wo die Arbeit steht</span><span lang="en">Where the work stands</span></h2>
+  <div class="zeit">
+    <div class="zp fertig"><i></i><div><b lang="de">Prüfstand gebaut</b><b lang="en">Test bed built</b><span lang="de">7.755 Aufgaben mit Beweisplan, Basis eingefroren, Rauschen gemessen</span><span lang="en">7,755 tasks with proof plan, baseline frozen, noise measured</span></div></div>
+    <div class="zp fertig"><i></i><div><b lang="de">KREMLAS selbst ausgereizt</b><b lang="en">KREMLAS itself exhausted</b><span lang="de">drei Stufen bestätigt, 88,8 %; weitere Regler in beide Richtungen ohne Gewinn. Diese Einstellung ist in der App voreingestellt.</span><span lang="en">three steps confirmed, 88.8%; further settings in both directions without gain. This setting is the default in the app.</span></div></div>
+    <div class="zp fertig"><i></i><div><b lang="de">Server-Löser im Dienst</b><b lang="en">Server solver in service</b><span lang="de">ein Kern ohne LP-Relaxation, mit Nachrechnung; Praxistest in der Live-App</span><span lang="en">one core without LP relaxation, with re-solve; field test in the live app</span></div></div>
+    <div class="zp jetzt"><i></i><div><b lang="de">Jetzt: große Aufgaben schneller</b><b lang="en">Now: large tasks faster</b><span lang="de">vorab festgelegte Runde mit gröberem Raster und stärkeren Schlussregeln beim Packen</span><span lang="en">pre-registered round with a coarser grid and stronger inference rules for packing</span></div></div>
+    <div class="zp"><i></i><div><b lang="de">Danach: bewohnbar statt nur gültig</b><b lang="en">Then: habitable, not just valid</b><span lang="de">Möblierung als zweite Prüfung, dazu Aufgaben aus anderen Sammlungen</span><span lang="en">furnishing as a second check, plus tasks from other collections</span></div></div>
+    <div class="zp"><i></i><div><b lang="de">Arbeitspapier</b><b lang="en">Working paper</b><span lang="de">als InfAU Working Paper auf Zenodo, mit Code und abgeleiteten Daten</span><span lang="en">as an InfAU Working Paper on Zenodo, with code and derived data</span></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="grenzen"><div class="wrap">
+  <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
+  <ul class="plain" lang="de">
+    <li><b>Schweizer Wohnungen.</b> Alle Aufgaben stammen aus einem Datensatz; Grundrisstypen anderer Länder können schwerer oder leichter sein.</li>
+    <li><b>Rechtecke im rechten Winkel.</b> Pläne wurden orthogonal gedreht, Räume sind Rechtecke oder aus Rechtecken zusammengesetzt. Schräge und runde Formen fehlen.</li>
+    <li><b>Gültig ist, was die Prüfung sagt.</b> Ihre Regeln sind bewusst einfach. Ein strengerer Maßstab (Möblierung) folgt.</li>
+    <li><b>Beweispläne liegen nahe am Original.</b> Sie zeigen, dass eine Lösung existiert, nicht, wie viele es gibt.</li>
+    <li><b>Der Server-Löser läuft nicht im Browser.</b> Die Werte mit Server setzen einen erreichbaren Dienst voraus. Auf dem Server sind erst wenige Aufgaben einzeln nachgemessen.</li>
+  </ul>
+  <ul class="plain" lang="en">
+    <li><b>Swiss flats.</b> All tasks come from one data set; floor plan types of other countries may be harder or easier.</li>
+    <li><b>Right-angled rectangles.</b> Plans were rotated to be orthogonal; rooms are rectangles or composed of rectangles. Oblique and curved shapes are missing.</li>
+    <li><b>Valid is what the check says.</b> Its rules are deliberately simple. A stricter standard (furnishing) will follow.</li>
+    <li><b>Proof plans stay close to the original.</b> They show that a solution exists, not how many there are.</li>
+    <li><b>The server solver does not run in the browser.</b> Results with the server assume a reachable service. Only a few tasks have so far been re-measured individually on the server.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="quellen"><div class="wrap">
+  <h2><span lang="de">Daten und Quellen</span><span lang="en">Data and sources</span></h2>
+  <ul class="plain quellen" lang="de">
+    <li><b>Wohnungen:</b> M. Standfest, M. Franzen, Y. Schröder, L. Gonzalez Medina, Y. Villanueva Hernandez, J. H. Buck, Y.-L. Tan, M. Niedzwiecka, R. Colmegna (2022): Swiss Dwellings. Version 3.0.0, Zenodo, <a href="https://zenodo.org/records/7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0.</li>
+    <li><b>Abgleich:</b> Modified Swiss Dwellings (MSD), van Engelenburg et al. (2024), <a href="https://doi.org/10.4121/e1d89cb5-6872-48fc-be63-aadd687ee6f9">doi:10.4121/e1d89cb5-6872-48fc-be63-aadd687ee6f9</a>, CC BY 4.0.</li>
+    <li><b>KREMLAS:</b> D. Donath, R. König, F. Petzold (Hrsg.) (2012): KREMLAS. Entwicklung einer kreativen evolutionären Entwurfsmethode für Layoutprobleme in Architektur und Städtebau. Weimar: Verlag der Bauhaus-Universität. K. Knecht, R. König (2014): Comparing two evolutionary algorithm based methods for layout generation: dense packing versus subdivision. AI EDAM, <a href="https://doi.org/10.1017/S0890060414000237">doi:10.1017/S0890060414000237</a>.</li>
+    <li><b>Exakter Löser:</b> CP-SAT aus Google OR-Tools (L. Perron, F. Didier), <a href="https://developers.google.com/optimization/cp/cp_solver">developers.google.com/optimization</a>.</li>
+    <li><b>Code und Rechenprotokolle:</b> KREMLAS ist offen auf entwurfsforschung.de (Quellcode in der App). Vorab-Festlegungen, Berichte und Auswertungsskripte jeder Runde liegen im Projekt-Repository und erscheinen mit dem Arbeitspapier. Abgeleitete Daten sollen mit dem Arbeitspapier auf Zenodo erscheinen.</li>
+  </ul>
+  <ul class="plain quellen" lang="en">
+    <li><b>Flats:</b> M. Standfest, M. Franzen, Y. Schröder, L. Gonzalez Medina, Y. Villanueva Hernandez, J. H. Buck, Y.-L. Tan, M. Niedzwiecka, R. Colmegna (2022): Swiss Dwellings. Version 3.0.0, Zenodo, <a href="https://zenodo.org/records/7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0.</li>
+    <li><b>Cross-check:</b> Modified Swiss Dwellings (MSD), van Engelenburg et al. (2024), <a href="https://doi.org/10.4121/e1d89cb5-6872-48fc-be63-aadd687ee6f9">doi:10.4121/e1d89cb5-6872-48fc-be63-aadd687ee6f9</a>, CC BY 4.0.</li>
+    <li><b>KREMLAS:</b> D. Donath, R. König, F. Petzold (eds.) (2012): KREMLAS. Entwicklung einer kreativen evolutionären Entwurfsmethode für Layoutprobleme in Architektur und Städtebau. Weimar: Verlag der Bauhaus-Universität. K. Knecht, R. König (2014): Comparing two evolutionary algorithm based methods for layout generation: dense packing versus subdivision. AI EDAM, <a href="https://doi.org/10.1017/S0890060414000237">doi:10.1017/S0890060414000237</a>.</li>
+    <li><b>Exact solver:</b> CP-SAT from Google OR-Tools (L. Perron, F. Didier), <a href="https://developers.google.com/optimization/cp/cp_solver">developers.google.com/optimization</a>.</li>
+    <li><b>Code and run records:</b> KREMLAS is open on entwurfsforschung.de (source code in the app). Pre-registrations, reports and analysis scripts of every round are kept in the project repository and will be released with the working paper. Derived data are to be published on Zenodo with the working paper.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="diskussion"><div class="wrap">
+  <h2><span lang="de">Zur Diskussion</span><span lang="en">For discussion</span></h2>
+  <p lang="de">Wir freuen uns über Einwände und Hinweise, besonders zu diesen Fragen:</p>
+  <p lang="en">We welcome objections and suggestions, especially on these questions:</p>
+  <div class="grid">
+    <div class="card"><h3 lang="de">Ist „gültig“ der richtige erste Maßstab?</h3><h3 lang="en">Is “valid” the right first standard?</h3><p lang="de">Oder sollte die Studie gleich mit Möblierbarkeit, Belichtung oder Wegen beginnen?</p><p lang="en">Or should the study start straight away with furnishability, daylight or circulation?</p></div>
+    <div class="card"><h3 lang="de">Fair gegenüber KREMLAS?</h3><h3 lang="en">Fair to KREMLAS?</h3><p lang="de">Die Aufgaben stammen aus echten Plänen. Bevorzugt das Verfahren, das die Beweispläne erzeugt hat, bestimmte Lösungen?</p><p lang="en">The tasks come from real plans. Does the procedure that produced the proof plans favour certain solutions?</p></div>
+    <div class="card"><h3 lang="de">Browser oder Server?</h3><h3 lang="en">Browser or server?</h3><p lang="de">Der exakte Löser bringt viel, braucht aber einen Dienst. Ist das für Lehre und Praxis vertretbar?</p><p lang="en">The exact solver adds a lot but needs a service. Is that acceptable for teaching and practice?</p></div>
+    <div class="card"><h3 lang="de">Welche Sammlungen noch?</h3><h3 lang="en">Which other collections?</h3><p lang="de">Welche offenen Grundrisssammlungen anderer Länder sollten als zweiter Prüfstand dienen?</p><p lang="en">Which open floor plan collections from other countries should serve as a second test bed?</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="planung"><div class="wrap">
+  <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What it means for planning</span></h2>
+  <div class="plan-punkt"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span>
+    <p lang="de">Bei Wohnungen bis 8 Räume findet ein Generator wie KREMLAS meist einen regelkonformen Plan, zusammen mit dem Server-Löser in über 99 % der Fälle. Bei Wohnungen mit 11 und mehr Räumen gelang das der ursprünglichen Fassung nur in 38 %. Wer Generatoren einsetzt, sollte nach ihrer Leistung bei großen Programmen fragen, nicht nach Beispielbildern.</p>
+    <p lang="en">For flats up to 8 rooms, a generator like KREMLAS usually finds a rule-compliant plan, together with the server solver in over 99% of cases. For flats with 11 or more rooms, the original version succeeded in only 38%. Anyone using generators should ask about their performance on large programmes, not about example images.</p></div>
+  <div class="plan-punkt"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span>
+    <p lang="de">Scheitert die Suche, liegen die Räume falsch zueinander, nicht nur die Maße. Für die Entwurfsarbeit heißt das: Die Anordnung der Räume (wer neben wem) ist die eigentliche Entwurfsentscheidung; Maße lassen sich danach meist richten.</p>
+    <p lang="en">When the search fails, the rooms are wrongly arranged relative to one another, not just wrongly sized. For design work this means: the arrangement of rooms (who sits next to whom) is the real design decision; dimensions can usually be adjusted afterwards.</p></div>
+  <div class="plan-punkt"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span>
+    <p lang="de">Zwei Verfahren zusammen sind stärker als eines: Die Suche im Browser liefert schnell Varianten, der exakte Löser schließt die schweren Fälle. Werkzeuge für die Praxis sollten beides kombinieren können.</p>
+    <p lang="en">Two methods together are stronger than one: the search in the browser quickly delivers variants, the exact solver closes the hard cases. Tools for practice should be able to combine both.</p></div>
+  <div class="plan-punkt"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span>
+    <p lang="de">Verbesserungen an Entwurfswerkzeugen nur gelten lassen, wenn sie an Aufgaben bestätigt sind, die bei der Entwicklung nicht benutzt wurden. Mehrere scheinbar gute Ideen dieser Studie hielten dieser Prüfung nicht stand.</p>
+    <p lang="en">Accept improvements to design tools only once they are confirmed on tasks that were not used during development. Several seemingly good ideas in this study did not survive this test.</p></div>
+  <div class="plan-punkt nicht"><span class="mono" lang="de">Nicht daraus schließen</span><span class="mono" lang="en">Do not conclude</span>
+    <p lang="de">Dass generierte Pläne fertige Entwürfe sind. Ein gültiger Plan erfüllt Flächen, Breiten und Türen, sagt aber nichts über Licht, Möblierung, Orientierung oder Gestalt. Er ist ein Ausgangspunkt für den Entwurf, kein Ersatz.</p>
+    <p lang="en">That generated plans are finished designs. A valid plan meets areas, widths and doors, but says nothing about light, furnishing, orientation or form. It is a starting point for design, not a substitute.</p></div>
+</div></section>
+
+<footer>
+ <div class="wrap">
+  <p lang="de"><b>Konzept und Zwischenstand, noch nicht veröffentlicht.</b> Stand 7.12.2026. Ein Zitiervorschlag folgt mit dem Arbeitspapier. Bis dahin bitte so verweisen: König, R. (in Vorbereitung): Grundrissstudie KREMLAS. InfAU Working Paper, Bauhaus-Universität Weimar. Text und Schaubilder dieser Seite: CC BY 4.0. Die Zahlen stammen aus den Berichten der abgeschlossenen Runden (intern, erscheinen mit dem Arbeitspapier).</p>
+  <p lang="en"><b>Concept and interim results, not yet published.</b> As of 7 December 2026. A suggested citation will follow with the working paper. Until then please refer to: König, R. (in preparation): KREMLAS floor plan study. InfAU Working Paper, Bauhaus-Universität Weimar. Text and diagrams on this page: CC BY 4.0. The numbers come from the reports of the completed rounds (internal, to be released with the working paper).</p>
+ </div>
+</footer>
+<script>
+(function(){
+  var titel={de:"Worum es geht: Findet ein Grundrissgenerator einen gültigen Plan? · Grundrissstudie (in Vorbereitung)",en:"What it is about: Can a floor plan generator find a valid plan? · Floor plan study (in preparation)"};
+  function setze(l){
+    document.documentElement.lang=l;document.title=titel[l];
+    document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l?"true":"false")});
+  }
+  document.querySelectorAll(".sprache button").forEach(function(b){
+    b.addEventListener("click",function(){try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.l)}catch(e){}setze(b.dataset.l)});
+  });
+  setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>
