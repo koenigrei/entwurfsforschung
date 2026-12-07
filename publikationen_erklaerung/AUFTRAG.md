@@ -37,7 +37,11 @@ Jetzt liegen die tatsächlichen Ergebnisse vor.
 6. Wie man das liest: was das Ergebnis heißt und was nicht.
 7. Grenzen der Studie.
 8. Daten und Methode in einem Satz je Quelle.
-9. Fuß: Zitiervorschlag (wörtlich aus dem YAML-Feld `zitiervorschlag` des Artikels) und Lizenz CC BY 4.0.
+9. **Was folgt daraus für die Planung?** (Pflicht, Reinhard König 7.12.2026: immer am Ende, direkt vor dem Fuß):
+   3–6 konkrete Erkenntnisse für Stadtplaner und Architektinnen. Jede stützt sich auf ein genanntes Ergebnis des Artikels.
+   Einordnungen sind als „Lesart“ oder „Hinweis für die Praxis“ gekennzeichnet. Dazu gehört auch, was man daraus
+   **nicht** schließen sollte. Keine parteipolitischen Empfehlungen.
+10. Fuß: Zitiervorschlag (wörtlich aus dem YAML-Feld `zitiervorschlag` des Artikels) und Lizenz CC BY 4.0.
 
 Eine Seite soll in etwa 3–5 Minuten lesbar sein. Kürzer ist besser als vollständig.
 

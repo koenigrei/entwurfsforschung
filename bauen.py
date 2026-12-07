@@ -711,13 +711,22 @@ PUB_BAND_CSS = """<style>
 .efz-band .efz-knopf small{font-family:"Geist Mono",ui-monospace,Consolas,monospace;font-weight:400;font-size:11px;margin-left:6px;opacity:.8}
 html{padding-top:var(--efz-hoehe,52px)!important;scroll-padding-top:calc(var(--efz-hoehe,52px) + 8px)}
 @media (max-width:760px){.efz-band{gap:6px 10px;padding:6px 10px;font-size:13px}.efz-band .efz-reihe,.efz-band .efz-knopf small{display:none}.efz-band .efz-rechts{margin-left:0;gap:6px}.efz-band .efz-knopf{padding:3px 8px;border-width:1px}}
+.efz-band.efz-dunkel{background:#000;color:#f2f2f3;border-bottom-color:#2a2a2e}
+.efz-band.efz-dunkel .efz-zurueck,.efz-band.efz-dunkel .efz-knopf{color:#9ea0f3;border-color:#9ea0f3}
+.efz-band.efz-dunkel .efz-reihe{color:#8a8a92}
+.efz-band.efz-dunkel .efz-knopf:hover{background:#16173a}
 @media print{.efz-band{display:none}html{padding-top:0!important}}
 </style>"""
 
+# Hell/dunkel wie die Website (vorlage.html): dunkel, außer „entwurfsforschung-theme“ ist „light“ (Reinhard 7.12.2026)
+PUB_DUNKEL_JS = 'var dk=true;try{dk=localStorage.getItem("entwurfsforschung-theme")!=="light"}catch(e){}if(dk)b.classList.add("efz-dunkel");'
+# Erklärseiten folgen ohne Einstellung sonst dem Betriebssystem; wie die Website gilt dunkel als Grundeinstellung
+PUB_ERKL_THEMA = '<style>:root:not([data-theme=light]){color-scheme:dark}</style>'
 
-PUB_KACHEL_CSS = ("<style>/* Publikationen (Reinhard 7.12.2026): Bilder oben bündig, alle gleich groß und auf gleicher Höhe; Titel unten auf einer Linie */"
+
+PUB_KACHEL_CSS = ("<style>/* Publikationen (Reinhard 7.12.2026): Bilder und Text durchgehend oben bündig (DE und EN), Vorschautext immer drei Zeilen hoch */"
                   "#publikationen .karte .bild{flex:none;align-items:flex-start;height:276px;box-sizing:border-box}"
-                  "#publikationen .karte .unten{margin-top:auto}</style>")
+                  "#publikationen .karte .vorschau{min-height:4.35em}#publikationen .karte .unten{align-items:flex-start}</style>")
 
 
 def pub_band(p, zurueck, beilagen):
@@ -735,7 +744,7 @@ def pub_band(p, zurueck, beilagen):
             f'<a class="efz-knopf" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener" data-de="Auf Zenodo: PDF, Daten, Zitieren ↗" '
             f'data-en="On Zenodo: PDF, data, citation ↗">Auf Zenodo: PDF, Daten, Zitieren ↗</a></span></nav>'
             '<script>(function(){var b=document.currentScript.previousElementSibling,en=false;'
-            'try{en=localStorage.getItem("entwurfsforschung-sprache")==="en"}catch(e){}'
+            'try{en=localStorage.getItem("entwurfsforschung-sprache")==="en"}catch(e){}' + PUB_DUNKEL_JS +
             'b.querySelectorAll("[data-en]").forEach(function(a){var t=en?a.dataset.en:a.dataset.de,k=a.querySelector("small");'
             'a.textContent=t;if(k)a.appendChild(k)});'
             'var d=b.querySelector(\'a[href^="https://doi.org/"]\');var s=document.createElement("small");s.textContent="'
@@ -766,7 +775,7 @@ def pub_html(p, Q):
         t = open(quelle, encoding="utf-8").read()
         if t.count("<body>") != 1 or p["doi"] not in t:
             sys.exit(f"publikationen.json {p['id']}: {quelle} hat nicht genau ein <body> oder enthält die DOI {p['doi']} nicht")
-        open(os.path.join(d, datei), "w", encoding="utf-8", newline="\n").write(t.replace("<body>", "<body>\n" + pub_band(p, zurueck, bl), 1))
+        open(os.path.join(d, datei), "w", encoding="utf-8", newline="\n").write(t.replace("<body>", "<body>\n" + (PUB_ERKL_THEMA if datei == "index.html" else "") + pub_band(p, zurueck, bl), 1))
     return p["id"] + ("/" if mit_erkl else "/artikel.html")
 
 
