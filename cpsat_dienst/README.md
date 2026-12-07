@@ -7,6 +7,7 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 - **Hintergrund:** Planungsgrundlagen, `Grundrisse/testfeld/kandidaten/BERICHT_D4.md`.
 - **Erwarteter Gewinn mit der App-Voreinstellung**, auf dem Entwicklungsteil: 88,9 % gültige Pläne mit 1 Kern, 94,8 % mit Dienst.
 - **Seit 7.12.2026 rechnet der Dienst ohne LP-Relaxation** (`--param linearization_level:0`, ein Worker). Auf dem Prüfteil steigt KREMLAS mit Dienst damit von 93,6 auf 96,1 %, bei ≥ 11 Räumen von 79 auf 86 %. Auf dem Server war der Löser im Median fast doppelt so schnell (Planungsgrundlagen `Grundrisse/testfeld/kandidaten/BERICHT_E3e.md`). Mehr Worker helfen hier nicht, weil das Konto nur etwa einen Kern bekommt.
+- **Seit 7.12.2026 abends rechnet er außerdem nach**, wenn das strenge Modell Unlösbarkeit beweist, mit 10 cm Überstand in die Streifen außerhalb des Umrisses (`--rueckfall ueberstand=0.1`, Runde E3f: Prüfteil 96,1 → 96,4 %). Die App bricht Rechnungen ab, deren Lösung sie nicht mehr braucht (`aktion=abbrechen`); vorher liefen sie bis zum Ende ihres Budgets weiter und belegten den Kern (Praxistest 7.12.2026).
 - **Freigabe Reinhard 6.12.2026:** öffentlich zum Testen. Brauchen wir den Dienst nicht mehr, wird er **gelöscht**; sonst kommt er in einen geschützten Bereich.
 
 ## Wo was liegt
@@ -14,13 +15,14 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 | Was | Wo |
 |---|---|
 | Schnittstelle | `dienst/cpsat/api.php` im Docroot von entwurfsforschung.de, mit `.htaccess` aus `htaccess_dienst`. Nicht über `bauen.py`, sondern von Hand hochgeladen. |
-| Löser und Python | `~/cpsat_dienst/` im Home des Kontos, außerhalb des Web: `cpsat.py`, `venv/` (Python 3.11, ortools 9.15.6755; `cpsat.py` ab Commit a531f0d8 mit Option `--param`), `auftraege/`, `zaehler.json` |
+| Löser und Python | `~/cpsat_dienst/` im Home des Kontos, außerhalb des Web: `cpsat.py`, `venv/` (Python 3.11, ortools 9.15.6755; `cpsat.py` ab Commit 8463e8a9 mit den Optionen `--param` und `--rueckfall`), `auftraege/`, `zaehler.json` |
 | Test | `test_api.php` (auf dem Server: `/opt/alt/php85/usr/bin/php test_api.php <aufgabe.jsonl>`) |
 
 ## Schnittstelle
 
 - `POST api.php?aktion=start` mit `Content-Type: application/json` und der Aufgabe im Format von `cpsat.py` → `202 {"id", "budget_s"}`
 - `GET api.php?aktion=status&id=<id>` → `{"status": "laeuft" | "fertig" | "fehler", "ergebnis", "sekunden", "rechtecke"}`
+- `GET` oder `POST api.php?aktion=abbrechen&id=<id>` → beendet die Prozessgruppe der Rechnung (Datei `pgid` im Auftragsordner) und gibt den Platz frei → `{"status": "abgebrochen"}`
 
 ## Grenzen
 

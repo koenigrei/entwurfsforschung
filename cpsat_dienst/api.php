@@ -11,7 +11,9 @@
 //   AUS                   gibt es diese Datei, nimmt der Dienst nichts an (Notschalter)
 //
 // POST api.php?aktion=start   Körper JSON = Aufgabe (Format von cpsat.py)  → 202 {"id": "…", "budget_s": n}
-// GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler", …}
+// GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler"|"abgebrochen", …}
+// GET/POST api.php?aktion=abbrechen&id=<id>                                  → {"status": "abgebrochen"|"fertig"|…} (7.12.2026: die App
+//      bricht ab, wenn sie die Lösung nicht mehr braucht, damit verwaiste Rechnungen den Kern nicht belegen)
 // Grenzen: höchstens 64 KB je Aufgabe, 24 Räume, 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung,
 // 300 gespeicherte Aufträge insgesamt.
 //
@@ -113,7 +115,7 @@ function aufraeumen($basis) {
     foreach (glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: [] as $d) {
         $start = @filemtime($d . '/start');
         if ($start && time() - $start < AUFBEWAHREN) continue;
-        foreach (['aufgabe.jsonl', 'loesung.jsonl', 'log.txt', 'start'] as $f) @unlink($d . '/' . $f);
+        foreach (glob($d . '/*') ?: [] as $f) @unlink($f);   // alle Dateien (auch loesung.jsonl.fertig, pgid), sonst bleibt der Ordner stehen
         @rmdir($d);
     }
 }
@@ -153,12 +155,28 @@ function zaehlen($basis) {
 $basis = ordner();
 $aktion = isset($_GET['aktion']) ? (string)$_GET['aktion'] : '';
 
+if ($aktion === 'abbrechen') {
+    $id = isset($_GET['id']) ? (string)$_GET['id'] : '';
+    if (!preg_match('/^[0-9a-f]{20}$/', $id)) antwort(400, ['fehler' => 'id']);
+    $d = $basis . '/auftraege/' . $id;
+    $start = @filemtime($d . '/start');
+    if (!$start) antwort(404, ['status' => 'unbekannt']);
+    if (is_file($d . '/loesung.jsonl.fertig')) antwort(200, ['status' => is_file($d . '/abgebrochen') ? 'abgebrochen' : 'fertig']);
+    if (time() - $start >= LAUFZEIT + 10) antwort(200, ['status' => 'fehler']);
+    // Prozessgruppe der Rechnung (timeout, sh, python); nur solange sie läuft (fertig fehlt) und nur, wenn sie wirklich timeout ist
+    $pg = (int)trim((string)@file_get_contents($d . '/pgid'));
+    if ($pg > 1 && strpos((string)@file_get_contents('/proc/' . $pg . '/cmdline'), 'timeout') === 0 && function_exists('posix_kill')) posix_kill(-$pg, 15);
+    touch($d . '/abgebrochen'); touch($d . '/loesung.jsonl.fertig');   // Platz sofort frei (laufend zählt ihn nicht mehr)
+    antwort(200, ['status' => 'abgebrochen']);
+}
+
 if ($aktion === 'status') {
     $id = isset($_GET['id']) ? (string)$_GET['id'] : '';
     if (!preg_match('/^[0-9a-f]{20}$/', $id)) antwort(400, ['fehler' => 'id']);
     $d = $basis . '/auftraege/' . $id;
     $start = @filemtime($d . '/start');
     if (!$start) antwort(404, ['status' => 'unbekannt']);
+    if (is_file($d . '/abgebrochen')) antwort(200, ['status' => 'abgebrochen']);
     if (is_file($d . '/loesung.jsonl.fertig')) {
         $zeile = json_decode((string)@file_get_contents($d . '/loesung.jsonl'), true);
         if (!is_array($zeile)) antwort(200, ['status' => 'fehler']);
@@ -194,8 +212,10 @@ file_put_contents($d . '/aufgabe.jsonl', json_encode($a) . "\n");
 touch($d . '/start');
 // Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
 // Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
+// Bei bewiesener Unlösbarkeit Nachrechnung mit 10 cm Überstand (--rueckfall ueberstand=0.1): Runde E3f, 7.12.2026 (Prüfteil 96,1 → 96,4 %)
+// pgid: Prozessgruppe (timeout ist ihr Kopf) für aktion=abbrechen
 $py = escapeshellarg($basis . '/venv/bin/python'); $cp = escapeshellarg($basis . '/cpsat.py'); $dd = escapeshellarg($d);
-$innen = "ulimit -v 3000000; cd $dd && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 > log.txt 2>&1; touch loesung.jsonl.fertig";
+$innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --rueckfall ueberstand=0.1 > log.txt 2>&1; touch loesung.jsonl.fertig";
 $befehl = 'setsid nohup timeout -k 10 ' . LAUFZEIT . ' nice -n 15 /bin/sh -c ' . escapeshellarg($innen) . ' > /dev/null 2>&1 < /dev/null &';
 exec($befehl);
 antwort(202, ['id' => $id, 'budget_s' => budget($a)]);

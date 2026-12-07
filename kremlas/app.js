@@ -537,6 +537,14 @@
       fehler: { de: "nicht erreichbar", en: "not reachable" } }[server.zustand];
     return Z ? text({ de: " · Server: ", en: " · Server: " }) + text(Z) : "";
   }
+  /** Rechnung auf dem Server abbrechen, wenn ihre Lösung nicht mehr gebraucht wird (Stopp, neue Suche, andere Regler, alle Grundrisse
+      gefunden, Seite verlassen): sonst rechnet sie bis zum Ende ihres Budgets weiter und belegt den einen Kern des Dienstes (Praxistest 7.12.2026) */
+  function serverAbbrechen() {
+    if (!server || !server.id || server.zustand !== "rechnet") return;
+    const u = DIENST + "?aktion=abbrechen&id=" + encodeURIComponent(server.id);
+    try { if (!(navigator.sendBeacon && navigator.sendBeacon(u))) fetch(u, { method: "POST", keepalive: true }).catch(() => {}); } catch (e) {}
+    server.zustand = "abgebrochen";
+  }
   function serverStart(S) {
     const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
     const z = L.z, ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
@@ -553,11 +561,11 @@
         if (!aktuell()) return;
         if (code === 503) return fertig("besetzt"); if (code === 429) return fertig("zuviele");
         if (code !== 202 || !d.id) return fertig("fehler");
-        server.zustand = "rechnet"; status();
+        server.zustand = "rechnet"; server.id = d.id; status();
         const frage = () => {
-          if (!aktuell()) return;
+          if (!aktuell() || server.zustand === "abgebrochen") return;
           fetch(DIENST + "?aktion=status&id=" + encodeURIComponent(d.id)).then(r => r.json()).then(e => {
-            if (!aktuell()) return;
+            if (!aktuell() || server.zustand === "abgebrochen" || e.status === "abgebrochen") return;
             if (e.status === "laeuft") { status(); setTimeout(frage, 3000); return; }
             const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
             if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
@@ -611,6 +619,7 @@
                                     en: `${h} different floor plan${h === 1 ? "" : "s"} in ${S.S.laeufe} runs (${dt} s).${gleich} For variants, lower the closeness to the model. Click one to load it above.` })
                   : text({ de: `${abgebrochen ? "Abgebrochen" : "Zeit oder Läufe aufgebraucht"}: ${h} gültige Grundrisse in ${S.S.laeufe} Läufen (${dt} s).` + (h ? " Klick lädt einen in die Ansicht oben." : " Mehr Räume oder Sterntopologie machen es schwerer; im Stern mit zehn Räumen reicht die Wandlänge des Flurs kaum für alle Mindestbreiten."),
                            en: `${abgebrochen ? "Stopped" : "Time or runs used up"}: ${h} valid floor plans in ${S.S.laeufe} runs (${dt} s).` + (h ? " Click one to load it above." : " More rooms or the star topology make it harder; with ten rooms in a star, the hall's walls are barely long enough for every minimum width.") }));
+    if (h >= n) serverAbbrechen();                                      // alle gewünschten Grundrisse gefunden: Server nicht mehr nötig
     $("l-suche").disabled = false; $("l-stopp").disabled = true; suche = null;
   }
   function takt() {
@@ -630,15 +639,16 @@
     const n = Math.max(1, Math.min(12, parseInt($("l-anzahl").value, 10) || 3)); $("l-anzahl").value = n;
     SIM.pause();
     const p = Object.assign({}, SIM.param);
-    server = null; serverNr++;                                          // Antworten einer früheren Anfrage nicht mehr annehmen
+    serverAbbrechen(); server = null; serverNr++;                      // Antworten einer früheren Anfrage nicht mehr annehmen
     suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: p, serverJa: serverMoeglich(z), server: null, S: Modell.sucheNeu(p, Zufall.zufall, { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
     schluessel = schluesselVon(p); karten = []; gewaehlt = -1; zeichneKarten();
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
   });
-  $("l-stopp").addEventListener("click", () => { if (suche) { if (server && (server.zustand === "sende" || server.zustand === "rechnet")) { server = null; serverNr++; } ende(true); } });
+  $("l-stopp").addEventListener("click", () => { if (suche) { if (server && (server.zustand === "sende" || server.zustand === "rechnet")) { serverAbbrechen(); server = null; serverNr++; } ende(true); } });
+  window.addEventListener("pagehide", serverAbbrechen);
   // Karten gehören zu den Einstellungen, mit denen gesucht wurde: ändern sich Fassung, Topologie oder Regler, verschwinden sie
-  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; server = null; serverNr++; zeichneKarten(); status(""); } }, 500);
+  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; serverAbbrechen(); server = null; serverNr++; zeichneKarten(); status(""); } }, 500);
   setInterval(() => { if (!suche && server && server.zustand === "rechnet") status(); }, 1000);   // Sekunden des Servers weiterzählen, auch nach dem Ende der Suche
   document.querySelectorAll(".sprache, #theme").forEach(e => e.addEventListener("click", () => setTimeout(zeichneKarten, 0)));
 
