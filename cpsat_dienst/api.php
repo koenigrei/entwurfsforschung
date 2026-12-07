@@ -9,6 +9,7 @@
 //   auftraege/<id>/       aufgabe.jsonl, loesung.jsonl, start (Zeitstempel); nach 2 h gelöscht
 //   zaehler.json          Starts je Absender (nur SHA-256 aus IP und Tagessalz), letzte Stunde
 //   AUS                   gibt es diese Datei, nimmt der Dienst nichts an (Notschalter)
+//   testschluessel        Schlüssel für Messungen (Kopf X-Test-Schluessel): ohne Grenze je Stunde, Grenze „zugleich“ bleibt (7.12.2026)
 //
 // POST api.php?aktion=start   Körper JSON = Aufgabe (Format von cpsat.py)  → 202 {"id": "…", "budget_s": n}
 // GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler"|"abgebrochen", …}
@@ -151,6 +152,14 @@ function zaehlen($basis) {
     return $ok;
 }
 
+// Messungen der Grundrissstudie (Praxistest): mit gültigem Testschlüssel entfällt die Grenze je Stunde
+function testzugang($basis) {
+    $h = isset($_SERVER['HTTP_X_TEST_SCHLUESSEL']) ? (string)$_SERVER['HTTP_X_TEST_SCHLUESSEL'] : '';
+    if ($h === '') return false;
+    $s = trim((string)@file_get_contents($basis . '/testschluessel'));
+    return strlen($s) >= 32 && hash_equals($s, $h);
+}
+
 // ------------------------------------------------------------------ Anfrage
 $basis = ordner();
 $aktion = isset($_GET['aktion']) ? (string)$_GET['aktion'] : '';
@@ -202,7 +211,7 @@ if (!is_array($a)) antwort(400, ['fehler' => 'aufgabe', 'feld' => $a]);
 @mkdir($basis . '/auftraege', 0700, true);
 aufraeumen($basis);
 if (laufend($basis) >= MAX_ZUGLEICH || count(glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: []) >= MAX_AUFTRAEGE) antwort(503, ['fehler' => 'besetzt']);
-if (!zaehlen($basis)) antwort(429, ['fehler' => 'zu viele']);
+if (!testzugang($basis) && !zaehlen($basis)) antwort(429, ['fehler' => 'zu viele']);
 
 $id = bin2hex(random_bytes(10));
 $d = $basis . '/auftraege/' . $id;
