@@ -545,6 +545,7 @@
     try { if (!(navigator.sendBeacon && navigator.sendBeacon(u))) fetch(u, { method: "POST", keepalive: true }).catch(() => {}); } catch (e) {}
     server.zustand = "abgebrochen";
   }
+  const serverLaeuft = () => !!server && (server.zustand === "sende" || server.zustand === "rechnet");
   function serverStart(S) {
     const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
     const z = L.z, ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
@@ -552,7 +553,7 @@
     const nr = ++serverNr, wand = !!S.param.wand, sch = schluessel;
     server = { nr, zustand: "sende", t0: performance.now() }; S.server = nr;
     const aktuell = () => server && server.nr === nr;
-    const fertig = (zustand, sek) => { if (!aktuell()) return; server.zustand = zustand; server.sek = sek; status(); };
+    const fertig = (zustand, sek) => { if (!aktuell()) return; server.zustand = zustand; server.sek = sek; if (!suche) $("l-stopp").disabled = true; status(); };
     let aufgabe;
     try { aufgabe = Modell.aufgabeVon(zS, ind); } catch (e) { fertig("fehler"); return; }
     fetch(DIENST + "?aktion=start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aufgabe) })
@@ -620,7 +621,7 @@
                   : text({ de: `${abgebrochen ? "Abgebrochen" : "Zeit oder Läufe aufgebraucht"}: ${h} gültige Grundrisse in ${S.S.laeufe} Läufen (${dt} s).` + (h ? " Klick lädt einen in die Ansicht oben." : " Mehr Räume oder Sterntopologie machen es schwerer; im Stern mit zehn Räumen reicht die Wandlänge des Flurs kaum für alle Mindestbreiten."),
                            en: `${abgebrochen ? "Stopped" : "Time or runs used up"}: ${h} valid floor plans in ${S.S.laeufe} runs (${dt} s).` + (h ? " Click one to load it above." : " More rooms or the star topology make it harder; with ten rooms in a star, the hall's walls are barely long enough for every minimum width.") }));
     if (h >= n) serverAbbrechen();                                      // alle gewünschten Grundrisse gefunden: Server nicht mehr nötig
-    $("l-suche").disabled = false; $("l-stopp").disabled = true; suche = null;
+    $("l-suche").disabled = false; $("l-stopp").disabled = !serverLaeuft(); suche = null;   // rechnet nur noch der Server, bleibt „Stopp“ aktiv (Praxistest 7.12.2026)
   }
   function takt() {
     if (!suche) return;
@@ -645,10 +646,16 @@
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
   });
-  $("l-stopp").addEventListener("click", () => { if (suche) { if (server && (server.zustand === "sende" || server.zustand === "rechnet")) { serverAbbrechen(); server = null; serverNr++; } ende(true); } });
+  $("l-stopp").addEventListener("click", () => {
+    if (suche) { if (serverLaeuft()) { serverAbbrechen(); server = null; serverNr++; } ende(true); }
+    else if (serverLaeuft()) {                                         // KREMLAS ist fertig, nur der Server rechnet noch: ihn anhalten
+      serverAbbrechen(); server = null; serverNr++; $("l-stopp").disabled = true;
+      status(statusBasis + text({ de: " Server-Rechnung angehalten.", en: " Server computation stopped." }));
+    }
+  });
   window.addEventListener("pagehide", serverAbbrechen);
   // Karten gehören zu den Einstellungen, mit denen gesucht wurde: ändern sich Fassung, Topologie oder Regler, verschwinden sie
-  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; serverAbbrechen(); server = null; serverNr++; zeichneKarten(); status(""); } }, 500);
+  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; serverAbbrechen(); server = null; serverNr++; $("l-stopp").disabled = true; zeichneKarten(); status(""); } }, 500);
   setInterval(() => { if (!suche && server && server.zustand === "rechnet") status(); }, 1000);   // Sekunden des Servers weiterzählen, auch nach dem Ende der Suche
   document.querySelectorAll(".sprache, #theme").forEach(e => e.addEventListener("click", () => setTimeout(zeichneKarten, 0)));
 
