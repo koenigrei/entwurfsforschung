@@ -733,22 +733,26 @@ def pub_band(p, zurueck, beilagen):
     """Band oben in der HTML-Fassung einer Publikation (Reinhard 7.12.2026): gut sichtbarer Link zur Zenodo-Veröffentlichung,
     Rücklink, Reihe/Nummer/Version, Beilagen. Deutsch, englisch wenn die Seite auf Englisch gestellt ist (entwurfsforschung-sprache)."""
     esc = html.escape
-    doi = p["doi"]
-    reihe = (f'InfAU Working Paper <span data-de="Nr." data-en="No.">Nr.</span> {p["nummer"]} · Version {p["version"]}'
-             if p.get("nummer") else esc(p["kategorie"]["de"]))
+    doi = p.get("doi")
+    if not doi:      # angekündigtes Arbeitspapier (Reinhard 7.12.2026): Band ohne Zenodo-Link
+        reihe = 'InfAU Working Paper · <span data-de="in Vorbereitung" data-en="in preparation">in Vorbereitung</span>'
+    else:
+        reihe = (f'InfAU Working Paper <span data-de="Nr." data-en="No.">Nr.</span> {p["nummer"]} · Version {p["version"]}'
+                 if p.get("nummer") else esc(p["kategorie"]["de"]))
     links = "".join(f'<a class="efz-knopf" href="{esc(h)}" data-de="{esc(t["de"])}" data-en="{esc(t["en"])}">{esc(t["de"])}</a>'
                     for h, t in beilagen)
+    zenodo = (f'<a class="efz-knopf" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener" data-de="Auf Zenodo: PDF, Daten, Zitieren ↗" '
+              f'data-en="On Zenodo: PDF, data, citation ↗">Auf Zenodo: PDF, Daten, Zitieren ↗</a>') if doi else ''
+    doi_klein = ('var d=b.querySelector(\'a[href^="https://doi.org/"]\');var s=document.createElement("small");s.textContent="'
+                 + esc(doi.replace("10.5281/", "")) + '";d.appendChild(s);') if doi else ''
     return (PUB_BAND_CSS + '<nav class="efz-band" aria-label="Zenodo">'
             f'<a class="efz-zurueck" href="{esc(zurueck[0])}" data-de="← {esc(zurueck[1]["de"])}" data-en="← {esc(zurueck[1]["en"])}">← {esc(zurueck[1]["de"])}</a>'
-            f'<span class="efz-reihe">{reihe}</span><span class="efz-rechts">{links}'
-            f'<a class="efz-knopf" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener" data-de="Auf Zenodo: PDF, Daten, Zitieren ↗" '
-            f'data-en="On Zenodo: PDF, data, citation ↗">Auf Zenodo: PDF, Daten, Zitieren ↗</a></span></nav>'
+            f'<span class="efz-reihe">{reihe}</span><span class="efz-rechts">{links}{zenodo}</span></nav>'
             '<script>(function(){var b=document.currentScript.previousElementSibling,en=false;'
             'try{en=localStorage.getItem("entwurfsforschung-sprache")==="en"}catch(e){}' + PUB_DUNKEL_JS +
             'b.querySelectorAll("[data-en]").forEach(function(a){var t=en?a.dataset.en:a.dataset.de,k=a.querySelector("small");'
             'a.textContent=t;if(k)a.appendChild(k)});'
-            'var d=b.querySelector(\'a[href^="https://doi.org/"]\');var s=document.createElement("small");s.textContent="'
-            + esc(doi.replace("10.5281/", "")) + '";d.appendChild(s);'
+            + doi_klein +
             'function h(){document.documentElement.style.setProperty("--efz-hoehe",b.offsetHeight+"px")}h();addEventListener("resize",h)})();</script>')
 
 
@@ -779,6 +783,25 @@ def pub_html(p, Q):
     return p["id"] + ("/" if mit_erkl else "/artikel.html")
 
 
+def pub_angekuendigt(p):
+    """Angekündigtes Arbeitspapier (Reinhard 7.12.2026): nur die Erklärseite publikationen_erklaerung/<id>/ nach publikationen/<id>/,
+    Band mit Rücklink und „in Vorbereitung“, ohne Artikel und ohne DOI. Gibt den Kachel-Link zurück."""
+    d = os.path.join(SITE, "publikationen", p["id"])
+    os.makedirs(d, exist_ok=True)
+    erkl = os.path.join(HIER, "publikationen_erklaerung", p["id"])
+    if not os.path.exists(os.path.join(erkl, "index.html")):
+        sys.exit(f"publikationen.json {p['id']}: angekündigt, aber publikationen_erklaerung/{p['id']}/index.html fehlt")
+    for n in os.listdir(erkl):
+        if n != "index.html" and os.path.isfile(os.path.join(erkl, n)) and not n.endswith(".md"):
+            shutil.copy2(os.path.join(erkl, n), os.path.join(d, n))
+    t = open(os.path.join(erkl, "index.html"), encoding="utf-8").read()
+    if t.count("<body>") != 1 or "doi.org/10.5281" in t:
+        sys.exit(f"publikationen.json {p['id']}: Erklärseite hat nicht genau ein <body> oder nennt schon eine Zenodo-DOI")
+    band = pub_band(p, ("../", {"de": "Publikationen", "en": "Publications"}), [])
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(t.replace("<body>", "<body>\n" + PUB_ERKL_THEMA + band, 1))
+    return p["id"] + "/"
+
+
 def publikationen(vorlage, alt, Q):
     """Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie Startseite und Archiv,
     nur Preprints und Artikel: keine Dokumentationen (die sammelt lab/doku/), kein Quellcode, keine Datensätze (Reinhard 5.12.2026). Daten aus publikationen.json, Kachel öffnet
@@ -792,7 +815,10 @@ def publikationen(vorlage, alt, Q):
     P = sorted(P, key=lambda p: (p.get("nummer") or "9999-99", p.get("datum") or ""), reverse=True)
     mods, karten = {}, []
     for p in P:
-        if p["kategorie"]["de"] not in ("Preprint", "Artikel"):          # nur Preprints und Artikel, kein Quellcode, keine Daten (Reinhard 5.12.2026)
+        if p.get("angekuendigt"):      # angekündigte Arbeitspapiere mit Erklärseite (Reinhard 7.12.2026)
+            if p["kategorie"]["de"] != "Arbeitspapier in Vorbereitung" or p.get("doi"):
+                sys.exit(f"publikationen.json {p['id']}: angekündigt heißt Kategorie „Arbeitspapier in Vorbereitung“ und noch keine DOI")
+        elif p["kategorie"]["de"] not in ("Preprint", "Artikel"):          # nur Preprints und Artikel, kein Quellcode, keine Daten (Reinhard 5.12.2026)
             sys.exit(f"publikationen.json {p['id']}: Kategorie {p['kategorie']['de']!r} – auf die Seite kommen nur Preprints und Artikel")
         if p.get("kennung"):
             if p["quelle"] not in mods:
@@ -806,7 +832,7 @@ def publikationen(vorlage, alt, Q):
         w, h = kachelbild(eigen, ziel) if os.path.exists(eigen) else titelbild(p["titel"]["de"], ziel)
         karten.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum", "vorschau")}
                       | {"titel": p.get("anzeige", p["titel"])}       # Kacheltitel je Sprache (Reinhard 7.12.2026); „titel“ bleibt Originaltitel
-                      | {"href": pub_html(p, Q) if p.get("html") else "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
+                      | {"href": pub_angekuendigt(p) if p.get("angekuendigt") else pub_html(p, Q) if p.get("html") else "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
     # Noch nicht veröffentlichte (angekündigte) Arbeitspapiere: Titelblatt orange gepunktet umrandet (Reinhard 7.12.2026);
     # Regel über den Bildnamen, damit das gemeinsame Kachel-Skript der Vorlage unverändert bleibt
     vorab = [p["id"] for p in P if p.get("angekuendigt")]

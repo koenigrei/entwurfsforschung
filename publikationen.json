@@ -122,6 +122,66 @@
     "de": "Wuchs die radikale Rechte dort stärker, wo Orte Bevölkerung verloren? Vorab festgelegter Vergleich von rund 40.000 Gebieten in sechs Fällen (West- und Ostdeutschland, Österreich, Tschechien, Frankreich, Schweden), 2012–2026: Ein großer Zusammenhang zeigt sich nur in Ostdeutschland, kleine in Tschechien und Frankreich; die vorab festgelegte Fallregel ist nicht erfüllt.",
     "en": "Did the radical right rise more where places lost population? A pre-registered comparison of about 40,000 local areas in six cases (West and East Germany, Austria, Czechia, France, Sweden), 2012–2026: a large association is found only in East Germany, small ones in Czechia and France; the pre-registered case rule is not met."
    }
+  },
+  {
+   "id": "pruefstudie-zentralitaet",
+   "angekuendigt": true,
+   "titel": {
+    "de": "Folgen Läden der Zentralität des Straßennetzes? Konzept einer vorab festgelegten Prüfstudie über viele deutsche Städte",
+    "en": "Do shops follow the centrality of the street network? Concept for a pre-registered test across many German towns"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Arbeitspapier in Vorbereitung",
+    "en": "Working paper in preparation"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-07",
+   "vorschau": {
+    "de": "Sagt die Lage im Straßennetz voraus, wo Läden, Fußverkehr und hohe Bodenwerte sind – besser als „Mitte, Hauptstraße, dicht“? Konzept zur Diskussion: Ziele, Vorgehen, acht Vorhersagen und unsere Vorannahme, noch ohne Ergebnisse.",
+    "en": "Does position in the street network predict where shops, pedestrians and high land values are – better than “centre, main road, dense”? Concept for discussion: aims, approach, eight predictions and our prior expectation, no results yet."
+   },
+   "pdf": "_prozess/recherche_space_syntax/artefakte/deckblatt/pruefstudie.pdf"
+  },
+  {
+   "id": "graph-weimar",
+   "angekuendigt": true,
+   "titel": {
+    "de": "Wie stark hängt eine Netzanalyse davon ab, wie man das Netz zeichnet? Graphen und Fußgängerzählungen in Weimar",
+    "en": "How much does a network analysis depend on how the network is drawn? Graphs and pedestrian counts in Weimar"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Arbeitspapier in Vorbereitung",
+    "en": "Working paper in preparation"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-07",
+   "vorschau": {
+    "de": "Dieselben 120 Zählstellen, sechs Fassungen des Weimarer Wegenetzes: von OSM roh bis zum Handmodell, mit und ohne Fuß- und Parkwege. Vorab festgelegte Unterstudie zur Hauptstudie, Konzept zur Diskussion, noch ohne Ergebnisse.",
+    "en": "The same 120 counting gates, six versions of Weimar’s path network: from raw OSM to hand-drawn models, with and without footpaths and park paths. Pre-registered sub-study of the main study, concept for discussion, no results yet."
+   },
+   "pdf": "_prozess/recherche_space_syntax/artefakte/deckblatt/graph.pdf"
+  },
+  {
+   "id": "grundrissstudie",
+   "angekuendigt": true,
+   "titel": {
+    "de": "Findet ein Grundrissgenerator für echte Wohnungen einen gültigen Plan? Ein fairer Prüfstand aus 7.755 Schweizer Wohnungen für KREMLAS",
+    "en": "Can a floor plan generator find a valid plan for real flats? A fair test bed of 7,755 Swiss flats for KREMLAS"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Arbeitspapier in Vorbereitung",
+    "en": "Working paper in preparation"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-07",
+   "vorschau": {
+    "de": "7.755 echte Wohnungen mit bewiesener Lösung als Prüfstand: Wie oft findet KREMLAS einen gültigen Grundriss, und was hilft wirklich? Konzept und Zwischenstand zur Diskussion: von 74,5 auf 96,4 % gültige Pläne, jede Stufe vorab festgelegt und bestätigt.",
+    "en": "7,755 real flats with a proven solution as a test bed: how often does KREMLAS find a valid floor plan, and what really helps? Concept and interim results for discussion: from 74.5 to 96.4% valid plans, every step pre-registered and confirmed."
+   },
+   "pdf": "Grundrisse/testfeld/kandidaten/arbeitspapier/deckblatt/grundrissstudie.pdf"
   }
  ]
 }

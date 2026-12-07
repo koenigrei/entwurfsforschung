@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Folgen Läden der Zentralität? · Prüfstudie (in Vorbereitung)</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* VOICE  ruhig und genau, für Planer und Kolleginnen, die das Konzept mitdiskutieren
+   IDEA   ein Stadtplan mit zwei Schichten: Zentralität und Läden – passen sie zusammen, und mehr als „Mitte, Hauptstraße, dicht“?
+   PICTURE zwei Pläne derselben erfundenen Kleinstadt, Wirkungskette, Ablauf in sechs Schritten, Vorannahme im Stufenraster
+   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Netz und Zentralität, Zinnober für Läden
+   TYPE   Geist 300/600 + Geist Mono für Kennungen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--blue2:light-dark(#d9dbfb,#23255a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--ink2);max-width:64ch}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
+.sprache button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+.hinweis{margin-top:18px;border:1.5px dashed var(--blue);border-radius:10px;padding:10px 14px;max-width:80ch;font-size:15px;color:var(--ink2)}
+.hinweis b{color:var(--ink)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.klein{font-size:14px;color:var(--muted)}
+/* Pläne */
+.plaene{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,2vw,28px);align-items:center;margin-top:20px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;background:var(--bg)}
+.plan svg{display:block;width:100%;height:auto}
+.plan figcaption{font-size:15px;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink2)}
+.frage{font-size:clamp(30px,4vw,48px);font-weight:300;color:var(--red);text-align:center;line-height:1}
+.frage small{display:block;font-size:14px;color:var(--ink);margin-top:6px;max-width:9em}
+.leg{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.leg i{display:inline-block;width:22px;height:5px;border-radius:3px;background:var(--blue)}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red)}
+/* Kette */
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.kette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 4px}
+.glied{border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;background:var(--soft)}
+.glied svg{width:44px;height:44px;display:block;margin-bottom:6px}
+.glied strong{display:block;font-size:17px;font-weight:600}
+.glied span{color:var(--ink2);font-size:14px}
+.glied.laden{background:var(--redSoft)}
+.pfeile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;font-size:14px;color:var(--ink2)}
+.pf{display:flex;align-items:center;gap:8px;padding:4px 6px}
+.pf .l{flex:none;width:40px;height:0;border-top:5px solid var(--blue);border-radius:3px}
+.pf .l.d{border-top:3px dashed var(--red)}
+/* Balken */
+.rows{display:grid;gap:12px;margin-top:6px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;font-size:15px}
+.bar{height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue);border-radius:8px}
+.bar span.s{background:var(--red)}
+.row .w{font-size:14px;color:var(--muted);white-space:nowrap;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .mono{color:var(--muted)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.card svg{width:40px;height:40px;display:block;margin-bottom:8px}
+.lu{border-top:3px solid var(--blue);padding-top:10px}
+.lu p{font-size:15px;color:var(--ink2);margin:2px 0 0}
+/* Ablauf */
+.ablauf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
+.st{position:relative;border:1px solid var(--line);border-radius:12px;padding:14px 12px}
+.st svg{width:38px;height:38px;display:block;margin-bottom:6px}
+.st strong{display:block;font-size:16px;line-height:1.25;margin-bottom:4px;font-weight:600}
+.st span{font-size:14px;color:var(--ink2);display:block;line-height:1.45}
+.st:not(:last-child)::after{content:"";position:absolute;right:-9px;top:34px;width:8px;height:8px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);transform:rotate(45deg)}
+.st.hi{border-color:var(--blue);background:var(--blueSoft)}
+.arme{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.arm{border-radius:12px;padding:16px;border:1px solid var(--line)}
+.arm.haupt{border:2px solid var(--blue)}
+.arm svg{width:42px;height:42px;display:block;margin-bottom:8px}
+.arm strong{display:block;font-size:17px;font-weight:600}
+.arm span{color:var(--ink2);font-size:15px}
+.stack{display:flex;height:40px;border-radius:10px;overflow:hidden;font-size:14px;font-weight:600;max-width:640px;margin-top:10px}
+.stack div{display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.stack .b{background:var(--blue2);flex:0 0 72%}
+.stack .z{background:var(--red);color:#fff;flex:0 0 9%;justify-content:center}
+.stack .r{flex:1;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 8px)}
+.multi{display:grid;gap:8px;margin-top:6px}
+.mz{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center}
+.mz b{font-size:14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.p{border-color:var(--blue);color:var(--blue);font-weight:600;background:var(--blueSoft)}
+.h{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.h.kern{border:2px solid var(--blue)}
+.h .mono{color:var(--blue)}
+.h p{font-size:15px;color:var(--ink2);margin:4px 0 0}
+/* Raster */
+.stufen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.stufe{padding:12px;border-radius:10px;font-size:14.5px;line-height:1.45;border:1px solid var(--line)}
+.stufe strong{display:block;font-size:16px;margin-bottom:2px}
+.s1{border:2px solid var(--blue)}.s2{border:1.5px solid var(--blue)}.s3{border:1px dashed var(--blue)}.s4{color:var(--muted)}
+.raster{margin-top:16px;overflow-x:auto}
+.rg{display:grid;grid-template-columns:minmax(9em,1.2fr) repeat(4,minmax(5.5em,1fr));min-width:560px;border-top:1px solid var(--line)}
+.rg>div{padding:10px 8px;border-bottom:1px solid var(--line);font-size:15px;display:flex;align-items:center}
+.rg .k{font-weight:600;font-size:14px;color:var(--muted);justify-content:center;text-align:center}
+.rg .z{justify-content:center}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--red)}
+.span2{grid-column:span 2;justify-content:center}
+.span2 .pille{height:18px;width:80%;border-radius:9px;background:linear-gradient(90deg,var(--red),color-mix(in srgb,var(--red) 25%,transparent))}
+.offen{font-size:14px;color:var(--muted);grid-column:span 4;justify-content:center}
+/* Zeitleiste */
+.zeit{display:grid;gap:0;margin-top:14px;max-width:820px}
+.zp{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;position:relative;padding-bottom:14px}
+.zp::before{content:"";position:absolute;left:9px;top:14px;bottom:0;border-left:2px solid var(--line)}
+.zp:last-child::before{display:none}
+.zp i{width:20px;height:20px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);margin-top:2px;position:relative}
+.zp.fertig i{background:var(--blue)}
+.zp.jetzt i{background:var(--blueSoft)}
+.zp b{display:block}
+.zp span{color:var(--ink2);font-size:15px}
+ul.plain{padding-left:18px;margin:6px 0}
+ul.plain li{margin:6px 0;color:var(--ink2);max-width:80ch}
+ul.plain li b{color:var(--ink)}
+.quellen li{font-size:15px}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:900px){.ablauf{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(3)::after{display:none}.arme{grid-template-columns:repeat(2,minmax(0,1fr))}.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.plaene{grid-template-columns:minmax(0,1fr)}.frage small{max-width:none}.kette,.pfeile{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 5.5em}.row .lab{grid-column:1/-1}.ablauf{grid-template-columns:minmax(0,1fr)}.st::after{display:none}.arme{grid-template-columns:minmax(0,1fr)}.stufen{grid-template-columns:repeat(2,minmax(0,1fr))}.mz{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
+    </div>
+    <h1><span lang="de">Folgen Läden der Zentralität des Straßennetzes?</span><span lang="en">Do shops follow the centrality of the street network?</span></h1>
+    <p class="lead" lang="de">Konzept für eine vorab festgelegte Prüfung über viele deutsche Städte: Sagt die Lage im Netz voraus, wo Läden, Fußverkehr und hohe Bodenwerte sind, und zwar besser als die einfache Erklärung „liegt im Zentrum, an der Hauptstraße, wo es dicht ist“?</p>
+    <p class="lead" lang="en">Concept for a pre-registered test across many German towns and cities: does position in the network predict where shops, pedestrian flows and high land values are, and does it do so better than the simple explanation “it is in the centre, on the main road, where it is dense”?</p>
+    <p class="meta" lang="de">InfAU Working Paper · in Vorbereitung · Konzept zur Diskussion, Stand 7.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper · in preparation · concept for discussion, as of 7 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <div class="knoepfe">
+      <a class="knopf" href="../graph-weimar/"><span lang="de">Zur Unterstudie: der Graph</span><span lang="en">To the sub-study: the graph</span></a>
+      <a class="knopf" href="../laeden-zentralitaet/"><span lang="de">Vorstudie: 57 Kleinstädte</span><span lang="en">Pilot: 57 small towns</span></a>
+    </div>
+    <p class="hinweis" lang="de"><b>Noch keine Ergebnisse.</b> Diese Seite stellt das Konzept vor, damit Kolleginnen und Kollegen es mitdiskutieren können. Fragen, Rechenweg und Entscheidungsregeln werden erst festgelegt und registriert, dann wird gerechnet. Alles hier kann sich bis dahin noch ändern.</p>
+    <p class="hinweis" lang="en"><b>No results yet.</b> This page presents the concept so that colleagues can discuss it. Questions, analysis plan and decision rules are fixed and registered first; only then are the data analysed. Everything here may still change until then.</p>
+  </div>
+</header>
+<nav class="scroll" aria-label="Abschnitte / sections">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
+  <a href="#wissen"><span lang="de">Stand des Wissens</span><span lang="en">Evidence</span></a>
+  <a href="#ziele"><span lang="de">Ziele</span><span lang="en">Aims</span></a>
+  <a href="#wie"><span lang="de">Vorgehen</span><span lang="en">Approach</span></a>
+  <a href="#fragen"><span lang="de">Geprüft</span><span lang="en">Tested</span></a>
+  <a href="#erwartung"><span lang="de">Erwartung</span><span lang="en">Expectation</span></a>
+  <a href="#stand"><span lang="de">Stand</span><span lang="en">Status</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
+  <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
+  <a href="#diskussion"><span lang="de">Zur Diskussion</span><span lang="en">For discussion</span></a>
+  <a href="#planung"><span lang="de">Planung</span><span lang="en">Planning</span></a>
+</nav>
+
+<section class="band" id="warum">
+  <div class="wrap zwei">
+    <div>
+      <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+      <div lang="de">
+        <p>Die Space-Syntax-Theorie von Bill Hillier sagt: Die Form des Straßennetzes lenkt die Bewegung der Menschen. Wo viele vorbeikommen, siedeln sich Läden an. Läden ziehen wieder Menschen an, und so entstehen Zentren. Hillier nannte den ersten Schritt ein „Gesetz der natürlichen Bewegung“.</p>
+        <p>Gemessen wird das mit der <b>Zentralität</b> jeder Straße: Wie oft liegt sie auf den einfachsten Wegen zwischen allen Orten im Umkreis (<i>choice</i>), und wie leicht erreicht man von ihr aus alle anderen (<i>integration</i>)? Das rechnen Programme aus dem Stadtplan aus, ohne einen einzigen Menschen zu zählen.</p>
+        <p>Für die Planung wäre das ein günstiges Werkzeug. Die Studie fragt deshalb, ob diese Rechnung im Alltag der Planung etwas leistet, was einfachere Hinweise nicht schon leisten.</p>
+      </div>
+      <div lang="en">
+        <p>Bill Hillier’s space syntax theory states that the shape of the street network guides how people move. Where many people pass, shops settle. Shops attract more people in turn, and centres emerge. Hillier called the first step a “law of natural movement”.</p>
+        <p>This is measured with the <b>centrality</b> of each street: how often does it lie on the simplest routes between all places within a radius (<i>choice</i>), and how easily can all other places be reached from it (<i>integration</i>)? Software computes this from the street plan without counting a single person.</p>
+        <p>For planning this would be an inexpensive tool. The study therefore asks whether this computation achieves anything in everyday planning that simpler indicators do not already achieve.</p>
+      </div>
+    </div>
+    <div>
+      <div class="kette">
+        <div class="glied"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 30 L18 22 L30 26 L40 12 M18 22 L16 6 M30 26 L34 40" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="22" r="3" fill="var(--blue)"/><circle cx="30" cy="26" r="3" fill="var(--blue)"/></svg><strong lang="de">Netz</strong><strong lang="en">Network</strong><span lang="de">Form der Straßen und Wege</span><span lang="en">shape of streets and paths</span></div>
+        <div class="glied"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="15" cy="27" rx="5" ry="8" fill="var(--blue)"/><ellipse cx="29" cy="15" rx="5" ry="8" fill="var(--blue)" opacity=".55"/><circle cx="15" cy="38" r="3" fill="var(--blue)"/><circle cx="29" cy="26" r="3" fill="var(--blue)" opacity=".55"/></svg><strong lang="de">Bewegung</strong><strong lang="en">Movement</strong><span lang="de">Fußgänger und Verkehr</span><span lang="en">pedestrians and traffic</span></div>
+        <div class="glied laden"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="7" y="18" width="30" height="20" rx="2" fill="none" stroke="var(--red)" stroke-width="3"/><path d="M5 18 L9 8 H35 L39 18 Z" fill="var(--red)"/><rect x="18" y="26" width="8" height="12" fill="var(--red)"/></svg><strong lang="de">Läden</strong><strong lang="en">Shops</strong><span lang="de">Handel, Gastronomie, Zentren</span><span lang="en">retail, food, centres</span></div>
+      </div>
+      <div class="pfeile">
+        <div class="pf"><span class="l"></span><span lang="de">gut belegt</span><span lang="en">well supported</span></div>
+        <div class="pf"><span class="l d"></span><span lang="de">schwach belegt</span><span lang="en">weakly supported</span></div>
+        <div class="pf"><span class="l d"></span><span lang="de">Netz → Läden direkt: kaum geprüft</span><span lang="en">network → shops directly: hardly tested</span></div>
+      </div>
+      <p class="klein" style="margin-top:10px" lang="de">Der Schritt vom Netz zur Bewegung ist vielfach gemessen. Der Schritt zu den Läden stützt sich meist auf Einzelfälle, oft ohne Vergleich mit einfachen Erklärungen.</p>
+      <p class="klein" style="margin-top:10px" lang="en">The step from network to movement has been measured many times. The step to shops rests mostly on single cases, often without comparison to simple explanations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="bild">
+  <div class="wrap">
+    <h2><span lang="de">Das Bild der Studie: zwei Pläne derselben Stadt</span><span lang="en">The picture of the study: two plans of the same town</span></h2>
+    <p lang="de">Links rechnet das Netz aus, welche Straßen zentral sind. Rechts liegen die Läden, wie sie tatsächlich verteilt sind. Die Studie fragt, wie gut die beiden Pläne zusammenpassen, und vor allem: ob die linke Karte mehr verrät als das, was man ohnehin sieht, nämlich Mitte, Hauptstraße und Dichte.</p>
+    <p lang="en">On the left, the network computes which streets are central. On the right are the shops as they are actually distributed. The study asks how well the two plans match, and above all whether the left map tells us more than what is obvious anyway: centre, main road and density.</p>
+    <div class="plaene">
+      <figure class="plan">
+        <svg id="planZ" viewBox="0 0 300 240" role="img" aria-label="Schematischer Stadtplan, Straßen nach Zentralität eingefärbt / schematic town plan, streets shaded by centrality"></svg>
+        <figcaption><span class="leg"><i></i><span lang="de">dicker = zentraler</span><span lang="en">thicker = more central</span></span><span lang="de">Was das Netz sagt</span><span lang="en">What the network says</span></figcaption>
+      </figure>
+      <div class="frage" aria-hidden="true">?<small lang="de">Passen die beiden Pläne zusammen?</small><small lang="en">Do the two plans match?</small></div>
+      <figure class="plan">
+        <svg id="planL" viewBox="0 0 300 240" role="img" aria-label="Derselbe Plan mit Läden als Punkte / the same plan with shops as dots"></svg>
+        <figcaption><span class="leg"><b></b><span lang="de">Laden</span><span lang="en">shop</span></span><span lang="de">Wo die Läden tatsächlich liegen</span><span lang="en">Where the shops actually are</span></figcaption>
+      </figure>
+    </div>
+    <p class="klein" style="margin-top:12px" lang="de">Schema einer erfundenen Kleinstadt zur Erklärung. Die Läden rechts oben am Rand (gestrichelt) stehen für Fachmärkte an der Ausfallstraße.</p>
+    <p class="klein" style="margin-top:12px" lang="en">Schematic of an invented small town for illustration. The shops at the upper right edge (dashed) stand for retail parks on the arterial road.</p>
+  </div>
+</section>
+
+<section class="band" id="wissen">
+  <div class="wrap zwei">
+    <div>
+      <h2><span lang="de">Was wir wissen: stark beim Verkehr, schwach bei den Läden</span><span lang="en">What we know: strong for traffic, weak for shops</span></h2>
+      <p lang="de">Wir haben die Literatur am Original geprüft. Je weiter man in der Kette nach rechts geht, desto schwächer wird der Zusammenhang. Beim Autoverkehr ist er stark. Bei Fußgängern ist er mittel und schwankt stark von Ort zu Ort. Bei einzelnen Läden ist er klein. Wo andere Einflüsse mitgemessen werden, etwa Dichte, Arbeitsplätze, Straßenbreite und Abstand zum Zentrum, tragen diese gleich viel oder mehr.</p>
+      <p lang="en">We checked the literature against the original sources. The further right one moves along the chain, the weaker the association. For car traffic it is strong. For pedestrians it is moderate and varies strongly from place to place. For individual shops it is small. Where other influences are measured as well, such as density, jobs, street width and distance to the centre, they contribute as much or more.</p>
+      <p class="klein" lang="de">Länge des Balkens: Stärke des Zusammenhangs (Korrelation; 0 = keiner, 1 = vollständig). Werte aus der Literatur und unseren Vorstudien, gerundet.</p>
+      <p class="klein" lang="en">Bar length: strength of association (correlation; 0 = none, 1 = perfect). Values from the literature and our pilot studies, rounded.</p>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="lab" lang="de">Autoverkehr auf dem britischen Straßennetz</span><span class="lab" lang="en">Car traffic on the British road network</span><div class="bar"><span style="width:76%"></span></div><span class="w"><span lang="de">über 0,7</span><span lang="en">above 0.7</span></span></div>
+      <div class="row"><span class="lab" lang="de">Fußverkehr, Mittel vieler Studien</span><span class="lab" lang="en">Pedestrian flows, many studies</span><div class="bar"><span style="width:45%"></span></div><span class="w"><span lang="de">0,2 bis 0,5</span><span lang="en">0.2 to 0.5</span></span></div>
+      <div class="row"><span class="lab" lang="de">Fußverkehr in Weimar, beste Wahl</span><span class="lab" lang="en">Pedestrian flows in Weimar, best choice</span><div class="bar"><span style="width:70%"></span></div><span class="w"><span lang="de">um 0,7</span><span lang="en">about 0.7</span></span></div>
+      <div class="row"><span class="lab" lang="de">Läden je Straßenabschnitt</span><span class="lab" lang="en">Shops per street segment</span><div class="bar"><span class="s" style="width:22%"></span></div><span class="w"><span lang="de">0,1 bis 0,3</span><span lang="en">0.1 to 0.3</span></span></div>
+      <div class="row"><span class="lab" lang="de">Läden in 57 Thüringer Kleinstädten</span><span class="lab" lang="en">Shops in 57 Thuringian small towns</span><div class="bar"><span class="s" style="width:12%"></span></div><span class="w"><span lang="de">unter 0,15</span><span lang="en">below 0.15</span></span></div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h3><span lang="de">Die Lücke hat fünf Teile</span><span lang="en">The gap has five parts</span></h3>
+    <div class="grid">
+      <div class="lu"><h3 lang="de">Nichts vorab festgelegt</h3><h3 lang="en">Nothing fixed in advance</h3><p lang="de">Keine Studie hat Fragen und Rechenweg registriert, bevor sie die Daten ansah.</p><p lang="en">No study registered its questions and analysis before looking at the data.</p></div>
+      <div class="lu"><h3 lang="de">Kein gleiches Vorgehen in vielen Städten</h3><h3 lang="en">No common procedure across many cities</h3><p lang="de">Höchstens etwa acht Städte mit demselben Verfahren und Werten je Stadt.</p><p lang="en">At most about eight cities with the same procedure and results per city.</p></div>
+      <div class="lu"><h3 lang="de">Kein Vergleich mit einfachen Erklärungen</h3><h3 lang="en">No comparison with simple explanations</h3><p lang="de">Selten wird gefragt, ob die Lage im Zentrum nicht schon alles erklärt.</p><p lang="en">Rarely is it asked whether being in the centre already explains everything.</p></div>
+      <div class="lu"><h3 lang="de">Kleinstädte fehlen</h3><h3 lang="en">Small towns are missing</h3><p lang="de">Zur Lage von Läden in Klein- und Mittelstädten fanden wir außer unserer Vorstudie keine Studie.</p><p lang="en">Apart from our pilot, we found no study on shop locations in small and medium-sized towns.</p></div>
+      <div class="lu"><h3 lang="de">Keine Ursache belegt</h3><h3 lang="en">No cause established</h3><p lang="de">Ob ein neues Netzstück Läden anzieht, zeigt kein Querschnitt.</p><p lang="en">No cross-section can show whether a new network link attracts shops.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ziele">
+  <div class="wrap">
+    <h2><span lang="de">Vier Ziele: Mehrwert, Verlässlichkeit, Geltungsbereich, Rat für die Praxis</span><span lang="en">Four aims: added value, reliability, scope, advice for practice</span></h2>
+    <p lang="de">Die Studie will Space Syntax weder bestätigen noch widerlegen. Sie soll klären, wie viel die Zentralität wirklich beiträgt, wo sie gilt und wie stark das Ergebnis von den Entscheidungen beim Rechnen abhängt.</p>
+    <p lang="en">The study sets out neither to confirm nor to refute space syntax. It is meant to clarify how much centrality really contributes, where it holds, and how strongly the result depends on choices made in the analysis.</p>
+    <div class="grid">
+      <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="22" width="9" height="14" rx="2" fill="var(--blue2)"/><rect x="15.5" y="14" width="9" height="22" rx="2" fill="var(--blue2)"/><rect x="15.5" y="8" width="9" height="6" rx="2" fill="var(--red)"/><rect x="27" y="18" width="9" height="18" rx="2" fill="var(--blue2)"/></svg><h3 lang="de">Mehrwert messen</h3><h3 lang="en">Measure added value</h3><p lang="de">Wie viel besser wird die Vorhersage, wenn man zur Lage im Zentrum, zur Dichte und zur Straßenart die Zentralität hinzunimmt?</p><p lang="en">How much does prediction improve when centrality is added to location in the centre, density and street type?</p></div>
+      <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="var(--blue)"><circle cx="8" cy="10" r="3"/><circle cx="20" cy="10" r="3"/><circle cx="32" cy="10" r="3"/><circle cx="8" cy="20" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="32" cy="20" r="3"/><circle cx="8" cy="30" r="3"/><circle cx="20" cy="30" r="3"/></g><circle cx="32" cy="30" r="3" fill="var(--red)"/></svg><h3 lang="de">Verlässlichkeit zeigen</h3><h3 lang="en">Show reliability</h3><p lang="de">In wie vielen Städten zeigt sich der Zusammenhang, und hält er, wenn man das Netz anders aufbereitet?</p><p lang="en">In how many towns does the association appear, and does it hold when the network is prepared differently?</p></div>
+      <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="var(--blue)" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="var(--blue)"/><circle cx="33" cy="9" r="4" fill="var(--red)"/></svg><h3 lang="de">Geltungsbereich klären</h3><h3 lang="en">Clarify scope</h3><p lang="de">Gilt es eher in gewachsenen Altstädten, in großen Städten, für kleine Läden und lokale Wege als für Fachmärkte am Rand?</p><p lang="en">Does it hold more in historic cores, in large cities, for small shops and local trips than for retail parks at the edge?</p></div>
+      <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="5" width="28" height="31" rx="3" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M12 15 H28 M12 22 H28 M12 29 H21" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/></svg><h3 lang="de">Rat für die Planung</h3><h3 lang="en">Advice for planning</h3><p lang="de">Gehört eine Zentralitätsanalyse in jede städtebauliche Planung, nur zu bestimmten Fragen, oder kann man sie weglassen?</p><p lang="en">Does a centrality analysis belong in every urban design project, only for certain questions, or can it be left out?</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="wie">
+  <div class="wrap">
+    <h2><span lang="de">Das Vorgehen: Rechnen nach festen Regeln, für jede Stadt gleich</span><span lang="en">The approach: fixed rules, the same for every town</span></h2>
+    <p lang="de">Für jede Stadt läuft dieselbe Kette. Alles beruht auf offenen Daten, damit andere die Studie wiederholen können.</p>
+    <p lang="en">The same chain runs for every town. Everything rests on open data so that others can repeat the study.</p>
+    <div class="ablauf">
+      <div class="st"><svg viewBox="0 0 38 38" aria-hidden="true"><ellipse cx="19" cy="9" rx="13" ry="5" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="M6 9 V28 C6 31 12 33 19 33 S32 31 32 28 V9 M6 18.5 C6 21 12 23 19 23 S32 21 32 18.5" fill="none" stroke="var(--blue)" stroke-width="2.5"/></svg><strong lang="de">Offene Daten sammeln</strong><strong lang="en">Collect open data</strong><span lang="de">Wege aus OpenStreetMap, Läden aus OSM und Overture, Einwohner aus dem Zensus, Gebäude, Bodenrichtwerte</span><span lang="en">paths from OpenStreetMap, shops from OSM and Overture, population from the census, buildings, standard land values</span></div>
+      <div class="st hi"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 30 L14 20 L24 24 L34 8 M14 20 L12 4 M24 24 L28 34" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/><g fill="var(--bg)" stroke="var(--blue)" stroke-width="2"><circle cx="14" cy="20" r="3"/><circle cx="24" cy="24" r="3"/></g></svg><strong lang="de">Netz aufbereiten</strong><strong lang="en">Prepare the network</strong><span lang="de">eine Linie je Straße, Fußwege dazu, Gehsteige weg; geprüft in der <a href="../graph-weimar/">Unterstudie Weimar</a></span><span lang="en">one line per street, footpaths added, sidewalks removed; tested in the <a href="../graph-weimar/">Weimar sub-study</a></span></div>
+      <div class="st"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M3 32 L13 22 L24 26 L35 10" fill="none" stroke="var(--blue2)" stroke-width="6" stroke-linecap="round"/><path d="M13 22 L24 26" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/></svg><strong lang="de">Zentralität rechnen</strong><strong lang="en">Compute centrality</strong><span lang="de">mit cityseer, mehrere Umkreise von 400 m bis 5 km; depthmapX rechnet eine Stichprobe nach</span><span lang="en">with cityseer, several radii from 400 m to 5 km; depthmapX recomputes a sample</span></div>
+      <div class="st"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="3" y="20" width="14" height="14" rx="2" fill="var(--blue2)"/><rect x="21" y="12" width="14" height="22" rx="2" fill="var(--blue2)"/><rect x="21" y="6" width="14" height="6" rx="2" fill="var(--red)"/></svg><strong lang="de">Mit einfacher Erklärung vergleichen</strong><strong lang="en">Compare with the simple explanation</strong><span lang="de">Abstand zum Markt, Dichte, Straßenart, Haltestellen, Hang: was trägt die Zentralität darüber hinaus bei?</span><span lang="en">distance to the market square, density, street type, stops, slope: what does centrality add beyond these?</span></div>
+      <div class="st"><svg viewBox="0 0 38 38" aria-hidden="true"><g fill="var(--blue)"><circle cx="8" cy="8" r="3"/><circle cx="19" cy="8" r="3"/><circle cx="30" cy="8" r="3"/><circle cx="8" cy="19" r="3"/><circle cx="30" cy="19" r="3"/><circle cx="8" cy="30" r="3"/><circle cx="19" cy="30" r="3"/><circle cx="30" cy="30" r="3"/></g><circle cx="19" cy="19" r="5" fill="var(--red)"/></svg><strong lang="de">Über alle Städte zusammenfassen</strong><strong lang="en">Pool across towns</strong><span lang="de">Ergebnis je Stadt, dann gemeinsam; die Unterschiede zwischen Städten sind selbst ein Ergebnis</span><span lang="en">result per town, then pooled; the differences between towns are a result in their own right</span></div>
+      <div class="st"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 20 L15 29 L32 9" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><strong lang="de">Urteil nach Raster</strong><strong lang="en">Verdict on a grid</strong><span lang="de">vorab festgelegt: immer, sollte, kann oder vernachlässigbar</span><span lang="en">fixed in advance: always, should, can or negligible</span></div>
+    </div>
+
+    <h3 style="margin-top:34px"><span lang="de">Vier Arme, vier Arten von Antwort</span><span lang="en">Four arms, four kinds of answer</span></h3>
+    <div class="arme">
+      <div class="arm haupt"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="7" y="19" width="28" height="18" rx="2" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M5 19 L9 9 H33 L37 19 Z" fill="var(--blue)"/></svg><strong lang="de">A Nutzungen</strong><strong lang="en">A Land uses</strong><span lang="de">Hauptarm. Läden, Gastronomie und öffentliche Einrichtungen in allen Städten ab einer festen Größe</span><span lang="en">Main arm. Shops, food and public facilities in all towns above a fixed size</span></div>
+      <div class="arm"><svg viewBox="0 0 42 42" aria-hidden="true"><ellipse cx="15" cy="25" rx="5" ry="8" fill="var(--blue)"/><ellipse cx="28" cy="14" rx="5" ry="8" fill="var(--blue)" opacity=".55"/></svg><strong lang="de">B Bewegung</strong><strong lang="en">B Movement</strong><span lang="de">Fußgängerzählungen, etwa Zürich, Melbourne und Weimar</span><span lang="en">pedestrian counts, e.g. Zurich, Melbourne and Weimar</span></div>
+      <div class="arm"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 34 H37 M8 34 V22 H18 V34 M20 34 V14 H34 V34" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M27 6 V12 M24 9 H30" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/></svg><strong lang="de">C Bodenwert</strong><strong lang="en">C Land value</strong><span lang="de">Bodenrichtwerte in Ländern mit offenem Dienst</span><span lang="en">standard land values in states with an open service</span></div>
+      <div class="arm"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="3" y="10" width="15" height="22" rx="2" fill="none" stroke="var(--blue)" stroke-width="2.5"/><rect x="24" y="10" width="15" height="22" rx="2" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="M27 21 H36" stroke="var(--red)" stroke-width="3"/><path d="M19 21 H23" stroke="var(--blue)" stroke-width="2.5"/></svg><strong lang="de">D Vorher und nachher</strong><strong lang="en">D Before and after</strong><span lang="de">Städte mit neuer Umgehung, Verbindung oder Fußgängerzone: folgen die Läden?</span><span lang="en">towns with a new bypass, link or pedestrian zone: do the shops follow?</span></div>
+    </div>
+
+    <div class="zwei" style="margin-top:34px">
+      <div>
+        <h3><span lang="de">Ein fairer Test</span><span lang="en">A fair test</span></h3>
+        <p lang="de"><b>Vorher festlegen.</b> Fragen, Rechenweg, Schwellen und Entscheidungsregeln werden öffentlich registriert, bevor wir die Ergebnisse ansehen. Ein Fachvertreter von Space Syntax soll den Plan vorab mit abzeichnen. Dann kann niemand ein Nullergebnis nachträglich wegerklären, auch wir nicht.</p>
+        <p lang="en"><b>Fix it in advance.</b> Questions, analysis, thresholds and decision rules are registered publicly before we look at the results. A space syntax researcher is to co-sign the plan in advance. Then nobody can explain away a null result afterwards, not even us.</p>
+        <p lang="de"><b>Gegen die einfache Erklärung antreten.</b> Die Zentralität muss zeigen, was sie über die Lage im Zentrum, die Dichte und die Straßenart hinaus beiträgt. Der Balken zeigt die Idee, keine Messung.</p>
+        <p lang="en"><b>Compete with the simple explanation.</b> Centrality has to show what it adds beyond location in the centre, density and street type. The bar shows the idea, not a measurement.</p>
+        <div class="stack" role="img" aria-label="Schema: einfache Erklärung, Mehrwert der Zentralität, unerklärter Rest / schematic: simple explanation, added value of centrality, unexplained rest"><div class="b"><span lang="de">einfache Erklärung</span><span lang="en">simple explanation</span></div><div class="z">+?</div><div class="r"></div></div>
+        <p class="klein" style="margin-top:8px" lang="de">Rot: der Mehrwert der Zentralität, um den es geht. Schraffiert: was keine der Größen erklärt.</p>
+        <p class="klein" style="margin-top:8px" lang="en">Red: the added value of centrality that is at stake. Hatched: what none of the variables explains.</p>
+        <p lang="de"><b>Alle Varianten zeigen.</b> Wie man ein Netz aufbereitet, welchen Umkreis und welche Ladenquelle man nimmt, verändert das Ergebnis. Ein Weg wird vorab als Hauptweg festgelegt, alle anderen werden mitgerechnet und offen berichtet.</p>
+        <p lang="en"><b>Show all variants.</b> How the network is prepared and which radius and shop source are used change the result. One path is fixed in advance as the main analysis; all others are computed as well and reported openly.</p>
+      </div>
+      <div>
+        <div class="multi" aria-label="Entscheidungen beim Rechnen / analysis choices">
+          <div class="mz"><b lang="de">Netz</b><b lang="en">Network</b><div class="chips"><span class="chip"><span lang="de">OSM roh</span><span lang="en">raw OSM</span></span><span class="chip p"><span lang="de">aufbereitet, mit Fußwegen</span><span lang="en">prepared, with footpaths</span></span><span class="chip"><span lang="de">ohne Fußwege</span><span lang="en">without footpaths</span></span><span class="chip"><span lang="de">stärker vereinfacht</span><span lang="en">more simplified</span></span></div></div>
+          <div class="mz"><b lang="de">Ausschnitt</b><b lang="en">Extent</b><div class="chips"><span class="chip"><span lang="de">Gemeindegrenze</span><span lang="en">municipal boundary</span></span><span class="chip p"><span lang="de">Siedlung + 2 km</span><span lang="en">settlement + 2 km</span></span><span class="chip"><span lang="de">festes Fenster</span><span lang="en">fixed window</span></span></div></div>
+          <div class="mz"><b lang="de">Maß</b><b lang="en">Measure</b><div class="chips"><span class="chip p">integration</span><span class="chip">choice</span><span class="chip"><span lang="de">normiert</span><span lang="en">normalised</span></span></div></div>
+          <div class="mz"><b lang="de">Distanz</b><b lang="en">Distance</b><div class="chips"><span class="chip p"><span lang="de">Richtungswechsel</span><span lang="en">angular</span></span><span class="chip"><span lang="de">Meter</span><span lang="en">metric</span></span></div></div>
+          <div class="mz"><b lang="de">Umkreis</b><b lang="en">Radius</b><div class="chips"><span class="chip">400 m</span><span class="chip p">800 m</span><span class="chip">1,2 km</span><span class="chip">2 km</span><span class="chip">5 km</span></div></div>
+          <div class="mz"><b lang="de">Läden</b><b lang="en">Shops</b><div class="chips"><span class="chip">OSM</span><span class="chip">Overture</span><span class="chip p"><span lang="de">beide</span><span lang="en">both</span></span><span class="chip"><span lang="de">nur sichere</span><span lang="en">confident only</span></span></div></div>
+          <div class="mz"><b lang="de">Modell</b><b lang="en">Model</b><div class="chips"><span class="chip"><span lang="de">ohne Kontrollen</span><span lang="en">no controls</span></span><span class="chip p"><span lang="de">mit einfacher Erklärung</span><span lang="en">with simple explanation</span></span><span class="chip"><span lang="de">alle Kontrollen</span><span lang="en">all controls</span></span></div></div>
+        </div>
+        <p class="klein" style="margin-top:10px" lang="de">Blau markiert: Vorschlag für den Hauptweg. Er wird vor der Registrierung festgelegt und kann sich bis dahin ändern.</p>
+        <p class="klein" style="margin-top:10px" lang="en">Marked in blue: proposed main analysis. It is fixed before registration and may change until then.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fragen">
+  <div class="wrap">
+    <h2><span lang="de">Was geprüft wird: acht Vorhersagen, die meisten von Hillier selbst</span><span lang="en">What will be tested: eight predictions, most of them Hillier’s own</span></h2>
+    <p lang="de">Ein fairer Test nimmt die Vorhersagen auf, die die Theorie selbst macht. An der zweiten wird die Studie gemessen.</p>
+    <p lang="en">A fair test takes up the predictions the theory itself makes. The study will be judged by the second one.</p>
+    <div class="grid">
+      <div class="h"><span class="mono" lang="de">Wiederholung</span><span class="mono" lang="en">Replication</span><h3 lang="de">Läden liegen an zentraleren Straßen</h3><h3 lang="en">Shops lie on more central streets</h3><p lang="de">Straßen mit Läden sind im Mittel zentraler als Straßen ohne.</p><p lang="en">Streets with shops are on average more central than streets without.</p></div>
+      <div class="h kern"><span class="mono" lang="de">Kernfrage</span><span class="mono" lang="en">Core question</span><h3 lang="de">Zentralität bringt Mehrwert</h3><h3 lang="en">Centrality adds value</h3><p lang="de">Sie sagt die Läden besser voraus als die einfache Erklärung allein, geprüft an Städten, die beim Rechnen nicht dabei waren.</p><p lang="en">It predicts shops better than the simple explanation alone, tested on towns that were not used to fit the model.</p></div>
+      <div class="h"><span class="mono" lang="de">Spezifität</span><span class="mono" lang="en">Specificity</span><h3 lang="de">Vor allem Handel und Gastronomie</h3><h3 lang="en">Mainly retail and food</h3><p lang="de">Für Wohnen und Ämter ist der Zusammenhang schwächer.</p><p lang="en">For housing and public offices the association is weaker.</p></div>
+      <div class="h"><span class="mono" lang="de">Zentren</span><span class="mono" lang="en">Centres</span><h3 lang="de">Das Ladenzentrum sitzt am Gipfel der Zentralität</h3><h3 lang="en">The shopping centre sits at the peak of centrality</h3><p lang="de">Der Schwerpunkt der Läden liegt näher am zentralsten Ort, als der Zufall erwarten lässt.</p><p lang="en">The centre of gravity of shops lies closer to the most central place than chance would suggest.</p></div>
+      <div class="h"><span class="mono" lang="de">Maßstab</span><span class="mono" lang="en">Scale</span><h3 lang="de">Kleine Läden lokal, Fachmärkte groß</h3><h3 lang="en">Small shops local, retail parks large</h3><p lang="de">Fußläufiger Handel folgt kleinen Umkreisen, Fachmärkte großen.</p><p lang="en">Walk-in retail follows small radii, retail parks large ones.</p></div>
+      <div class="h"><span class="mono" lang="de">Geltung</span><span class="mono" lang="en">Scope</span><h3 lang="de">Stärker in gewachsenen Kernen</h3><h3 lang="en">Stronger in historic cores</h3><p lang="de">Gewachsene Altstädte und große Städte zeigen mehr als geplante Siedlungen.</p><p lang="en">Historic old towns and large cities show more than planned settlements.</p></div>
+      <div class="h"><span class="mono" lang="de">Bewegung</span><span class="mono" lang="en">Movement</span><h3 lang="de">Zählungen folgen der Zentralität</h3><h3 lang="en">Counts follow centrality</h3><p lang="de">In der Größenordnung, die die Literatur erwarten lässt.</p><p lang="en">Of the order of magnitude the literature leads us to expect.</p></div>
+      <div class="h"><span class="mono" lang="de">Bodenwert</span><span class="mono" lang="en">Land value</span><h3 lang="de">Zentral ist teurer</h3><h3 lang="en">Central is more expensive</h3><p lang="de">Auch wenn der Abstand zum Zentrum berücksichtigt ist.</p><p lang="en">Even when distance to the centre is taken into account.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="erwartung">
+  <div class="wrap">
+    <h2><span lang="de">Erwartung: eher „sollte“ beim Fußverkehr, eher „kann“ bei Läden und Bodenwert</span><span lang="en">Expectation: “should” for pedestrian flows, rather “can” for shops and land value</span></h2>
+    <p lang="de">Am Ende steht ein Urteil für die Planung. Es wird nach einem Raster gefällt, das vorher feststeht, und kann für jede Ergebnisgröße anders ausfallen. Unten steht unsere <b>Vorannahme</b> aus Literatur und Vorstudien, <b>kein Ergebnis</b>. Sie ist hier festgehalten, damit sich später zeigt, ob die Studie sie verschoben hat.</p>
+    <p lang="en">The study ends with a verdict for planning. It is reached on a grid fixed in advance and may differ for each outcome. Below is our <b>prior expectation</b> from the literature and pilot studies, <b>not a result</b>. It is recorded here so that we can later see whether the study has shifted it.</p>
+    <div class="stufen">
+      <div class="stufe s1"><strong lang="de">immer</strong><strong lang="en">always</strong><span lang="de">gehört in jede städtebauliche Grundlagenermittlung</span><span lang="en">belongs in every urban design baseline study</span></div>
+      <div class="stufe s2"><strong lang="de">sollte</strong><strong lang="en">should</strong><span lang="de">Standard, wenn Bewegung, Handel oder Zentren Thema sind</span><span lang="en">standard when movement, retail or centres are at issue</span></div>
+      <div class="stufe s3"><strong lang="de">kann</strong><strong lang="en">can</strong><span lang="de">Ergänzung für bestimmte Stadttypen oder Maßstäbe</span><span lang="en">supplement for certain town types or scales</span></div>
+      <div class="stufe s4"><strong lang="de">vernachlässigbar</strong><strong lang="en">negligible</strong><span lang="de">Lage, Dichte und Nutzung reichen aus</span><span lang="en">location, density and use are enough</span></div>
+    </div>
+    <div class="raster">
+      <div class="rg" role="table" aria-label="Vorannahme je Ergebnisgröße / prior expectation per outcome">
+        <div role="columnheader"></div><div class="k" role="columnheader"><span lang="de">immer</span><span lang="en">always</span></div><div class="k" role="columnheader"><span lang="de">sollte</span><span lang="en">should</span></div><div class="k" role="columnheader"><span lang="de">kann</span><span lang="en">can</span></div><div class="k" role="columnheader"><span lang="de">vernachl.</span><span lang="en">negligible</span></div>
+        <div role="rowheader"><span lang="de">Fußverkehr</span><span lang="en">Pedestrian flows</span></div><div></div><div class="z"><span class="dot"></span></div><div></div><div></div>
+        <div role="rowheader"><span lang="de">Autoverkehr</span><span lang="en">Car traffic</span></div><div></div><div class="z"><span class="dot"></span></div><div></div><div></div>
+        <div role="rowheader"><span lang="de">Läden je Straße</span><span lang="en">Shops per street</span></div><div></div><div></div><div class="span2"><span class="pille"></span></div>
+        <div role="rowheader"><span lang="de">Bodenwert</span><span lang="en">Land value</span></div><div></div><div></div><div class="z"><span class="dot"></span></div><div></div>
+        <div role="rowheader"><span lang="de">Lage der Zentren</span><span lang="en">Location of centres</span></div><div class="offen"><span lang="de">offen, bisher nie unter festen Regeln geprüft</span><span lang="en">open, never tested under fixed rules so far</span></div>
+      </div>
+    </div>
+    <p class="klein" style="margin-top:10px" lang="de">Warum so: Beim Fußverkehr ist der Zusammenhang am besten belegt, hängt aber stark am Netz (in Weimar ohne Fußwege fast null). Beim Autoverkehr erklärt die Straßenbreite ähnlich viel. Läden folgen mit Kontrollen eher Dichte, Nachbarläden und Zentrumsabstand.</p>
+    <p class="klein" style="margin-top:10px" lang="en">Why: for pedestrian flows the association is best supported but depends strongly on the network (in Weimar almost zero without footpaths). For car traffic, street width explains about as much. With controls, shops follow density, neighbouring shops and distance to the centre rather than centrality.</p>
+  </div>
+</section>
+
+<section class="band" id="stand">
+  <div class="wrap">
+    <h2><span lang="de">Wo die Arbeit steht</span><span lang="en">Where the work stands</span></h2>
+    <div class="grid">
+      <div class="lu"><h3 lang="de">57 Thüringer Kleinstädte</h3><h3 lang="en">57 Thuringian small towns</h3><p lang="de">Unsere <a href="../laeden-zentralitaet/">Vorstudie</a> mit gleichem Verfahren in jeder Stadt: für Läden kleine Effekte, gestützt nur im inneren Kilometer. Sie dient der Studie als Übungsdatensatz und zählt nicht mit.</p><p lang="en">Our <a href="../laeden-zentralitaet/">pilot study</a> with the same procedure in every town: small effects for shops, supported only within the inner kilometre. It serves the study as a practice data set and does not count towards it.</p></div>
+      <div class="lu"><h3 lang="de">Werkzeugvergleich Weimar</h3><h3 lang="en">Tool comparison in Weimar</h3><p lang="de">cityseer und depthmapX liefern fast dasselbe. Wie das Netz aufbereitet ist, verändert das Ergebnis um ein Vielfaches mehr als die Wahl des Programms.</p><p lang="en">cityseer and depthmapX produce almost the same values. How the network is prepared changes the result many times more than the choice of software.</p></div>
+      <div class="lu"><h3 lang="de">Unterstudie zum Graphen</h3><h3 lang="en">Sub-study on the graph</h3><p lang="de">Ein vorab festgelegtes <a href="../graph-weimar/">Arbeitspapier</a> mit 120 Zählstellen in Weimar prüft, ob ein automatisch aus OSM aufbereitetes Netz so gut ist wie von Hand gezeichnete. Davon hängt ab, ob die Hauptstudie Hunderte Städte automatisch rechnen darf.</p><p lang="en">A pre-registered <a href="../graph-weimar/">working paper</a> with 120 counting gates in Weimar tests whether a network prepared automatically from OSM is as good as hand-drawn ones. Whether the main study may compute hundreds of towns automatically depends on it.</p></div>
+    </div>
+    <div class="zeit" style="margin-top:26px">
+      <div class="zp fertig"><i></i><div><b lang="de">Literatur am Original geprüft</b><b lang="en">Literature checked against the originals</b><span lang="de">Bericht „Space Syntax: Belege und Prüfstudie“ (intern), Dezember 2026</span><span lang="en">Report “Space syntax: evidence and test study” (internal), December 2026</span></div></div>
+      <div class="zp jetzt"><i></i><div><b lang="de">Unterstudie zum Graphen</b><b lang="en">Sub-study on the graph</b><span lang="de">Graphen gebaut, Konzept vor dem Einfrieren; ihr Ergebnis legt fest, wie die Hauptstudie Netze aufbereitet</span><span lang="en">graphs built, concept about to be frozen; its result decides how the main study prepares networks</span></div></div>
+      <div class="zp jetzt"><i></i><div><b lang="de">Diskussion des Konzepts</b><b lang="en">Discussion of the concept</b><span lang="de">mit Kolleginnen und Kollegen, auch aus der Space-Syntax-Forschung (diese Seite)</span><span lang="en">with colleagues, including space syntax researchers (this page)</span></div></div>
+      <div class="zp"><i></i><div><b lang="de">Plan festlegen und registrieren</b><b lang="en">Fix and register the plan</b><span lang="de">Hauptweg, Varianten, Städteauswahl, Entscheidungsregeln; öffentlich mit Zeitstempel</span><span lang="en">main analysis, variants, town selection, decision rules; public with a time stamp</span></div></div>
+      <div class="zp"><i></i><div><b lang="de">Rechnen und berichten</b><b lang="en">Analyse and report</b><span lang="de">InfAU Working Paper mit Daten- und Codearchiv auf Zenodo</span><span lang="en">InfAU Working Paper with a data and code archive on Zenodo</span></div></div>
+    </div>
+    <p style="margin-top:18px" lang="de"><b>Was am Ende stehen soll:</b> nicht „Space Syntax stimmt“ oder „stimmt nicht“, sondern ein Satz wie: Die Zentralität verbessert die Vorhersage von Läden um so viel, in so vielen Städten, unter diesen Bedingungen, und so stark hängt das von der Rechnung ab.</p>
+    <p style="margin-top:18px" lang="en"><b>What the study should end with:</b> not “space syntax is right” or “wrong”, but a sentence such as: centrality improves the prediction of shops by this much, in this many towns, under these conditions, and the result depends this strongly on the analysis choices.</p>
+  </div>
+</section>
+
+<section class="band" id="grenzen">
+  <div class="wrap">
+    <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Querschnitt:</b> Die Arme A bis C zeigen Zusammenhänge zu einem Zeitpunkt, keine Ursachen. Nur Arm D (vorher und nachher) kommt einer Wirkung näher, und auch er nur in wenigen Städten.</li>
+      <li><b>Offene Daten:</b> Läden aus OpenStreetMap und Overture sind nicht vollständig, und die Lücken können sich zwischen Städten unterscheiden. Deshalb werden beide Quellen einzeln und gemeinsam gerechnet.</li>
+      <li><b>Zählungen:</b> Fußgängerzählungen gibt es nur in wenigen Städten, oft an ausgewählten Stellen. Arm B bleibt deshalb klein.</li>
+      <li><b>Bodenrichtwerte:</b> Sie sind Zonenwerte von Gutachterausschüssen, keine Preise einzelner Grundstücke, und nicht in allen Ländern offen.</li>
+      <li><b>Netzaufbereitung:</b> Das Ergebnis hängt davon ab, wie das Netz gezeichnet ist. Ob die automatische Aufbereitung genügt, klärt erst die Unterstudie in Weimar.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Cross-section:</b> arms A to C show associations at one point in time, not causes. Only arm D (before and after) comes closer to an effect, and only in a few towns.</li>
+      <li><b>Open data:</b> shops from OpenStreetMap and Overture are incomplete, and the gaps may differ between towns. Both sources are therefore analysed separately and together.</li>
+      <li><b>Counts:</b> pedestrian counts exist only in a few cities, often at selected locations. Arm B therefore remains small.</li>
+      <li><b>Standard land values:</b> they are zone values set by valuation boards, not prices of individual plots, and they are not open in every state.</li>
+      <li><b>Network preparation:</b> the result depends on how the network is drawn. Whether automatic preparation is good enough is settled only by the Weimar sub-study.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="daten">
+  <div class="wrap">
+    <h2><span lang="de">Daten und Quellen</span><span lang="en">Data and sources</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Wege:</b> OpenStreetMap (© OSM-Mitwirkende, ODbL), mit Abrufdatum.</li>
+      <li><b>Läden und Nutzungen:</b> OpenStreetMap und Overture Maps (© Overture Maps Foundation).</li>
+      <li><b>Einwohner:</b> Zensus 2022 im Gitter. <b>Gebäude:</b> amtliche Hausumringe bzw. OSM. <b>Bodenrichtwerte:</b> BORIS der Länder mit offenem Dienst.</li>
+      <li><b>Zentralität:</b> cityseer (Simons 2022) als Hauptwerkzeug, depthmapX als Stichprobe.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Paths:</b> OpenStreetMap (© OSM contributors, ODbL), with retrieval date.</li>
+      <li><b>Shops and land uses:</b> OpenStreetMap and Overture Maps (© Overture Maps Foundation).</li>
+      <li><b>Population:</b> 2022 census grid. <b>Buildings:</b> official building footprints or OSM. <b>Land values:</b> BORIS of the states with an open service.</li>
+      <li><b>Centrality:</b> cityseer (Simons 2022) as the main tool, depthmapX for a sample.</li>
+    </ul>
+    <h3 style="margin-top:20px"><span lang="de">Literatur</span><span lang="en">Literature</span></h3>
+    <ul class="plain quellen">
+      <li>Hillier, B. (2009). Spatial sustainability in cities: organic patterns and sustainable forms. <a href="https://discovery.ucl.ac.uk/id/eprint/18533/">UCL Discovery</a></li>
+      <li>Hillier, B. &amp; Penn, A. (2004). Rejoinder to Carlo Ratti. <i>Environment and Planning B</i> 31. <a href="https://discovery.ucl.ac.uk/id/eprint/1061/">UCL Discovery</a></li>
+      <li>Sharmin, S. &amp; Kamruzzaman, M. (2018). Meta-analysis of the relationships between space syntax measures and pedestrian movement. <i>Transport Reviews</i> 38(4). <a href="https://doi.org/10.1080/01441647.2017.1365101">doi:10.1080/01441647.2017.1365101</a></li>
+      <li>Serra, M. &amp; Hillier, B. (2019). Angular and metric distance in road network analysis. <a href="https://discovery.ucl.ac.uk/id/eprint/10066555/">UCL Discovery</a></li>
+      <li>Bielik, M., König, R., Schneider, S. &amp; Varoudis, T. (2018). Measuring the impact of street network configuration on the accessibility to people and walking attractors. <i>Networks and Spatial Economics</i> 18, 657–676. <a href="https://doi.org/10.1007/s11067-018-9426-x">doi:10.1007/s11067-018-9426-x</a></li>
+      <li>Bolin, D. et al. (2021). Functional ANOVA modelling of pedestrian counts on streets in three European cities. <i>JRSS A</i> 184(4). <a href="https://doi.org/10.1111/rssa.12646">doi:10.1111/rssa.12646</a></li>
+      <li>Sevtsuk, A. (2014). Location and agglomeration: the distribution of retail and food businesses in dense urban environments. <i>JPER</i> 34(4). <a href="https://doi.org/10.1177/0739456X14550401">doi:10.1177/0739456X14550401</a></li>
+      <li>Lerman, Y., Rofè, Y. &amp; Omer, I. (2014). Using space syntax to model pedestrian movement in urban transportation planning. <i>Geographical Analysis</i> 46(4). <a href="https://doi.org/10.1111/gean.12063">doi:10.1111/gean.12063</a></li>
+      <li>Özbil, A., Yeşiltepe, D. &amp; Argın, G. (2015). Modeling walkability. <i>A|Z ITU Journal</i> 12(3). <a href="https://www.az.itu.edu.tr/index.php/jfa/article/view/406">A|Z ITU</a></li>
+      <li>Turner, A. (2007). From axial to road-centre lines. <i>Environment and Planning B</i> 34(3), 539–555. <a href="https://ideas.repec.org/a/sae/envirb/v34y2007i3p539-555.html">RePEc</a></li>
+      <li>Simons, G. (2022). The cityseer Python package for pedestrian-scale network-based urban analysis. <i>Environment and Planning B</i>. <a href="https://doi.org/10.1177/23998083221133827">doi:10.1177/23998083221133827</a></li>
+      <li>Holler, J. &amp; Kedron, P. Template for geographic pre-analysis plans. <a href="https://github.com/HEGSRR/RR-Template">HEGSRR RR-Template</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="diskussion">
+  <div class="wrap">
+    <h2><span lang="de">Zur Diskussion</span><span lang="en">For discussion</span></h2>
+    <p lang="de">Zu diesen Fragen sind Einwände und Hinweise besonders willkommen, bevor der Plan registriert wird:</p>
+    <p lang="en">Objections and suggestions on these questions are especially welcome before the plan is registered:</p>
+    <div class="grid">
+      <div class="card"><span class="mono">1</span><h3 lang="de">Welche Städte?</h3><h3 lang="en">Which towns?</h3><p lang="de">Alle deutschen Städte ab einer festen Größe, oder geschichtet nach Größe und Stadttyp? Wo liegt die sinnvolle Untergrenze?</p><p lang="en">All German towns above a fixed size, or stratified by size and town type? Where is a sensible lower limit?</p></div>
+      <div class="card"><span class="mono">2</span><h3 lang="de">Was ist die einfache Erklärung?</h3><h3 lang="en">What is the simple explanation?</h3><p lang="de">Abstand zum Markt, Dichte, Straßenart, Haltestellen, Hang: fehlt eine Größe, die Planer ohnehin kennen? Ist eine davon selbst schon „Zentralität“?</p><p lang="en">Distance to the market square, density, street type, stops, slope: is a variable missing that planners know anyway? Is one of them already “centrality” in disguise?</p></div>
+      <div class="card"><span class="mono">3</span><h3 lang="de">Welcher Hauptweg?</h3><h3 lang="en">Which main analysis?</h3><p lang="de">Integration bei 800 m mit Richtungswechsel als Distanz ist ein Vorschlag. Wäre choice, ein anderer Radius oder ein normiertes Maß fairer gegenüber der Theorie?</p><p lang="en">Integration at 800 m with angular distance is a proposal. Would choice, another radius or a normalised measure be fairer to the theory?</p></div>
+      <div class="card"><span class="mono">4</span><h3 lang="de">Was ist „genug Mehrwert“?</h3><h3 lang="en">What is “enough added value”?</h3><p lang="de">Ab welcher Verbesserung der Vorhersage lohnt sich eine Zentralitätsanalyse in der Praxis? Diese Schwelle trennt „sollte“ von „kann“.</p><p lang="en">From what improvement in prediction is a centrality analysis worthwhile in practice? This threshold separates “should” from “can”.</p></div>
+      <div class="card"><span class="mono">5</span><h3 lang="de">Wer zeichnet mit?</h3><h3 lang="en">Who co-signs?</h3><p lang="de">Wir suchen Kolleginnen oder Kollegen aus der Space-Syntax-Forschung, die den Plan vor der Registrierung prüfen und mittragen.</p><p lang="en">We are looking for colleagues from space syntax research who review and co-sign the plan before registration.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="planung">
+  <div class="wrap">
+    <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What it means for planning</span></h2>
+    <p lang="de">Ergebnisse gibt es noch nicht. Hier steht, was die Studie für die Planung klären soll und was man schon heute aus dem Stand des Wissens mitnehmen kann. Alle Punkte sind <b>Lesarten</b> bzw. <b>Hinweise für die Praxis</b>, keine Befunde dieser Studie.</p>
+    <p lang="en">There are no results yet. This section sets out what the study is meant to clarify for planning and what can already be taken from the state of knowledge. All points are <b>readings</b> or <b>notes for practice</b>, not findings of this study.</p>
+    <div class="grid">
+      <div class="card"><span class="mono" lang="de">Ziel der Studie</span><span class="mono" lang="en">Aim of the study</span><h3 lang="de">Ein Urteil, das man in eine Leistungsbeschreibung schreiben kann</h3><h3 lang="en">A verdict one can write into a brief</h3><p lang="de">Am Ende soll je Frage (Fußverkehr, Läden, Bodenwert, Zentren) eine der vier Stufen stehen: immer, sollte, kann oder vernachlässigbar.</p><p lang="en">For each question (pedestrian flows, shops, land value, centres) the study is to end with one of four levels: always, should, can or negligible.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Beim Fußverkehr mit Fußwegen rechnen</h3><h3 lang="en">Include footpaths for pedestrian flows</h3><p lang="de">Schon die Vorstudien zeigen: Ohne eigenständige Fußwege bricht der Zusammenhang mit Zählungen in Weimar fast auf null ein. Wer heute eine Netzanalyse beauftragt, sollte fragen, welches Netz gerechnet wurde.</p><p lang="en">The pilot studies already show that without independent footpaths the association with counts in Weimar collapses almost to zero. Anyone commissioning a network analysis today should ask which network was computed.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Zentralität neben, nicht statt Lage und Dichte</h3><h3 lang="en">Centrality alongside, not instead of, location and density</h3><p lang="de">In der Literatur tragen Dichte, Arbeitsplätze und Zentrumsabstand oft gleich viel oder mehr. Eine Netzkarte allein ist deshalb keine Standortempfehlung für Läden.</p><p lang="en">In the literature, density, jobs and distance to the centre often contribute as much or more. A network map alone is therefore no location recommendation for shops.</p></div>
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Nicht schließen: neue Verbindung, neue Läden</h3><h3 lang="en">Do not conclude: new link, new shops</h3><p lang="de">Ob eine Netzänderung Läden anzieht, zeigt kein Querschnitt. Nur Arm D (vorher und nachher) kann dazu etwas sagen, und auch nur vorsichtig.</p><p lang="en">No cross-section shows whether a network change attracts shops. Only arm D (before and after) can say anything about that, and only cautiously.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p lang="de"><b>Konzept, noch nicht veröffentlicht.</b> Stand 7.12.2026. Ein Zitiervorschlag folgt mit dem Arbeitspapier. Text und Schaubilder dieser Seite: CC BY 4.0. Die Werte im Abschnitt „Was wir wissen“ stammen aus der geprüften Literatur und unseren Vorstudien (Bericht „Space Syntax: Belege und Prüfstudie“, intern).</p>
+  <p lang="en"><b>Concept, not yet published.</b> As of 7 December 2026. A suggested citation will follow with the working paper. Text and diagrams on this page: CC BY 4.0. The values in “What we know” come from the checked literature and our pilot studies (report “Space syntax: evidence and test study”, internal).</p>
+ </div>
+</footer>
+<script>
+(function(){
+  var titel={de:"Worum es geht: Folgen Läden der Zentralität? · Prüfstudie (in Vorbereitung)",en:"What it is about: Do shops follow centrality? · Test study (in preparation)"};
+  function setze(l){
+    document.documentElement.lang=l;document.title=titel[l];
+    document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l?"true":"false")});
+  }
+  document.querySelectorAll(".sprache button").forEach(function(b){
+    b.addEventListener("click",function(){try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.l)}catch(e){}setze(b.dataset.l)});
+  });
+  setze(document.documentElement.lang==="en"?"en":"de");
+  // Pläne der erfundenen Kleinstadt
+  var S=[
+   {c:4,p:[[0,132],[55,128],[105,123],[150,120],[200,116],[250,112],[300,110]]},
+   {c:4,p:[[148,0],[147,45],[150,90],[150,120],[152,160],[150,200],[151,240]]},
+   {c:3,p:[[150,120],[188,86],[236,44],[278,0]]},
+   {c:3,p:[[150,120],[110,160],[64,208],[32,240]]},
+   {c:3,ring:[150,120,58]},
+   {c:2,p:[[118,96],[182,95]]},{c:2,p:[[119,146],[182,145]]},{c:2,p:[[124,96],[124,146]]},{c:2,p:[[176,95],[176,145]]},
+   {c:1,p:[[212,150],[292,150]]},{c:1,p:[[212,180],[292,180]]},{c:1,p:[[212,210],[292,210]]},{c:1,p:[[232,140],[232,236]]},{c:1,p:[[262,140],[262,236]]},
+   {c:1,p:[[18,30],[100,30]]},{c:1,p:[[18,62],[100,62]]},{c:1,p:[[40,8],[40,100]]},{c:1,p:[[72,8],[72,100]]},
+   {c:1,p:[[18,182],[86,182]]},{c:1,p:[[40,182],[40,216]]},{c:1,p:[[66,182],[66,206]]},
+   {c:1,p:[[202,40],[202,70],[232,70]]},{c:1,p:[[100,62],[118,96]]},{c:1,p:[[212,150],[194,148]]}
+  ];
+  var L=[[138,121],[161,119],[128,123],[171,117],[151,106],[149,134],[151,146],[134,96],[166,95],[119,110],[181,131],[186,115],[113,124],[153,176],[203,90],[96,126],[150,62],[143,95],[124,132]];
+  var F=[[276,108],[284,114],[277,115]];
+  function pts(s){if(s.ring){var x=s.ring[0],y=s.ring[1],r=s.ring[2],a=[];for(var i=0;i<=24;i++){var t=i/24*Math.PI*2;a.push([x+r*Math.cos(t),y+r*0.92*Math.sin(t)])}return a}return s.p}
+  function d(a){return "M"+a.map(function(q){return q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" L")}
+  var W={1:1.6,2:2.6,3:4.2,4:6.4},O={1:.28,2:.5,3:.78,4:1};
+  document.getElementById("planZ").innerHTML=S.map(function(s){return '<path d="'+d(pts(s))+'" fill="none" stroke="var(--blue)" stroke-opacity="'+O[s.c]+'" stroke-width="'+W[s.c]+'" stroke-linecap="round" stroke-linejoin="round"/>'}).join("");
+  document.getElementById("planL").innerHTML=S.map(function(s){return '<path d="'+d(pts(s))+'" fill="none" stroke="var(--grey)" stroke-opacity=".6" stroke-width="'+(s.c>2?2.4:1.4)+'" stroke-linecap="round" stroke-linejoin="round"/>'}).join("")
+   +L.concat(F).map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.2" fill="var(--red)" stroke="var(--bg)" stroke-width="1.4"/>'}).join("")
+   +'<path d="M268 98 h24 v26 h-24 z" fill="none" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="3 3"/>';
+})();
+</script>
+</body>
+</html>
