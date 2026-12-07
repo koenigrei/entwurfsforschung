@@ -807,8 +807,13 @@ def publikationen(vorlage, alt, Q):
         karten.append({k: p[k] for k in ("id", "titel", "autoren", "kategorie", "jahr", "datum", "vorschau")}
                       | {"titel": p.get("anzeige", p["titel"])}       # Kacheltitel je Sprache (Reinhard 7.12.2026); „titel“ bleibt Originaltitel
                       | {"href": pub_html(p, Q) if p.get("html") else "https://doi.org/" + p["doi"], "bild": f"../bilder/pub_{p['id']}.webp" + vq(ziel), "w": w, "h": h})
+    # Noch nicht veröffentlichte (angekündigte) Arbeitspapiere: Titelblatt orange gepunktet umrandet (Reinhard 7.12.2026);
+    # Regel über den Bildnamen, damit das gemeinsame Kachel-Skript der Vorlage unverändert bleibt
+    vorab = [p["id"] for p in P if p.get("angekuendigt")]
+    vorab_css = ("<style>" + ",".join(f'#publikationen .karte img[src*="/pub_{i}.webp"]' for i in vorab)
+                 + "{width:auto;height:auto;outline:2px dotted #f08a24;outline-offset:4px}</style>") if vorab else ""
     seite(vorlage, os.path.join(SITE, "publikationen", "index.html"),
-          PUB_KACHEL_CSS + FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
+          PUB_KACHEL_CSS + vorab_css + FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
           "../", "Publikationen · Entwurfsforschung", "publikationen", alt)
     return len(karten)
 
