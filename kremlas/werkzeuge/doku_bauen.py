@@ -294,7 +294,8 @@ prog = {"id": "kremlas", "name": T("KREMLAS · Dichte Packung", "KREMLAS · Dens
                   "Where the evolutionary method comes from, how we developed it further as a web app, how it regenerates Palladio's villas and Siza's houses, "
                   "and which improvements we tested, with all measurements and comparison images."),
         "autor": T("Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic", "Prof. Dr. Reinhard König in collaboration with Claude by Anthropic"), "app": True, "open": "../",
-        "covers": [webp("fig_pal_malcontenta")[0], webp("a_palladio")[0]], "topics": topics, "bericht": False}
+        "covers": [webp("fig_pal_malcontenta")[0], webp("a_palladio")[0]], "topics": topics, "bericht": False,
+        "start": "erklaert-1"}   # #kremlas öffnet direkt die Erklärseite (Wunsch Reinhard 8.12.2026)
 data = {"mode": "apps", "programs": [], "soon": [], "apps": [prog], "tutorialsUrl": None, "card": {"lines": 5, "topics": 6},
         "labels": {"open": T("App öffnen", "Open app"), "bereich": T("Kapitel", "Chapter")},
         "hero": {"label": T("KREMLAS · Dokumentation", "KREMLAS · Documentation"), "h1": T("Grundrisse durch <em>dichte Packung</em>.", "Floor plans by <em>dense packing</em>."),
