@@ -184,8 +184,8 @@
    "jahr": "2011–2026",
    "datum": "2026-11-29",
    "vorschau": {
-    "de": "Grundrisse auf drei Wegen: als agentischer KI-Grundriss – eine 4-Zimmer-Wohnung im Zweispänner in sechs Varianten, vom KI-Modell im Dialog entworfen, mit 3D-Gebäude und Eingabeplan –, durch dichte Packung mit KREMLAS, auch für Palladio-Villen und Siza-Häuser, und im Vergleich mit einer Sammlung von 12.980 realen Wohnungen, die KREMLAS nachbaut.",
-    "en": "Floor plans in three ways: as an agentic AI floor plan – a four-room flat with two flats per landing in six variants, designed by the AI model in dialogue, with a 3D building and a submission drawing –, by dense packing with KREMLAS, also for Palladian villas and Siza houses, and compared with a collection of 12,980 real flats that KREMLAS regenerates."
+    "de": "Grundrisse auf drei Wegen: als agentischer KI-Grundriss – eine 4-Zimmer-Wohnung im Zweispänner in sechs Varianten, vom KI-Modell im Dialog entworfen, mit 3D-Gebäude und Eingabeplan –, durch dichte Packung mit KREMLAS, auch für Palladio-Villen und Siza-Häuser, und im Vergleich mit einer Sammlung von 25.458 realen Grundrissen aus der Schweiz, Südasien, Finnland und Portugal; die Schweizer Wohnungen baut KREMLAS nach.",
+    "en": "Floor plans in three ways: as an agentic AI floor plan – a four-room flat with two flats per landing in six variants, designed by the AI model in dialogue, with a 3D building and a submission drawing –, by dense packing with KREMLAS, also for Palladian villas and Siza houses, and compared with a collection of 25,458 real floor plans from Switzerland, South Asia, Finland and Portugal; KREMLAS regenerates the Swiss flats."
    },
    "ziel": "lab/grundrissstudie/",
    "start": "index.html",
