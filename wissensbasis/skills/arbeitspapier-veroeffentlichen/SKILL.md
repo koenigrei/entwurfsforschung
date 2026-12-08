@@ -27,7 +27,9 @@ Bei uns erscheinen alle Arbeitspapiere in **einer** Reihe mit fortlaufender Numm
    *Fertig, wenn* das Nachrechnen dieselben Ergebnisse liefert und die md5 der hochgeladenen Dateien zu den lokalen passt (Entwurf: `GET /api/deposit/depositions/<id>` → `files[].checksum`; nach dem Veröffentlichen öffentlich `https://zenodo.org/api/records/<id>`).
 6. **Der Autor klickt „Publish“.** Danach das Register nachführen; die Sammel-DOI (*concept DOI*) aus dem veröffentlichten Eintrag lesen (API-Feld `conceptdoi`), nie ableiten:
    `python arbeitspapier/werkzeuge/nummer.py setze JJJJ-NN --status veröffentlicht --version 1.0 --concept-doi <Sammel-DOI> --datum <JJJJ-MM-TT>`
-   *Fertig, wenn* `nummer.py liste` das Papier als veröffentlicht mit beiden DOIs zeigt. Weiter mit Skill `arbeitspapier-erklaeren`.
+   *Fertig, wenn* `nummer.py liste` das Papier als veröffentlicht mit beiden DOIs zeigt.
+7. **Community:** Hat die Reihe eine Zenodo-Community (bei uns https://zenodo.org/communities/infau), kommt jedes Papier der Reihe hinein, Code- und Datenarchive nicht. Im Entwurf oben die Community wählen oder nach dem Veröffentlichen „Submit to community“ (API siehe Rezept); die Aufnahme gilt für alle Versionen des Eintrags.
+   *Fertig, wenn* `GET /api/records/<id>/communities` die Community zeigt. Weiter mit Skill `arbeitspapier-erklaeren`.
 
 ## Rezept: Zenodo-API
 
@@ -41,6 +43,7 @@ Legacy-Deposit-API von Zenodo, so von uns benutzt. Persönlicher Schlüssel (Zen
 | Datei ersetzen | `DELETE /api/deposit/depositions/<id>/files/<file_id>`, dann neu hochladen | – |
 | Prüfen | `GET /api/deposit/depositions/<id>` | `files[].checksum` ist die md5 |
 | Neue Version | `POST /api/deposit/depositions/<id>/actions/newversion` | Antwort `links.latest_draft` → neuer Entwurf; alte Dateien dort löschen, neue hochladen, Version und Datum setzen |
+| In Community aufnehmen (veröffentlicht) | `POST /api/records/<id>/communities` mit `{"communities": [{"id": "<UUID der Community>"}]}`, dann `POST /api/requests/<request.id>/actions/accept` mit `{"payload": {"content": "…", "format": "html"}}` | UUID aus `GET /api/communities/<kürzel>`; annehmen darf nur ein Eigentümer oder Kurator der Community (sonst nimmt sie die Kuration an) |
 
 „Publish“ (`actions/publish`) ruft der Agent nie auf; das klickt der Autor in der Web-Oberfläche, nachdem er den Entwurf angesehen hat.
 

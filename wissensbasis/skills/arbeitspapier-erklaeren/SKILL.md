@@ -24,7 +24,7 @@ Bei uns hat jedes Papier drei Stufen auf der Website: eine **Kachel** in der Pub
 
 ## Sonderfälle
 
-- **Angekündigte Papiere** (Konzept freigegeben, noch keine DOI, etwa zur Diskussion mit Kollegen): Kachel mit Kennzeichnung „Arbeitspapier in Vorbereitung“, nur Erklärseite, kein Artikel, kein Zenodo-Knopf; Kachelbild = Deckblatt aus der Zenodo-Vorlage mit Version „in preparation · concept for discussion“. Bei Veröffentlichung Kennzeichnung entfernen, DOI, Nummer, Version und HTML-Fassung setzen.
+- **Angekündigte Papiere** (Konzept freigegeben, noch keine DOI, etwa zur Diskussion mit Kollegen): Kachel mit Kennzeichnung „Arbeitspapier in Vorbereitung“, nur Erklärseite, kein Artikel, kein Zenodo-Knopf; Kachelbild = Deckblatt aus der Zenodo-Vorlage mit Version „in preparation · concept for discussion“. Bei Veröffentlichung Kennzeichnung entfernen, DOI, Nummer, Version und HTML-Fassung setzen. Die DOI kommt also später dazu: Eine Prüfung vor dem Hochladen meldet jeden veröffentlichten Eintrag ohne DOI, angekündigte nicht.
 - **Neue Version:** DOI, Version, Datum, HTML-Fassung und Kachelbild ersetzen; die alte Versions-DOI auf der übrigen Website suchen und nur in Zitaten und Datenfeldern ersetzen. Links „alle Versionen“, historische Sätze und Zitate in anderen veröffentlichten Papieren bleiben.
 
 ## Inhaltlich

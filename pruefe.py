@@ -97,8 +97,15 @@ def pruefe(site=SITE, projekte=None):
     else:
         ph = open(pp, encoding="utf-8").read()
         for e in json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"]:
-            if f'"{e["id"]}"' not in ph or f'"https://doi.org/{e["doi"]}"' not in ph:
-                b.append(f"publikationen/: Kachel {e['id']} oder ihre DOI fehlt")
+            if f'"{e["id"]}"' not in ph:
+                b.append(f"publikationen/: Kachel {e['id']} fehlt")
+            if e.get("doi"):                                             # seit 7.12.2026: Kachel → Erklärseite, DOI im Band von Erklärseite und Artikel
+                orte = ([os.path.join(site, "publikationen", e["id"], f) for f in ("index.html", "artikel.html")] if e.get("html") else [pp])
+                for o in orte:
+                    if not os.path.exists(o) or f'"https://doi.org/{e["doi"]}"' not in open(o, encoding="utf-8").read():
+                        b.append(f"publikationen/: DOI {e['doi']} fehlt in {os.path.relpath(o, site)}")
+            elif not e.get("angekuendigt"):                              # angekündigte Papiere bekommen die DOI später (Reinhard 8.12.2026)
+                b.append(f"publikationen/{e['id']}: veröffentlicht, aber ohne DOI (sonst \"angekuendigt\": true setzen)")
             if not os.path.exists(os.path.join(site, "bilder", f"pub_{e['id']}.webp")):
                 b.append(f"publikationen/: Kachelbild {e['id']} fehlt")
     if 'href="publikationen/"' not in h and 'href="./publikationen/"' not in h:

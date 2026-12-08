@@ -1,5 +1,7 @@
 # Erklärseiten zu den Working Papers (Auftrag 7.12.2026)
 
+Für neue Erklärseiten gilt die Vorlage `wissensbasis/arbeitspapier/auftrag_erklaerseite.md` (Skill publikation-website); dieser Auftrag bleibt als Vorbild.
+
 Für jedes der vier InfAU Working Papers entsteht eine Erklärseite „Worum es geht“. Sie liegt auf
 entwurfsforschung.de unter `publikationen/<id>/` und wird vor dem Artikel gelesen. Die Kachel auf
 entwurfsforschung.de/publikationen/ öffnet diese Seite. Die Seite führt mit zwei Knöpfen zum

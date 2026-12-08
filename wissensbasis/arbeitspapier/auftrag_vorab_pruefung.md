@@ -32,7 +32,7 @@ Wenn möglich, führe die Tests aus: `{TESTBEFEHL}`.
 
 ## 4. Grenzen
 
-Arbeite nur im angegebenen Ordner. Kein git commit/push, nichts veröffentlichen, nichts löschen, keine Browser- oder Desktop-Steuerung, keine Zugangsdaten ausgeben. Erfinde keine Quellen, Zahlen oder Inhalte; wenn etwas fehlt, schreibe, was fehlt. Alle Textdateien sind UTF-8. Antworte auf {SPRACHE}.
+Arbeite nur im angegebenen Ordner. Kein git commit/push, nichts veröffentlichen, nichts löschen, keine Browser- oder Desktop-Steuerung, keine Zugangsdaten ausgeben. Erfinde keine Quellen, Zahlen oder Inhalte; wenn etwas fehlt, schreibe, was fehlt. Alle Textdateien sind UTF-8: unter Windows in PowerShell immer `Get-Content -Encoding UTF8`, in Python `encoding="utf-8"`. Antworte auf {SPRACHE}.
 **Besonders wichtig:** Die Vorab-Festlegung ist nicht eingefroren. Berechne **keinen** Zusammenhang zwischen Ziel- und Erklärgrößen und führe keine Auswertung auf echten Daten aus; öffne Datendateien höchstens, um Spaltennamen zu prüfen. Ändere keine Dateien; du schreibst nur deinen Bericht.
 
 ## 5. Ausgabeform
