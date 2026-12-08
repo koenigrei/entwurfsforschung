@@ -8,6 +8,7 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 - **Erwarteter Gewinn mit der App-Voreinstellung**, auf dem Entwicklungsteil: 88,9 % gültige Pläne mit 1 Kern, 94,8 % mit Dienst.
 - **Seit 7.12.2026 rechnet der Dienst ohne LP-Relaxation** (`--param linearization_level:0`, ein Worker). Auf dem Prüfteil steigt KREMLAS mit Dienst damit von 93,6 auf 96,1 %, bei ≥ 11 Räumen von 79 auf 86 %. Auf dem Server war der Löser im Median fast doppelt so schnell (Planungsgrundlagen `Grundrisse/testfeld/kandidaten/BERICHT_E3e.md`). Mehr Worker helfen hier nicht, weil das Konto nur etwa einen Kern bekommt.
 - **Seit 7.12.2026 abends rechnet er außerdem nach**, wenn das strenge Modell Unlösbarkeit beweist, mit 10 cm Überstand in die Streifen außerhalb des Umrisses (`--rueckfall ueberstand=0.1`, Runde E3f: Prüfteil 96,1 → 96,4 %). Die App bricht Rechnungen ab, deren Lösung sie nicht mehr braucht (`aktion=abbrechen`); vorher liefen sie bis zum Ende ihres Budgets weiter und belegten den Kern (Praxistest 7.12.2026).
+- **Seit 8.12.2026 rechnet er im 10-cm-Raster** (`--raster 0.1 --rueckfall raster=0.05,ueberstand=0.1`: bei „unlösbar“ erst im 5-cm-Raster, dann mit Überstand nach). Runde E3h, verschränkt gemessen: Prüfteil +2,3 Prozentpunkte, Lösungszeit im Median 40 → 16 s; Stichprobe auf dem Server mit den 8 größten Prüfaufgaben: 3 → 7 gültig, Rechenzeit 14,8 → 8,0 min (Planungsgrundlagen `Grundrisse/testfeld/kandidaten/BERICHT_E3h.md`). Freigabe Reinhard 8.12.2026.
 - **Freigabe Reinhard 6.12.2026:** öffentlich zum Testen. Brauchen wir den Dienst nicht mehr, wird er **gelöscht**; sonst kommt er in einen geschützten Bereich.
 
 ## Wo was liegt
@@ -15,7 +16,7 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 | Was | Wo |
 |---|---|
 | Schnittstelle | `dienst/cpsat/api.php` im Docroot von entwurfsforschung.de, mit `.htaccess` aus `htaccess_dienst`. Nicht über `bauen.py`, sondern von Hand hochgeladen. |
-| Löser und Python | `~/cpsat_dienst/` im Home des Kontos, außerhalb des Web: `cpsat.py`, `venv/` (Python 3.11, ortools 9.15.6755; `cpsat.py` ab Commit 8463e8a9 mit den Optionen `--param` und `--rueckfall`), `auftraege/`, `zaehler.json` |
+| Löser und Python | `~/cpsat_dienst/` im Home des Kontos, außerhalb des Web: `cpsat.py`, `venv/` (Python 3.11, ortools 9.15.6755; `cpsat.py` ab Commit 7d87b785 mit den Optionen `--param`, `--rueckfall` und `--raster`), `auftraege/`, `zaehler.json` |
 | Test | `test_api.php` (auf dem Server: `/opt/alt/php85/usr/bin/php test_api.php <aufgabe.jsonl>`) |
 
 ## Schnittstelle

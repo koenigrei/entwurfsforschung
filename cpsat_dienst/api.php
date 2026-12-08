@@ -222,9 +222,11 @@ touch($d . '/start');
 // Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
 // Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
 // Bei bewiesener Unlösbarkeit Nachrechnung mit 10 cm Überstand (--rueckfall ueberstand=0.1): Runde E3f, 7.12.2026 (Prüfteil 96,1 → 96,4 %)
+// Koordinaten im 10-cm-Raster (--raster 0.1), bei „unlösbar“ erst im 5-cm-Raster, dann mit Überstand nachrechnen: Runde E3h, 8.12.2026
+//   (Prüfteil verschränkt +2,3 Pp., Lösungszeit im Median 40 → 16 s; Server-Stichprobe 8 große Aufgaben: 3 → 7 gültig)
 // pgid: Prozessgruppe (timeout ist ihr Kopf) für aktion=abbrechen
 $py = escapeshellarg($basis . '/venv/bin/python'); $cp = escapeshellarg($basis . '/cpsat.py'); $dd = escapeshellarg($d);
-$innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --rueckfall ueberstand=0.1 > log.txt 2>&1; touch loesung.jsonl.fertig";
+$innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --raster 0.1 --rueckfall raster=0.05,ueberstand=0.1 > log.txt 2>&1; touch loesung.jsonl.fertig";
 $befehl = 'setsid nohup timeout -k 10 ' . LAUFZEIT . ' nice -n 15 /bin/sh -c ' . escapeshellarg($innen) . ' > /dev/null 2>&1 < /dev/null &';
 exec($befehl);
 antwort(202, ['id' => $id, 'budget_s' => budget($a)]);
