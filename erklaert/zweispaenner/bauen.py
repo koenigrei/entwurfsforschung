@@ -20,7 +20,7 @@ IMG = "/lab/doku/img/zweispaenner/"
 # ------------------------------------------------------------------ eigene Klassen
 CSS_EXTRA = r"""
 .pl{font-size:13px;fill:var(--ink)}
-.plk{font-size:10.5px;fill:var(--ink2)}
+.plx{font-size:8.5px;fill:var(--ink2)}.plk{font-size:10.5px;fill:var(--ink2)}
 .za{fill:var(--blueSoft)}
 .zn{fill:url(#zs-schraff)}
 .kern{fill:var(--soft)}
@@ -71,10 +71,10 @@ VAR = {
         raum("Kind 1", "Child 1", "A", R(2.55, .2, 5.9, 4.15)),
         raum("Kind 2", "Child 2", "A", R(5.9, .2, 9.4, 4.15)),
         raum("Diele", "Hall", "N", [(2.55, 4.15), (7.3, 4.15), (7.3, 5.3), (4.45, 5.3), (4.45, 8.7), (3.08, 8.7), (3.08, 6.15), (2.55, 6.15)], lp=(3.75, 5.0)),
-        raum("Bad", "Bath", "N", R(0, 6.15, 3.08, 8.7)),
+        raum("Bad", "Bathroom", "N", R(0, 6.15, 3.08, 8.7)),
         raum("WC", "WC", "N", R(4.45, 5.3, 5.9, 7.1), klein=True),
         raum("Abst.", "Store", "N", R(4.45, 7.1, 5.9, 8.7), klein=True),
-        raum("Wohnküche", "Living-kitchen", "A", [(7.3, 4.15), (9.4, 4.15), (9.4, 12.4), (4.45, 12.4), (4.45, 8.7), (5.9, 8.7), (5.9, 5.3), (7.3, 5.3)], lp=(7.1, 10.3)),
+        raum("Wohnküche", "Living-|kitchen", "A", [(7.3, 4.15), (9.4, 4.15), (9.4, 12.4), (4.45, 12.4), (4.45, 8.7), (5.9, 8.7), (5.9, 5.3), (7.3, 5.3)], lp=(7.1, 10.3)),
         raum("Eltern", "Parents", "A", R(0, 8.7, 4.45, 12.4)),
     ], balkon=R(4.8, 12.6, 8.8, 14.4), extra=[]),
     1: dict(rooms=[
@@ -84,7 +84,7 @@ VAR = {
         raum("Eltern", "Parents", "A", R(2.55, .2, 5.9, 4.15)),
         raum("Vorrat", "Pantry", "N", R(5.9, .2, 7.1, 2.1), klein=True),
         raum("WC", "WC", "N", R(5.9, 2.1, 7.1, 4.15), klein=True),
-        raum("Bad", "Bath", "N", R(0, 6.15, 2.45, 7.95), klein=True),
+        raum("Bad", "Bathroom", "N", R(0, 6.15, 2.45, 7.95), klein=True),
         raum("Kind 1", "Child 1", "A", R(0, 7.95, 3.45, 12.4)),
         raum("Kind 2", "Child 2", "A", R(3.45, 7.95, 6.3, 12.4)),
         raum("Wohnen", "Living", "A", R(6.3, 7.95, 9.4, 12.4)),
@@ -94,30 +94,30 @@ VAR = {
         raum("Kind 2", "Child 2", "A", R(5.9, .2, 9.4, 4.15)),
         raum("Schlafflur", "Bed hall", "N", R(3.8, 4.15, 7.3, 5.3), klein=True),
         raum("Eltern", "Parents", "A", [(7.3, 4.15), (9.4, 4.15), (9.4, 8.3), (5.9, 8.3), (5.9, 5.3), (7.3, 5.3)], lp=(7.65, 7.0)),
-        raum("Bad", "Bath", "N", R(3.8, 5.3, 5.9, 8.3)),
+        raum("Bad", "Bathroom", "N", R(3.8, 5.3, 5.9, 8.3)),
         raum("Diele", "Hall", "N", [(2.55, 4.15), (3.8, 4.15), (3.8, 8.3), (2.45, 8.3), (2.45, 6.15), (2.55, 6.15)], klein=True, lp=(3.15, 7.3)),
         raum("HWR", "Utility", "N", R(0, 6.15, 2.45, 7.4), klein=True),
         raum("WC", "WC", "N", R(0, 7.4, 2.45, 8.3), klein=True),
         raum("Wohnband", "Living band", "A", R(0, 8.3, 9.4, 12.4)),
     ], balkon=R(5.2, 12.6, 9.0, 14.4), extra=[("tz", 3.8, 4.35, 3.8, 5.1)]),
     3: dict(rooms=[
-        raum("Bad", "Bath", "N", R(2.55, .2, 4.5, 3.4)),
+        raum("Bad", "Bathroom", "N", R(2.55, .2, 4.5, 3.4)),
         raum("Vorrat", "Pantry", "N", R(4.5, .2, 5.9, 3.4), klein=True),
-        raum("Wohnküche", "Living-kitchen", "A", [(5.9, .2), (9.4, .2), (9.4, 8.0), (7.65, 8.0), (7.65, 6.7), (4.5, 6.7), (4.5, 3.4), (5.9, 3.4)], lp=(7.3, 4.2)),
+        raum("Wohnküche", "Living-|kitchen", "A", [(5.9, .2), (9.4, .2), (9.4, 8.0), (7.65, 8.0), (7.65, 6.7), (4.5, 6.7), (4.5, 3.4), (5.9, 3.4)], lp=(7.3, 4.2)),
         raum("Diele", "Hall", "N", [(2.55, 3.4), (4.5, 3.4), (4.5, 6.7), (7.65, 6.7), (7.65, 8.0), (2.45, 8.0), (2.45, 6.15), (2.55, 6.15)], lp=(3.5, 5.0)),
-        raum("WC/HWR", "WC/utility", "N", R(0, 6.15, 2.45, 8.0), klein=True),
+        raum("WC/|HWR", "WC/|utility", "N", R(0, 6.15, 2.45, 8.0), klein=True),
         raum("Eltern", "Parents", "A", R(0, 8.0, 3.5, 12.4)),
         raum("Kind 1", "Child 1", "A", R(3.5, 8.0, 6.45, 12.4)),
         raum("Kind 2", "Child 2", "A", R(6.45, 8.0, 9.4, 12.4)),
     ], balkon=R(9.6, 3.65, 11.4, 7.55), extra=[]),
     4: dict(rooms=[
         raum("Rundlauf", "Loop", "N", [(2.55, 4.15), (7.0, 4.15), (7.0, 5.27), (4.33, 5.27), (4.33, 8.3), (3.15, 8.3), (3.15, 6.15), (2.55, 6.15)], offen=True, lp=(3.7, 4.85), klein=True),
-        raum("Wohnküche", "Living-kitchen", "A", [(7.0, 4.15), (9.4, 4.15), (9.4, 12.4), (4.2, 12.4), (4.2, 8.3), (4.33, 8.3), (4.33, 7.57), (6.7, 7.57), (6.7, 5.27), (7.0, 5.27)], offen=True, lp=(6.8, 10.3)),
+        raum("Wohnküche", "Living-|kitchen", "A", [(7.0, 4.15), (9.4, 4.15), (9.4, 12.4), (4.2, 12.4), (4.2, 8.3), (4.33, 8.3), (4.33, 7.57), (6.7, 7.57), (6.7, 5.27), (7.0, 5.27)], offen=True, lp=(6.8, 10.3)),
         raum("Kind 1", "Child 1", "A", R(2.55, .2, 5.9, 4.15)),
         raum("Kind 2", "Child 2", "A", R(5.9, .2, 9.4, 4.15)),
         raum("WC", "WC", "N", R(4.33, 5.27, 6.7, 6.38), klein=True),
         raum("Abst.", "Store", "N", R(4.33, 6.38, 6.7, 7.57), klein=True),
-        raum("Bad", "Bath", "N", R(0, 6.15, 3.15, 8.3)),
+        raum("Bad", "Bathroom", "N", R(0, 6.15, 3.15, 8.3)),
         raum("Eltern", "Parents", "A", R(0, 8.3, 4.2, 12.4)),
     ], balkon=R(4.8, 12.6, 8.8, 14.4), extra=[("tz", 5.9, 1.2, 5.9, 3.0), ("tz", 4.2, 9.0, 4.2, 10.8)]),
     5: dict(rooms=[
@@ -127,7 +127,7 @@ VAR = {
         raum("Diele", "Hall", "N", [(2.55, 3.86), (6.44, 3.86), (6.44, 5.49), (3.66, 5.49), (3.66, 8.46), (0, 8.46), (0, 6.15), (2.55, 6.15)], offen=True, lp=(1.9, 7.4)),
         raum("Eltern", "Parents", "A", [(0, 8.46), (3.66, 8.46), (3.66, 8.9), (5.15, 8.9), (5.15, 12.4), (0, 12.4)], offen=True, lp=(2.5, 10.7)),
         raum("Wohnen", "Living", "A", [(6.44, 8.46), (9.4, 8.46), (9.4, 12.4), (5.15, 12.4), (5.15, 8.9), (6.44, 8.9)], offen=True, lp=(7.3, 10.7)),
-        raum("Bad", "Bath", "N", R(3.66, 5.49, 6.44, 7.4), klein=True),
+        raum("Bad", "Bathroom", "N", R(3.66, 5.49, 6.44, 7.4), klein=True),
         raum("WC", "WC", "N", R(3.66, 7.4, 5.1, 8.9), klein=True),
         raum("HWR", "Util.", "N", R(5.1, 7.4, 6.44, 8.9), klein=True),
     ], balkon=R(4.8, 12.6, 8.8, 14.4), extra=[("vh", 2.7, 3.86, 9.3, 3.86), ("vh", 0.1, 8.46, 3.6, 8.46)]),
@@ -152,6 +152,47 @@ def welle(x1, y1, x2, y2, s=S):
         out.append(f"{x:.1f},{y + d:.1f}" if y1 == y2 else f"{x + d:.1f},{y:.1f}")
     return f'<polyline class="vh" points="{" ".join(out)}"/>'
 
+
+
+def tb(txt, fs):
+    """Geschätzte Textbreite in Planeinheiten (Geist): Großbuchstaben und Ziffern breiter, i, l, Punkt, Strich schmal."""
+    return sum(.66 * fs if c.isupper() or c.isdigit() else .3 * fs if c in " .-/il" else .58 * fs for c in txt)
+
+
+def beschriftung(namen, x, y, w, h, klein):
+    """Raumname je Sprache so setzen, dass er die Wände nicht berührt: einzeilig, sonst zweizeilig an „-“ oder „/“,
+    sonst hochkant (schmale, hohe Kammer), sonst kleiner."""
+    aus = ""
+    xs_ = n(x)
+    for txt, lang in zip(namen, ("de", "en")):
+        cls = "plk" if klein else "pl"
+        fs = 10.5 if klein else 13                       # Schriftgröße in Planeinheiten (CSS .plk / .pl)
+        frei = w - 10
+        def t(inhalt, c=cls, extra=""):
+            return f'<text class="{c}" x="{xs_}" y="{n(y + 3.5)}" text-anchor="middle" {extra} lang="{lang}">{inhalt}</text>'
+        if "|" in txt:                                   # Umbruch von Hand: immer zweizeilig
+            a_, b_ = txt.split("|", 1)
+            aus += (f'<text class="{cls}" x="{xs_}" y="{n(y - 2.5)}" text-anchor="middle" lang="{lang}">{a_}'
+                    f'<tspan x="{xs_}" dy="{12 if not klein else 10}">{b_}</tspan></text>')
+            continue
+        if tb(txt, fs) <= frei:
+            aus += t(txt); continue
+        teil = next((ch for ch in "-/" if ch in txt), None)
+        if teil and h >= 34:
+            a_, b_ = txt.split(teil, 1)
+            a_ += teil
+            if max(tb(a_, fs), tb(b_, fs)) <= frei:
+                aus += (f'<text class="{cls}" x="{xs_}" y="{n(y - 2.5)}" text-anchor="middle" lang="{lang}">{a_}'
+                        f'<tspan x="{xs_}" dy="{12 if not klein else 10}">{b_}</tspan></text>')
+                continue
+        if not klein and tb(txt, 10.5) <= frei:          # großer Raum: erst kleiner, dann hochkant
+            aus += t(txt, "plk"); continue
+        if h > w and tb(txt, 10.5) <= h - 4:
+            x0 = n(x + 3.5); y0 = n(y)
+            aus += f'<text class="plk" x="{x0}" y="{y0}" text-anchor="middle" transform="rotate(-90 {x0} {y0})" lang="{lang}">{txt}</text>'
+            continue
+        aus += t(txt, "plk" if tb(txt, 10.5) <= frei else "plx")
+    return aus
 
 def plan(v, labels=True):
     d = VAR[v]
@@ -186,12 +227,7 @@ def plan(v, labels=True):
                 cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
             xs, ys = [p[0] for p in r["p"]], [p[1] for p in r["p"]]
             w, h = (max(xs) - min(xs)) * S, (max(ys) - min(ys)) * S
-            lang_ = max(len(r["n"][0]), len(r["n"][1])) * (6 if r["sm"] else 7.4)
-            if r["sm"] and lang_ > w - 2 and h > w:   # schmale, hohe Kammer: Beschriftung hochkant
-                x0, y0 = n(cx * S + 3.5), n(cy * S)
-                s += T(r["n"][0], r["n"][1], x0, y0, "plk", extra=f'transform="rotate(-90 {x0} {y0})"')
-            else:
-                s += T(r["n"][0], r["n"][1], n(cx * S), n(cy * S + 3.5), "plk" if r["sm"] else "pl")
+            s += beschriftung(r["n"], cx * S, cy * S, w, h, r["sm"])
         bxm, bym = (bx1 + bx2) / 2 * S, (by1 + by2) / 2 * S + 3
         s += T("Balkon", "Balcony", n(bxm), n(bym), "plk")
     return s
@@ -502,7 +538,7 @@ def bild_graph():
     for x1, y1, x2, y2 in [(40, 90, 56, 90), (110, 90, 126, 90), (25, 124, 41, 124), (10, 100, 10, 114)]:
         s += f'<line class="tz" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>'
     s += T("Zimmer", "Room", 50, 58, "pl") + T("Zimmer", "Room", 120, 58, "pl") + T("Flur", "Hall", 50, 111, "pl")
-    s += T("Wohnen", "Living", 120, 128, "pl") + T("Bad", "Bath", 35, 146, "pl") + T("Küche", "Kitchen", 75, 146, "plk")
+    s += T("Wohnen", "Living", 120, 128, "pl") + T("Bad", "Bathroom", 35, 146, "plk") + T("Küche", "Kitchen", 75, 146, "plk")
     s += '<line class="ar" x1="170" y1="90" x2="206" y2="90" marker-end="url(#spitze)"/>'
     # Graph rechts
     P = {"z1": (250, 40), "z2": (350, 40), "fl": (290, 100), "wo": (370, 120), "bad": (240, 150), "ku": (330, 165), "e": (220, 100)}
@@ -512,7 +548,7 @@ def bild_graph():
         cls = {"t": "lb", "o": "lb", "w": "lg"}[art]
         st = ' style="stroke-dasharray:4 3"' if art == "o" else ""
         s += f'<line class="{cls}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"{st}/>'
-    namen = {"z1": ("Zimmer", "Room"), "z2": ("Zimmer", "Room"), "fl": ("Flur", "Hall"), "wo": ("Wohnen", "Living"), "bad": ("Bad", "Bath"), "ku": ("Küche", "Kitchen")}
+    namen = {"z1": ("Zimmer", "Room"), "z2": ("Zimmer", "Room"), "fl": ("Flur", "Hall"), "wo": ("Wohnen", "Living"), "bad": ("Bad", "Bathroom"), "ku": ("Küche", "Kitchen")}
     for k_, (x, y) in P.items():
         if k_ == "e":
             s += f'<rect class="fb" x="{x - 6}" y="{y - 6}" width="12" height="12" transform="rotate(45 {x} {y})"/>'
@@ -576,24 +612,24 @@ def legende():
 
 
 VTEXT = {
-    0: ("Klassisch mit Diele.", "Classic, with a hall.",
+    0: ("klassisch mit Diele", "conventional, with an entrance hall",
         "Kinderzimmer im Norden, Wohnküche und Eltern im Süden am Balkon, dazwischen die Diele mit Bad, WC und Abstellraum.",
-        "Children’s rooms to the north, kitchen-living room and parents to the south by the balcony, the hall with bath, WC and store in between."),
-    1: ("Wohnen in der Mitte.", "Living in the middle.",
+        "The children’s rooms face north; the kitchen-living room and the parents’ room face south onto the balcony. In between lies the hall with bathroom, WC and storeroom."),
+    1: ("Wohnen in der Mitte", "living at the centre",
         "Ein Raum zum Essen und Spielen ist die Mitte, es gibt keinen Flur. Alle Zimmer gehen direkt davon ab.",
-        "A room for eating and playing is the centre; there is no corridor. All rooms open directly off it."),
-    2: ("Tag und Nacht getrennt.", "Day and night apart.",
+        "A room for eating and playing forms the centre, and there is no corridor: every room opens directly off it."),
+    2: ("Tag und Nacht getrennt", "day and night kept apart",
         "Schlafräume und Familienbad liegen hinter einer eigenen Zonentür, Wohnen, Essen und Kochen in einem Band an der Südseite.",
         "Bedrooms and family bathroom lie behind their own zone door; living, dining and cooking form a band along the south side."),
-    3: ("Norden nur für Nebenräume.", "North side for ancillary rooms only.",
-        "Küche, Bad und Vorrat liegen an der Nordseite. Alle Zimmer schauen nach Süden, Wohnen öffnet sich nach Osten zum Balkon.",
-        "Kitchen, bath and pantry lie on the north side. All bedrooms face south; living opens east onto the balcony."),
-    4: ("Im Kreis gehen.", "Walking in a loop.",
+    3: ("Küche und Nebenräume im Norden", "kitchen and ancillary rooms on the north side",
+        "An der Nordfassade liegen nur Küche, Bad und Vorrat. Die drei Schlafzimmer reihen sich an der Südfassade, Wohnen und Essen öffnen sich nach Osten zum Balkon am Giebel.",
+        "Only the kitchen, bathroom and pantry sit on the north facade. The three bedrooms line the south facade; living and dining open east onto a balcony on the gable."),
+    4: ("im Kreis gehen", "walking in a loop",
         "Diele, Küche und Wohnen bilden einen Rundlauf um einen kleinen Kern. Schiebetüren verbinden die Kinderzimmer und öffnen das Elternzimmer zum Wohnen.",
         "Hall, kitchen and living area form a loop around a small core. Sliding doors join the children’s rooms and open the parents’ room to the living area."),
-    5: ("Ein Raum statt Zimmer.", "One space instead of rooms.",
-        "Nur eine Sanitärbox ist geschlossen. Schränke, Sofa und Vorhänge teilen den Raum in Zonen für Kinder, Eltern, Kochen und Wohnen.",
-        "Only a sanitary box is enclosed. Cupboards, sofa and curtains divide the space into zones for children, parents, cooking and living."),
+    5: ("ein Raum statt Zimmer", "one space instead of rooms",
+        "Geschlossen ist nur eine Sanitärbox mit Bad, WC und Hauswirtschaftsraum. Schränke, Sofa und Vorhänge teilen den Raum in Zonen für Kinder, Eltern, Kochen und Wohnen.",
+        "Only a sanitary core with bathroom, WC and utility room is enclosed. Cupboards, sofa and curtains divide the space into zones for children, parents, cooking and living."),
 }
 
 
@@ -644,7 +680,7 @@ def baue():
         <span class="chip">{L("Fenster nach <b>Norden, Osten, Süden</b>", "windows to the <b>north, east, south</b>")}</span>
         <span class="chip">{L("zweiläufige Treppe und <b>Aufzug</b>", "two-flight stair and <b>lift</b>")}</span>
         <span class="chip">{L("Wände <b>40 / 25 / 12 cm</b>", "walls <b>40 / 25 / 12 cm</b>")}</span>
-        <span class="chip">{L("Wohnfläche nach <b>WoFlV</b>, Balkon zu einem Viertel", "living area by <b>WoFlV</b>, balcony counted at one quarter")}</span>
+        <span class="chip">{L("Wohnfläche nach Wohnflächenverordnung (<b>WoFlV</b>), Balkon zu einem Viertel", "living area by the German floor area regulation (<b>WoFlV</b>), balcony counted at one quarter")}</span>
       </div>
     </div>
     {tafel(svg(bild_zweispaenner(), "0 0 400 270", "Zweispänner"), "Der Zweispänner", "The two-flats-per-landing block",
@@ -654,22 +690,22 @@ def baue():
 
     # 2 ---------------------------------------------------------------- Varianten
     inhalt += abschnitt("varianten", "Sechs Varianten derselben Wohnung", "Six variants of the same flat", f"""
-  {P("Alle sechs Grundrisse haben dieselbe Hülle und fast dieselbe Fläche: zwischen 90,37 und 92,75 m². Trotzdem leben die Familien darin ganz verschieden. Die Schaubilder sind vereinfacht nach den Plänen der App; blau getönt sind Räume zum Wohnen, schraffiert die Nebenräume.",
-     "All six floor plans have the same envelope and almost the same area: between 90.37 and 92.75 m². Yet the families live in them in very different ways. The diagrams are simplified from the plans in the app; tinted blue are rooms for living, hatched are the ancillary rooms.")}
+  {P("Alle sechs Grundrisse haben dieselbe Hülle und fast dieselbe Fläche: zwischen 90,37 und 92,75 m². Trotzdem bieten sie dem Familienalltag ganz unterschiedliche Möglichkeiten. Die Schaubilder sind vereinfacht nach den Plänen der App; blau getönt sind Räume zum Wohnen, schraffiert die Nebenräume.",
+     "All six floor plans have the same envelope and almost the same area: between 90.37 and 92.75 m². Yet they offer everyday family life very different possibilities. The diagrams are simplified from the plans in the app; tinted blue are rooms for living, hatched are the ancillary rooms.")}
   {legende()}
   <div class="paar3" style="margin-bottom:18px">{varianten_html()}</div>
-  {P("In der App steht jede Variante als möblierter Plan mit Maßketten, Flächentabelle, Qualitäten und Hinweisen. Auch die Details folgen Regeln: Das Bad der Grundvariante ist barrierefrei nutzbar nach DIN 18040-2, und Abstände in Bad und WC folgen den Planungswerten der zurückgezogenen DIN 18022, etwa 20 cm zwischen den Objekten und mindestens 75 cm Bewegungsfläche davor.",
-     "In the app each variant appears as a furnished plan with dimension chains, an area table, qualities and notes. The details follow rules too: the bathroom of the basic variant is accessible to DIN 18040-2, and distances in bathroom and WC follow the planning values of the withdrawn DIN 18022, for example 20 cm between fixtures and at least 75 cm of movement space in front of them.")}""")
+  {P("In der App erscheint jede Variante als möblierter Plan mit Maßketten und Flächentabelle; dazu nennt sie die Stärken und Einschränkungen jeder Variante. Auch die Details folgen Regeln: Das Bad der Grundvariante ist barrierefrei nutzbar nach DIN 18040-2, und Abstände in Bad und WC folgen den Planungswerten der zurückgezogenen DIN 18022, etwa 20 cm zwischen den Objekten und mindestens 75 cm Bewegungsfläche davor.",
+     "The app shows each variant as a furnished plan with dimension chains and an area table, and lists its strengths and limitations. The details follow rules too: the bathroom of the basic variant is accessible to DIN 18040-2, and distances in bathroom and WC follow the planning values of the withdrawn DIN 18022, for example 20 cm between fixtures and at least 75 cm of movement space in front of them.")}""")
 
     # 3 ---------------------------------------------------------------- Kennzahl
-    inhalt += abschnitt("kennzahl", "Eine Zahl trennt die Varianten: Wohnen : Neben", "One number separates the variants: living : ancillary", f"""
-  {P("Wie viel der Fläche dient wirklich zum Wohnen? Dafür teilen wir die Fläche der <b>Aufenthaltsräume</b> (Wohnen, Essen, Kochen, Zimmer) durch die Fläche der <b>Nebenräume</b> (Diele, Flur, Bad, WC, Abstellräume). Je höher die Zahl, desto weniger Fläche geht an Wege und Nebenräume. Eine Regel ist wichtig: Offene Eingangs- und Laufzonen zählen als Nebenfläche, auch wenn keine Wand sie abtrennt.",
-     "How much of the area is really used for living? To find out, we divide the area of the <b>habitable rooms</b> (living, dining, cooking, bedrooms) by the area of the <b>ancillary rooms</b> (hall, corridor, bath, WC, storage). The higher the number, the less area goes to circulation and ancillary rooms. One rule matters: open entrance and circulation zones count as ancillary area, even if no wall separates them.")}
+    inhalt += abschnitt("kennzahl", "Wie viel Fläche dient dem Wohnen? Die Kennzahl Wohnen : Neben", "How much area is for living? The ratio living : ancillary", f"""
+  {P("Wie viel der Fläche dient wirklich zum Wohnen? Dafür teilen wir die Fläche der <b>Aufenthaltsräume</b> (Wohnen, Essen, Kochen, Zimmer) durch die Fläche der <b>Nebenräume</b> (Diele, Flur, Bad, WC, Abstellräume). Je höher die Zahl, desto weniger Fläche geht an Wege und Nebenräume. Eine Regel ist wichtig: Offene Eingangs- und Laufzonen, die im Plan als eigene Zone eingetragen sind, zählen als Nebenfläche, auch wenn keine Wand sie abtrennt. Der Balkon zählt zu keiner der beiden Gruppen. Der <b>Anteil Aufenthalt</b> ist deshalb die Fläche der Aufenthaltsräume geteilt durch die Wohnfläche ohne Balkon.",
+     "How much of the area is really used for living? To find out, we divide the area of the <b>habitable rooms</b> (living, dining, cooking, bedrooms) by the area of the <b>ancillary rooms</b> (hall, corridor, bathroom, WC, storage). The higher the number, the less area goes to circulation and ancillary rooms. One rule matters: open entrance and circulation zones that are drawn as zones of their own in the plan count as ancillary area, even if no wall separates them. The balcony belongs to neither group. The <b>habitable share</b> is therefore the area of the habitable rooms divided by the living area without the balcony.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_verhaeltnis(), "0 0 700 250", "Wohnen zu Neben", 700)}
-    <figcaption>{L("<b>Gleiche Wohnung, sehr verschiedene Anteile</b>Beim Zentralraum (6,9 : 1, 87 % zum Wohnen) ist der Weg durch die Wohnung zugleich Wohnraum, deshalb gibt es kaum Nebenfläche. Bei der Nordzone (2,5 : 1, 71 %) kommen Diele mit Schlafflur, Bad, WC und Vorrat zusammen auf 25,67 m². Die Grundvariante liegt mit 3,1 : 1 dazwischen.", "<b>Same flat, very different shares</b>In the central room variant (6.9 : 1, 87% for living) the route through the flat is also living space, so there is hardly any ancillary area. In the north zone variant (2.5 : 1, 71%) hall with bedroom corridor, bath, WC and pantry add up to 25.67 m². The basic variant lies in between at 3.1 : 1.")}</figcaption></figure>
+    <figcaption>{L("<b>Gleiche Wohnung, sehr verschiedene Anteile</b>Beim Zentralraum (6,9 : 1, 87 % Aufenthalt) gibt es keinen Flur: Nur die kleine offene Eingangszone zählt als Nebenfläche, der Weg zu den Zimmern führt durch den Raum zum Essen und Spielen, und der ist ein Aufenthaltsraum. Bei der Nordzone (2,5 : 1, 71 %) kommen Diele mit Schlafflur, Bad, WC und Vorrat zusammen auf 25,67 m². Die Grundvariante liegt mit 3,1 : 1 dazwischen.", "<b>Same flat, very different shares</b>The central room variant (6.9 : 1, 87% habitable) has no corridor: only the small open entrance zone counts as ancillary, and the way to the rooms leads through the room for eating and playing, which is a habitable room. In the north zone variant (2.5 : 1, 71%) the hall with bedroom corridor, bathroom, WC and pantry add up to 25.67 m². The basic variant lies in between at 3.1 : 1.")}</figcaption></figure>
   <h3 style="margin-top:30px">{L("Offenheit hat einen Preis", "Openness has a price")}</h3>
-  {P("Mehr Offenheit bringt Wohnfläche und Weite, kostet aber oft Ruhe, Rückzug oder Licht. Die App nennt bei jeder Variante ihre Qualitäten und ihre Hinweise. Der Zentralraum gewinnt Fläche, bekommt in der Mitte aber Licht nur über das Ostfenster und die offene Küche. Bei den Raumzonen sind die Zonen nicht schallgeschützt; für ältere Kinder oder Arbeit zu Hause eignet sich die Variante nur bedingt.",
-     "More openness brings living area and spaciousness, but it often costs quiet, privacy or light. The app lists the qualities and notes of each variant. The central room gains area, but its middle gets light only through the east window and the open kitchen. In the spatial zones variant the zones are not protected against noise; it is only partly suitable for older children or working from home.")}
+  {P("Offene Grundrisse sparen Flurfläche und wirken großzügiger. Je nach Anordnung fehlen dann aber Ruhe, Rückzug oder Tageslicht. Die App nennt bei jeder Variante ihre Stärken und Einschränkungen. Der Zentralraum gewinnt Fläche, bekommt in der Mitte aber Licht nur über das Ostfenster und die offene Küche. Bei den Raumzonen sind die Zonen nicht schallgeschützt; für ältere Kinder oder Arbeit zu Hause eignet sich die Variante nur bedingt.",
+     "Open layouts save corridor space and feel more generous. Depending on the arrangement, though, they can lack quiet, privacy or daylight. The app names the strengths and limitations of each variant. The central room gains area, but its middle gets light only through the east window and the open kitchen. In the spatial zones variant the zones are not protected against noise; it is only partly suitable for older children or working from home.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_skala(), "0 0 700 168", "Skala", 700)}
     <figcaption>{L("<b>Von festgelegt bis offen</b>Die Grundvariante ist baulich am starrsten und lässt doch viele Nutzungen zu; der Rundlauf bleibt ein Zimmergrundriss, öffnet ihn aber mit wenigen Schiebetüren dort, wo Räume gut zusammengehen.", "<b>From fixed to open</b>The basic variant is the most rigid in construction and still allows many uses; the loop remains a plan with rooms but opens it with a few sliding doors where spaces go well together.")}</figcaption></figure>""")
 
@@ -694,8 +730,8 @@ def baue():
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_stapel(), "0 0 640 236", "Schnitt", 640)}
     <figcaption>{L("<b>Ein Fehler, im Modell gefunden</b>Zuerst lag der Hauseingang unter dem Zwischenpodest, dort war es zu niedrig. Seit dem 21.10.2026 liegt er auf Podestebene, das Erdgeschoss wird Hochparterre, der Aufzug hält als Durchlader auch am Eingang. So sind alle Geschosse stufenlos erreichbar.",
                    "<b>A mistake found in the model</b>At first the building entrance lay under the half-landing, where headroom was too low. Since 21 Oct 2026 it has been at landing level; the ground floor becomes a raised ground floor, and the lift, with doors on two sides, also stops at the entrance. So every storey can be reached without steps.")}</figcaption></figure>
-  {P("Unten im Hochparterre liegt die Grundvariante mit dem barrierefrei nutzbaren Bad. Zusammen mit dem Aufzug deckt sie die barrierefreien Wohnungen ab, die § 50 der Musterbauordnung verlangt (nutzbar, nicht rollstuhlgerecht). Aus denselben Daten entsteht auch der <b>Eingabeplan</b>, wie man ihn für einen Bauantrag zeichnet.",
-     "On the raised ground floor lies the basic variant with the accessible bathroom. Together with the lift it provides the accessible flats required by § 50 of the German model building code (usable, not wheelchair-accessible). The same data also produce the <b>submission drawing</b>, as one would draw it for a building permit application.")}
+  {P("Unten im Hochparterre liegt die Grundvariante mit dem barrierefrei nutzbaren Bad. Vom Eingang auf Podestebene ist sie stufenlos über den Aufzug erreichbar, einen Durchlader mit Türen auf beiden Seiten. So soll sie die barrierefreien Wohnungen abdecken, die § 50 der Musterbauordnung verlangt (nutzbar, nicht rollstuhlgerecht). Geprüft haben wir das Bad nach DIN 18040-2 und den stufenlosen Weg; ein vollständiger Nachweis für Wohnung und Erschließung gehört nicht zu diesem Vorentwurf. Aus denselben Daten entsteht auch der <b>Eingabeplan</b>, wie man ihn für einen Bauantrag zeichnet.",
+     "On the raised ground floor lies the basic variant with the accessible bathroom. It can be reached step-free from the entrance landing by the lift, a through-loading lift with doors on both sides. In this way it is meant to provide the accessible flats required by § 50 of the German model building code (usable, not wheelchair-accessible). We checked the bathroom against DIN 18040-2 and the step-free route; a full compliance check for the flat and the circulation is beyond this preliminary design. The same data also produce the <b>submission drawing</b>, as one would draw it for a building permit application.")}
   <div class="paar2">
     {bild(IMG + "zs_app_3d.webp", "Das 3D-Gebäude als Weißmodell", "The 3D building as a white model", "Das 3D-Gebäude", "The 3D building",
           "Weißmodell der sechs gestapelten Varianten. Ein Regler schneidet das Haus von oben auf.", "White model of the six stacked variants. A slider cuts the building open from above.")}
@@ -722,16 +758,16 @@ def baue():
   <div class="film4">{film}</div>
   <h3 style="margin-top:26px">{L("Die sechs Varianten im Licht des Atlas", "The six variants in the light of the atlas")}</h3>
   {P("Die Varianten sind keine Nachbildungen der Referenzen. Sie zeigen aber im Maßstab einer einzigen Wohnung, was die Referenzen im Großen verhandeln. Die Zuordnung ist unsere Lesart.",
-     "The variants are not copies of the references. But at the scale of a single flat they show what the references negotiate at a large scale. The assignment is our reading.")}
+     "The variants are not copies of the references. At the scale of a single flat, they explore ideas that the references work out at a larger scale. The assignment is our own reading.")}
   {zuordnung_html()}
   {lehre("Die Kernthese: nicht maximal offen, sondern klug gegliedert.", "The core thesis: not maximally open, but cleverly structured.",
-         "Ein zukunftsoffener Grundriss muss nicht maximal unbestimmt sein. Ein großes, abgeschlossenes Zimmer kann auf lange Sicht vielseitiger sein als eine ganz offene Landschaft, in der es laut wird. Die Varianten bestätigen das im Kleinen.",
-         "A floor plan open to the future need not be maximally undetermined. A large, closed room can be more versatile in the long run than a completely open landscape that gets noisy. The variants confirm this on a small scale.")}""")
+         "Ein zukunftsoffener Grundriss muss nicht maximal unbestimmt sein. Ein großes, abgeschlossenes Zimmer kann auf lange Sicht vielseitiger sein als eine ganz offene Landschaft, in der es laut wird. Die Varianten veranschaulichen diesen Gedanken; eine Bewertung nach den Kriterien des Atlas steht noch aus.",
+         "A floor plan open to the future need not be maximally undetermined. A large, closed room can be more versatile in the long run than a completely open landscape that gets noisy. The variants illustrate this idea; an assessment by the atlas criteria is still to come.")}""")
 
     # 8 ---------------------------------------------------------------- Sammlung
     inhalt += abschnitt("sammlung", "Die Sammlung: 12.980 echte Grundrisse", "The collection: 12,980 real floor plans", f"""
-  {P("Neben unseren sechs Entwürfen steht eine Sammlung echter Wohnungen. Sie stammt aus dem offenen Datensatz <b>Swiss Dwellings</b> (Version 3.0.0) mit Wohnungen aus rund 3.100 Gebäuden in der Schweiz. Wir haben alle Wohnungen mit 1 bis 6 Zimmern übernommen, ohne Auswahl, und als Ausgangslage für spätere Vergleiche gesammelt; ausgewertet ist sie bewusst noch nicht.",
-     "Next to our six designs stands a collection of real flats. It comes from the open data set <b>Swiss Dwellings</b> (version 3.0.0) with flats from about 3,100 buildings in Switzerland. We took all flats with 1 to 6 rooms, without selection, and collected them as a starting point for later comparisons; deliberately, they have not yet been analysed.")}
+  {P("Neben unseren sechs Entwürfen steht eine Sammlung echter Wohnungen. Sie stammt aus dem offenen Datensatz <b>Swiss Dwellings</b> (Version 3.0.0) mit Wohnungen aus rund 3.100 Gebäuden in der Schweiz. Wir haben alle Wohnungen mit 1 bis 6 Zimmern übernommen, ohne Auswahl, und als Ausgangslage für spätere Vergleiche gesammelt. Aufbereitet ist sie schon: gleich gezeichnet, gezählt, möbliert und nachgebaut. Inhaltlich ausgewertet, etwa im Vergleich mit unseren Varianten, ist sie bewusst noch nicht.",
+     "Next to our six designs stands a collection of real flats. It comes from the open data set <b>Swiss Dwellings</b> (version 3.0.0) with flats from about 3,100 buildings in Switzerland. We took all flats with 1 to 6 rooms, without selection, and collected them as a starting point for later comparisons. The collection is already prepared: drawn the same way, counted, furnished and rebuilt. Its content has deliberately not yet been analysed, for example in comparison with our variants.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_trichter(), "0 0 700 108", "Trichter", 700)}
     <figcaption>{L("<b>Von 44.735 Wohnungen zu 12.980 Grundrissen</b>Viele Wohnungen sind derselbe Plan: dieselbe Wohnung auf mehreren Geschossen, gespiegelte Haushälften, gedrehte Wiederholungen in einer Siedlung.", "<b>From 44,735 flats to 12,980 floor plans</b>Many flats are the same plan: the same flat on several storeys, mirrored halves of a building, rotated repeats within an estate.")}</figcaption></figure>
   <div class="zwei" style="margin-top:18px;align-items:start">
@@ -740,7 +776,7 @@ def baue():
            "Each plan is compared in eight positions with all plans that have the same number of rooms. In this way 31,755 plans dropped out: 21,484 congruent, 8,373 mirrored, 1,898 rotated.")}
     {tafel(svg(bild_zimmer(), "0 0 360 176", "Zimmerzahl"), "Was übrig bleibt", "What remains",
            "Die meisten Grundrisse haben drei Zimmer. Gezählt sind Wohn- und Schlafräume ab 6 m², ohne Küche, Bad und Flur.",
-           "Most floor plans have three rooms. Living rooms and bedrooms from 6 m² are counted, without kitchen, bath and hall.")}
+           "Most floor plans have three rooms. Living rooms and bedrooms from 6 m² are counted, not kitchens, bathrooms or halls.")}
   </div>
   <h3 style="margin-top:26px">{L("Alle gleich gezeichnet, mit Möbeln und Raumgraph", "All drawn the same way, with furniture and room graph")}</h3>
   {P("Jeder Grundriss ist auf dieselbe Weise gespeichert und gezeichnet, in Metern und so gedreht, dass seine Wände rechtwinklig liegen. Dazu kommt sein <b>Raumgraph</b>: eine Liste der Räume mit Fläche und eine Liste von Paaren mit der Art der Verbindung – Tür, offen oder nur Wand. Der Eingang trägt die Nummer −1. Das ist dieselbe Form, mit der auch KREMLAS arbeitet.",
@@ -749,9 +785,9 @@ def baue():
     <div>
     {tafel(svg(bild_graph(), "0 0 500 190", "Raumgraph"), "Vom Plan zum Raumgraph", "From plan to room graph",
            "Schematisches Beispiel: Kreise sind Räume, Linien ihre Verbindungen.", "Schematic example: circles are rooms, lines their connections.")}
-      {P("Möbel stellt der <b>SpatialTimber-Furnisher</b> unserer Professur, auf einer eigenen Ebene getrennt von den Einbauten der Quelle. Damit er auch in die oft knappen Schweizer Bäder passt, haben wir ihn am 27.11.2026 angepasst. Er findet jetzt Platz in diesen Anteilen der Räume:",
-         "Furniture is placed by our chair’s <b>SpatialTimber Furnisher</b>, on its own layer, kept apart from the fixtures in the source. So that it also fits the often tight Swiss bathrooms, we adapted it on 27 Nov 2026. It now finds space in these shares of rooms:")}
-      <div class="chips"><span class="chip">{L("Elternschlafzimmer und weitere Zimmer <b>98 %</b>", "main bedrooms and other rooms <b>98%</b>")}</span><span class="chip">{L("Wohnräume und Küchen <b>86 %</b>", "living rooms and kitchens <b>86%</b>")}</span><span class="chip pos">{L("Bäder <b>81 %</b> (vorher 44 %)", "bathrooms <b>81%</b> (before: 44%)")}</span><span class="chip pos">{L("WCs <b>36 %</b> (vorher 19 %)", "WCs <b>36%</b> (before: 19%)")}</span></div>
+      {P("Möbel stellt der <b>SpatialTimber-Furnisher</b> unserer Professur, ein Programm, das Möbel automatisch in einen Grundriss stellt, auf einer eigenen Ebene getrennt von den Einbauten der Quelle. Damit er auch in die oft knappen Schweizer Bäder passt, haben wir ihn am 27.11.2026 angepasst; seit dem 30.11.2026 stellt er in jedes Bad Wanne oder Dusche wie in der Quelle. In den 12.980 Grundrissen sind jetzt so viele Räume vollständig möbliert, also mit allen für den Raum vorgesehenen Möbeln:",
+         "Furniture is placed by our chair’s <b>SpatialTimber Furnisher</b>, a program that arranges furniture in a floor plan automatically, on its own layer, kept apart from the fixtures in the source. So that it also fits the often tight Swiss bathrooms, we adapted it on 27 Nov 2026; since 30 Nov 2026 it puts a bathtub or a shower into each bathroom, as in the source. In the 12,980 floor plans, these shares of rooms are now fully furnished, that is, with all the furniture intended for the room:")}
+      <div class="chips"><span class="chip">{L("Elternschlafzimmer und weitere Zimmer <b>97 %</b>", "main bedrooms and other rooms <b>97%</b>")}</span><span class="chip">{L("Wohnräume <b>87 %</b>", "living rooms <b>87%</b>")}</span><span class="chip">{L("Küchen <b>88 %</b>", "kitchens <b>88%</b>")}</span><span class="chip pos">{L("Bäder <b>82 %</b> (vor der Anpassung 44 %)", "bathrooms <b>82%</b> (before the adaptation: 44%)")}</span><span class="chip pos">{L("WCs <b>37 %</b> (vorher 19 %)", "WCs <b>37%</b> (before: 19%)")}</span></div>
     </div>
     {bild(IMG + "zs_sammlung_karte.webp", "Die Karte der Sammlung, Farbe nach Zimmerzahl", "The collection map, coloured by number of rooms",
           "Die Karte", "The map", "Eine selbstorganisierende Karte (Kohonen 1982) legt ähnliche Wohnungen nebeneinander, nur nach Merkmalen aus den Daten: Zimmer, Fläche, Anteile der Räume, Türen, Tiefe ab dem Eingang, Umriss.",
@@ -760,44 +796,44 @@ def baue():
 
     # 9 ---------------------------------------------------------------- Nachbau
     inhalt += abschnitt("nachbau", "Mit KREMLAS nachgebaut", "Rebuilt with KREMLAS", f"""
-  {P("Jeden Grundriss, der sich in ein Raumprogramm übersetzen lässt, hat der Grundrissgenerator <b>KREMLAS</b> neu erzeugt. KREMLAS bekommt nur die Räume mit Fläche und Mindestbreite, die Türen als geforderte Nachbarschaften und den Umriss mit Fassade und Wohnungstür. Daraus packt es einen neuen Plan, 60 Sekunden lang und mit einem leichten Zug zum Original. Wie dieses Packen funktioniert, erklärt die <a href=\"/lab/grundrissstudie/kremlas/erklaert/\">Seite „So funktioniert KREMLAS“</a>.",
-     "Every floor plan that can be translated into a room programme has been regenerated by the floor plan generator <b>KREMLAS</b>. KREMLAS gets only the rooms with area and minimum width, the doors as required adjacencies, and the outline with facade and entrance door. From this it packs a new plan, for 60 seconds and with a slight pull towards the original. How this packing works is explained on the <a href=\"/lab/grundrissstudie/kremlas/erklaert/\">page “How KREMLAS works”</a>.")}
+  {P("Jeden Grundriss, der sich in ein Raumprogramm übersetzen lässt (eine Liste der benötigten Räume und ihrer Anforderungen), hat der Grundrissgenerator <b>KREMLAS</b> neu erzeugt. KREMLAS bekommt nur die Räume mit Fläche und Mindestbreite, die Türen als geforderte Nachbarschaften und den Umriss mit Fassade und Wohnungstür. Daraus ordnet es die Räume im vorgegebenen Umriss neu an; die Suche läuft 60 Sekunden und bevorzugt leicht Anordnungen, die dem Original ähneln. Wie dieses Packen funktioniert, erklärt die <a href=\"/lab/grundrissstudie/kremlas/erklaert/\">Seite „So funktioniert KREMLAS“</a>.",
+     "Every floor plan that can be translated into a room programme (a list of the required rooms and their requirements) has been regenerated by the floor plan generator <b>KREMLAS</b>. KREMLAS gets only the rooms with area and minimum width, the doors as required adjacencies, and the outline with facade and entrance door. From this it rearranges the rooms within the given outline; the search runs for 60 seconds with a slight preference for layouts that resemble the original. How this packing works is explained on the <a href=\"/lab/grundrissstudie/kremlas/erklaert/\">page “How KREMLAS works”</a>.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_nachbau(), "0 0 620 166", "Nachbau", 620)}</figure>
   <div class="zwei" style="margin-top:18px;align-items:start">
     <div>
-  {P("Übersetzbar sind 8.991 der 12.980 Grundrisse. Wohnungen mit schrägen Innenwänden und solche mit weniger als drei Räumen bleiben außen vor. Ein Nachbau ist <b>gültig</b>, wenn er alle Flächen, Breiten und Türen erfüllt und nichts überlappt. Er <b>funktioniert</b>, wenn alle geforderten Türen da sind und sich Räume höchstens um 0,5 m² überlappen.",
-     "8,991 of the 12,980 floor plans can be translated. Flats with oblique internal walls and those with fewer than three rooms are left out. A rebuild is <b>valid</b> if it meets every area, width and door requirement and nothing overlaps. It <b>works</b> if all required doors are present and rooms overlap by at most 0.5 m².")}
+  {P("Übersetzbar sind 9.300 der 12.980 Grundrisse: 8.991 eingeschossige Wohnungen und 309 zweigeschossige, die KREMLAS als Haus mit Treppe nachbaut. Wohnungen mit schrägen Innenwänden und solche mit weniger als drei Räumen bleiben außen vor. Ein Nachbau ist <b>gültig</b>, wenn er alle Flächen, Breiten und Türen erfüllt und nichts überlappt. Als <b>funktionierend</b> zählen wir einen Nachbau, wenn alle geforderten Türen da sind und sich Räume höchstens um 0,5 m² überlappen. Diese Stufe lässt also kleine geometrische Fehler zu und sagt noch nichts darüber, ob man in dem Plan gut wohnen könnte.",
+     "9,300 of the 12,980 floor plans can be translated: 8,991 single-storey flats and 309 two-storey ones, which KREMLAS rebuilds as a house with a stair. Flats with oblique internal walls and those with fewer than three rooms are left out. A rebuild is <b>valid</b> if it meets every area, width and door requirement and nothing overlaps. We count a rebuild as <b>working</b> if all required doors are present and rooms overlap by no more than 0.5 m². This level still allows small geometric errors and says nothing yet about whether the plan would be good to live in.")}
   {rows([("Geschosswohnungen: Nachbau funktioniert", "single-storey flats: rebuild works", 67, "5.984 · 67 %", "5,984 · 67%"),
          ("Geschosswohnungen: Nachbau gültig", "single-storey flats: rebuild valid", 55, "4.956 · 55 %", "4,956 · 55%"),
-         ("zweigeschossige Häuser: funktioniert", "two-storey houses: works", 35, "109 · 35 %", "109 · 35%"),
+         ("zweigeschossige Häuser: funktioniert", "two-storey houses: rebuild works", 35, "109 · 35 %", "109 · 35%"),
          ("zweigeschossige Häuser: gültig", "two-storey houses: valid", 25, "77 · 25 %", "77 · 25%")])}
     </div>
     {tafel(svg(bild_haus(), "0 0 390 160", "Haus"), "Zwei Geschosse, eine Treppe", "Two storeys, one stair",
            "309 zweigeschossige Wohnungen baut KREMLAS als Haus nach, wie die Häuser von Álvaro Siza in der Malagueira: Die Treppe ist ein Raum mit festen Maßen und steht oben genau dort, wo sie unten liegt. Das ist deutlich schwerer als ein Geschoss; KREMLAS sucht hier 180 Sekunden.",
            "KREMLAS rebuilds 309 two-storey flats as houses, like Álvaro Siza’s houses in the Malagueira: the stair is a room with fixed dimensions and stands upstairs exactly where it lies downstairs. This is much harder than a single floor; KREMLAS searches for 180 seconds here.")}
   </div>
-  {P("Im Ganzen hat KREMLAS so 9.300 Grundrisse der Sammlung nachgebaut. In der Einzelansicht stehen Original und Nachbau nebeneinander, beide gleich gezeichnet; ein Knopf übernimmt den Plan in die KREMLAS-App, damit man die Suche fortsetzen oder einen Raum verschieben kann.",
-     "In total, KREMLAS has rebuilt 9,300 floor plans of the collection in this way. In the single view, original and rebuild stand side by side, both drawn the same way; a button transfers the plan into the KREMLAS app so that the search can be continued or a room moved.")}
+  {P("Im Ganzen hat KREMLAS so 9.300 Grundrisse der Sammlung nachgebaut (8.991 Wohnungen und 309 Häuser); 5.033 davon sind gültig, 6.093 funktionieren. In der Einzelansicht stehen Original und Nachbau nebeneinander, beide gleich gezeichnet; ein Knopf übernimmt den Plan in die KREMLAS-App, damit man die Suche fortsetzen oder einen Raum verschieben kann.",
+     "In total, KREMLAS has rebuilt 9,300 floor plans of the collection in this way (8,991 flats and 309 houses); 5,033 of them are valid and 6,093 work. In the single view, original and rebuild stand side by side, both drawn the same way; a button transfers the plan into the KREMLAS app so that the search can be continued or a room moved.")}
 """)
 
     # 10 --------------------------------------------------------------- Grenzen
     inhalt += abschnitt("grenzen", "Grenzen und was noch offen ist", "Limitations and what is still open", f"""
   {P("Die Konzeptstudie ist eine Entwurfsskizze im Vorentwurfsstand. Das heißt:", "The concept study is a design sketch at preliminary design stage. This means:")}
-  <ul class="plain"><li>{L("<b>Nicht nachgewiesen.</b> Statik, Brandschutz, Schallschutz und Haustechnik sind nicht nachgewiesen.", "<b>Not verified.</b> Structure, fire protection, sound insulation and building services are not verified.")}</li><li>{L("<b>Von Hand geprüft.</b> Bad- und WC-Maße wurden von Hand geprüft. Einen automatischen Test der Pläne gibt es nicht; geprüft werden die Flächen.", "<b>Checked by hand.</b> Bathroom and WC dimensions were checked by hand. There is no automatic test of the plans; the areas are checked.")}</li><li>{L("<b>Kein Generator.</b> Die sechs Varianten sind beschrieben, nicht aus Regeln erzeugt. Ein echter Generator ist offen; die Datensätze und der Flächennachweis wären Vorlage und Prüfer.", "<b>No generator.</b> The six variants are described, not generated from rules. A real generator is still open; the data sets and the area check would serve as templates and checker.")}</li><li>{L("<b>Keller fehlt.</b> Der Grundriss des Kellergeschosses fehlt noch; der Eingabeplan verweist auf ihn als „gesondert“.", "<b>Basement missing.</b> The basement floor plan is still missing; the submission drawing refers to it as “separate”.")}</li><li>{L("<b>Atlas ohne Originalpläne.</b> Die Diagramme der 20 Referenzen sind abstrahiert und nicht maßstäblich. Für eine Veröffentlichung müssten die Pläne aus den Primärquellen neu gezeichnet werden.", "<b>Atlas without original plans.</b> The diagrams of the 20 references are abstracted and not to scale. For publication the plans would have to be redrawn from primary sources.")}</li><li>{L("<b>Sammlung noch nicht ausgewertet.</b> Die Sammlung ist Ausgangslage, keine Analyse. In WCs findet der Furnisher nur in 36 % der Fälle Platz; die Fenster des Nachbaus setzt eine einfache Regel, nicht die Quelle.", "<b>Collection not yet analysed.</b> The collection is a starting point, not an analysis. In WCs the furnisher finds space in only 36% of cases; the windows of the rebuild are set by a simple rule, not taken from the source.")}</li></ul>
+  <ul class="plain"><li>{L("<b>Nicht nachgewiesen.</b> Statik, Brandschutz, Schallschutz und Haustechnik sind nicht nachgewiesen.", "<b>Not verified.</b> Structure, fire protection, sound insulation and building services are not verified.")}</li><li>{L("<b>Von Hand geprüft.</b> Bad- und WC-Maße wurden von Hand geprüft. Einen automatischen Test der Pläne gibt es nicht; geprüft werden die Flächen.", "<b>Checked by hand.</b> Bathroom and WC dimensions were checked by hand. There is no automatic test of the plans; the areas are checked.")}</li><li>{L("<b>Kein Generator.</b> Die sechs Varianten sind beschrieben, nicht aus Regeln erzeugt. Ein echter Generator ist noch zu entwickeln; die Datensätze und der Flächennachweis wären Vorlage und Prüfer.", "<b>No generator.</b> The six variants are described, not generated from rules. Developing a real generator remains an open task; the data sets and the area check would serve as templates and checker.")}</li><li>{L("<b>Keller fehlt.</b> Der Grundriss des Kellergeschosses fehlt noch; der Eingabeplan verweist auf ihn als „gesondert“.", "<b>Basement missing.</b> The basement floor plan is still missing; the submission drawing refers to it as “separate”.")}</li><li>{L("<b>Atlas ohne Originalpläne.</b> Die Diagramme der 20 Referenzen sind abstrahiert und nicht maßstäblich. Für eine Veröffentlichung müssten die Pläne aus den Primärquellen neu gezeichnet werden.", "<b>Atlas without original plans.</b> The diagrams of the 20 references are abstracted and not to scale. For publication the plans would have to be redrawn from primary sources.")}</li><li>{L("<b>Sammlung noch nicht ausgewertet.</b> Die Sammlung ist aufbereitet, aber noch nicht inhaltlich analysiert. In WCs findet der Furnisher nur in 37 % der Fälle Platz; die Fenster des Nachbaus setzt eine einfache Regel, nicht die Quelle.", "<b>Collection not yet analysed.</b> The collection is prepared, but its content has not yet been analysed. In WCs the furnisher finds space in only 37% of cases; the windows of the rebuild are set by a simple rule, not taken from the source.")}</li></ul>
   {P("Offen sind außerdem eine Bewertung der Varianten nach den Kriterien des Atlas – je Szenario statt einer pauschalen Note – und weitere offene Sammlungen wie ModRes und CubiCasa5K.",
      "Also still open are an assessment of the variants by the atlas criteria – per scenario instead of a blanket grade – and further open collections such as ModRes and CubiCasa5K.", "klein")}""")
 
     # 11 --------------------------------------------------------------- Planung
     inhalt += abschnitt("planung", "Was folgt daraus für die Planung?", "What does this mean for planning?", f"""
   {lehre("Die Organisation entscheidet, nicht die Hülle.", "Organisation decides, not the envelope.",
-         "Bei gleichem Umriss, gleichem Treppenhaus und fast gleicher Fläche reicht der Anteil der Wohnfläche von 71 bis 87 %. Das Verhältnis Wohnen : Neben ist eine einfache Zahl, mit der man frühe Varianten schnell vergleichen kann.",
-         "With the same outline, the same staircase and almost the same area, the habitable share ranges from 71 to 87%. The ratio living : ancillary is a simple number for comparing early variants quickly.")}
+         "Bei gleichem Umriss, gleichem Treppenhaus und fast gleicher Fläche entfallen 71 bis 87 % der Wohnfläche ohne Balkon auf Aufenthaltsräume. Das Verhältnis Wohnen : Neben ist eine einfache Zahl, mit der man frühe Varianten schnell vergleichen kann.",
+         "With the same outline, the same staircase and almost the same area, habitable rooms take up between 71 and 87% of the living area excluding the balcony. The ratio living : ancillary is a simple number for comparing early variants quickly.")}
   {lehre("Offen heißt nicht flexibel.", "Open does not mean flexible.",
          "Offenheit, Polyvalenz, Transformierbarkeit und Anpassbarkeit sind verschiedene Dinge. Ob ein Grundriss passt, sollte man für konkrete Szenarien prüfen, etwa ältere Kinder oder Arbeit zu Hause, statt ihm eine einzige Flexibilitätsnote zu geben.",
          "Openness, polyvalence, transformability and adaptability are different things. Whether a floor plan fits should be tested for concrete scenarios, such as older children or working from home, instead of giving it a single flexibility grade.")}
   {lehre("Ein Datensatz hält alle Pläne zusammen.", "One data set keeps all drawings together.",
-         "Wenn Grundriss, Flächentabelle, 3D-Modell, Schnitte und Eingabeplan aus denselben Zahlen entstehen, können sie nicht auseinanderlaufen. Eine Änderung an einer Wand ist sofort überall richtig.",
-         "If floor plan, area table, 3D model, sections and submission drawing are all generated from the same numbers, they cannot drift apart. A change to one wall is immediately correct everywhere.")}
+         "Wenn Grundriss, Flächentabelle, 3D-Modell, Schnitte und Eingabeplan aus denselben Zahlen entstehen, können sie nicht auseinanderlaufen: Eine Änderung an einer Wand erscheint in allen Darstellungen. Ob die Wand richtig sitzt, muss man trotzdem prüfen.",
+         "If floor plan, area table, 3D model, sections and submission drawing are all generated from the same numbers, they cannot drift apart: a change to a wall shows up in every drawing. Whether the wall is in the right place still has to be checked.")}
   {lehre("Mit KI entwerfen heißt: an der Stelle im Plan sagen, was besser werden soll.", "Designing with AI means saying, at the spot in the plan, what should improve.",
          "Kommentare im Grundriss waren das wichtigste Werkzeug im Dialog mit dem Sprachmodell. Prüfen bleibt Aufgabe der Planenden: Normmaße, Barrierefreiheit und Höhen müssen nachgesehen werden – der zu niedrige Hauseingang fiel erst im 3D-Modell auf.",
          "Comments in the floor plan were the most important tool in the dialogue with the language model. Checking remains the planners’ job: standard dimensions, accessibility and heights have to be verified – the too-low building entrance only became apparent in the 3D model.")}

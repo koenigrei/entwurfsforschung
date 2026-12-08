@@ -315,7 +315,7 @@ def dach(n, cx, by):
 
 
 DAECHER = [("flach", "Flach", "Flat"), ("pult", "Pult", "Mono-pitch"), ("sattel", "Sattel", "Gable"), ("schmetterling", "Schmetterling", "Butterfly"),
-           ("shed", "Shed", "Sawtooth"), ("tonne", "Tonne", "Barrel"), ("zelt", "Zelt · Kegel", "Pyramid · cone"), ("aframe", "A-Frame", "A-frame"),
+           ("shed", "Shed", "Sawtooth"), ("tonne", "Tonne", "Barrel"), ("zelt", "Zelt · Kegel", "Tent · cone"), ("aframe", "A-Frame", "A-frame"),
            ("faltwerk", "Faltwerk", "Folded plate"), ("hypar", "Hyparschale", "Hypar shell"), ("geschwungen", "Geschwungen", "Curved")]
 
 
@@ -481,7 +481,7 @@ def bild_grundriss():
     lx = OX + 6.9 * M + 16
     s += f'<rect class="gh" x="{lx}" y="40" width="22" height="12"/>' + T("Bewegungs-", "clearance", lx + 28, 50, "kl", "start") + T("fläche", "", lx + 28, 64, "kl", "start")
     s += f'<line class="lb" x1="{lx}" y1="90" x2="{lx + 22}" y2="90" style="stroke-dasharray:4 3"/>' + T("Weg, 0,80 m", "route, 0.80 m", lx + 28, 94, "kl", "start")
-    s += T("breit, nie", "wide, never", lx + 28, 108, "kl", "start") + T("durchs Bad", "through bath", lx + 28, 122, "kl", "start")
+    s += T("breit, nie", "wide, never", lx + 28, 108, "kl", "start") + T("durchs Bad", "through bathroom", lx + 28, 122, "kl", "start")
     s += f'<line class="tu" x1="{lx}" y1="146" x2="{lx + 22}" y2="146"/>' + T("Türen", "doors", lx + 28, 150, "kl", "start")
     return s
 
@@ -541,7 +541,7 @@ def bild_kette():
     s += kasten(770, 40, 84, 96, ("Archiv", "Archive"), [("Design", "Design"), ("Explorer", "Explorer")])
     s += T("sichtbarer Widerspruch: Haus wird zurückgehalten", "visible contradiction: the house is held back", 588, 212, "kl")
     s += '<path class="lr" d="M434 194 H742" style="stroke-dasharray:4 3"/>'
-    s += T("etwa 5 bis 10 Minuten je Haus, mehrere Häuser parallel", "about 5 to 10 minutes per house, several houses in parallel", 220, 172, "kl")
+    s += T("etwa 10 Minuten je Haus (Median), mehrere Häuser parallel", "about 10 minutes per house (median), several houses in parallel", 220, 172, "kl")
     return s
 
 
@@ -612,9 +612,11 @@ INHALT.append(abschnitt("aufgabe", "Worum es geht: erst die Form, dann der Entwu
 INHALT.append(abschnitt("rezept", "Ein Rezept statt eines Hauses", "A recipe instead of a house",
     '<div class="zwei"><div>'
     + P("Jede Variante ist zuerst eine kurze Liste aus Zahlen und Namen, wie ein Rezept. Einen Eintrag nennt man <b>Gen</b>: etwa die Länge "
-        "eines Riegels als Zahl zwischen 0 und 1 oder die Dachform als Name. Alle Gene einer Variante zusammen heißen <b>Genotyp</b>.",
+        "eines Riegels (eines länglichen Baukörpers) als Zahl zwischen 0 und 1 oder die Dachform als Name. Die App übersetzt die Zahl in ein Maß "
+        "im erlaubten Bereich: 0 ist das kleinste, 1 das größte erlaubte Maß. Alle Gene einer Variante zusammen heißen <b>Genotyp</b>.",
         "At first every variant is a short list of numbers and names, like a recipe. One entry is called a <b>gene</b>: for example the "
-        "length of a linear block as a number between 0 and 1, or the roof form as a name. All the genes of a variant together are its <b>genotype</b>.")
+        "length of a linear block as a number between 0 and 1, or the roof form as a name. The app translates the number into a dimension within "
+        "the permitted range: 0 is the smallest, 1 the largest permitted value. All the genes of a variant together are its <b>genotype</b>.")
     + P("Aus dem Genotyp rechnet die App die sichtbare Form, den <b>Phänotyp</b>. Gespeichert wird nur das Rezept. Darum sind Studien klein, und "
         "dieselbe Saat (die Startzahl des Zufalls) ergibt mit demselben Rezept immer dieselben Varianten. Als kurzer Text-Code lässt sich jede "
         "Variante teilen, etwa als Haftnotiz auf einem Miro-Board.",
@@ -632,14 +634,16 @@ INHALT.append(abschnitt("rezept", "Ein Rezept statt eines Hauses", "A recipe ins
 # 3 Zwei Arten von Regeln
 KARTEN_REGELN = "".join([
     karte("Rahmen", "Frame",
-          "Grundfläche wie der heutige Pavillon, 29 m² ± 1,5 m². Nutzfläche höchstens 45 m², höchstens 6,50 m hoch, jeder Teil mindestens 2,60 m breit.",
-          "Floor area like today’s pavilion, 29 m² ± 1.5 m². Usable area at most 45 m², at most 6.50 m high, every part at least 2.60 m wide.", ICO["rahmen"]),
+          "Grundfläche, innen gemessen, wie der heutige Pavillon: 29 m² ± 1,5 m². Nutzfläche samt Galerie höchstens 45 m², höchstens 6,50 m hoch, "
+          "jeder Teil mindestens 2,60 m breit.",
+          "Floor area, measured inside, like today’s pavilion: 29 m² ± 1.5 m². Usable area including any gallery at most 45 m², at most 6.50 m high, "
+          "every part at least 2.60 m wide.", ICO["rahmen"]),
     karte("Möbel passen", "Furniture fits",
           "Jeder Bereich hat Platz für seine Mindestmöblierung, etwa Atelier · Essen 2,40 × 2,80 m oder Schlafen 2,00 × 2,60 m.",
           "Every zone has room for its minimum furniture, such as studio · dining 2.40 × 2.80 m or sleeping 2.00 × 2.60 m.", ICO["moebel"]),
     karte("Wege", "Routes",
-          "Von der Eingangstür führt ein 0,80 m breiter Weg in jeden Bereich, nie durchs Bad. Das Bad hat genau eine Tür.",
-          "From the entrance door a 0.80 m wide route leads into every zone, never through the bath. The bath has exactly one door.", ICO["weg"]),
+          "Von der Eingangstür führt ein mindestens 0,80 m breiter Weg in jeden Bereich, nie durchs Bad. Das Bad hat genau eine Tür.",
+          "A route at least 0.80 m wide connects the entrance to every zone without passing through the bathroom. The bathroom has exactly one door.", ICO["weg"]),
     karte("Licht und Ausblick", "Light and view",
           "Fensterfläche mindestens ein Achtel der Raumfläche (Thüringer Bauordnung). Das Atelier hat mindestens 1 m² Klarglas auf Augenhöhe.",
           "Window area at least one eighth of the room area (Thuringian building code). The studio has at least 1 m² of clear glass at eye level.", ICO["licht"]),
@@ -655,7 +659,7 @@ INHALT.append(abschnitt("regeln", "Zwei Arten von Regeln", "Two kinds of rules",
     + '<div class="paar2">'
     + figur(svg(bild_sieb(), "0 0 400 196", "Sieb"), "Bedingungen wirken wie ein Sieb", "Constraints work like a sieve",
             "Jeder zufällig gezogene Kandidat wird geprüft. Wer auch nur eine Bedingung verfehlt, fällt heraus.",
-            "Every candidate drawn at random is checked. Anyone that misses even one constraint drops out.")
+            "Every candidate drawn at random is checked. Any candidate that fails even one constraint is rejected.")
     + figur(svg(bild_mischpult(), "0 0 400 196", "Rezept"), "Das Rezept wirkt wie ein Mischpult", "The recipe works like a mixing desk",
             "Für jedes Formprinzip, jede Dachform, jeden Grundriss- und Fassadentyp stellst du ein, wie oft es vorkommt, oder schaltest es aus.",
             "For every form principle, roof form, floor plan type and facade type you set how often it appears, or switch it off.")
@@ -667,7 +671,7 @@ INHALT.append(abschnitt("ebenen", "Drei Ebenen: Gebäude, Grundriss, Fassade", "
     P("Die Studie arbeitet in der Reihenfolge, in der man auch entwirft: erst die Form, dann die Räume, dann die Hülle. Jede Ebene hat eigene Gene, "
       "Kennzahlen und Bedingungen. Je Gebäude-Generation hält die App bis zu 3.000 gültige Kandidaten vorrätig, je Volumen bis zu 300 Grundrisse "
       "und je Grundriss bis zu 250 Fassaden.",
-      "The study works in the order in which one also designs: first the form, then the rooms, then the envelope. Each level has its own genes, "
+      "The study works in the order in which one also designs: first the form, then the rooms, then the envelope (the outer surfaces). Each level has its own genes, "
       "metrics and constraints. For each building generation the app keeps up to 3,000 valid candidates in its pool, up to 300 floor plans per "
       "volume and up to 250 facades per floor plan.")
     + '<div class="film4">'
@@ -676,10 +680,10 @@ INHALT.append(abschnitt("ebenen", "Drei Ebenen: Gebäude, Grundriss, Fassade", "
                  "Form principle, dimensions, roof, rotation against north, veranda or conservatory.")
     + film_tafel(svg(bild_grundriss_mini(), "0 0 200 140", "Grundriss"), 2, "Grundriss", "Floor plan",
                  "Atelier mit Essen, Kochen, Bad und Schlafen, mit Möbeln, Türen und Wegen.",
-                 "Studio with dining, kitchen, bath and sleeping, with furniture, doors and routes.")
+                 "Studio with dining, kitchen, bathroom and sleeping, with furniture, doors and routes.")
     + film_tafel(svg(bild_fassade_mini(), "0 0 200 140", "Fassade"), 3, "Fassade", "Facade",
-                 "Fenster, Bekleidung und Ausdruck. Jede Fassade erfüllt Licht und Ausblick.",
-                 "Windows, cladding and expression. Every facade meets light and view.")
+                 "Fenster, Bekleidung und Ausdruck. Jede Fassade erfüllt die Bedingungen für Tageslicht und Ausblick.",
+                 "Windows, cladding and expression. Every facade meets the requirements for daylight and views.")
     + film_tafel(svg(bild_grundriss_an_fassade(), "0 0 200 158", "Grundriss an Fassade"), 4, "Und zurück", "And back",
                  "Zu einer festen Fassade entstehen neue Grundrisse, die zu Fenstern und Tür passen.",
                  "For a fixed facade, new floor plans are made that fit its windows and door.")
@@ -691,11 +695,11 @@ INHALT.append(abschnitt("vielfalt", "Woher die Vielfalt kommt: ein Katalog", "Wh
       "Vorbildern der Architektur, etwa die überhöhte Mitte aus Georg Muches Haus am Horn (Weimar 1923) oder der Kern mit Bad und Küche aus dem "
       "Farnsworth House. Andere kommen aus eigenen Recherchen, etwa zur Verglasung runder Häuser.",
       "Diversity does not come from chance alone but from a <b>catalogue</b> of possibilities that can be combined. Many come from architectural "
-      "precedents, such as the raised centre from Georg Muche’s Haus am Horn (Weimar 1923) or the core with bath and kitchen from the Farnsworth "
+      "precedents, such as the raised centre from Georg Muche’s Haus am Horn (Weimar 1923) or the core with bathroom and kitchen from the Farnsworth "
       "House. Others come from our own research, for example on glazing round houses.")
     + f'<figure class="tafel diag" style="margin-top:14px">{svg(bild_formen(), "0 0 790 204", "Formprinzipien", 790)}'
     + svg(bild_daecher(), "0 0 790 200", "Dachformen", 790)
-    + f'<figcaption>{L("<b>12 Formprinzipien und 11 Dachformen</b>schematisch, oben in der Draufsicht, unten in der Ansicht. Dazu kommen Einschnitte, Abtreppungen, Erker, Veranda oder Wintergarten und auf Wunsch Stützen, die das Haus über den Garten heben.", "<b>12 form principles and 11 roof forms</b>schematic, above seen from above, below in elevation. On top come cut-outs, steps, bay windows, a veranda or conservatory and, if wanted, columns that lift the house above the garden.")}</figcaption></figure>'
+    + f'<figcaption>{L("<b>12 Formprinzipien und 11 Dachformen</b>schematisch: oben die Gebäudeformen von oben gesehen, unten die Dächer von der Seite. „Zelt · Kegel“ ist eine Dachform: über dem Kreis wird das Zeltdach zum Kegel. Dazu kommen Einschnitte, Abtreppungen, Erker, Veranda oder Wintergarten. Auf Wunsch heben Stützen das Haus über den Garten.", "<b>12 form principles and 11 roof forms</b>schematic: the upper rows show the building shapes from above, the lower rows the roofs from the side. “Tent · cone” is a single roof form: over a circle the tent roof becomes a cone. Further options are cut-outs, stepped forms, bay windows, a veranda or a conservatory. Optional columns raise the house above the garden.")}</figcaption></figure>'
     + '<div class="zahlen">'
     + zahl("12", "Formprinzipien", "form principles") + zahl("11", "Dachformen", "roof forms")
     + zahl("22", "Fassadentypen in fünf Gruppen", "facade types in five groups") + zahl("8", "Bekleidungen", "claddings")
@@ -704,19 +708,22 @@ INHALT.append(abschnitt("vielfalt", "Woher die Vielfalt kommt: ein Katalog", "Wh
         '<div class="zahl"><span class="zw">≈ 1,550</span><span class="zl">recognisably different houses</span></div>', "div")
     + "</div>"
     + P("Erkennbar verschieden heißt: anders in mindestens zwei von vier sichtbaren Merkmalen, nämlich Form, Dach, Zusatz (etwa Erker oder Veranda) "
-        "und Fassade (Stand 18.11.2026).",
+        "und Fassade (Stand 18.11.2026). Der Katalog der Bauweisen kennt neun Aufbauten; zwei davon, Porenbeton als Alternative zum Ziegel und "
+        "Stampflehm als Option, zieht die App nicht. Von den 222 Häusern im Archiv stammen 78 aus der Fassung mit Bauweise; sie verteilen sich auf alle sieben.",
         "Recognisably different means: different in at least two of four visible features, namely form, roof, addition (such as a bay window or "
-        "veranda) and facade (as of 18 Nov 2026).", "klein")))
+        "veranda) and facade (as of 18 Nov 2026). The catalogue of construction systems holds nine build-ups; the app does not draw two of them, "
+        "aerated concrete as an alternative to brick and rammed earth as an option. Of the 222 houses in the archive, 78 come from the version with "
+        "construction systems; they are spread over all seven.", "klein")))
 
 # 6 Die verschiedensten zuerst
 INHALT.append(abschnitt("auswahl", "Die verschiedensten zuerst", "The most different first",
     P("Viele Programme suchen die eine beste Lösung. Die Konzeptstudie nicht: Sie sucht die Varianten, die sich am stärksten voneinander "
-      "unterscheiden. <b>Was gut ist, entscheidest du.</b> Das Verfahren heißt <b>Maximin</b>: Die App nimmt immer die Variante, die von allen "
-      "schon gezeigten am weitesten entfernt ist. So zeigt sie zuerst die 100 verschiedensten aus dem Vorrat; ein Regler holt mehr oder weniger. "
+      "unterscheiden. <b>Was gut ist, entscheidest du.</b> Das Verfahren heißt <b>Maximin</b>: Für jede noch nicht gezeigte Variante bestimmt die "
+      "App den Abstand zur ähnlichsten schon gezeigten. Dann nimmt sie die Variante, bei der dieser Abstand am größten ist. So zeigt sie zuerst die 100 verschiedensten aus dem Vorrat; ein Regler holt mehr oder weniger. "
       "Die Idee ähnelt der Suche nach Neuem (Novelty Search, Lehman und Stanley 2011).",
       "Many programs look for the one best solution. The Concept Study does not: it looks for the variants that differ most from each other. "
-      "<b>What is good is up to you.</b> The method is called <b>maximin</b>: the app always takes the variant that is furthest away from all "
-      "those already shown. So it first shows the 100 most different ones from the pool; a slider brings more or fewer. The idea resembles the "
+      "<b>What is good is up to you.</b> The method is called <b>maximin</b>: for each variant not yet shown, the app measures the distance to the "
+      "most similar variant already shown. It then takes the variant for which this distance is largest. So it first shows the 100 most different ones from the pool; a slider brings more or fewer. The idea resembles the "
       "search for novelty (novelty search, Lehman and Stanley 2011).")
     + '<div class="film4">'
     + film_tafel(svg(bild_maximin(1), "0 0 200 140", "1"), 1, "Anfangen", "Start", "Eine Variante aus dem Vorrat (graue Punkte).", "One variant from the pool (grey dots).")
@@ -728,10 +735,12 @@ INHALT.append(abschnitt("auswahl", "Die verschiedensten zuerst", "The most diffe
     + '<div class="zwei" style="margin-top:18px"><div>'
     + f'<h3>{L("Kennzahlen machen Unterschiede sichtbar", "Metrics make differences visible")}</h3>'
     + P("Jede Variante hat Kennzahlen, etwa Grundfläche, Höhe, Hülle je Volumen, Anteil der Südfassade, Wege und Fensterfläche. Die App zeigt sie "
-        "als <b>parallele Koordinaten</b> (nach Alfred Inselberg): Zieht man an einer Achse einen Bereich auf, bleiben nur die Varianten darin. "
+        "in einem Diagramm mit <b>parallelen Achsen</b> (parallele Koordinaten nach Alfred Inselberg). Jede Achse steht für eine Kennzahl, jede Linie "
+        "für eine Variante. Zieht man an einer Achse einen Bereich auf, bleiben nur die Varianten darin. "
         "Eine <b>selbstorganisierende Karte</b> (nach Teuvo Kohonen) legt ähnliche Varianten nebeneinander.",
         "Every variant has metrics, such as floor area, height, envelope per volume, share of south facade, routes and window area. The app shows "
-        "them as <b>parallel coordinates</b> (after Alfred Inselberg): drag a range on one axis and only the variants inside it remain. "
+        "them in a <b>parallel coordinates</b> chart (after Alfred Inselberg): each axis stands for a metric, each line for a variant. Drag a range "
+        "on one axis and only the variants inside it remain. "
         "A <b>self-organising map</b> (after Teuvo Kohonen) places similar variants next to each other.")
     + "</div>"
     + figur(svg(bild_parallel(), "0 0 420 226", "Parallele Koordinaten"), "Filtern an den Achsen", "Filtering on the axes",
@@ -760,8 +769,8 @@ INHALT.append(abschnitt("zuechten", "Du wählst, die App züchtet weiter", "You 
     + "</div>"))
 
 # 8 Grundrisse
-HEUR = [("Bad am Schlafen – nur geprüft", "Bath next to sleeping – only checked", 30, False), ("Bad am Schlafen – als Gewicht", "Bath next to sleeping – as a weight", 70, True),
-        ("mehr als 1 m² Gang – nur geprüft", "more than 1 m² of corridor – only checked", 28, False), ("mehr als 1 m² Gang – als Gewicht", "more than 1 m² of corridor – as a weight", 8, True)]
+HEUR = [("Bad am Schlafen – nur geprüft", "Bathroom next to sleeping – only checked", 30, False), ("Bad am Schlafen – bevorzugt", "Bathroom next to sleeping – favoured", 70, True),
+        ("mehr als 1 m² Gang – nur geprüft", "more than 1 m² of corridor – only checked", 28, False), ("mehr als 1 m² Gang – bevorzugt", "more than 1 m² of corridor – favoured", 8, True)]
 heur_html = "".join(f'<div class="row{" neu" if neu else ""}"><span class="lab">{L(de, en)}</span><div class="bar"><span style="width:{w}%"></span></div>'
                     f'<span class="w">{L(f"{w} %", f"{w}%")}</span></div>' for de, en, w, neu in HEUR)
 
@@ -769,35 +778,39 @@ INHALT.append(abschnitt("grundriss", "Grundrisse: Möbel, Wege und gute Gewohnhe
     P("Für ein gewähltes Volumen teilt die App den Raum in Bereiche: Atelier mit Essen, Kochen, Bad und Schlafen. In jeden Bereich stellt sie "
       "Möbel mit ihrer <b>Bewegungsfläche</b>, also dem Platz, den man zum Benutzen braucht: 1,00 m vor der Küchenzeile, 0,80 m hinter jedem "
       "Stuhl, 0,60 m neben dem Bett. Nichts darf sich überschneiden, kein Türflügel in eine Bewegungsfläche schlagen.",
-      "For a chosen volume the app divides the space into zones: studio with dining, kitchen, bath and sleeping. Into every zone it places "
+      "For a chosen volume the app divides the space into zones: studio with dining, kitchen, bathroom and sleeping. Into every zone it places "
       "furniture with its <b>clearance</b>, the space you need to use it: 1.00 m in front of the kitchen run, 0.80 m behind every chair, "
       "0.60 m beside the bed. Nothing may overlap, and no door leaf may swing into a clearance.")
     + '<div class="zwei" style="align-items:start;margin-top:8px">'
     + figur(svg(bild_grundriss(), "0 0 380 190", "Grundriss"), "Ein Grundriss, schematisch", "A floor plan, schematic",
             "Die Küche liegt offen am Atelier, das Bad hat genau eine Tür, und blaue Wege führen vom Eingang in jeden Bereich.",
-            "The kitchen opens onto the studio, the bath has exactly one door, and blue routes lead from the entrance into every zone.")
+            "The kitchen opens onto the studio, the bathroom has exactly one door, and blue routes lead from the entrance into every zone.")
     + "<div>"
-    + f'<h3>{L("Gute Gewohnheiten wirken erst als Gewicht", "Good habits only work as a weight")}</h3>'
+    + f'<h3>{L("Gute Gewohnheiten wirken erst, wenn die App sie beim Erzeugen bevorzugt", "Good habits only work when the app favours them during generation")}</h3>'
     + P("Manche Regeln sind keine Pflicht, sondern gute Gewohnheiten: Bad nah am Schlafen, Küche nicht am Schlafen, ein großes Atelier, wenig Gang. "
-        "Zuerst hat die App sie nur geprüft. Sie wirkten kaum, weil die Auswahl allein nach Verschiedenheit ging. Erst als Gewicht beim Erzeugen "
-        "änderten sie etwas, gemessen an 200 Baukörpern:",
-        "Some rules are not obligations but good habits: bath near sleeping, kitchen not next to sleeping, a large studio, little corridor. "
-        "At first the app only checked them. They had hardly any effect, because selection went by diversity alone. Only as a weight during "
-        "generation did they change anything, measured on 200 building volumes:")
+        "Zuerst hat die App sie nur geprüft. Sie wirkten kaum, weil die Auswahl allein nach Verschiedenheit ging. Erst als die App solche Grundrisse "
+        "schon beim Erzeugen bevorzugte, mit einem <b>Gewicht</b> (einem Wert, der festlegt, wie stark eine Eigenschaft zählt), änderten sich die "
+        "Ergebnisse deutlich. Das haben wir an 200 Baukörpern gemessen:",
+        "Some rules are not obligations but good habits: bathroom near sleeping, kitchen not next to sleeping, a large studio, little corridor. "
+        "At first the app only checked them. They had hardly any effect, because selection went by diversity alone. Only when the app favoured such "
+        "layouts during generation, with a <b>weight</b> (a value that sets how strongly a feature counts), did the results change clearly. We "
+        "measured this on 200 building volumes:")
     + f'<div class="rows heur">{heur_html}</div>'
     + "</div></div>"))
 
 # 9 KI-Bilder
 INHALT.append(abschnitt("bilder", "Bilder mit KI, auf Wunsch", "Images with AI, if you want them",
     P("Die ganze App ist im Gespräch mit der KI Claude entstanden. Sie selbst rechnet aber <b>ohne KI</b>: Jede Variante folgt nachvollziehbar aus "
-      "ihrem Rezept. KI kommt nur an einer Stelle dazu, freiwillig: beim Bild einer Variante. Dafür macht die App aus dem 3D-Modell eine Vorlage, "
-      "außen und innen. Im <b>Farbcode</b> hat jede Objektart eine eigene Farbe; die App misst, was wo im Bild liegt, und schreibt es in den Prompt. "
-      "Ein Bilddienst ersetzt die Farben durch Materialien. Übertragen werden nur Vorlage und Prompt, mit deinem eigenen Schlüssel.",
+      "ihrem Rezept. KI kommt in der App nur bei den Bildern dazu, und nur auf Wunsch: Sie erzeugt Bilder einer Variante, und ein Sprachmodell prüft "
+      "sie. Dafür macht die App aus dem 3D-Modell eine Vorlage, "
+      "außen und innen. Im <b>Farbcode</b> hat jede Objektart eine eigene Farbe; die App misst, was wo im Bild liegt, und schreibt es in den <b>Prompt</b>, die schriftliche Anweisung an die KI. "
+      "Ein Bilddienst ersetzt die Farben durch Materialien. Übertragen werden nur Vorlage und Prompt, mit deinem eigenen Schlüssel (dem persönlichen Zugangscode für den Bilddienst).",
       "The whole app was built in conversation with the AI Claude. But the app itself computes <b>without AI</b>: every variant follows traceably "
-      "from its recipe. AI comes in at only one point, and only if you want it: for the image of a variant. For this the app turns the 3D model into "
+      "from its recipe. In the app, AI is only used for images, and only if you want it: it creates images of a variant, and a language model "
+      "checks them. For this the app turns the 3D model into "
       "a template, outside and inside. In the <b>colour code</b> each kind of object has its own colour; the app measures what lies where in the "
-      "image and writes it into the prompt. An image service replaces the colours with materials. Only the template and the prompt are sent, with "
-      "your own key.")
+      "image and writes it into the <b>prompt</b>, the written instruction to the AI. An image service replaces the colours with materials. Only the template and the prompt are sent, with "
+      "your own key (your personal access code for the image service).")
     + f'<figure class="tafel diag" style="margin-top:14px">{svg(bild_ki(), "0 0 860 230", "KI-Bild", 860)}</figure>'
     + '<div class="zwei" style="margin-top:14px">'
     + bild(IMG + "ks_ki_aussen.webp", "Vorlage aus der App und KI-Bild nebeneinander", "Template from the app and AI image side by side",
@@ -830,7 +843,7 @@ INHALT.append(abschnitt("kette", "Die Kette: von der Variante zum Haus mit Plän
       "board, a facade detail, structure, costs and global warming potential, that is the CO₂ caused by producing, replacing and disposing of the "
       "building materials over 50 years. A single command does all the steps and skips whatever is already up to date.")
     + f'<figure class="tafel diag" style="margin-top:14px">{svg(bild_kette(), "0 0 860 222", "Kette", 860)}'
-    + f'<figcaption>{L("<b>Der Weg eines Hauses durch die Kette</b>Die Möblierung darf noch nachgeräumt werden, die Fassade nicht mehr: Sie muss zu den KI-Bildern passen.", "<b>A house’s path through the chain</b>The furniture may still be tidied up, the facade no longer: it has to match the AI images.")}</figcaption></figure>'
+    + f'<figcaption>{L("<b>Der Weg eines Hauses durch die Kette</b>Die Möblierung darf noch nachgeräumt werden, die Fassade nicht mehr: kein Fenster weg oder neu, höchstens 5 cm verschoben. Neue Häuser bekommen ihre KI-Bilder erst nach Schleuse 2, aus der eingefrorenen Geometrie.", "<b>A house’s path through the chain</b>The furniture may still be tidied up, the facade no longer: no window removed or added, none moved by more than 5 cm. New houses get their AI images only after gate 2, from the frozen geometry.")}</figcaption></figure>'
     + '<div class="paar3">'
     + bild(IMG + "ks_kette_praesentation.webp", "Präsentationsplan einer Variante", "Presentation board of a variant",
            "Präsentationsplan", "Presentation board",
@@ -842,7 +855,7 @@ INHALT.append(abschnitt("kette", "Die Kette: von der Variante zum Haus mit Plän
            "Roof, walls with openings, furniture, floor and columns pulled apart (detail).")
     + bild(IMG + "ks_kette_eingabeplan.webp", "Eingabeplan einer Variante aus dem Archicad-Modell", "Planning application drawing of a variant from the Archicad model",
            "Eingabeplan aus Archicad", "Planning drawing from Archicad",
-           "Lageplan, Grundriss, Perspektive, Ansichten und Schnitte mit Maßketten und Höhenkoten (Ausschnitt).",
+           "Lageplan, Grundriss, Perspektive, Ansichten und Schnitte mit Maßketten und Höhenangaben (Ausschnitt).",
            "Site plan, floor plan, perspective, elevations and sections with dimension chains and levels (detail).")
     + "</div>"
     + '<div class="zwei" style="margin-top:24px;align-items:start"><div>'
@@ -856,33 +869,37 @@ INHALT.append(abschnitt("kette", "Die Kette: von der Variante zum Haus mit Plän
     + f'<div class="rows heur">{archicad_html}</div>'
     + "</div>"
     + '<div><div class="zahlen" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">'
-    + L('<div class="zahl"><span class="zw">141 von 144</span><span class="zl">Häusern im Archiv ausgearbeitet (23.11.2026)</span></div>',
-        '<div class="zahl"><span class="zw">141 of 144</span><span class="zl">houses in the archive developed (23 Nov 2026)</span></div>', "div")
-    + zahl("5–10 min", "Rechenzeit je Haus, mehrere parallel", "computing time per house, several in parallel")
+    + L('<div class="zahl"><span class="zw">219 von 222</span><span class="zl">Häusern im Archiv ausgearbeitet (Stand 8.12.2026)</span></div>',
+        '<div class="zahl"><span class="zw">219 of 222</span><span class="zl">houses in the archive developed (as of 8 Dec 2026)</span></div>', "div")
+    + zahl("≈ 10 min", "Rechenzeit je neues Haus als Median: Die Hälfte der Häuser brauchte weniger (Läufe vom 24./25.11.2026)", "computing time per new house as a median: half of the houses needed less (runs on 24/25 Nov 2026)")
     + zahl("&lt; 1 min", "für Konstruktion, Detail, Kosten und Blätter", "for structure, detail, costs and sheets")
     + zahl("18", "Begleittexte je Haus, sechs Stile in drei Längen", "accompanying texts per house, six styles in three lengths")
     + "</div>"
     + P("Die Begleittexte schreibt Claude, nach dem Vorbild von Raymond Queneaus „Stilübungen“: dieselbe Variante in vielen Stilen. Kosten und "
-        "Treibhauspotenzial sind Schätzungen von etwa ± 20 %, keine Kostenberechnung und keine Ökobilanz nach Norm. Die Vorbemessung der Konstruktion "
+        "Treibhauspotenzial sind Schätzungen mit einer Unsicherheit von etwa ± 20 %. Sie ersetzen weder eine Kostenberechnung noch eine Ökobilanz nach Norm. Die Vorbemessung der Konstruktion "
         "ersetzt keine prüffähige Statik.",
         "The accompanying texts are written by Claude, after Raymond Queneau’s “Exercises in Style”: the same variant in many styles. Costs and "
-        "global warming potential are estimates of about ± 20%, not a cost calculation and not a life cycle assessment to a standard. The preliminary "
+        "global warming potential are estimates with an uncertainty of about ± 20%. They do not replace a formal cost calculation or a life cycle assessment to a recognised standard. The preliminary "
         "structural sizing does not replace a verifiable structural analysis.", "klein")
     + "</div></div>"
     + '<div class="zwei" style="margin-top:28px"><div>'
     + f'<h3>{L("Schleusen fangen sichtbare Widersprüche ab", "Gates catch visible contradictions")}</h3>'
-    + P("Die fertigen Häuser erscheinen ohne weitere Freigabe im Design Explorer, und täglich wird eine Variante gepostet. Deshalb prüft die Kette "
-        "jedes Haus zweimal, wie eine <b>Schleuse</b> am Kanal: Erst wenn alles stimmt, geht es weiter. Ein <b>sichtbarer</b> Widerspruch hält das "
+    + P("Die fertigen Häuser erscheinen ohne weitere Freigabe im Design Explorer, und täglich wird eine Variante gepostet. Eine erste Schleuse steht "
+        "schon in der Konzeptstudie: Ins Archiv kommt nur ein Haus ohne Fehler an Fassade, Öffnungen, Programm, Türen und Wegen, mit höchstens drei "
+        "kleinen Resten in der Möblierung, etwa einer zu knappen Bewegungsfläche vor einem Möbel. Danach prüft die Kette "
+        "jedes Haus noch zweimal, wie eine <b>Schleuse</b> am Kanal: Weiter geht es erst, wenn kein sichtbarer Widerspruch mehr gemeldet wird; andere gemeldete Widersprüche dürfen bleiben. Ein <b>sichtbarer</b> Widerspruch hält das "
         "Haus zurück, etwa wenn das KI-Bild eine andere Fassade zeigt als der Plan, eine Ansicht die falsche Himmelsrichtung trägt oder "
         "Beschriftungen überlappen. Widersprüche, die man nicht sieht, etwa verschiedene Querschnitte in Detail und Bemessung, werden nur gemeldet.",
-        "The finished houses appear in the Design Explorer without further approval, and one variant is posted every day. That is why the chain checks "
-        "every house twice, like a <b>lock</b> on a canal – we call it a gate: only when everything is right does it go on. A <b>visible</b> "
+        "The finished houses appear in the Design Explorer without further approval, and one variant is posted every day. A first gate already sits "
+        "in the Concept Study: a house only goes into the archive with no errors in facade, openings, programme (the required rooms), doors and routes, and at most three "
+        "small leftovers in the furniture, such as too little clear space in front of a piece of furniture. After that the chain checks "
+        "every house twice more, like a <b>lock</b> on a canal – we call it a gate: the house moves on only when no visible contradiction is reported any more; other reported contradictions may remain. A <b>visible</b> "
         "contradiction holds the house back, for example when the AI image shows a different facade from the drawing, an elevation has the wrong "
         "compass direction or labels overlap. Contradictions you cannot see, such as different cross-sections in detail and sizing, are only reported.")
     + "</div>"
     + figur(svg(bild_widerspruch(), "0 0 420 178", "Widerspruch"), "Ein sichtbarer Widerspruch", "A visible contradiction",
-            "Zeigt das KI-Bild ein Fenster, das im Plan fehlt, hält die Schleuse das Haus zurück: kein Archicad-Modell, kein Archiv.",
-            "If the AI image shows a window that is missing in the drawing, the gate holds the house back: no Archicad model, no archive.")
+            "Das KI-Bild zeigt ein Fenster, das im Plan fehlt. Die nächste Schleuse hält das Haus deshalb zurück: Es geht nicht weiter und kommt nicht ins Archiv.",
+            "The AI image shows a window that is missing from the drawing. The next gate therefore holds the house back: it goes no further and does not enter the archive.")
     + "</div>"))
 
 # 11 Grenzen
@@ -905,18 +922,24 @@ INHALT.append(abschnitt("grenzen", "Was schiefging, und was offen ist", "What we
     + "</div>"
     + f'<h3 style="margin-top:24px">{L("Was noch offen ist", "What is still open")}</h3>'
     + L('<ul class="plain">'
-        '<li><b>Gemeldete Widersprüche:</b> Im Lauf vom 20.11.2026 hielt keine Schleuse ein Haus zurück. Bei 111 von 141 Häusern meldete die Prüfung '
-        'aber Widersprüche zwischen zwei Schritten, bei 124 Restfehler.</li>'
-        '<li><b>Strenge KI-Prüfer:</b> In einem Vergleich lehnten die Bildprüfer etwa jedes dritte brauchbare Bild ab.</li>'
-        '<li><b>Geometrie in drei Programmen:</b> App, Blätter und Archicad rechnen die Form je für sich. So wird ein Rundfenster mal Kreis, mal Rechteck.</li>'
+        '<li><b>Gemeldete Widersprüche:</b> Im Lauf vom 20.11.2026 über 141 Häuser hielt keine Schleuse ein Haus zurück. Bei 111 meldete die Prüfung '
+        'aber Widersprüche zwischen zwei Schritten, bei 124 Restfehler. Bei den neuen Häusern vom 24. und 25.11.2026 hielten die Schleusen dagegen viele '
+        'zurück, meist weil KI-Bilder fehlten: Bildprüfung nicht bestanden, Fehler beim Bilddienst oder die Obergrenze bezahlter Bilder erreicht.</li>'
+        '<li><b>Strenge KI-Prüfer:</b> Im Vergleich vom 10.11.2026 lehnten beide Bildprüfer etwa jedes dritte brauchbare Bild ab.</li>'
+        '<li><b>Geometrie in drei Programmen:</b> App, Blätter und Archicad rechnen die Form noch je für sich; ein gemeinsames Geometriemodul fehlt. '
+        'Rundfenster waren deshalb in Archicad zuerst Rechtecke. Seit dem 16.11.2026 zeichnet ein eigenes Fensterobjekt Kreis, Raute, Achteck, Dreieck '
+        'und Rundbogen, und die Schleuse prüft die Fensterform. Jede neue Form muss aber in allen drei Programmen nachgezogen werden.</li>'
         '<li><b>Handschrift:</b> Die Haltung des Entwerfers steckt in Katalogen, Bedingungen und Gewichten. Messen lässt sie sich noch nicht: Es fehlen ein '
         'Vergleichskorpus und ein Blindurteil durch Fachleute.</li></ul>',
         '<ul class="plain">'
-        '<li><b>Reported contradictions:</b> in the run of 20 Nov 2026 no gate held a house back. But for 111 of 141 houses the check reported '
-        'contradictions between two steps, and for 124 residual errors.</li>'
-        '<li><b>Strict AI checkers:</b> in one comparison the image checkers rejected about one usable image in three.</li>'
-        '<li><b>Geometry in three programs:</b> app, sheets and Archicad each compute the form on their own. So a round window becomes a circle in one, a rectangle in another.</li>'
-        '<li><b>Handwriting:</b> the designer’s attitude lies in catalogues, constraints and weights. It cannot yet be measured: a reference corpus and a '
+        '<li><b>Reported contradictions:</b> in the run of 20 Nov 2026 over 141 houses no gate held a house back. But for 111 the check reported '
+        'contradictions between two steps, and for 124 residual errors. With the new houses of 24 and 25 Nov 2026, by contrast, the gates held many '
+        'back, mostly because AI images were missing: image check failed, an error at the image service, or the limit of paid images reached.</li>'
+        '<li><b>Strict AI checkers:</b> in the comparison of 10 Nov 2026 both image checkers rejected about one usable image in three.</li>'
+        '<li><b>Geometry in three programs:</b> app, sheets and Archicad still each compute the form on their own; a shared geometry module is missing. '
+        'That is why round windows first came out as rectangles in Archicad. Since 16 Nov 2026 a dedicated window object draws circle, rhombus, octagon, '
+        'triangle and round arch, and the gate checks the window shape. But every new shape has to be added in all three programs.</li>'
+        '<li><b>Distinctive style:</b> the designer’s attitude lies in catalogues, constraints and weights. It cannot yet be measured: a reference corpus and a '
         'blind judgement by experts are missing.</li></ul>', "div")
     + lehre("Was wir daraus lernen", "What we learn from this",
             "Eine zweite, unabhängige Prüfung findet Fehler der ersten. Und ein Widerspruch zeigt meist eine Regel, die zwei Schritte verschieden rechnen: "
@@ -954,9 +977,9 @@ INHALT.append(abschnitt("planung", "Was folgt daraus für die Planung?", "What d
     + f'<div class="grid drei">{KARTEN_PLANUNG}</div>'
     + lehre("Was beim Menschen bleibt", "What stays with people",
             "Jede Regel formulieren, Gewichte setzen, Varianten auswählen, eine Darstellung wählen und Fehler erkennen. Wenn Varianten, Pläne und Bilder "
-            "fast nichts mehr kosten, verschiebt sich der Wert der Arbeit: weg von der Herstellung, hin zu Fragen, Urteilen und Verantwortung.",
+            "schneller entstehen, wird umso wichtiger, wer die Fragen stellt, die Kriterien festlegt und die Verantwortung trägt.",
             "Formulating every rule, setting weights, choosing variants, choosing a style of presentation and recognising errors. When variants, drawings "
-            "and images cost almost nothing, the value of the work shifts: away from production, towards questions, judgement and responsibility.")))
+            "and images can be produced faster, it matters all the more who asks the questions, sets the criteria and takes responsibility.")))
 
 QUELLEN = [
     ("Frazer, J. (1995): <i>An Evolutionary Architecture.</i>", None),

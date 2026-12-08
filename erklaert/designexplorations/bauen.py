@@ -246,24 +246,27 @@ STILKARTEN = [
      "Without a roof of shed, / the artist stays in bed."),
     ("lakonisch", "Lakonische Prosa", "Laconic prose", "Kafka, Beckett, Thomas Bernhard, Hemingway, Borges. Kurze Sätze, das Absurde als Normalfall.",
      "Kafka, Beckett, Thomas Bernhard, Hemingway, Borges. Short sentences, the absurd as the normal case.",
-     "Someone must have slandered the studio, for one morning … it was rotated thirty degrees."),
+     "Someone must have slandered the studio, for one morning, without having done anything wrong, it was rotated thirty degrees."),
     ("manifest", "Manifest", "Manifesto", "Bauhaus, Futurismus, Glasarchitektur, Loos, Archigram, Venturi, KI-Manifest. Großbuchstaben und Forderungen.",
      "Bauhaus, Futurism, glass architecture, Loos, Archigram, Venturi, AI manifesto. Capitals and demands.",
      "WE DECLARE the pitched roof dead. Long live the butterfly!"),
     ("alltag", "Alltagsgattungen", "Everyday genres", "Kontaktanzeige, Naturfilm, Immobilienanzeige, Wetterbericht, Horoskop, Kochrezept – wörtlich genommen.",
      "Lonely-hearts ad, nature film, estate agent’s listing, weather report, horoscope, recipe – taken literally.",
-     "Compact studio, 29 m², south-facing, GSOH, seeks garden with long-term intentions."),
+     "Compact studio, 29 m², south-facing, GSOH, seeks garden with long-term intentions.",
+     ("GSOH: „good sense of humour“, ein Kürzel aus englischen Kontaktanzeigen.", "GSOH: “good sense of humour”, an abbreviation from lonely-hearts ads.")),
     ("science", "Science", "Science", "Hegel, Heidegger, Adorno, Luhmann, Derrida, Kant, Journal-Abstract. Die Sprache versteigt sich, die Zahlen stimmen.",
      "Hegel, Heidegger, Adorno, Luhmann, Derrida, Kant, journal abstract. The language soars off, the numbers are right.",
-     "The dyadically constituted studio-system reproduces its constitutive difference from the garden-environment …"),
+     "The dyadically constituted studio-system reproduces its constitutive difference from the garden-environment through a joint whose very emptiness operationalises the unity of the two barrel vaults."),
 ]
 
 
 def stilkarten():
     out = ""
-    for k, td, te, pd, pe, beispiel in STILKARTEN:
-        out += (f'<div class="card"><span class="ico">{ICO[k]}</span><h3>{L(td, te)}</h3>{P(pd.split(". ")[0] + ".", pe.split(". ")[0] + ".")}'
-                + L(beispiel, beispiel, "p", "zitat") + '</div>')
+    erster = lambda t: t.split(". ")[0].rstrip(".") + "."
+    for k, td, te, pd, pe, beispiel, *zusatz in STILKARTEN:
+        out += (f'<div class="card"><span class="ico">{ICO[k]}</span><h3>{L(td, te)}</h3>{P(erster(pd), erster(pe))}'
+                + L(beispiel, beispiel, "p", "zitat")
+                + (P(zusatz[0][0], zusatz[0][1], "klein") if zusatz else "") + '</div>')
     return f'<div class="grid grid3">{out}</div>'
 
 
@@ -315,7 +318,7 @@ def lauf_stil():
         if i == 1:
             s += f'<line class="lr" x1="{x + 4}" y1="{y + 18}" x2="{x + 44}" y2="{y + 4}"/>'
     s += T("zuletzt", "last time", 82, 22, "ax")
-    s += T("nach Gewicht gelost", "drawn by weight", 80, 108, "k9")
+    s += T("zufällig, gewichtet", "random, weighted", 80, 108, "k9")
     return s
 
 
@@ -361,7 +364,7 @@ def lauf_logbuch():
 # ------------------------------------------------------------------ 6 Regeln statt Freigabe
 KONTROLLE = [("MENSCH", "HUMAN", "Ablegen", "Filing", [("nur was im Archiv liegt,", "only what is in the archive"), ("kann erscheinen", "can appear")], True),
              ("CLAUDE", "CLAUDE", "Pflegelauf", "Maintenance run", [("vergleicht KI-Bilder mit", "compares AI images with"), ("Grundriss und Ansichten", "plan and elevations")], False),
-             ("MENSCH", "HUMAN", "Viewer", "Viewer", [("jeder Text vorher lesbar;", "every text readable first;"), ("Fehlerhaftes entfernen", "remove faulty variants")], True),
+             ("MENSCH", "HUMAN", "Design Explorer", "Design Explorer", [("jeder Text vorher lesbar;", "every text readable first;"), ("Fehlerhaftes entfernen", "remove faulty variants")], True),
              ("AUTOMATISCH", "AUTOMATIC", "Post um 04:44", "Post at 04:44", [("ohne Freigabe,", "without approval,"), ("nach strengen Regeln", "under strict rules")], False),
              ("DANACH", "AFTERWARDS", "Bleibt stehen", "Stays up", [("nie zurückgezogen,", "never withdrawn,"), ("Befunde sichtbar", "findings shown")], False)]
 
@@ -518,7 +521,7 @@ def bild_quote():
         cls = "rr" if i < 6 else ("unsicher" if i < 10 else "hg")
         s += f'<rect class="{cls}" x="{x}" y="{y}" width="12" height="12" rx="2"/>'
     s += zeilen([("6 bis 10 von 100 KI-Bildern", "6 to 10 of 100 AI images"), ("wichen schwer vom", "deviated badly from"),
-                 ("3D-Modell ab", "the 3D model")], 190, 50, "kl", "start", 17)
+                 ("3D-Modell ab", "the 3D model"), ("(Durchsicht 10.11.2026)", "(review of 10 Nov 2026)")], 190, 34, "kl", "start", 17)
     s += '<rect class="rr" x="190" y="112" width="12" height="12" rx="2"/>' + T("6 von 100", "6 of 100", 208, 122, "kl", "start")
     s += '<rect class="unsicher" x="190" y="132" width="12" height="12" rx="2"/>' + T("bis zu 4 weitere", "up to 4 more", 208, 142, "kl", "start")
     return s
@@ -562,10 +565,10 @@ inhalt += abschnitt("aufgabe", "Tausend Varianten – und dann?", "A thousand va
         "Our <b>Garden Studio concept study</b> generates thousands of designs for a small studio in a garden in Weimar on the computer. "
         "Each variant has a different form, a different roof, a different façade. But what use are a thousand designs that nobody sees?")
     + P("<b>Design Explorations</b> macht daraus eine öffentliche Sammlung. Jede Variante erscheint mit Bildern, Plänen und Kennzahlen im "
-        "<b>Design Explorer</b>, einer Webseite zum Stöbern. Und jeden Morgen geht auf jeder Plattform eine andere Variante online: "
+        "<b>Design Explorer</b>, einer Webseite zum Stöbern (im Code heißt sie Viewer). Und jeden Morgen geht auf jeder Plattform eine andere Variante online: "
         "auf Instagram, Bluesky, LinkedIn, Facebook und Mastodon.",
         "<b>Design Explorations</b> turns them into a public collection. Every variant appears with images, drawings and key figures in the "
-        "<b>Design Explorer</b>, a website for browsing. And every morning a different variant goes online on each platform: "
+        "<b>Design Explorer</b>, a website for browsing (called the viewer in the code). And every morning a different variant goes online on each platform: "
         "on Instagram, Bluesky, LinkedIn, Facebook and Mastodon.")
     + P("Zu jedem Post gehört ein englischer Text in einem literarischen Stil – mal als Gedicht nach Goethe, mal als Dada-Reim, "
         "mal als Immobilienanzeige. Alles läuft automatisch. Ein Mensch entscheidet vorher, was überhaupt in die Sammlung kommt.",
@@ -575,8 +578,8 @@ inhalt += abschnitt("aufgabe", "Tausend Varianten – und dann?", "A thousand va
     + bild(IMG + "design_explorations_de_haus.webp", "KI-Bild einer Variante: Gartenatelier mit Holzfassade auf Stützen im Herbstgarten",
            "AI image of a variant: garden studio with timber façade on stilts in an autumn garden",
            "Eine Variante, wie sie gepostet wird", "One variant as it is posted",
-           "KI-Bilder stehen in jedem Post vorn. Der Vermerk unten sagt, mit welchem Modell es entstand.",
-           "AI images come first in every post. The note at the bottom says which model made it.")
+           "KI-Bilder, also mit künstlicher Intelligenz erzeugte Bilder, stehen in jedem Post vorn. Der Vermerk unten sagt, mit welchem Bildmodell es entstand.",
+           "AI images, that is images generated with artificial intelligence, come first in every post. The note at the bottom says which image model made it.")
     + "</div>"
     + f'<figure class="tafel diag oben">{svg(bild_ueberblick(), "0 0 866 226", "Vom Archiv zum Post", 866)}'
     + f'<figcaption>{L("<b>Vom Archiv zum Post</b>Viele Varianten liegen im Archiv. Der Design Explorer zeigt sie alle. Jeden Tag bekommt jede Plattform eine andere Variante (blau).", "<b>From archive to post</b>Many variants lie in the archive. The Design Explorer shows them all. Every day each platform gets a different variant (blue).")}</figcaption></figure>'
@@ -584,7 +587,7 @@ inhalt += abschnitt("aufgabe", "Tausend Varianten – und dann?", "A thousand va
     + zahl("18", "Begleittexte je Variante", "captions per variant")
     + zahl("5", "Plattformen, jeden Tag", "platforms, every day")
     + zahl("04:44", "Uhr: Zeit des täglichen Posts", "the time of the daily post")
-    + zahl("144", "Varianten im Archiv am 23.11.2026", "variants in the archive on 23 Nov 2026")
+    + zahl("222", "Varianten im Archiv am 8.12.2026: 219 ausgearbeitet, 134 gepostet", "variants in the archive on 8 Dec 2026: 219 worked out, 134 posted")
     + zahl("3", "Tage vom ersten Absatz bis zum täglichen Lauf", "days from the first paragraph to the daily run")
     + "</div>")
 
@@ -605,26 +608,28 @@ inhalt += abschnitt("herkunft", "Woher die Varianten kommen", "Where the variant
             "A variant must differ from every filed one in at least 2 visible features. You cannot see the floor plan from outside, so it does not count.")
     + "</div>"
     + '<h3 style="margin-top:30px">' + L("Erst ausgearbeitet, dann gezeigt", "First worked out, then shown") + "</h3>"
-    + P("Ein schönes Bild ist noch kein Gebäude. Darum wird jede Variante erst <b>ausgearbeitet</b>, bevor sie in die Sammlung darf: "
-        "mit Grundriss, Archicad-Modell, Eingabeplan, Präsentationsplänen, Detail, Konstruktion und Kosten. Das erledigt eine Kette von "
-        "Skripten auf einem Rechner mit Archicad, ganz ohne Maus und Tastatur.",
-        "A nice picture is not yet a building. So every variant is first <b>worked out</b> before it may enter the collection: "
-        "with floor plan, Archicad model, planning application drawing, presentation drawings, detail, structure and costs. A chain of "
-        "scripts does this on a computer running Archicad, without mouse or keyboard.")
+    + P("Ein schönes Bild ist noch kein Gebäude. Darum nimmt der Design Explorer seit dem 13.11.2026 eine neue Variante erst an, wenn sie <b>ausgearbeitet</b> ist: "
+        "mit Grundriss, einem Gebäudemodell im Planungsprogramm Archicad, Eingabeplan, Präsentationsplan, Detail, Konstruktion und Kosten. "
+        "Varianten, die schon vorher angenommen waren, bleiben in der Sammlung. Am 8.12.2026 waren 219 der 222 Varianten im Archiv ausgearbeitet.",
+        "A nice picture is not yet a building. So since 13 Nov 2026 the Design Explorer accepts a new variant only once it has been <b>worked out</b>: "
+        "with floor plan, a building model in the design software Archicad, planning application drawing, presentation drawing, detail, structure and costs. "
+        "Variants that had been accepted before stay in the collection. On 8 Dec 2026, 219 of the 222 variants in the archive had been worked out.")
+    + P("Das erledigt eine Kette von Skripten, also kleinen Programmen, die festgelegte Schritte selbsttätig ausführen. Sie laufen auf einem Rechner mit Archicad, ganz ohne Maus und Tastatur.",
+        "This is done by a chain of scripts, small programs that carry out a fixed set of steps on their own. They run on a computer with Archicad, without mouse or keyboard.")
     + film([(aus_bauteile(), "0 0 160 120", "Bauteile", "Building parts", "Aus dem Code der Variante entsteht ein Modell aller Bauteile.", "The variant’s code yields a model of all building parts."),
-            (aus_verbessern(), "0 0 160 120", "Verbessern", "Improve", "Ein Optimierer prüft Regeln wie Bewegungsflächen und Licht und behebt, was er kann.", "An optimiser checks rules such as circulation space and daylight and fixes what it can."),
+            (aus_verbessern(), "0 0 160 120", "Verbessern", "Improve", "Ein Optimierer, ein Programm, das den Entwurf nach festen Regeln verbessert, prüft etwa Bewegungsflächen und Licht und behebt, was er kann.", "An optimiser, a program that improves the design according to fixed rules, checks for example circulation space and daylight and fixes what it can."),
             (aus_detail(), "0 0 160 120", "Detail", "Detail", "Ein Tragwerk und ein Detail als echter Schnitt, passend zur Dachform.", "A structure and a detail as a real section, matching the roof form."),
-            (aus_kosten(), "0 0 160 120", "Kosten", "Costs", "Mengen, Kosten und Treibhauspotenzial, verglichen mit allen anderen Varianten.", "Quantities, costs and global warming potential, compared with all other variants."),
+            (aus_kosten(), "0 0 160 120", "Kosten", "Costs", "Mengen, Kosten und Treibhauspotenzial (der mögliche Beitrag zur Erderwärmung), verglichen mit allen anderen Varianten.", "Quantities, costs and global warming potential (the possible contribution to global warming), compared with all other variants."),
             (aus_plan(), "0 0 160 120", "Archicad", "Archicad", "Ein Skript baut das Modell und speichert den Eingabeplan als PDF.", "A script builds the model and saves the planning application drawing as a PDF.")])
     + '<div class="zwei oben"><div>'
     + P("Keine Variante wird von Hand korrigiert. Was die Prüfungen finden und nicht beheben, steht als <b>offener Befund</b> unter den Bildern. "
         "Findet die Kette einen Widerspruch, etwa zwischen Modell und Kosten, wird das Programm verbessert – nicht die einzelne Variante.",
         "No variant is corrected by hand. What the checks find and do not fix is listed as an <b>open finding</b> under the images. "
         "If the chain finds a contradiction, say between model and costs, the program is improved – not the single variant.")
-    + lehre("Das BIM-Programm als Prüfstein", "The BIM program as a touchstone",
+    + lehre("Archicad macht fehlende Entwurfsregeln sichtbar", "Archicad reveals missing design rules",
             "Erst beim Bauen in Archicad fiel auf, dass der Konzeptstudie Bedingungen fehlten: etwa der Zugang zum Wintergarten oder Oberlichter, die über Wänden lagen. Korrigiert wurde an der Quelle.",
             "Only when building in Archicad did it become clear that the concept study lacked conditions: for example access to the winter garden, or skylights that sat above walls. The fix was made at the source.")
-    + '<div class="zahlen">' + zahl("141", "von 144 Varianten ausgearbeitet (23.11.2026)", "of 144 variants worked out (23 Nov 2026)")
+    + '<div class="zahlen">' + zahl("219", "von 222 Varianten ausgearbeitet (8.12.2026)", "of 222 variants worked out (8 Dec 2026)")
     + zahl("52", "Minuten für 113 Varianten, 38 davon neu in Archicad (17.11.2026)", "minutes for 113 variants, 38 of them newly built in Archicad (17 Nov 2026)") + "</div>"
     + "</div>"
     + bild(IMG + "design_explorations_de_befunde.webp", "Liste offener Befunde einer Variante im Design Explorer",
@@ -637,9 +642,11 @@ inhalt += abschnitt("herkunft", "Woher die Varianten kommen", "Where the variant
 # 3 ---------------------------------------------------------------
 inhalt += abschnitt("weg", "Der Weg einer Variante", "The path of a variant",
     P("Das System besteht aus wenigen, klar getrennten Teilen. Jeder Teil hat eine Aufgabe und einen Ort, an den er schreibt. "
-      "So kann eine Sitzung Varianten ablegen, eine zweite Texte schreiben und der Server posten, ohne dass sie sich in die Quere kommen.",
+      "So kann eine Sitzung Varianten ablegen, eine zweite Texte schreiben und der Server posten, ohne dass sie sich in die Quere kommen. "
+      "Die Texte entstehen im <b>Pflegelauf</b>: einem Arbeitsdurchgang, in dem Claude, ein KI-Modell von Anthropic, neue Varianten ansieht, ihre Texte schreibt und mit Tests prüft.",
       "The system consists of a few clearly separated parts. Each part has one job and one place it writes to. "
-      "So one session can file variants, a second can write texts and the server can post, without getting in each other’s way.")
+      "So one session can file variants, a second can write texts and the server can post, without getting in each other’s way. "
+      "The texts are written in the <b>maintenance run</b>: a working pass in which Claude, an AI model by Anthropic, looks at new variants, writes their texts and checks them with tests.")
     + f'<figure class="tafel diag oben">{svg(bild_weg(), "0 38 870 248", "Weg einer Variante", 870)}'
     + f'<figcaption>{L("<b>Sechs Stationen</b>Blau umrandet: wo ein Mensch entscheidet und wo Claude schreibt. Alles andere erledigen Programme. Der Design Explorer zeigt jeden Text, bevor er gepostet wird.", "<b>Six stations</b>Outlined in blue: where a human decides and where Claude writes. Programs do everything else. The Design Explorer shows every text before it is posted.")}</figcaption></figure>'
 )
@@ -662,8 +669,8 @@ inhalt += abschnitt("stile", "Ein Haus, achtzehnmal erzählt", "One house, told 
         "Tone and form are imitated in our own words, not quoted. Living authors serve only as a style (“after Venturi”); they never speak themselves.")
     + "</div>"
     + tafel(svg(bild_matrix(), "0 0 440 282", "18 Texte"), "18 Texte je Variante", "18 texts per variant",
-            "Welche Länge ein Post bekommt, richtet sich nach der Plattform. Die lange Fassung ist nur für Posts von Hand. Dada und Alltag kommen öfter dran.",
-            "Which length a post gets depends on the platform. The long version is only for posts by hand. Dada and everyday genres come up more often.")
+            "Bluesky und Mastodon bekommen die kurze Fassung, Instagram, Facebook und LinkedIn die mittlere. Die lange ist nur für Posts von Hand. Dada und Alltag kommen öfter dran.",
+            "Bluesky and Mastodon get the short version, Instagram, Facebook and LinkedIn the medium one. The long one is only for posts by hand. Dada and everyday genres come up more often.")
     + "</div>"
     + stilkarten()
     + P("Die Beispielzeilen stammen aus unserem Stilleitfaden für Claude.", "The sample lines come from our style guide for Claude.", "klein")
@@ -685,7 +692,7 @@ inhalt += abschnitt("lauf", "Jeden Morgen um 04:44 Uhr", "Every morning at 04:44
       "The daily run is a small program on our web server. It needs neither AI nor a human. For every platform that is switched on, "
       "it goes through the same five steps:")
     + film([(lauf_waehlen(), "0 0 160 120", "Wählen", "Select", "Die älteste Variante, die Texte hat und noch nirgends erschienen ist.", "The oldest variant that has texts and has not appeared anywhere yet."),
-            (lauf_stil(), "0 0 160 120", "Stil", "Style", "Eine Stilfamilie, nach Gewicht gelost, nie dieselbe wie beim letzten Post.", "A style family, drawn by weight, never the same as in the last post."),
+            (lauf_stil(), "0 0 160 120", "Stil", "Style", "Das Programm lost eine Stilfamilie aus; manche kommen öfter dran. Die Familie des letzten Posts ist ausgeschlossen.", "The program picks a style family at random; some come up more often. The family of the previous post is excluded."),
             (lauf_post(), "0 0 160 120", "Zusammensetzen", "Compose", "Stiltext, KI-Vermerk, Link zum Projekt und Hashtags.", "Style text, AI note, link to the project and hashtags."),
             (lauf_posten(), "0 0 160 120", "Posten", "Post", "Je Plattform ein Post. Scheitert eine, laufen die anderen weiter.", "One post per platform. If one fails, the others carry on."),
             (lauf_logbuch(), "0 0 160 120", "Notieren", "Log", "Das Logbuch hält jeden Versuch fest, mit Link oder dem Grund des Fehlers.", "The log records every attempt, with the link or the reason for the failure.")])
@@ -698,8 +705,11 @@ inhalt += abschnitt("lauf", "Jeden Morgen um 04:44 Uhr", "Every morning at 04:44
         "What you read there is exactly what gets published.")
     + P("Der Lauf passt auch auf sich selbst auf. Er warnt, wenn ein Post scheitert, wenn der Zugang zu einer Plattform in weniger als 14 Tagen abläuft "
         "und wenn der Vorrat an Varianten nur noch für weniger als 14 Tage reicht. Die Warnung steht als farbiges Band im Design Explorer und auf seiner Statusseite.",
-        "The run also keeps an eye on itself. It warns when a post fails, when access to a platform expires in less than 14 days "
+        "The run also monitors itself. It warns when a post fails, when access to a platform expires in less than 14 days "
         "and when the stock of variants will last less than 14 more days. The warning appears as a coloured band in the Design Explorer and on its status page.")
+    + lehre("Adventskalender und Pause", "Advent calendar and pause",
+            "Vom 1. bis 24. Dezember 2026 beginnt jeder Post mit dem KI-Bild einer Kalendertür und einem kurzen Adventsspruch vor dem Text. Variante, Stil und Länge dafür sind je Tag und Plattform vorab geplant. Nach dem 24. Dezember 2026 pausieren die geplanten Posts; Posts von Hand bleiben möglich.",
+            "From 1 to 24 December 2026 every post opens with an AI image of a calendar door and a short Advent saying before the text. Variant, style and length are planned in advance for each day and platform. After 24 December 2026 the scheduled posts pause; posts by hand remain possible.")
     + "</div>"
     + bild(IMG + "design_explorations_de_vorschau.webp", "Vorschau eines Instagram-Posts mit Lautgedicht nach Hugo Ball",
            "Preview of an Instagram post with a sound poem after Hugo Ball",
@@ -715,7 +725,7 @@ inhalt += abschnitt("regeln", "Ohne Freigabe – aber mit strengen Regeln", "Wit
       "The most important decision of the project: the posts are not checked by hand beforehand. That only works because the control sits elsewhere "
       "and because it was laid down in advance exactly what must never happen. These rules are in the specification and are written as tests.")
     + f'<figure class="tafel diag oben">{svg(bild_kontrolle(), "0 22 870 160", "Kontrolle", 870)}'
-    + f'<figcaption>{L("<b>Wo kontrolliert wird</b>Der Mensch entscheidet vorn, beim Ablegen, und im Viewer, solange eine Variante noch nicht gepostet ist. Der Post selbst läuft ohne Freigabe.", "<b>Where control happens</b>The human decides up front, when filing, and in the viewer while a variant has not been posted yet. The post itself runs without approval.")}</figcaption></figure>'
+    + f'<figcaption>{L("<b>Wo kontrolliert wird</b>Der Mensch entscheidet vorn, beim Ablegen, und im Design Explorer, solange eine Variante noch nicht gepostet ist. Der Post selbst läuft ohne Freigabe.", "<b>Where control happens</b>The human decides up front, when filing, and in the Design Explorer while a variant has not been posted yet. The post itself runs without approval.")}</figcaption></figure>'
     + regelkarten()
     + lehre("Gepostete bleiben", "Posted ones stay",
             "Posts werden nie zurückgezogen (Entscheidung vom 14.11.2026). Eine gepostete Variante mit Fehlern bleibt im Design Explorer stehen, mit ihren offenen Befunden. Die Sammlung soll zeigen, was die Werkzeuge können und wo sie scheitern.",
@@ -743,8 +753,8 @@ inhalt += abschnitt("ordnen", "Viele Varianten ordnen: Karte, Atlas, Bilderwand"
         "Similar does not mean the same for every kind of image. For interior images only their appearance counts. For drawings it is mainly the design’s features, "
         "for details the material, for cost sheets the key figures. We set it up this way because appearance alone did not order drawings sensibly.")
     + lehre("Lücken zeigen, wo gesucht wird", "Gaps show where to search",
-            "Die schraffierten Felder im Atlas gehen an die Konzeptstudie zurück. Mit „auf Archivlücken ausrichten“ bringt sie das, was fehlt, in der nächsten Generation öfter hervor.",
-            "The hatched cells in the atlas go back to the concept study. With “align to archive gaps” it produces what is missing more often in the next generation.")
+            "Der Atlas zeigt, welche Kombinationen noch fehlen; sie sind schraffiert. Diese Lücken gibt das Archiv an die Konzeptstudie zurück. Mit „auf Archivlücken ausrichten“ bringt sie das, was fehlt, in der nächsten Generation öfter hervor.",
+            "The atlas shows which combinations are still missing; they appear as hatched cells. The archive reports these gaps back to the concept study. With “align to archive gaps” it produces what is missing more often in the next generation.")
     + P('Wie Karte, Ähnlichkeit und Bilderwand genau gerechnet werden, steht auf der <a href="/lab/methode/design-explorer/">Methodenseite</a>.',
         'Exactly how the map, similarity and image wall are computed is described on the <a href="/lab/methode/design-explorer/">method page</a>.', "klein")
     + "</div></div>")
@@ -760,32 +770,32 @@ inhalt += abschnitt("entstehung", "In drei Tagen gebaut, im Betrieb gewachsen", 
     + f'<figure class="tafel diag oben">{svg(bild_zeitleiste(), "0 30 880 150", "Zeitleiste", 880)}'
     + f'<figcaption>{L("<b>Vom ersten Post bis zum eigenen Server</b>Blau: die drei Tage des Baus. Danach kamen Plattformen, die Ausarbeitung und eine sechste Stilfamilie dazu. Weil der Rechner der Universität ausfiel, der die Abläufe startete, und ein Post ausblieb, zog der Betrieb am 22.11. auf entwurfsforschung.de um.", "<b>From the first post to our own server</b>Blue: the three days of building. After that came more platforms, the detailed design and a sixth style family. Because the university machine that started the jobs failed and a post was missed, operation moved to entwurfsforschung.de on 22 Nov.")}</figcaption></figure>'
     + '<div class="zahlen">'
-    + zahl("50+", "Commits in den drei Tagen, 24 davon am ersten", "commits in the three days, 24 of them on the first")
+    + zahl("75", "Commits (gespeicherte Stände des Codes) in den drei Tagen, 24 davon am ersten", "commits (saved sets of changes to the code) in the three days, 24 of them on the first")
     + zahl("12", "Aufgaben im Plan, jede mit Tests vorab", "tasks in the plan, each with tests first")
     + zahl("457", "Tests im Startpaket", "tests in the starter pack")
     + "</div>"
     + '<div class="oben">'
-    + P("Wer selbst so etwas bauen will, findet in der Dokumentation ein <b>Startpaket</b>: den Code, den Viewer, alle Tests, Anleitungen und Spezifikationen "
+    + P("Wer selbst so etwas bauen will, findet in der Dokumentation ein <b>Startpaket</b>: den Code, den Design Explorer, alle Tests, Anleitungen und Spezifikationen "
         "und drei ausgearbeitete Beispielvarianten mit Texten. Zugangsdaten, Logbuch und Versionsgeschichte sind nicht dabei. Ohne Konten läuft alles, bis auf das Posten selbst.",
-        "Anyone who wants to build something similar will find a <b>starter pack</b> in the documentation: the code, the viewer, all tests, guides and specifications "
+        "Anyone who wants to build something similar will find a <b>starter pack</b> in the documentation: the code, the Design Explorer, all tests, guides and specifications "
         "and three worked-out example variants with texts. Credentials, log and version history are not included. Without accounts everything runs except the posting itself.")
-    + P("Ein neues Projekt braucht keine Programmänderung, nur eine Projektdatei mit drei bis fünf Merkmalen und Varianten, die nach der Anleitung abgelegt sind.",
-        "A new project needs no change to the program, just a project file with three to five features and variants filed according to the guide.")
+    + P("Laut Spezifikation braucht ein neues Projekt keine Programmänderung, nur eine Projektdatei mit drei bis fünf Merkmalen und Varianten, die nach der Anleitung abgelegt sind. Bisher gibt es nur ein Projekt, das Gartenatelier.",
+        "According to the specification, a new project needs no change to the program, just a project file with three to five features and variants filed according to the guide. So far there is only one project, the Garden Studio.")
     + "</div>")
 
 # 9 ---------------------------------------------------------------
 inhalt += abschnitt("grenzen", "Was nicht klappt und was offen ist", "What does not work and what is open",
     '<div class="zwei">'
     + tafel(svg(bild_quote(), "0 0 440 170", "Fehlerhafte KI-Bilder"), "KI-Bilder irren sich", "AI images get things wrong",
-            "In einem eigenen Bericht wichen 6 bis 10 von 100 KI-Bildern schwer vom 3D-Modell ab. Seit dem 12.11.2026 dient ein Materialbild des Modells als Vorlage.",
-            "In our own report, 6 to 10 of 100 AI images deviated badly from the 3D model. Since 12 Nov 2026 a material rendering of the model serves as the template.")
+            "Bei unserer Durchsicht vom 10.11.2026 waren 6 bis 10 von 100 KI-Bildern schwer fehlerhaft, je nach Bildmodell. Seit dem 12.11.2026 dient ein Materialbild des Modells als Vorlage; neu gemessen haben wir seitdem nicht.",
+            "In our review of 10 Nov 2026, 6 to 10 of 100 AI images were badly flawed, depending on the image model. Since 12 Nov 2026 a material rendering of the model serves as the template; we have not measured again since.")
     + '<div><ul class="plain">'
-    + "<li>" + L("<b>Fehler bleiben sichtbar.</b> KI-Dienste erfinden manchmal falsche Dächer, fehlende Türen oder Schrift. Die Bildmerkmale erkennen das nicht; es bleibt die Durchsicht durch Claude im Pflegelauf und durch Menschen im Viewer. Was schon gepostet ist, bleibt stehen.",
-                 "<b>Errors stay visible.</b> AI services sometimes invent wrong roofs, missing doors or lettering. The image features do not detect this; what remains is the review by Claude in the maintenance run and by people in the viewer. What has been posted stays up.") + "</li>"
+    + "<li>" + L("<b>Fehler bleiben sichtbar.</b> KI-Dienste stellen manchmal Dächer falsch dar, lassen Türen weg oder fügen Schrift hinzu. Die Bildmerkmale erkennen das nicht; es bleibt die Durchsicht durch Claude im Pflegelauf und durch Menschen im Design Explorer. Was schon gepostet ist, bleibt stehen.",
+                 "<b>Errors stay visible.</b> AI services sometimes depict roofs incorrectly, omit doors or add lettering. The image features do not detect this; what remains is the review by Claude in the maintenance run and by people in the Design Explorer. What has been posted stays up.") + "</li>"
     + "<li>" + L("<b>Ähnlich für wen?</b> Ob Karte und Bilderwand so ordnen, wie Menschen Ähnlichkeit sehen, haben wir noch nicht gemessen. Die Bilderwand misst Helligkeit, Kanten und Farbe, keinen Stil.",
                  "<b>Similar to whom?</b> We have not yet measured whether the map and image wall order things the way people see similarity. The image wall measures brightness, edges and colour, not style.") + "</li>"
-    + "<li>" + L("<b>Eine Handschrift.</b> Alle Varianten stammen aus einem Generator mit einer gemeinsamen Planvorlage. Die Sammlung zeigt Vielfalt innerhalb dieser Handschrift, sie vergleicht keine Handschriften. Ein zweites Projekt, eine städtebauliche Studie, ist angekündigt.",
-                 "<b>One handwriting.</b> All variants come from one generator with a shared drawing template. The collection shows variety within this handwriting; it does not compare handwritings. A second project, an urban design study, has been announced.") + "</li>"
+    + "<li>" + L("<b>Eine Handschrift.</b> Alle Varianten stammen aus einem Generator, dem Programm der Konzeptstudie, das die Varianten erzeugt, und teilen eine Planvorlage. Die Sammlung zeigt Vielfalt innerhalb dieser Handschrift, sie vergleicht keine Handschriften. Ein zweites Projekt, eine städtebauliche Studie, ist angekündigt.",
+                 "<b>One design approach.</b> All variants come from one generator, the concept study’s program that produces the variants, and share one drawing template. The collection shows variety within this one design approach; it does not compare different design approaches. A second project, an urban design study, has been announced.") + "</li>"
     + "<li>" + L("<b>Die Stile sind nicht geprüft.</b> Ob ein Text wirklich nach Rilke klingt, beurteilt bisher niemand systematisch.",
                  "<b>The styles are not checked.</b> Whether a text really sounds like Rilke is not yet judged systematically by anyone.") + "</li>"
     + "<li>" + L("<b>Betrieb braucht eigene Technik.</b> Als der Rechner der Universität ausfiel, blieb ein Post aus. Seitdem läuft alles auf unserem eigenen Webserver.",
@@ -795,12 +805,12 @@ inhalt += abschnitt("grenzen", "Was nicht klappt und was offen ist", "What does 
 # 10 --------------------------------------------------------------
 inhalt += abschnitt("planung", "Was folgt daraus für die Planung?", "What does this mean for planning?",
     '<div class="grid grid5">'
-    + karte("Variantenstudien brauchen ein Schaufenster", "Variant studies need a shop window",
-            "Generierte Entwürfe werden erst nützlich, wenn man sie sehen, vergleichen und wiederfinden kann. Karte und Atlas machen aus einem Haufen eine Übersicht – und zeigen die Lücken, die eine nächste Studie gezielt füllen kann.",
-            "Generated designs only become useful once you can see, compare and find them again. Map and atlas turn a heap into an overview – and show the gaps a next study can fill on purpose.")
-    + karte("Die Kontrolle wandert nach vorn", "Control moves forward",
-            "Wer automatisch veröffentlicht, prüft nicht mehr jedes Ergebnis. Er legt vorher fest, was nie passieren darf, und lässt Tests darüber wachen. Dasselbe Prinzip lässt sich auf automatisch erzeugte Pläne in Büros und Verwaltungen übertragen.",
-            "Whoever publishes automatically no longer checks every result. They decide in advance what must never happen and let tests keep watch. The same principle can be carried over to automatically generated drawings in offices and public administration.")
+    + karte("Variantenstudien brauchen ein Schaufenster", "Variant studies need to be on display",
+            "Eine übersichtliche Sammlung hilft, generierte Entwürfe zu betrachten, zu vergleichen und wiederzufinden. Karte und Atlas ordnen viele Varianten zu einer Übersicht – und zeigen die Lücken, die eine nächste Studie gezielt füllen kann.",
+            "A clearly organised collection helps people view, compare and find generated designs again. Map and atlas give an overview of many variants – and show the gaps a next study can fill deliberately.")
+    + karte("Die Kontrolle wandert nach vorn", "Control happens earlier",
+            "Wer automatisch veröffentlicht, prüft nicht mehr jedes Ergebnis. Er legt vorher fest, was nie passieren darf, und lässt Tests darüber wachen. Dieses Prinzip ließe sich auch auf automatisch erzeugte Pläne in Büros und Verwaltungen übertragen; erprobt haben wir es nur hier.",
+            "Whoever publishes automatically no longer checks every result. They decide in advance what must never happen and let tests keep watch. The principle could also be applied to automatically generated drawings in offices and public administration; we have only tried it here.")
     + karte("Fehler zeigen statt verstecken", "Show errors, don’t hide them",
             "Offene Befunde neben jeder Variante zeigen ehrlich, was die Werkzeuge noch nicht können. So lässt sich beurteilen, wie weit KI-erzeugte Pläne tragen – und wo ein Mensch nacharbeiten muss.",
             "Open findings next to each variant honestly show what the tools cannot do yet. This makes it possible to judge how far AI-generated drawings go – and where a human has to step in.")
@@ -808,8 +818,8 @@ inhalt += abschnitt("planung", "Was folgt daraus für die Planung?", "What does 
             "Jeder Post nennt KI und Urheber. Ein Post ohne Freigabe ist trotzdem unser Post. Die Regeln dafür sind keine Technik, sondern Haltung; im Code stehen sie nur, damit man sie nicht vergessen kann.",
             "Every post names the AI and the authors. A post without approval is still our post. The rules for this are not technology but an attitude; they are in the code only so that nobody can forget them.")
     + karte("Schnittstellen als Anleitung", "Interfaces as a guide",
-            "Ein Ordner und eine schriftliche Anleitung genügten, damit zwei getrennt gebaute Werkzeuge zusammenarbeiten. Wer sich daran hält, kann auch Varianten aus einer eigenen App einspielen.",
-            "A folder and a written guide were enough for two separately built tools to work together. Anyone who follows it can also feed in variants from their own app.")
+            "Ein Ordner und eine schriftliche Anleitung genügten, damit zwei getrennt gebaute Werkzeuge zusammenarbeiten. Nach dieser Anleitung lassen sich auch Varianten aus einer anderen App einspielen; erprobt ist das bisher nur mit der Konzeptstudie.",
+            "A folder and a written guide were enough for two separately built tools to work together. Following the guide, variants from another app can be fed in as well; so far this has only been tried with the concept study.")
     + "</div>")
 
 QUELLEN = [

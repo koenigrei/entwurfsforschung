@@ -411,6 +411,29 @@ def bild_gen(schritt):
     return s
 
 
+def bild_tiefe():
+    """Tiefensuche des Lückenschlusses im Grundriss (verdichtung.js tiefeFuer): Regeltiefe, gleich tief, größte Tiefe bis 5 m."""
+    s = rect(0, 196, 246, 30, "soft") + T("Straße", "street", 130, 215, "k9")
+    s += rect(10, 100, 60, 96, "pr") + rect(10, 100, 60, 96, "wi") + T("Nachbar", "neighbour", 40, 152, "k9")
+    s += rect(190, 116, 50, 80, "pr") + rect(190, 116, 50, 80, "wi") + T("Nachbar", "neighbour", 215, 182, "k9")
+    s += rect(95, 26, 70, 28, "pr") + rect(95, 26, 70, 28, "wi") + rect(95, 54, 70, 22, "r")
+    s += T("Hofgebäude", "courtyard building", 130, 44, "k9")
+    s += poly([(70, 196), (70, 100), (190, 116), (190, 196)], "ld")
+    s += rect(70, 116, 120, 80, "ld")
+    s += rect(70, 144, 120, 52, "r")
+    s += '<line class="lr" x1="64" y1="156" x2="196" y2="156" style="stroke-dasharray:4 3"/>'
+    s += linie(70, 100, 70, 196, "bw") + linie(190, 116, 190, 196, "bw")
+    s += T("1", "1", 82, 114, "kt") + T("2", "2", 82, 134, "kt") + T("3", "3", 82, 182, "kt")
+    zeilen = [(96, "1 Regeltiefe:", "1 regular depth:"), (108, "so tief wie die Nachbarn", "as deep as the neighbours"),
+              (128, "2 beide Seiten so tief", "2 both sides as deep"), (140, "wie der kürzere Nachbar", "as the shorter neighbour"),
+              (160, "3 größte Tiefe, die geht", "3 largest depth that works"), (172, "(4 Halbierungen)", "(4 halvings)")]
+    for y, de, en in zeilen:
+        s += T(de, en, 252, y, "k9", "start")
+    s += '<line class="lr" x1="252" y1="190" x2="270" y2="190" style="stroke-dasharray:4 3"/>'
+    s += T("5 m: Untergrenze", "5 m: lower limit", 276, 193, "k9", "start")
+    return s
+
+
 def bild_gen5():
     """Zwölf Varianten, nach Geschossfläche gereiht; eine mit hartem Befund fällt weg."""
     s = ""
@@ -426,7 +449,7 @@ def bild_gen5():
 
 # ================================================================== 8 Ergebnisse
 ERGEBNIS = [("Geschossfläche des abgerissenen Hauses", "Floor area of the demolished house", 834, "kng", "834"),
-            ("bester Lückenschluss ohne Ersatzbau-Regel", "best gap closure without the replacement rule", 595, "kng", "595"),
+            ("bester Lückenschluss ohne Ersatzbau-Regel", "best gap closure without the replacement rule", 768, "kng", "768"),
             ("Lückenschluss als Ersatzbau", "gap closure as a replacement building", 930, "knf", "930"),
             ("mit Aufstockung und Dachausbau, bis", "with added storeys and roof conversion, up to", 983, "knf", "983")]
 
@@ -441,7 +464,8 @@ def bild_ergebnis():
         s += f'<text class="wz" x="{x0 + v * sk + 6}" y="{y + 18}">{txt} m²</text>'
     yt = 14 + 2 * 40 - 8
     s += linie(20, yt, 790, yt, "trenn")
-    s += f'<line class="ld" x1="{x0 + 834 * sk}" y1="8" x2="{x0 + 834 * sk}" y2="{14 + 4 * 40}"/>'
+    xl = x0 + 834 * sk                                                         # Bezugslinie 834 m², unterbrochen an der Beschriftung 768 m²
+    s += f'<line class="ld" x1="{xl}" y1="8" x2="{xl}" y2="52"/><line class="ld" x1="{xl}" y1="78" x2="{xl}" y2="{14 + 4 * 40}"/>'
     return s
 
 
@@ -508,8 +532,8 @@ sec.append(abschnitt("aufgabe", "Die Aufgabe: Wie viel passt noch in einen Block
         "not the name, logo or interface.")
     + "</div>"
     + tafel(svg(bild_vergleich(), "0 0 400 156", "Vergleich"), "Bisher und jetzt", "Before and now",
-            "Links ein leeres Baufeld mit Zeilen. Rechts ein Block im Bestand: Häuser stehen Wand an Wand, die gemeinsamen Wände heißen Brandwände.",
-            "Left: an empty site with rows. Right: an existing block where houses stand wall to wall; the shared walls are called party walls.")
+            "Links ein leeres Baufeld mit Zeilen. Rechts ein Block im Bestand: Häuser stehen Wand an Wand. Die gemeinsamen Wände sind Brandwände: Sie sollen verhindern, dass ein Feuer auf das Nachbarhaus übergreift.",
+            "Left: an empty site with rows. Right: an existing block where houses stand wall to wall. The shared walls are fire walls (German: Brandwände), meant to stop a fire spreading to the next house; this page calls them party walls.")
     + "</div>"))
 
 # ---------------------------------------------------------------- 2 Block und Daten
@@ -521,14 +545,15 @@ sec.append(abschnitt("block", "Der Block und seine Daten", "The block and its da
         "Our example is a block in Munich's Maxvorstadt, between Dachauer Straße, Sandstraße, Kreittmayrstraße and Erzgießereistraße. "
         "We chose it from eight candidates because it is difficult: a trapezoid with one acute corner, houses of different heights, low "
         "courtyard buildings and many roof shapes.")
-    + P("Der Block steht unter einer <b>Erhaltungssatzung</b>, die das Ortsbild schützt, und hat zwei Denkmäler. Abreißen ist in der App "
-        "deshalb nur ein <b>Planspiel</b>: Im echten Verfahren braucht ein Abriss dort eine Genehmigung und wird für Wohnraum in der "
-        "Regel nicht erteilt. Denkmäler lassen sich in der App gar nicht abreißen.",
-        "The block is covered by a <b>conservation bylaw</b> that protects the townscape, and it has two listed buildings. Demolition in "
-        "the app is therefore only a <b>planning game</b>: in a real procedure, demolition there needs a permit, which as a rule is not "
-        "granted for housing. Listed buildings cannot be demolished in the app at all.")
+    + P("Der Block liegt im Gebiet einer <b>Erhaltungssatzung</b> (St.-Benno-Viertel) und hat zwei Denkmäler. Abreißen ist in der App "
+        "deshalb nur ein <b>Planspiel</b>: Im echten Verfahren braucht ein Abriss dort eine Genehmigung. Für Wohnraum ist sie nach dem "
+        "Hinweis der App in der Regel nicht zu bekommen. Denkmäler lassen sich in der App gar nicht abreißen.",
+        "The block lies within the area of a <b>conservation bylaw</b> (Erhaltungssatzung St.-Benno-Viertel) and has two listed buildings. "
+        "Demolition in the app is therefore only a <b>planning game</b>: in a real procedure, demolition there needs a permit. According to "
+        "the app's note, such a permit is as a rule not obtainable where housing is concerned. Listed buildings cannot be demolished in the app at all.")
     + tafel(svg(bild_dachformen(), "0 0 400 166", "Dachformen"), "Dachformen im Block", "Roof shapes in the block",
-            "So viele der 85 Gebäudeteile haben laut amtlichem 3D-Modell welches Dach.", "How many of the 85 building parts have which roof, according to the official 3D model.")
+            "So viele der 85 Gebäudeteile haben laut amtlichem 3D-Modell welches Dach. Ein weiterer Gebäudeteil ist dort als „Sonstiges“ eingetragen.",
+            "How many of the 85 building parts have which roof, according to the official 3D model. One more building part is listed there as “other”.")
     + "</div>"
     + bild(IMG + "qw_3d.webp", "3D-Ansicht des Münchner Blocks", "3D view of the Munich block",
            "Der Block in 3D", "The block in 3D",
@@ -547,10 +572,12 @@ sec.append(abschnitt("block", "Der Block und seine Daten", "The block and its da
     + '<ul class="plain">'
     + L("<b>Gebäude</b> kommen aus dem amtlichen 3D-Modell in der Stufe LoD2: Grundriss, Höhe und Dachform, aber ohne Fenster.",
         "<b>Buildings</b> come from the official 3D model at level LoD2: footprint, height and roof shape, but no windows.", "li")
-    + L("<b>Flurstücke</b> gibt es offen nur als Bild. Wir haben die Grenzlinien daraus nachgezeichnet. Im Mittel liegen sie 6 cm daneben.",
-        "<b>Plots</b> are openly available only as an image. We traced the boundary lines from it. On average they are off by 6 cm.", "li")
+    + L("<b>Flurstücke</b>, die im Kataster abgegrenzten Grundstücksflächen, gibt es offen nur als Bild mit 10 cm je Bildpunkt. Wir haben die Grenzlinien daraus nachgezeichnet. "
+        "Gegenüber dem Bild liegen sie im Mittel 6 cm daneben; die Lage selbst gibt das Bauskript nur auf etwa ±0,3 m genau an.",
+        "<b>Plots</b>, the land parcels recorded in the cadastre, are openly available only as an image with 10 cm per pixel. We traced the boundary lines from it. "
+        "Compared with the image they are off by 6 cm on average; the build script states their position as accurate to only about ±0.3 m.", "li")
     + "</ul>"
-    + lehre("Genauer geht es offen nicht.", "Nothing more detailed is openly available.",
+    + lehre("Ein genaueres Modell gibt es frei nicht.", "No more detailed model is freely available.",
             "Für diesen Block gibt es kein frei verfügbares Modell mit Fenstern, Dachüberständen oder Gauben. Ein solches Modell (LoD3) gibt es offen nur für das Stammgelände der TU München, rund 580 m östlich.",
             "For this block there is no freely available model with windows, roof overhangs or dormers. Such a model (LoD3) is openly available only for the main campus of TU Munich, about 580 m to the east.")
     + "</div></div>"))
@@ -562,9 +589,9 @@ sec.append(abschnitt("kennzahlen", "Kennzahlen: Wie dicht ist es?", "Key figures
       "After every change the app recomputes its key figures. The most important ones describe <b>density</b>: how much ground is built "
       "over and how much floor area stands on the area. The area is the land being studied, for example the whole block.")
     + '<div class="paar2">'
-    + tafel(svg(bild_grz(), "0 0 400 204", "GRZ"), "Grundflächenzahl", "Site coverage",
+    + tafel(svg(bild_grz(), "0 0 400 204", "GRZ"), "Grundflächenzahl (GRZ)", "Site coverage ratio (GRZ)",
             "Welcher Anteil des Bodens ist überbaut? Im Schaubild etwa ein Drittel.", "What share of the ground is built over? In the diagram about one third.")
-    + tafel(svg(bild_gfz(), "0 32 400 196", "GFZ"), "Geschossflächenzahl", "Floor area ratio",
+    + tafel(svg(bild_gfz(), "0 32 400 196", "GFZ"), "Geschossflächenzahl (GFZ)", "Floor area ratio (GFZ)",
             "Legt man alle Vollgeschosse nebeneinander, wie oft passen sie auf das Gebiet? Hier mehr als einmal.",
             "If you lay all full storeys side by side, how many times do they fit onto the area? Here more than once.")
     + "</div>"
@@ -573,10 +600,10 @@ sec.append(abschnitt("kennzahlen", "Kennzahlen: Wie dicht ist es?", "Key figures
             "Unter der Schräge zählt nur, wo man fast stehen kann. Ob es ein Vollgeschoss ist, regelt die Bayerische Bauordnung.",
             "Under the slope, only the part where you can almost stand counts. Whether it is a full storey is set by the Bavarian building code.")
     + "<div>"
-    + P("Das Messen unter dem Dach war eine Stolperfalle: Zuerst zählte ein Satteldach mit nur 11,8 m² Stehhöhe als 200 m² Geschossfläche. "
+    + P("Das Messen unter dem Dach war eine Stolperfalle: Zuerst zählte die App unter einem Satteldach 200 m² Geschossfläche, obwohl man nur auf 11,8 m² davon aufrecht stehen konnte. "
         "Jetzt schneidet die App den Dachkörper 1,50 m über dem Fußboden.",
-        "Measuring under the roof was a pitfall: at first a gabled roof with only 11.8 m² of standing height counted as 200 m² of floor "
-        "area. Now the app cuts the roof volume 1.50 m above the floor.")
+        "Measuring under the roof was a pitfall: at first the app counted 200 m² of floor area under a gabled roof, although one could stand "
+        "upright on only 11.8 m² of it. Now the app cuts the roof volume 1.50 m above the floor.")
     + P("Ragt ein Haus zur Hälfte aus dem Gebiet, zählt es in allen Kennzahlen zur Hälfte.",
         "If a building sticks halfway out of the area, it counts half in every key figure.")
     + P("Aus der Geschossfläche schätzt die App, wie viele Wohnungen und Stellplätze das wären. Nicht die ganze Fläche ist nutzbar: Wände, "
@@ -585,16 +612,16 @@ sec.append(abschnitt("kennzahlen", "Kennzahlen: Wie dicht ist es?", "Key figures
         "stairs and corridors are deducted. We cross-checked the calculation against a public tutorial video by Urbanistic (below).")
     + "</div></div>"
     + f'<figure class="tafel diag" style="margin-top:10px">{svg(bild_nova(), "0 0 760 110", "Gegenprobe", 760)}'
-      f'<figcaption>{L("<b>Gegenprobe</b>Gleiche Zahlen wie im Lernvideo: 132 Wohnungen.", "<b>Cross-check</b>Same numbers as in the tutorial: 132 dwellings.")}</figcaption></figure>'
+      f'<figcaption>{L("<b>Gegenprobe</b>Von 10.450 m² Geschossfläche gelten 63 % als nutzbar, also 6.583,5 m². Bei 50 m² je Wohnung sind das gerundet 132 Wohnungen, wie im Lernvideo.", "<b>Cross-check</b>Of 10,450 m² of floor area, 63% counts as usable, that is 6,583.5 m². At 50 m² per dwelling this gives, rounded, 132 dwellings, as in the tutorial.")}</figcaption></figure>'
 ))
 
 # ---------------------------------------------------------------- 5 Dächer
 sec.append(abschnitt("daecher", "Dächer, die in den Blockrand passen", "Roofs that fit the perimeter block",
     P("Ein Dach auf einem beliebigen Grundriss zu bauen, ist schwieriger, als es aussieht. Die App nutzt dafür ein bekanntes Verfahren, "
-      "das <b>Straight Skeleton</b> (gerades Skelett). Man stellt sich vor, alle Dachflächen steigen von der Traufe gleich steil an. Wo zwei "
-      "Flächen sich treffen, entsteht ein Grat oder der First.",
+      "das <b>Straight Skeleton</b> (gerades Skelett). Man stellt sich vor, alle Dachflächen steigen von der Traufe (der unteren Dachkante) gleich steil an. Wo zwei "
+      "Flächen sich treffen, entsteht ein Grat (eine schräge Kante) oder der First (die oberste Kante).",
       "Building a roof on an arbitrary footprint is harder than it looks. For this the app uses a well-known method, the <b>straight "
-      "skeleton</b>. Imagine that all roof surfaces rise from the eaves at the same pitch. Where two surfaces meet, a hip or the ridge forms.")
+      "skeleton</b>. Imagine that all roof surfaces rise from the eaves (the lower edge of the roof) at the same pitch. Where two surfaces meet, a hip (a sloping edge) or the ridge (the top edge) forms.")
     + '<div class="film4">'
     + "".join(f'<figure class="tafel">{svg(bild_skelett(k), "0 0 190 140", str(k))}<figcaption><span class="n">{k}</span>{L(a, b)}</figcaption></figure>'
               for k, a, b in [(1, "<b>Umriss</b>An jeder Außenkante liegt die Traufe.", "<b>Outline</b>The eaves lie along every outer edge."),
@@ -621,13 +648,17 @@ sec.append(abschnitt("daecher", "Dächer, die in den Blockrand passen", "Roofs t
         "Are the roofs right? We measured them at the 42 houses on the block edge, against the official 3D model and against RoofVIP, "
         "a dataset of hand-drawn roof surfaces. A ridge counts as right if it deviates by at most 15°.")
     + P("Ganz am Anfang, nur mit dem Skelett, bekamen 13 von 145 amtlichen Satteldächern zwei richtige Giebel. Heute stehen an 152 von 176 "
-        "Brandwänden Giebel, das sind 86 %.",
+        "Brandwänden Giebel, also an 86 %. Die beiden Zahlen haben verschiedene Bezugsgrößen: Die erste zählt Satteldächer mit zwei richtigen "
+        "Giebeln, die zweite Brandwände mit Giebel.",
         "At the very beginning, with the skeleton alone, 13 of 145 official gabled roofs got two correct gables. Today 152 of 176 party "
-        "walls carry a gable, that is 86%.")
+        "walls have a gable, or 86%. The two figures refer to different things: the first counts gabled roofs with two correct gables, the "
+        "second counts party walls with a gable.")
     + "</div>"
-    + tafel(svg(bild_dachbalken(), "0 0 400 262", "Dächer"), "Die Regel wirkt", "The rule works",
-            "Grau: First aus dem Skelett, Giebel nur von den Nachbarn. Blau: mit der Blockrand-Regel.",
-            "Grey: ridge from the skeleton, gables only from the neighbours. Blue: with the perimeter rule.")
+    + tafel(svg(bild_dachbalken(), "0 0 400 262", "Dächer"), "Vorher und mit der Blockrand-Regel", "Before and with the perimeter rule",
+            "Grau: der frühere Stand, First aus dem Skelett, Giebel nur von den Nachbarn. Blau: heute mit der Blockrand-Regel. Die Bezugsgrößen "
+            "sind verschieden: 41 Sattel-, Walm- und Mansarddächer im amtlichen Modell, 37 Dächer in RoofVIP, 166 Brandwände mit amtlichem Giebel.",
+            "Grey: the earlier state, ridge from the skeleton, gables only from the neighbours. Blue: today, with the perimeter rule. The bases "
+            "differ: 41 gabled, hipped and mansard roofs in the official model, 37 roofs in RoofVIP, 166 party walls with an official gable.")
     + "</div>"))
 
 # ---------------------------------------------------------------- 6 Abstandsflächen
@@ -639,9 +670,9 @@ sec.append(abschnitt("abstand", "Abstandsflächen: Luft und Licht zwischen den H
         "In front of every outer wall a strip must stay free so that light and air reach between the buildings. This is called the "
         "<b>setback area</b>. How deep the strip is depends on the height of the wall: the higher the wall, the wider the strip. A steep "
         "roof partly counts as well.")
-    + P("Die App prüft das nach der Bayerischen Bauordnung, für jede Wand einzeln und nach jeder Änderung. Die Voreinstellung ist 40 % der "
+    + P("Die App bildet die Regeln der Bayerischen Bauordnung in einem vereinfachten Modell nach und prüft damit jede Wand einzeln, nach jeder Änderung. Die Voreinstellung ist 40 % der "
         "Wandhöhe, mindestens 3 m.",
-        "The app checks this under the Bavarian building code, for each wall separately and after every change. The default is 40% of "
+        "The app models the rules of the Bavarian building code in simplified form and uses this model to check each wall separately, after every change. The default is 40% of "
         "the wall height, at least 3 m.")
     + P("München hat keine eigene Satzung für Abstandsflächen. Welches Maß gilt, hängt seit 2025 davon ab, wie die Umgebung geprägt ist. "
         "Die App bietet deshalb drei Maße zur Wahl, dazu einen Regler für ein Maß aus einem Bebauungsplan.",
@@ -653,10 +684,10 @@ sec.append(abschnitt("abstand", "Abstandsflächen: Luft und Licht zwischen den H
     + "</div>"
     + '<div class="paar2">'
     + tafel(svg(bild_regime(), "0 0 400 196", "Maße"), "Drei Maße zur Wahl", "Three depths to choose from",
-            "H ist die Wandhöhe. 0,4 H ist für diesen Block eine Prognose, keine Feststellung.", "H is the wall height. 0.4 H is a forecast for this block, not a finding.")
+            "H ist die Wandhöhe. 0,4 H ist für diesen Block eine Prognose aus der Prägung der Umgebung, keine amtliche Festlegung.", "H is the wall height. For this block, 0.4 H is a forecast based on the character of the surroundings, not an official determination.")
     + tafel(svg(bild_regeln(), "0 0 400 252", "Regeln"), "Wo der Streifen liegen darf", "Where the strip may lie",
-            "Auf dem eigenen Grundstück oder bis zur Straßenmitte. Zwei Streifen dürfen sich nicht überdecken. Eine Wand am Nachbarhaus braucht keinen.",
-            "On the building's own plot or up to the middle of the street. Two strips must not overlap. A wall against the neighbouring house needs none.")
+            "So prüft es die App: auf dem eigenen Grundstück oder bis zur Straßenmitte. Zwei Streifen dürfen sich nicht überdecken. Eine Wand am Nachbarhaus braucht keinen.",
+            "This is how the app checks it: on the building's own plot or up to the middle of the street. Two strips must not overlap. A wall against the neighbouring house needs none.")
     + "</div>"
     + lehre("Jede Annahme steht im Befund.", "Every assumption is stated in the finding.",
             "Wo die App vereinfacht, etwa weil die Flurstücke nur aus einem Bild stammen, sagt sie das im Text des Befunds, auf Deutsch und Englisch. Die Angaben sind ohne Gewähr und keine Rechtsauskunft.",
@@ -681,21 +712,73 @@ sec.append(abschnitt("generator", "Der Generator: Lücken schließen, Schritt f�
                               (5, "<b>Prüfen und reihen</b>Zwölf Varianten, nach Geschossfläche geordnet.", "<b>Check and rank</b>Twelve variants, ordered by floor area.")])
     + "</div>"
     + '<div class="zwei" style="margin-top:6px"><div>'
-    + P("Jede Variante durchläuft dieselbe Prüfung wie in der Oberfläche. Ein <b>harter Befund</b> ist ein Verstoß, der nicht genehmigt "
-        "werden kann, etwa zwei Abstandsflächen, die sich überdecken. Dann wird der Neubau verkleinert, und wenn das nicht hilft, entfällt "
-        "er. Übrig bleiben nur Varianten ohne harte Befunde. Mit derselben Zufallszahl (Saat) kommen immer dieselben Varianten heraus.",
-        "Every variant goes through the same check as in the interface. A <b>hard finding</b> is a violation that cannot be permitted, "
-        "such as two setback areas that overlap. Then the new building is made smaller, and if that does not help, it is dropped. Only "
-        "variants without hard findings remain. With the same random number (seed) the same variants always come out.")
-    + lehre("Der Kniff: der Ersatzbau.", "The key: the replacement building.",
-            "Zuerst kam ein Lückenschluss in München fast nie zustande, weil Hofgebäude und das Haus gegenüber zu nah standen. Die Bayerische Bauordnung erlaubt aber Abweichungen für einen Neubau, der im Umriss und in der Höhe des abgerissenen Hauses bleibt. Diese Regel kennt die App jetzt. Jede Abweichung braucht einen eigenen Antrag; die App zählt sie.",
-            "At first a gap closure in Munich almost never worked, because courtyard buildings and the house opposite stood too close. The Bavarian building code, however, allows deviations for a new building that stays within the footprint and height of the demolished house. The app now knows this rule. Every deviation needs its own application; the app counts them.")
+    + P("Jede Variante durchläuft dieselbe Prüfung wie in der Oberfläche. Ein <b>harter Befund</b> ist ein Verstoß, den die App nicht "
+        "hinnimmt: eine Abstandsfläche, die eine andere überdeckt oder auf einem Gebäude liegt, ein Bau außerhalb des Bauraums (der Fläche, "
+        "auf der gebaut werden darf) oder über einem bestehenden Haus. Ausgenommen sind Fälle, die die App als Abweichung (nächster Absatz), "
+        "als geringfügig (unter 0,5 m²) oder als Nebengebäude einstuft. Übrig bleiben nur Varianten ohne harte Befunde. Mit denselben Daten, "
+        "Optionen und derselben Zufallszahl (Saat) kommen immer dieselben Varianten heraus.",
+        "Every variant goes through the same check as in the interface. A <b>hard finding</b> is a violation the app does not accept: a "
+        "setback area that overlaps another one or lies on a building, a building outside the building area (the land where building is "
+        "allowed) or on top of an existing house. Cases the app classifies as a deviation (next paragraph), as minor (under 0.5 m²) or as "
+        "involving an ancillary building are exempt. Only variants without hard findings remain. With the same data, the same options and "
+        "the same random number (seed), the same variants always come out.")
+    + P("Eine Abweichung, etwa ein Streifen, der über die Straße hinweg den des Hauses gegenüber überdeckt, behandelt die App nicht als harten "
+        "Befund, sondern als Fall, für den man eine Abweichung nach der Bauordnung beantragen müsste. Ob sie erteilt würde, prüft die App nicht. Die App fasst die Abweichungen zu einem Antrag je Wand zusammen und zählt diese Anträge.",
+        "The app does not treat a deviation, such as a strip that reaches across the street and overlaps the one of the house opposite, as a hard "
+        "finding, but as a case for which a deviation under the building code would have to be applied for. Whether it would be granted, the app does not check. The app groups the deviations into one application per wall and counts these applications.")
     + "</div>"
     + bild(IMG + "qw_verdichtung.webp", "Bereich Planung mit dem Generator Verdichtung", "Planning panel with the densification generator",
            "Der Generator in der App", "The generator in the app",
            "Optionen für Bautiefe, Traufe, Dach, Aufstockung, Rückgebäude und Hof; darunter die Vorschaubilder.",
            "Options for building depth, eaves, roof, added storeys, rear buildings and courtyard; below them the previews.")
     + "</div>"
+    + '<h3 style="margin-top:26px">' + L("Wenn ein Neubau die Abstandsflächen verletzt", "When a new building violates the setback areas") + "</h3>"
+    + '<div class="zwei"><div>'
+    + P("In der Voreinstellung würfelt die Saat die Geschosszahl des Neubaus unter den erlaubten: Seine Traufe darf höchstens ein Geschoss "
+        "über oder unter der jedes Nachbarn liegen. Bevor der Neubau in eine Variante kommt, prüft die App ihn allein. Sie probiert der Reihe "
+        "nach, bis die Prüfung keinen harten Befund mehr meldet:",
+        "In the default settings the seed picks the number of storeys from the allowed ones: the eaves may lie at most one storey above or "
+        "below those of each neighbour. Before the new building goes into a variant, the app checks it on its own. It tries one step after "
+        "another until the check no longer reports a hard finding:")
+    + '<ul class="plain">'
+    + L("<b>1 Regeltiefe.</b> Zuerst ist der Neubau so tief wie die Nachbarn.",
+        "<b>1 Regular depth.</b> First the new building is as deep as the neighbours.", "li")
+    + L("<b>2 Gleich tief.</b> Sind die Nachbarn verschieden tief, folgt ein Versuch, bei dem beide Seiten so tief sind wie der kürzere Nachbar.",
+        "<b>2 Equal depth.</b> If the neighbours differ in depth, the next try makes both sides as deep as the shorter neighbour.", "li")
+    + L("<b>3 Flacher.</b> Sonst sucht die App in vier Halbierungsschritten die größte Tiefe, die noch ohne harten Befund geht, aber nie unter "
+        "5 m (ein Raum tief, eine Annahme der App). Die Variante meldet dann „Bautiefe auf … m begrenzt“.",
+        "<b>3 Shallower.</b> Otherwise the app searches, in four halving steps, for the largest depth that still works without a hard finding, "
+        "but never below 5 m (one room deep, an assumption of the app). The variant then reports “building depth limited to … m”.", "li")
+    + L("<b>4 Andere Geschosszahl.</b> Geht es auch mit 5 m nicht, versucht sie die übrigen erlaubten Geschosszahlen, die nächste zur gewürfelten "
+        "zuerst und bei Gleichstand die höhere. Das kann also auch ein Geschoss mehr sein; für jede beginnt die Suche wieder bei Schritt 1.",
+        "<b>4 Another number of storeys.</b> If even 5 m does not work, it tries the other allowed storey counts, the one nearest to the "
+        "picked one first and, on a tie, the higher one. So this can also mean one storey more; for each the search starts again at step 1.", "li")
+    + L("<b>5 Ersatzbau oder nichts.</b> Hilft keine Geschosszahl, setzt die App bei einer Lücke nach Abriss den Ersatzbau ein (unten). "
+        "Gibt es keinen, entfällt der Lückenschluss mit einem Hinweis.",
+        "<b>5 Replacement building or nothing.</b> If no storey count helps, the app uses the replacement building for a gap left by a "
+        "demolition (below). If there is none, the gap closure is left out with a note.", "li")
+    + "</ul></div>"
+    + tafel(svg(bild_tiefe(), "0 0 400 230", "Tiefensuche"), "Erst flacher, dann anders hoch", "First shallower, then a different height",
+            "Hinter der Lücke steht ein Hofgebäude; sein Streifen (hellblau) begrenzt, wie tief der Neubau werden darf.",
+            "Behind the gap stands a courtyard building; its strip (light blue) limits how deep the new building may be.")
+    + "</div>"
+    + lehre("Der Kniff: der Ersatzbau.", "The key: the replacement building.",
+            "Die App nimmt an, dass für einen Neubau, der nach einem Abriss im Umriss und in der Höhe des Abgerissenen bleibt, eine Abweichung nach Art. 63 der Bayerischen Bauordnung beantragt werden kann; ob sie erteilt würde, entscheidet die Bauaufsicht. "
+            "Die App baut ihn so: Grundfläche wie die abgerissenen Häuser, so viele der erlaubten Geschosse, dass die Traufe nicht höher liegt als die niedrigste "
+            "abgerissene, und ein Dach, dessen Neigung in Schritten von 2,5° sinkt (bis 25°, sonst Flachdach), bis der First nicht über dem "
+            "niedrigsten alten First liegt. Er gilt nur ohne harten Befund. Die App nimmt ihn nicht nur, wenn die Schritte 1 bis 4 scheitern, "
+            "sondern auch, wenn er mehr Geschossfläche bringt als der Lückenschluss aus der Tiefensuche.",
+            "The app assumes that, for a new building that stays within the footprint and height of what was demolished, a deviation under "
+            "Art. 63 of the Bavarian building code can be applied for; whether it would be granted is for the building authority to decide. The app builds it like this: the footprint of the demolished houses, as many of the allowed storeys as keep the eaves no higher "
+            "than the lowest demolished one, and a roof whose pitch drops in steps of 2.5° (down to 25°, otherwise a flat roof) until the ridge is "
+            "no higher than the lowest old ridge. It only counts without a hard finding. The app uses it not only when steps 1 to 4 fail, but "
+            "also when it yields more floor area than the gap closure from the depth search.")
+    + P("Eine Variante besteht oft aus mehreren Maßnahmen, etwa Lückenschluss, Aufstockung und Dachausbau. Zusammen geprüft, können sie sich "
+        "stören. Dann wird die zuletzt hinzugekommene Maßnahme, die am harten Befund beteiligt ist, um 15 % weniger tief (Lückenschluss und "
+        "Eckhaus, nie unter 5 m) oder sie entfällt. Das geht höchstens sechs Runden; bleibt danach ein harter Befund, entfällt die ganze Variante.",
+        "A variant often consists of several measures, such as a gap closure, added storeys and a roof conversion. Checked together, they can "
+        "interfere. Then the most recently added measure involved in the hard finding becomes 15% less deep (gap closure and corner building, "
+        "never below 5 m) or is left out. This goes on for at most six rounds; if a hard finding remains after that, the whole variant is left out.")
     + P("Ein zweiter Generator ist unser Ansatz <b>DigiWo</b>. Er füllt einen freien Bauraum mit Blockrand oder Zeilen. Beide Generatoren "
         "zeigen zwölf Vorschaubilder; ein Klick übernimmt eine Variante. Was übernommen wird, entscheidet der Mensch: welches Haus "
         "probehalber fällt, welche Optionen gelten und welche Variante am Ende gefällt.",
@@ -711,23 +794,26 @@ sec.append(abschnitt("ergebnis", "Was dabei herauskommt", "What comes out",
       "The most important test plays out at a real spot: we demolish the houses at Erzgießereistraße 42/44 on trial and let the "
       "generator close the gap.")
     + f'<figure class="tafel diag" style="margin-top:12px">{svg(bild_ergebnis(), "0 0 800 180", "Lücke", 800)}'
-      f'<figcaption>{L("<b>Geschossfläche an der Lücke</b>Ohne die Ersatzbau-Regel blieb der beste Lückenschluss unter dem, was vorher dort stand. Mit ihr bringen alle zwölf Varianten mehr.", "<b>Floor area at the gap</b>Without the replacement rule, the best gap closure stayed below what stood there before. With it, all twelve variants bring more.")}</figcaption></figure>'
+      f'<figcaption>{L("<b>Geschossfläche an der Lücke</b>Ohne die Ersatzbau-Regel bliebe der beste Lückenschluss unter dem, was vorher dort stand (nachgerechnet mit dem aktuellen Code, Regel abgeschaltet). Mit ihr bringen alle zwölf Varianten mehr.", "<b>Floor area at the gap</b>Without the replacement rule, the best gap closure would stay below what stood there before (recomputed with the current code, rule switched off). With it, all twelve variants bring more.")}</figcaption></figure>'
     + '<div class="zahlen">'
     + zahl(L("12 von 12", "12 of 12"), "Varianten schließen die Lücke, drei Geschosse auf dem alten Umriss", "variants close the gap, three storeys on the old footprint")
     + zahl("0", "harte Befunde in diesen Varianten", "hard findings in these variants")
     + zahl("9", "Anträge auf Abweichung je Variante", "applications for deviation per variant")
-    + zahl(L("1,6 s", "1.6 s"), "rechnen die zwölf Varianten zusammen (ohne Oberfläche gemessen)", "to compute all twelve variants (measured without the interface)")
+    + zahl(L("&lt;&nbsp;5 s", "&lt;&nbsp;5 s"), "für alle zwölf Varianten zusammen, so prüft es der Test; gemessen 2,7 bis 3,9 s (ohne Oberfläche)", "for all twelve variants together, as the test checks; measured 2.7 to 3.9 s (without the interface)")
     + "</div>"
     + P("DigiWo baut auf derselben Lücke nichts: Sie ist schmaler als zwei Bautiefen. Für Lücken im Bestand braucht es den eigenen Generator.",
-        "DigiWo builds nothing in the same gap: it is narrower than two building depths. Gaps in existing blocks need the generator of our own.")
+        "DigiWo builds nothing in the same gap: it is narrower than two building depths. For gaps in existing blocks we need a purpose-built generator.")
     + '<div class="zwei" style="margin-top:22px"><div>'
     + '<h3>' + L("Geprüft, und zwar offen", "Checked, and openly") + "</h3>"
     + P("Der Rechenkern hat 502 automatische Tests. Jede Funktion, die wir bei Urbanistic gesehen haben, steht mit unseren eigenen in "
-        "einer Tabelle, und zu jeder Zeile gehört ein Test. Ein Prüfprogramm liest die Tabelle mit: Verspricht die Dokumentation einen "
-        "Test, den es nicht gibt, schlägt es fehl. Messwerte am echten Block sind festgeschrieben; ändert sich einer, fällt das sofort auf.",
+        "einer Tabelle, und jede Zeile nennt die Tests dazu oder sagt ausdrücklich „nicht getestet“ oder „nicht umgesetzt“. Ein Prüfprogramm liest die "
+        "Tabelle mit: Verspricht die Dokumentation einen Test, den es nicht gibt, schlägt es fehl. Messwerte am echten Block sind "
+        "festgeschrieben; ändert sich einer, fällt das sofort auf. Die Tests zeigen, dass die App so rechnet, wie wir es festgelegt haben. "
+        "Ob die Annahmen und unsere Lesart der Bauordnung stimmen, beweisen sie nicht.",
         "The computing core has 502 automatic tests. Every function we saw at Urbanistic stands in a table together with our own, and "
-        "each row has a test. A check program reads the table: if the documentation promises a test that does not exist, it fails. "
-        "Measurements on the real block are pinned; if one changes, it shows at once.")
+        "each row names its tests or says explicitly “not tested” or “not implemented”. A check program reads the table: if the documentation "
+        "promises a test that does not exist, it fails. Measurements on the real block are pinned; if one changes, it shows at once. The tests "
+        "show that the app computes the way we specified. They do not prove that the assumptions or our reading of the building code are right.")
     + "</div>"
     + tafel(svg(bild_matrix(), "0 0 400 246", "Matrix"), "Funktionstest-Matrix (Auszug)", "Function test matrix (excerpt)",
             "Was nicht umgesetzt ist, steht auch so in der Tabelle.", "What is not implemented is listed as such in the table.")
@@ -745,8 +831,8 @@ sec.append(abschnitt("grenzen", "Grenzen: was die App (noch) nicht kann", "Limit
             "Die Grenzen sind aus einer Rasterkarte nachgezeichnet. Zum Abgreifen genauer Maße taugen sie nur bedingt.",
             "The boundaries are traced from a raster map. They are only partly suitable for taking exact measurements.", ICO["raster"])
     + karte("Rechnen braucht Zeit", "Computing takes time",
-            "Die Prüfung des ganzen Blocks dauert bis zu 3,8&nbsp;s, ein Lauf des Generators bis zu 7&nbsp;s. So lange steht die Seite still.",
-            "Checking the whole block takes up to 3.8&nbsp;s, one run of the generator up to 7&nbsp;s. The page stands still for that long.", ICO["zeit"])
+            "Solange die App prüft oder Varianten erzeugt, reagiert die Seite nicht auf Eingaben, denn beides läuft im selben Programmfaden wie die Oberfläche. Ohne Oberfläche gemessen braucht die Prüfung des Blocks 0,4 bis 2,3&nbsp;s, ein Lauf des Generators 2,7 bis 3,9&nbsp;s; so lange steht die Seite still. Das Rechnen im Hintergrund (Web Worker) steht noch aus.",
+            "While the app checks or generates variants, the page does not respond to input, because both run in the same thread as the interface. Measured without the interface, checking the block takes 0.4 to 2.3&nbsp;s and one run of the generator 2.7 to 3.9&nbsp;s; the page stands still for that long. Computing in the background (web worker) is still to come.", ICO["zeit"])
     + karte("Nicht alles hat einen Knopf", "Not everything has a button",
             "Speichern, Laden und der Export als 3D- oder CAD-Datei sind fertig und getestet, haben in der Oberfläche aber noch keinen Knopf.",
             "Saving, loading and export as a 3D or CAD file are done and tested, but have no button in the interface yet.", ICO["knopf"])
@@ -761,11 +847,11 @@ sec.append(abschnitt("grenzen", "Grenzen: was die App (noch) nicht kann", "Limit
 # ---------------------------------------------------------------- 10 Planung
 sec.append(abschnitt("planung", "Was folgt daraus für die Planung?", "What does this mean for planning?",
     lehre("Schnell sehen, was eine Lücke trägt.", "See quickly what a gap can carry.",
-          "Für eine Lücke zeigt die App in Sekunden, wie viel Geschossfläche ein Neubau tragen könnte und wie viele Anträge auf Abweichung er bräuchte. Im Beispiel sind es 930 bis 983 m² statt der abgerissenen 834 m², mit neun Anträgen.",
-          "For a gap the app shows within seconds how much floor area a new building could carry and how many applications for deviation it would need. In the example it is 930 to 983 m² instead of the demolished 834 m², with nine applications.")
+          "Für eine Lücke zeigt die App in Sekunden, wie viel Geschossfläche ein Neubau tragen könnte und wie viele Anträge auf Abweichung er nach dem Modell der App bräuchte. Im Beispiel sind es 930 bis 983 m² statt der abgerissenen 834 m², mit neun Anträgen.",
+          "For a gap the app shows within seconds how much floor area a new building could carry and how many applications for deviation it would need according to the app's model. In the example it is 930 to 983 m² instead of the demolished 834 m², with nine applications.")
     + lehre("Im dichten Block entscheiden die Abstandsflächen.", "In a dense block, setback areas decide.",
-            "Ohne die Regel zum Ersatzbau blieb der beste Lückenschluss bei 595 m², also unter dem, was vorher dort stand. Wer nachverdichten will, sollte die Abstandsflächen früh prüfen, nicht erst im Bauantrag.",
-            "Without the replacement rule the best gap closure stayed at 595 m², below what stood there before. Anyone who wants to densify should check setback areas early, not only in the building application.")
+            "Schaltet man die Regel zum Ersatzbau ab, bleibt der beste Lückenschluss bei 768 m²: drei Geschosse, aber wegen der Gebäude dahinter nur knapp 10 m tief, also unter dem, was vorher dort stand. Wer nachverdichten will, sollte die Abstandsflächen früh prüfen, nicht erst im Bauantrag.",
+            "With the replacement rule switched off, the best gap closure stays at 768 m²: three storeys, but because of the buildings behind only just under 10 m deep, below what stood there before. Anyone who wants to densify should check setback areas early, not only in the building application.")
     + lehre("Mit den Nachbarn bauen.", "Build with the neighbours.",
             "Höhe, Tiefe und Dach kommen von den Häusern nebenan, und die Brandwände sagen, wo angebaut werden kann. Varianten ohne Abriss, also Aufstockung, Dachausbau und Rückgebäude, rechnet derselbe Generator.",
             "Height, depth and roof come from the houses next door, and the party walls say where one can build on. Variants without demolition, that is added storeys, roof conversions and rear buildings, are computed by the same generator.")

@@ -6,6 +6,9 @@ am Korpus der Bergdörfer und am Testsatz realer Orte. Inhalte nur aus der Dokum
 30.11.2026) und aus Planungsgrundlagen/Apps/procedural_cities/METHODE.md. Die Schaubilder sind schematisch; Blockteilung und
 Hofparzellen werden dafür mit derselben Regel wie in der App im Kleinen nachgerechnet (quer zur längsten Kante teilen,
 Mittelsenkrechten zwischen Häusern).
+Bei Widersprüchen zwischen Dokumentation und METHODE.md gilt der implementierte Stand (Regel Reinhard König, 8.12.2026):
+alle Zahlen am Code (_prozess/konzepte/2026-11-22_Procedural_Cities/prototyp) und an der Live-App im Browser nachgerechnet,
+z. B. 114 Testfälle, Kompaktheit 0,34, lichte Weite 10 / 4,5 m, Rückfallkette nach gebaeude.js, Stichstraßen 7.086 → 74 (Browser; Node 7.087 → 50).
 
 Aufruf: py -3 erklaert/proceduralcities/bauen.py   →  erklaert/proceduralcities/index.html und meta.json
 
@@ -334,8 +337,8 @@ KETTE = [
     (ico_felder, "Felder", "Fields", "Gelände, Wasser,", "terrain, water,", "Dichte", "density"),
     (ico_strassen, "Straßen", "Streets", "wachsen und", "grow and", "werden geprüft", "are checked"),
     (ico_bloecke, "Blöcke", "Blocks", "Flächen zwischen", "areas between", "den Straßen", "the streets"),
-    (ico_parzellen, "Parzellen", "Lots", "Blöcke werden", "blocks are", "geteilt", "divided"),
-    (ico_bau, "Baukörper", "Masses", "ein Typ je", "one type", "Parzelle", "per lot"),
+    (ico_parzellen, "Parzellen", "Plots", "Blöcke werden", "blocks are", "geteilt", "divided"),
+    (ico_bau, "Baukörper", "Masses", "ein Typ je", "one type", "Parzelle", "per plot"),
     (ico_grammatik, "Ausarbeitung", "Detailing", "Regeln für", "rules for", "Fassade und Dach", "facade and roof"),
     (ico_ki, "KI-Bild", "AI image", "aus Vorlage", "from template", "und Prompt", "and prompt"),
 ]
@@ -373,7 +376,7 @@ def bild_warteschlange():
     for x, de, en, sd, se in boxen:
         s += rc(x, 112, 200, 50, "kast", 'rx="8"')
         s += T(de, en, x + 14, 132, "kt", "start") + T(sd, se, x + 14, 150, "kl", "start")
-    s += T("Abzweig: etwas später", "branch: a little later", 468, 177, "kl", "start")
+    s += T("Nebenstraße an Hauptstraße: später", "minor road off a main road: later", 468, 177, "kl", "start")
     s += ln(216, 137, 230, 137, "ar", 'marker-end="url(#spitze)"') + ln(436, 137, 450, 137, "ar", 'marker-end="url(#spitze)"')
     s += pl([(660, 137), (676, 137), (676, 22), (500, 22), (500, 26)], "ar", 'marker-end="url(#spitze)"')
     s += T("nach ihrer Zeit einsortiert", "sorted in by their time", 668, 14, "k9", "end")
@@ -398,7 +401,7 @@ PRUEF = [("Darf er dorthin?", "May it go there?", "Gebiet, Wasser,", "area, wate
          ("Kreuzung", "Crossing", "kreuzt er eine", "does it cross", "andere Straße?", "another road?", "dort ein Knoten", "a node there"),
          ("Fang", "Snap", "ein Knoten", "is a node", "in der Nähe?", "close by?", "dorthin ziehen", "pull it there"),
          ("Verlängern", "Extend", "eine Straße", "is a road just", "knapp davor?", "ahead?", "bis dorthin führen", "run it there"),
-         ("Lichte Weite", "Clearance", "Knoten mind. 1 m", "nodes at least 1 m", "von fremden Straßen", "from other roads", "sonst anschließen", "else connect")]
+         ("Lichte Weite", "Clearance", "Abstand zu fremden", "distance to other", "Straßen (Dorf 4,5 m)", "roads (village 4.5 m)", "sonst anschließen", "else connect")]
 
 
 def bild_pruefkette():
@@ -606,24 +609,25 @@ def bild_typen():
 
 
 def bild_rueckfall():
+    """Rückfallkette nach gebaeude.js (Katalog Stadt): Reihenhaus → Doppelhaus → Einzelhaus → schmales Stadthaus,
+    Parzelle 12 m Front, 400 m², Dichte 0,3 (Mindestfront 17 / 16 / 14 / 5 m, Maßstab 3 px je m)."""
     s = ""
-    for i in range(3):
-        x = 4 + i * 144
-        cx = x + 62
-        px, py, pb, ph = cx - 22, 14, 44, 84
-        s += ln(cx - 52, py + ph, cx + 52, py + ph, "strb") + ln(cx - 52, py + ph, cx + 52, py + ph, "ls")
-        s += rc(px, py, pb, ph, "feld")
-        if i == 0:
-            s += rc(px - 14, py + 42, 72, 38, "ohne") + kreuz(cx, py + 61, 7)
-            s += T("großer Typ:", "large type:", cx, 128, "kl") + T("passt nicht", "does not fit", cx, 143, "kr")
-        elif i == 1:
-            s += rc(px - 5, py + 38, 54, 42, "ohne") + kreuz(cx, py + 59, 7)
-            s += T("nächster Typ:", "next type:", cx, 128, "kl") + T("noch zu breit", "still too wide", cx, 143, "kr")
+    stufen = [("Reihenhaus", "terraced house", 17), ("Doppelhaus", "semi-detached", 16),
+              ("Einzelhaus", "detached house", 14), ("schmales Stadthaus", "narrow town house", 5)]
+    for i, (de, en, front) in enumerate(stufen):
+        cx = 70 + i * 140
+        py, ph = 18, 80
+        s += ln(cx - 56, py + ph, cx + 56, py + ph, "strb") + ln(cx - 56, py + ph, cx + 56, py + ph, "ls")
+        s += rc(cx - 18, py, 36, ph, "feld")
+        s += T("12 m", "12 m", cx, 12, "k9")
+        if i < 3:
+            w = front * 3
+            s += rc(cx - w / 2, py + 40, w, 38, "ohne") + kreuz(cx, py + 59, 7)
+            s += T(de, en, cx, 120, "kl") + T(f"braucht {front} m Front", f"needs {front} m frontage", cx, 136, "kr")
+            s += ln(cx + 30, 38, cx + 108, 38, "ar", 'marker-end="url(#spitze)"')
         else:
-            s += rc(px + 5, py + 46, 34, 34, "hausb")
-            s += T("schmales Stadthaus:", "narrow town house:", cx, 128, "kl") + T("passt", "fits", cx, 143, "hb")
-        if i < 2:
-            s += ln(cx + 50, 56, cx + 78, 56, "ar", 'marker-end="url(#spitze)"')
+            s += rc(cx - 12, py + 44, 24, 34, "hausb")
+            s += T(de, en, cx, 120, "kl") + T("braucht 5 m: passt", "needs 5 m: fits", cx, 136, "hb")
     return s
 
 
@@ -847,8 +851,8 @@ A1 = abschnitt("aufgabe", "Worum es geht: aus drei Karten wird eine Siedlung", "
     <div>
       {P("Es gibt zwei Vorlagen: die <b>Stadt an der Küste</b> (4 × 4 km, mit Meer, Hügeln und dichter Mitte) und das <b>Dorf am Hang</b> (600 × 600 m, so groß wie ein Ausschnitt unserer Sammlung von Bergdörfern). Die Stadt dient vor allem der Lehre und dem Bild, das Dorf dem Abgleich mit echten Dörfern.",
          "There are two templates: the <b>city on the coast</b> (4 × 4 km, with sea, hills and a dense centre) and the <b>village on the slope</b> (600 × 600 m, as large as one extract of our collection of mountain villages). The city mainly serves teaching and imagery, the village the comparison with real villages.")}
-      {P("Zufall spielt mit, aber kontrolliert: Jeder Lauf hat eine <b>Saat</b>, eine Zahl, aus der alle Zufallszahlen folgen. Gleiche Saat und gleiche Einstellungen ergeben dasselbe Ergebnis.",
-         "Chance plays a part, but under control: every run has a <b>seed</b>, a number from which all random numbers follow. The same seed and the same settings give the same result.")}
+      {P("Zufall spielt mit, aber kontrolliert: Jeder Lauf hat eine <b>Saat</b>, eine Zahl, aus der alle Zufallszahlen folgen. Gleiche Saat und gleiche Einstellungen ergeben in derselben Rechenumgebung dasselbe Ergebnis; zwischen Browser und Testprogramm kann es kleine Unterschiede geben (siehe Grenzen).",
+         "Chance plays a part, but under control: every run has a <b>seed</b>, a number from which all random numbers follow. The same seed and settings give the same result within the same computing environment; small differences can occur between the browser and the test program (see Limits).")}
       {lehre("Das Vorbild", "The model", "Die Idee stammt von Yoav Parish und Pascal Müller (2001). Wir haben ihr Verfahren nach dem Aufsatz neu geschrieben und bis zu den Häusern weitergeführt; Code haben wir nicht übernommen.",
              "The idea comes from Yoav Parish and Pascal Müller (2001). We rewrote their method from the paper and carried it on to the houses; we did not take over any code.")}
     </div>
@@ -858,11 +862,11 @@ A1 = abschnitt("aufgabe", "Worum es geht: aus drei Karten wird eine Siedlung", "
 
 # 2 Sieben Schritte
 A2 = abschnitt("kette", "Sieben Schritte, wie ein Staffellauf", "Seven steps, like a relay race", f"""
-  {P("Die App arbeitet in sieben Schritten. Jeder übergibt dem nächsten seine Ergebnisse, wie in einem Staffellauf. Darin liegt das eigentlich Neue: Eine Parzelle weiß, an welcher Straße sie liegt. Ein Haus weiß, welche Wand an einen Nachbarn grenzt, und dort setzt die Grammatik keine Fenster.",
-     "The app works in seven steps. Each passes its results on to the next, as in a relay race. That is what is really new: a lot knows which street it lies on. A house knows which wall borders a neighbour, and there the grammar places no windows.")}
+  {P("Die App arbeitet in sieben Schritten. Jeder übergibt dem nächsten seine Ergebnisse, wie in einem Staffellauf. Wichtig ist in unserer Umsetzung, dass dabei Wissen mitwandert: Eine Parzelle weiß, an welcher Straße sie liegt. Ein Haus weiß, welche Wand an einen Nachbarn grenzt, und dort setzt die Grammatik (die Regeln für Fassaden und Dächer) keine Fenster.",
+     "The app works in seven steps. Each passes its results on to the next, as in a relay race. A key feature of our implementation is that knowledge travels along: a plot knows which street it lies on. A house knows which wall borders a neighbour, and there the grammar (the rules for facades and roofs) places no windows.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_kette(), "0 0 868 148", "Sieben Schritte", 868)}</figure>
-  {P("Die drei Karten entstehen vorerst aus Zufallsrauschen. Die Höhenkarte ist so gebaut, dass später das echte Gelände eines Bergdorfs eingesetzt werden kann.",
-     "For now the three maps are made from random noise. The height map is built so that the real terrain of a mountain village can be inserted later.", "klein")}
+  {P("Die drei Karten entstehen vorerst aus Zufallsrauschen, also aus einem zufällig erzeugten Muster von Werten. Die Höhenkarte ist so gebaut, dass später das echte Gelände eines Bergdorfs eingesetzt werden kann.",
+     "For now the three maps are made from random noise, that is, a randomly generated pattern of values. The height map is built so that the real terrain of a mountain village can be inserted later.", "klein")}
 """)
 
 # 3 Straßen wachsen
@@ -879,8 +883,8 @@ A3 = abschnitt("wachsen", "Straßen wachsen wie Triebe", "Streets grow like shoo
      "The street network is not drawn; it grows. Each new road proposes how to go on: straight ahead or branching off to the side. Parish and Müller call these <b>global goals</b>: where a road wants to go.")}
   <div class="film">{FILM_WACHS}</div>
   <h3 style="margin-top:26px">{L("Eine Warteschlange regelt die Reihenfolge", "A queue sets the order")}</h3>
-  {P("Die Vorschläge kommen in eine <b>Warteschlange</b>, wie Zettel an einer Pinnwand, sortiert nach ihrer Zeit. Der früheste wird zuerst geprüft. Wird die Straße gebaut, kommen ihre eigenen Vorschläge mit späterer Zeit dazu. Abzweige von Hauptstraßen bekommen eine Verzögerung; so laufen die Hauptstraßen voraus. Diese Lesart des Aufsatzes stammt aus Umsetzungen im Netz (tmwhere, phiresky).",
-     "The proposals go into a <b>queue</b>, like notes on a pinboard, sorted by their time. The earliest is checked first. When the road is built, its own proposals are added with a later time. Branches from main roads get a delay; that way the main roads run ahead. This reading of the paper comes from implementations on the web (tmwhere, phiresky).")}
+  {P("Die Vorschläge kommen in eine <b>Warteschlange</b>, wie Zettel an einer Pinnwand, sortiert nach ihrer Zeit. Der früheste wird zuerst geprüft. Wird die Straße gebaut, kommen ihre eigenen Vorschläge mit späterer Zeit dazu. Nebenstraßen, die von einer Hauptstraße abzweigen, kommen einige Schritte später an die Reihe (Stadt 5, Dorf 3); so laufen die Hauptstraßen voraus. Diese Lesart des Aufsatzes stammt aus Umsetzungen im Netz (tmwhere, phiresky).",
+     "The proposals go into a <b>queue</b>, like notes on a pinboard, sorted by their time. The earliest is checked first. When the road is built, its own proposals are added with a later time. Minor roads branching off a main road get their turn a few steps later (city 5, village 3); that way the main roads run ahead. This reading of the paper comes from implementations on the web (tmwhere, phiresky).")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_warteschlange(), "0 0 690 186", "Warteschlange", 690)}</figure>
   <h3 style="margin-top:26px">{L("Vier Regelwerke, vier Charaktere", "Four rule sets, four characters")}</h3>
   {P("Welche Richtung eine Straße einschlägt, bestimmt das <b>Regelwerk</b>. Es gilt für die ganze Karte.", "Which direction a road takes is set by the <b>rule set</b>. It applies to the whole map.")}
@@ -907,8 +911,8 @@ A4 = abschnitt("pruefen", "Prüfen und verbinden", "Check and connect", f"""
   <div class="film4">{FILM_CHECK}</div>
   <div class="zwei" style="margin-top:22px">
     <div>
-      {lehre("Jede Kreuzung ist ein Knoten", "Every crossing is a node", "Keine Straße kreuzt eine andere, ohne dass dort ein Knoten liegt. Fachleute nennen so ein Netz einen <b>ebenen Graphen</b>. Nur dann sind die Flächen zwischen den Straßen sauber begrenzte Blöcke. Die letzte Regel, 1 m lichte Weite, kam durch einen Test dazu: Im Raster lagen einmal zwei Straßen 0,45 mm nebeneinander, ohne Knoten; im Bild sah man nichts.",
-             "No road crosses another without a node there. Specialists call such a network a <b>planar graph</b>. Only then are the areas between the streets cleanly bounded blocks. The last rule, 1 m clearance, was added because of a test: in the grid two roads once lay 0.45 mm apart, without a node; nothing showed in the image.")}
+      {lehre("Jede Kreuzung ist ein Knoten", "Every crossing is a node", "Keine Straße kreuzt eine andere, ohne dass dort ein Knoten liegt. Fachleute nennen so ein Netz einen <b>ebenen Graphen</b>. Nur dann sind die Flächen zwischen den Straßen sauber begrenzte Blöcke. Die letzte Regel, die <b>lichte Weite</b>, kam durch einen Test dazu: Im Raster lagen einmal zwei Straßen 0,45 mm nebeneinander, ohne Knoten; im Bild sah man nichts. Seither hält jeder Knoten so viel Abstand zu fremden Straßen, wie eine Nebenstraße breit ist (Stadt 10 m, Dorf 4,5 m); die Tests verlangen mindestens 1 m.",
+             "No road crosses another without a node there. Specialists call such a network a <b>planar graph</b>. Only then are the areas between the streets cleanly bounded blocks. The last rule, the <b>clearance</b>, was added because of a test: in the grid two roads once lay 0.45 mm apart, without a node; nothing showed in the image. Since then every node keeps as much distance from other roads as a minor road is wide (city 10 m, village 4.5 m); the tests require at least 1 m.")}
       {P("<b>Am Hang:</b> Im Dorf wurden zuerst fast alle Abzweige verworfen, weil sie quer zum Hang zu steil waren; der erste Lauf hatte nur 18 Straßenstücke. Seither laufen Abzweige so schräg, dass sie unter 85 % der höchsten zulässigen Steigung bleiben.",
          "<b>On the slope:</b> in the village almost all branches were rejected at first, because they were too steep across the slope; the first run had only 18 road segments. Since then branches run so obliquely that they stay below 85% of the highest permitted slope.")}
     </div>
@@ -922,29 +926,29 @@ FILM_BLOCK = "".join([
     schritt(2, svg(bild_block(2), label="2"), "Block finden", "Find the block", "An jeder Kreuzung im Uhrzeigersinn abbiegen, bis man wieder am Start ist.", "At each junction turn clockwise until you are back at the start."),
     schritt(3, svg(bild_block(3), label="3"), "Einrücken", "Inset", "Der Block rückt um die halbe Straßenbreite von der Straßenmitte ab.", "The block moves in from the street centre by half the street width."),
     schritt(4, svg(bild_block(4), label="4"), "Teilen", "Divide", "Der erste Schnitt läuft quer zur längsten Seite, ungefähr in der Mitte.", "The first cut runs across the longest side, roughly in the middle."),
-    schritt(5, svg(bild_block(5), label="5"), "Weiter teilen", "Keep dividing", "Bis jedes Stück kleiner ist als die Zielfläche. Rot: Parzellen ohne Straße.", "Until each piece is smaller than the target area. Red: lots without a street."),
+    schritt(5, svg(bild_block(5), label="5"), "Weiter teilen", "Keep dividing", "Bis jedes Stück kleiner ist als die Zielfläche. Rot: Parzellen ohne Straße.", "Until each piece is smaller than the target area. Red: plots without a street."),
 ])
 
-A5 = abschnitt("parzellen", "Blöcke und Parzellen", "Blocks and lots", f"""
+A5 = abschnitt("parzellen", "Blöcke und Parzellen", "Blocks and plots", f"""
   {P("Ist das Netz fertig, sind die Flächen dazwischen die <b>Blöcke</b>. Jeder Block wird dann in <b>Parzellen</b> geteilt, also in Grundstücke: immer quer zu seiner längsten Seite, ungefähr in der Mitte, bis jedes Stück kleiner ist als eine Zielfläche. Das ist wie ein Blatt Papier, das man immer wieder quer zur langen Seite durchschneidet.",
-     "Once the network is finished, the areas in between are the <b>blocks</b>. Each block is then divided into <b>lots</b>, that is, plots: always across its longest side, roughly in the middle, until each piece is smaller than a target area. It is like a sheet of paper that you keep cutting across its long side.")}
+     "Once the network is finished, the areas in between are the <b>blocks</b>. Each block is then divided into <b>plots</b>: always across its longest side, roughly in the middle, until each piece is smaller than a target area. It is like a sheet of paper that you keep cutting across its long side.")}
   <div class="film">{FILM_BLOCK}</div>
   <p class="klein" lang="de">Bild 4 und 5 sind mit derselben Teilungsregel wie in der App nachgerechnet. Parzellen ohne Straßenkante wirft die App nicht weg, sie markiert sie rot.</p>
-  <p class="klein" lang="en">Pictures 4 and 5 are recomputed with the same division rule as in the app. The app does not throw away lots without a street edge; it marks them red.</p>
+  <p class="klein" lang="en">Pictures 4 and 5 are recomputed with the same division rule as in the app. The app does not throw away plots without a street edge; it marks them red.</p>
   <h3 style="margin-top:26px">{L("Stichstraßen: Gassen in den Block schneiden", "Cul-de-sacs: cutting lanes into the block")}</h3>
   <div class="zwei oben">
     <div>
       {P("In großen Blöcken bleiben so viele Grundstücke im Inneren ohne Zugang. Diese Lücke haben wir selbst geschlossen; bei Parish und Müller gibt es dafür keine Regel. Der Schalter <b>Stichstraßen</b> schneidet Gassen in den Block, rechtwinklig von einer Straße oder einer früheren Gasse aus. Von vielen möglichen Gassen gewinnt die erste, die die Zahl der Grundstücke ohne Zugang wirklich senkt; kurze Gassen, die viele Grundstücke erreichen, sind am besten. Danach wird neu geteilt.",
          "In large blocks many plots in the interior are left without access. We closed this gap ourselves; Parish and Müller have no rule for it. The <b>cul-de-sacs</b> switch cuts lanes into the block, at right angles from a street or an earlier lane. Of many possible lanes, the first that really lowers the number of plots without access wins; short lanes that reach many plots are best. Then the block is divided again.")}
       <div class="zahlen">
-        {zahl(L("7.087", "7,087"), "Parzellen ohne Zugang (Stadt, Saat 4)", "lots without access (city, seed 4)")}
-        {zahl("50", "mit Stichstraßen, dafür 716 Gassen", "with cul-de-sacs, using 716 lanes")}
+        {zahl(L("7.086", "7,086"), "Parzellen ohne Zugang (Stadt, Saat 4, in der App)", "plots without access (city, seed 4, in the app)")}
+        {zahl("74", "mit Stichstraßen, dafür 717 Gassen", "with cul-de-sacs, using 717 lanes")}
       </div>
-      {P("Die übrigen liegen in Randblöcken von 50–90 ha, in denen eigentlich Straßen fehlen. Der Zufall läuft je Block: Eine Gasse ändert nur ihren eigenen Block.",
-         "The rest lie in edge blocks of 50–90 ha, where streets are really missing. Chance works per block: a lane only changes its own block.", "klein")}
+      {P("Die meisten übrigen (56) liegen in zwei großen Randblöcken von 55 und 93 Hektar, in denen eigentlich Straßen fehlen. Der Zufall läuft je Block: Eine Gasse ändert nur ihren eigenen Block.",
+         "Most of the rest (56) lie in two large edge blocks of 55 and 93 hectares, where streets are really missing. Chance works per block: a lane only changes its own block.", "klein")}
     </div>
     <div class="paar2" style="margin-top:0">
-      {bild(IMG + "pc_a_stich_ohne.webp", "Block mit Parzellen ohne Zugang", "Block with lots without access", "Ohne Stichstraßen", "Without cul-de-sacs", "Rot: ein Block mit 144 Parzellen ohne Zugang (Stadt, Saat 4).", "Red: a block with 144 lots without access (city, seed 4).")}
+      {bild(IMG + "pc_a_stich_ohne.webp", "Block mit Parzellen ohne Zugang", "Block with plots without access", "Ohne Stichstraßen", "Without cul-de-sacs", "Rot: ein Block mit 144 Parzellen ohne Zugang (Stadt, Saat 4).", "Red: a block with 144 plots without access (city, seed 4).")}
       {bild(IMG + "pc_a_stich_mit.webp", "Derselbe Block mit Stichstraßen", "The same block with cul-de-sacs", "Mit Stichstraßen", "With cul-de-sacs", "Gassen (dunkelgrau) erschließen das Innere.", "Lanes (dark grey) open up the interior.")}
     </div>
   </div>
@@ -967,12 +971,12 @@ A6 = abschnitt("dorf", "Das Dorf: erst die Häuser, dann die Wege", "The village
   </div>
   {P("Weil vorhandene Wege billiger sind, laufen neue Wege gern auf alten; so verästelt nicht alles. Am Hang bekommt ein Haus mit 80 % Wahrscheinlichkeit eine zweite Verbindung zur anderen Seite. Daraus entstehen Schleifen und damit Blöcke.",
      "Because existing paths are cheaper, new paths like to run on old ones; that way not everything branches out. On the slope a house gets a second link to the other side with 80% probability. That is how loops and therefore blocks arise.")}
-  <h3 style="margin-top:22px">{L("Hofparzellen: jedes Haus bekommt sein Grundstück", "Farmstead lots: every house gets its plot")}</h3>
-  {P("In Dörfern stehen viele Höfe an offenen Wegen, nicht in geschlossenen Blöcken. Würde man nur Blöcke teilen, fehlte etwa die Hälfte der Bebauung. Darum bekommt jedes Haus der Dorfschleife ein eigenes Grundstück, ganz ohne Blöcke. Im Dorf am Hang (Saat 4) entstehen so 376 Hofstellen bei 380 Häusern, alle mit Zugang, 79 davon über den Nachbarhof.",
-     "In villages many farmsteads stand on open paths, not in closed blocks. If one only divided blocks, about half of the buildings would be missing. So every house of the village loop gets its own plot, without any blocks. In the village on the slope (seed 4) this gives 376 farmsteads for 380 houses, all with access, 79 of them through the neighbouring yard.")}
+  <h3 style="margin-top:22px">{L("Hofparzellen: Grundstücke um die Häuser", "Farmstead plots around the houses")}</h3>
+  {P("In Dörfern stehen viele Höfe an offenen Wegen, nicht in geschlossenen Blöcken. Würde man nur Blöcke teilen, fehlte etwa die Hälfte der Bebauung. Darum bildet die App um die Häuser der Dorfschleife eigene Grundstücke, ohne geschlossene Blöcke zu brauchen. Im Dorf am Hang entstehen bei Saat 4 so 376 Hofstellen für 380 Häuser: Bei vier Häusern bliebe das Grundstück unter der Mindestgröße von 45 m². Alle Hofstellen haben Zugang, 79 davon über den Nachbarhof.",
+     "In villages many farmsteads stand on open paths, not in closed blocks. If one only divided blocks, about half of the buildings would be missing. So the app forms plots around the houses of the village loop, without needing enclosed blocks. With seed 4 the village on the slope gets 376 farmstead plots for 380 houses: for four houses the plot would stay below the minimum size of 45 m². All farmstead plots have access, 79 of them through the neighbouring yard.")}
   <div class="film4">{FILM_HOF}</div>
-  <p class="klein" lang="de">Nachgerechnet mit derselben Regel wie in der App: Rechteck zum Weg, Mittelsenkrechten zu den Nachbarn wie bei einem Voronoi-Diagramm, Schnitt am Weg.</p>
-  <p class="klein" lang="en">Recomputed with the same rule as in the app: rectangle facing the path, perpendicular bisectors to the neighbours as in a Voronoi diagram, cut at the path.</p>
+  <p class="klein" lang="de">Nachgerechnet mit derselben Regel wie in der App: Rechteck zum Weg, Mittelsenkrechten zu den Nachbarn wie bei einem Voronoi-Diagramm (jeder Punkt gehört zum nächstgelegenen Haus), Schnitt am Weg.</p>
+  <p class="klein" lang="en">Recomputed with the same rule as in the app: rectangle facing the path, perpendicular bisectors to the neighbours as in a Voronoi diagram (each point belongs to the nearest house), cut at the path.</p>
 """)
 
 # 7 Gebäude
@@ -984,15 +988,15 @@ FILM_GRAM = "".join([
 ])
 
 A7 = abschnitt("gebaeude", "Vom Grundstück zum Haus", "From plot to house", f"""
-  {P("Auf jede Parzelle mit Zugang setzt die App einen <b>Baukörper</b> aus Rechteck-Kästen. Die Regeln stammen aus unserer Konzeptstudie Campus: zehn Haustypen aus deren Katalog, dazu ein neuer, schmaler Stadttyp für Parzellen von 5–9 m Breite. Die Dichte und die Parzelle selbst wählen den Typ.",
-     "On every lot with access the app places a <b>building mass</b> made of rectangular boxes. The rules come from our Campus concept study: ten building types from its catalogue, plus a new, narrow town type for lots 5–9 m wide. The density and the lot itself choose the type.")}
+  {P("Auf Parzellen mit Zugang setzt die App einen <b>Baukörper</b> aus Rechteck-Kästen, sofern ein Haustyp hineinpasst. Die Regeln stammen aus unserer Konzeptstudie Campus: zehn Haustypen aus deren Katalog, dazu ein neuer Typ, das <b>schmale Stadthaus</b>: 5–9 m breit, 2–3 Geschosse, auf der Grenze gereiht. Die Dichte und die Parzelle selbst wählen den Typ.",
+     "On plots with access the app places a <b>building mass</b> made of rectangular boxes, provided a building type fits. The rules come from our Campus concept study: ten building types from its catalogue, plus a new type, the <b>narrow town house</b>: 5–9 m wide, 2–3 storeys, built in a row on the boundary. The density and the plot itself choose the type.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_typen(), "0 0 640 164", "Typen", 640)}<figcaption>{L("<b>Typ nach Dichte</b>In der dichten Mitte stehen Straßenrandhäuser und Blockränder, am Rand Einzel-, Doppel- und Reihenhäuser.", "<b>Type by density</b>Street-edge buildings and perimeter blocks stand in the dense centre, detached, semi-detached and terraced houses at the edge.")}</figcaption></figure>
-  <div class="zwei" style="margin-top:18px">
-    {tafel(svg(bild_rueckfall(), "0 0 432 152", "Rückfallkette"), "Die Rückfallkette", "The fallback chain", "Passt ein Typ nicht, wird der nächste versucht, zuletzt das schmale Stadthaus. In der Stadt (Saat 4) fiel die Zahl der Parzellen ohne passenden Typ so von 1.035 auf 4.", "If a type does not fit, the next one is tried, finally the narrow town house. In the city (seed 4) the number of lots without a fitting type fell from 1,035 to 4.")}
-    <div>
-      {P("Die längste Straßenkante der Parzelle gibt den Rahmen vor: vorn die Straße, hinten der Garten. Wie in der Campusstudie hält die App eine Ziel-Dichte, die <b>Geschossflächenzahl</b> (Geschossfläche geteilt durch Grundstücksfläche): Alle Geschosszahlen werden mit einem gemeinsamen Faktor größer oder kleiner gerechnet, bis das Ziel auf ±10 % stimmt.",
-         "The longest street edge of the lot sets the frame: the street at the front, the garden at the back. As in the campus study, the app holds a target density, the <b>floor area ratio</b> (floor area divided by plot area): all storey counts are scaled up or down by a common factor until the target is met within ±10%.")}
-    </div>
+  <div style="margin-top:18px">
+  {tafel(svg(bild_rueckfall(), "0 0 560 156", "Rückfallkette", 600), "Die Rückfallkette", "The fallback chain", "Beispiel aus dem Katalog der App: Parzelle mit 12 m Front und 400 m² bei mittlerer Dichte. Reihenhaus, Doppelhaus und Einzelhaus brauchen 17, 16 und 14 m Front, das schmale Stadthaus 5 m. Jede Kette der Stadt endet beim schmalen Stadthaus, im Dorf beim Gassenhaus. In der Stadt (Saat 4) fiel die Zahl der Parzellen ohne passenden Typ so von 1.035 auf 4.", "Example from the app's catalogue: a plot with 12 m frontage and 400 m² at medium density. Terraced, semi-detached and detached houses need 17, 16 and 14 m of frontage, the narrow town house 5 m. Every chain in the city ends with the narrow town house, in the village with the lane house. In the city (seed 4) the number of plots without a fitting type fell from 1,035 to 4.", "diag")}
+  </div>
+  <div style="max-width:var(--text, 680px);margin-top:14px">
+    {P("Die längste Straßenkante der Parzelle gibt den Rahmen vor: vorn die Straße, hinten der Garten. Wie in der Campusstudie kann die App auf Wunsch (Schalter „GFZ halten“) eine Ziel-Dichte halten, die <b>Geschossflächenzahl</b> (Geschossfläche geteilt durch Grundstücksfläche): Alle Geschosszahlen werden mit einem gemeinsamen Faktor größer oder kleiner gerechnet, bis das Ziel so gut wie möglich stimmt; die Tests erlauben höchstens 10 % Abweichung nach oben oder unten.",
+       "The longest street edge of the plot sets the frame: the street at the front, the garden at the back. As in the campus study, the app can, on request (switch “Hold FAR”), hold a target density, the <b>floor area ratio</b> (floor area divided by plot area): all storey counts are scaled up or down by a common factor until the target is met as closely as possible; the tests allow at most 10% deviation either way.")}
   </div>
   <h3 style="margin-top:26px">{L("Jede Wand weiß, was vor ihr liegt", "Every wall knows what lies in front of it")}</h3>
   {P("Jede Wand wird eingeordnet: <b>Straße</b>, <b>Nachbar</b> (ein anderer Kasten steht dicht davor) oder <b>frei</b>. An Nachbarwänden setzt die Grammatik keine Fenster, Türen und Gauben. Gereihte Häuser bekommen ein durchlaufendes Dach mit gleicher Neigung und Farbe.",
@@ -1006,8 +1010,8 @@ A7 = abschnitt("gebaeude", "Vom Grundstück zum Haus", "From plot to house", f""
      "A <b>shape grammar</b> turns the boxes into houses. It works like a recipe that keeps breaking a shape down. The model is the CGA grammar by Müller and others (2006); ours is a language of its own, similar to it. A kit of 69 rules knows eight styles, from render through Gründerzeit and half-timbering to the mountain village.")}
   <div class="film4">{FILM_GRAM}</div>
   <h3 style="margin-top:26px">{L("Zum Schluss ein Bild", "Finally, an image")}</h3>
-  {P("Aus dem Blick in die 3D-Ansicht, einer Beschreibung der Szene und einem Prompt macht ein KI-Renderer ein Bild. Lage, Höhe und Dachform der Gebäude bleiben erhalten; die Fassaden erfindet der Renderer neu.",
-     "From the view in the 3D window, a description of the scene and a prompt, an AI renderer makes an image. The position, height and roof shape of the buildings are kept; the renderer invents the facades anew.")}
+  {P("Aus dem Blick in die 3D-Ansicht, einer Beschreibung der Szene und einem Prompt (einer Textanweisung an die KI) macht ein KI-Renderer ein Bild. Lage, Höhe und Dachform der Gebäude sollen der Vorlage entsprechen; die Fassaden erzeugt die KI neu.",
+     "From the view in the 3D window, a description of the scene and a prompt (a written instruction to the AI), an AI renderer makes an image. The position, height and roof shape of the buildings are meant to follow the template; the AI generates new facades.")}
   <div style="max-width:760px">{bild(IMG + "pc_ki_paar4.webp", "Vorlage aus der App und KI-Bild", "Template from the app and AI image", "Vorlage und KI-Bild", "Template and AI image", "Links die Vorlage aus der App, rechts das KI-Bild (Google Gemini), Saat 8312.", "Left the template from the app, right the AI image (Google Gemini), seed 8312.")}</div>
 """)
 
@@ -1015,31 +1019,31 @@ A7 = abschnitt("gebaeude", "Vom Grundstück zum Haus", "From plot to house", f""
 A8 = abschnitt("ergebnis", "Was herauskommt, und wie gut es passt", "What comes out, and how well it fits", f"""
   {P("Ein Bild kann täuschen. Deshalb messen wir. Für das Dorf haben wir 332 Bergdörfer aus OpenStreetMap vermessen: wie lang die Straßen sind, wie groß die Häuser, wie viele aneinandergebaut. Dann haben wir die Einstellungen von Hand so nachgestellt, dass das erzeugte Dorf in denselben Bereich fällt.",
      "An image can deceive. That is why we measure. For the village we measured 332 mountain villages from OpenStreetMap: how long the streets are, how large the houses, how many are built against each other. Then we adjusted the settings by hand so that the generated village falls into the same range.")}
-  <figure class="tafel diag" style="margin-top:14px">{svg(bild_strassenlaenge(), "0 0 700 208", "Straßenlänge", 700)}<figcaption>{L("<b>Straßenlänge je Dorf (600 × 600 m)</b>Hinterlegt die mittlere Hälfte der echten Bergdörfer, gestrichelt der Median. Der erste Lauf erzeugte 22,6 km, ein dichtes Fischgrätmuster. Nach neuen Werten für vier Einstellungen sind es 6,8 km.", "<b>Street length per village (600 × 600 m)</b>Shaded the middle half of the real mountain villages, dashed the median. The first run produced 22.6 km, a dense herringbone pattern. With new values for four settings it is 6.8 km.")}</figcaption></figure>
+  <figure class="tafel diag" style="margin-top:14px">{svg(bild_strassenlaenge(), "0 0 700 208", "Straßenlänge", 700)}<figcaption>{L("<b>Straßenlänge je Dorf (600 × 600 m)</b>Hinterlegt die mittlere Hälfte der echten Bergdörfer (alles zwischen dem unteren und dem oberen Viertel), gestrichelt der Median (der Wert in der Mitte, wenn man alle Dörfer der Größe nach ordnet). Der erste Lauf erzeugte 22,6 km, ein dichtes Fischgrätmuster. Nach neuen Werten für vier Einstellungen sind es 6,8 km.", "<b>Street length per village (600 × 600 m)</b>Shaded the middle half of the real mountain villages (everything between the lower and the upper quarter), dashed the median (the middle value when all villages are ranked by size). The first run produced 22.6 km, a dense herringbone pattern. With new values for four settings it is 6.8 km.")}</figcaption></figure>
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_haeuserband(), "0 0 700 190", "Häuser", 700)}<figcaption>{L("<b>Häuser im Dorf</b>Länge, Tiefe und Anteil angebauter Häuser liegen bei den Saaten 1, 4 und 7 in der mittleren Hälfte der 85.535 Häuser aus den Bergdörfern. Ein Test prüft das bei jedem Bau der App.", "<b>Houses in the village</b>Length, depth and share of attached houses lie, for seeds 1, 4 and 7, in the middle half of the 85,535 houses from the mountain villages. A test checks this every time the app is built.")}</figcaption></figure>
   {lehre("Eine Faustregel, die nicht stimmt", "A rule of thumb that does not hold", "„First parallel zum Hang“ gilt nur für 46 % der länglichen Häuser; ein Drittel steht quer, mit dem Giebel zur Gasse. Der Dorfkatalog stellt deshalb 35 % der Gassenhäuser mit dem Giebel zur Gasse.",
          "“Ridge parallel to the slope” holds for only 46% of the elongated houses; a third stand across, gable to the lane. The village catalogue therefore places 35% of the lane houses with the gable to the lane.")}
   <h3 style="margin-top:26px">{L("Welchem echten Ort ähnelt das Ergebnis?", "Which real place does the result resemble?")}</h3>
-  {P("Zum Vergleich haben wir 40 reale Orte in acht Klassen vermessen, von der Rasterstadt über Altstädte und Vororte bis zum Haufendorf und zum Rundling. Gemessen wird die Struktur, nicht das Aussehen: wie geordnet das Netz ist (nach Boeing 2019), wie viele Kreuzungen und Sackgassen es hat, wie groß die Blöcke sind, wie dicht bebaut wird. Die App sucht für jedes erzeugte Netz die nächste Klasse. Ohne sich selbst landen 60 % der realen Orte in ihrer eigenen Klasse, 85 % unter den ersten zwei; der Zufall läge bei 12,5 %.",
-     "For comparison we measured 40 real places in eight classes, from the grid city through old towns and suburbs to the clustered village and the round village. What is measured is the structure, not the look: how ordered the network is (after Boeing 2019), how many crossings and dead ends it has, how large the blocks are, how densely it is built up. The app finds the nearest class for each generated network. Leaving themselves out, 60% of the real places land in their own class, 85% among the first two; chance would be 12.5%.")}
+  {P("Zum Vergleich haben wir 40 reale Orte in acht Klassen vermessen, von der Rasterstadt über Altstädte und Vororte bis zum Haufendorf und zum Rundling. Gemessen wird die Struktur, nicht das Aussehen: wie geordnet das Netz ist (nach Boeing 2019), wie viele Kreuzungen und Sackgassen es hat, wie groß die Blöcke sind, wie dicht bebaut wird. Die App sucht für jedes erzeugte Netz die nächste Klasse. Ob das Verfahren trennt, haben wir an den realen Orten selbst geprüft: Jeder Ort wird nur mit den übrigen verglichen. Bei 60 % steht seine tatsächliche Klasse an erster Stelle, bei 85 % unter den ersten zwei. Wer zufällig eine von acht Klassen wählt, träfe nur in 12,5 % der Fälle.",
+     "For comparison we measured 40 real places in eight classes, from the grid city through old towns and suburbs to the clustered village and the round village. What is measured is the structure, not the look: how ordered the network is (after Boeing 2019), how many crossings and dead ends it has, how large the blocks are, how densely it is built up. The app finds the nearest class for each generated network. Whether the method separates the classes we checked on the real places themselves: each place is compared only with the others. For 60% its actual class ranks first, for 85% among the first two. Picking one of eight classes at random would be right in only 12.5% of cases.")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_testsatz(), "0 0 740 196", "Testsatz", 700)}<figcaption>{L("<b>Nächste Klasse im Dorf am Hang, Saaten 1–5</b>Die Dorfschleife landet in allen fünf Läufen beim Haufendorf, Parish und Müller immer bei der Kleinstadt (mittelalterlich, ummauert). „Stadt“ heißt Altstadt mit Erweiterung. Tensorfeld (nach Chen und anderen 2008) und lokale Optimierung (nach Barthélemy und Flammini 2008) sind zwei weitere Straßenverfahren der App; keines erreicht den Rundling mit seinem Ring um einen Anger.", "<b>Nearest class in the village on the slope, seeds 1–5</b>The village loop lands on the clustered village in all five runs, Parish and Müller always on the small town (medieval, walled). “Town” means old town with extension. Tensor field (after Chen and others 2008) and local optimisation (after Barthélemy and Flammini 2008) are two further street methods of the app; none reaches the round village with its ring around a village green.")}</figcaption></figure>
 """)
 
 # 9 Grenzen
 A9 = abschnitt("grenzen", "Grenzen, und was Prüfer gefunden haben", "Limits, and what the checkers found", f"""
-  {P("Automatische Tests und drei unabhängige Prüfungen haben zusammen 30 Befunde aufgedeckt, alle behoben. Viele fielen im Bild nicht auf. Ein Beispiel:",
-     "Automatic tests and three independent reviews uncovered 30 findings in all, every one of them fixed. Many did not show in the image. One example:")}
+  {P("114 automatische Testfälle in zehn Testdateien laufen vor jedem Bau der App und prüfen Regeln statt Bilder: Netz eben und trocken, Parzellen ohne Überdeckung, gleiche Saat, gleiches Ergebnis. Drei unabhängige Prüfungen haben zusammen 30 Befunde aufgedeckt, alle behoben. Viele fielen im Bild nicht auf. Fehlerfrei ist die App damit nicht: Tests und Prüfungen finden nur, wonach sie suchen. Ein Beispiel:",
+     "114 automatic test cases in ten test files run before every build of the app and check rules rather than images: network planar and dry, plots without overlap, same seed, same result. Three independent reviews uncovered 30 findings in all, every one of them fixed. Many did not show in the image. That does not make the app free of errors: tests and reviews only find what they look for. One example:")}
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_fehler(), "0 0 600 122", "Fehler", 600)}<figcaption>{L("<b>Jedes zweite Haus fiel weg</b>Das Programm hielt Häuser, die sich nur an einer Kante berühren, für überlappend und löschte in jeder Reihe jedes zweite. Aufgefallen ist das beim Bau der durchlaufenden Dächer.", "<b>Every second house dropped</b>The program treated houses that only touch along an edge as overlapping and deleted every second one in each row. This came to light when the continuous roofs were built.")}</figcaption></figure>
   <div class="zwei oben" style="margin-top:22px">
     <ul class="plain">
-      <li>{L("<b>Der Hang macht lange Streifen.</b> Der Hang fällt im Mittel 25 %, Wege dürfen höchstens 20 % steigen. Die Blöcke der Dorfschleife werden daher lange Streifen entlang der Höhenlinien: Ihre Kompaktheit, ein Maß dafür, wie gedrungen sie sind, liegt bei etwa 0,35, bei allen realen Klassen bei 0,70 bis 0,74. Einstellungen ändern daran nichts, flacheres Gelände schon (etwa 0,5).", "<b>The slope makes long strips.</b> The slope falls 25% on average, paths may rise at most 20%. The blocks of the village loop therefore become long strips along the contours: their compactness, a measure of how squat they are, is about 0.35, for all real classes 0.70 to 0.74. Settings do not change this, flatter terrain does (about 0.5).")}</li>
+      <li>{L("<b>Der Hang macht lange Streifen.</b> Das Gelände fällt im Mittel um 25 %, also 25 m Höhe auf 100 m waagerechter Strecke; Wege dürfen höchstens 20 % steigen. Die Blöcke der Dorfschleife werden daher lange Streifen entlang der Höhenlinien: Ihre Kompaktheit, ein Maß dafür, wie gedrungen sie sind, liegt bei 0,34 (Median der Saaten 1–5), bei allen realen Klassen bei 0,70 bis 0,74. Einstellungen ändern daran nichts, flacheres Gelände schon (Relief halb so hoch: etwa 0,5).", "<b>The slope makes long strips.</b> The terrain falls by 25% on average, that is 25 m of height over 100 m horizontally; paths may rise by at most 20%. The blocks of the village loop therefore become long strips along the contours: their compactness, a measure of how squat they are, is 0.34 (median of seeds 1–5), for all real classes 0.70 to 0.74. Settings do not change this, flatter terrain does (relief halved: about 0.5).")}</li>
       <li>{L("<b>Nur Rechtecke, viele Faustwerte.</b> Alle Baukörper sind Rechtecke. Geschosszahlen und Dachneigungen fehlen in OpenStreetMap weitgehend; im Dorf gelten Faustwerte (2–4 Geschosse, Dach 18–28°).", "<b>Only rectangles, many rules of thumb.</b> All building masses are rectangles. Storey counts and roof pitches are largely missing in OpenStreetMap; in the village rules of thumb apply (2–4 storeys, roof 18–28°).")}</li>
-      <li>{L("<b>Ein Durchschnittsdorf.</b> Das Dorf ist auf alle 332 Bergdörfer zusammen abgestimmt, nicht auf die Handschrift eines einzelnen Ortes. Für die Stadt gibt es gar keinen Korpus; ihre Maße stammen aus der Campusstudie, von Dieter Prinz (1995) und aus Faustwerten.", "<b>An average village.</b> The village is tuned to all 332 mountain villages together, not to the hand of a single place. For the city there is no corpus at all; its dimensions come from the campus study, from Dieter Prinz (1995) and from rules of thumb.")}</li>
+      <li>{L("<b>Ein Durchschnittsdorf.</b> Das Dorf ist auf alle 332 Bergdörfer zusammen abgestimmt, nicht auf die Eigenart eines einzelnen Ortes. Für die Stadt gibt es gar keine Sammlung echter Vergleichsorte (Korpus); ihre Maße stammen aus der Campusstudie, von Dieter Prinz (1995) und aus Faustwerten.", "<b>An average village.</b> The village is tuned to all 332 mountain villages together, not to the distinctive layout of any one place. For the city there is no collection of real reference places (corpus) at all; its dimensions come from the campus study, from Dieter Prinz (1995) and from rules of thumb.")}</li>
     </ul>
     <ul class="plain">
       <li>{L("<b>Keine räumlichen Muster.</b> Gassenverlauf, Platzfolgen oder die Verteilung der Dichte prüft noch kein Test.", "<b>No spatial patterns.</b> No test yet checks the course of lanes, sequences of squares or the distribution of density.")}</li>
       <li>{L("<b>Kein Hoftyp.</b> Wohnhaus, Stall und Scheune, die um einen Hof aneinanderstoßen, fehlen noch.", "<b>No farmstead type.</b> Dwelling, stable and barn abutting around a yard are still missing.")}</li>
-      <li>{L("<b>Gleiche Saat, gleiches Ergebnis – nur in einer Umgebung.</b> Browser und Node rechnen minimal anders, die Wahl der Gassen verstärkt das: Für die Stadt mit Stichstraßen (Saat 4) zählt der Browser 15.439 Parzellen, Node 14.661.", "<b>Same seed, same result – only within one environment.</b> The browser and Node compute minimally differently, and the choice of lanes amplifies this: for the city with cul-de-sacs (seed 4) the browser counts 15,439 lots, Node 14,661.")}</li>
+      <li>{L("<b>Gleiche Saat, gleiches Ergebnis – nur in einer Umgebung.</b> Browser und Node (die Umgebung, in der die Tests außerhalb des Browsers laufen) rechnen minimal anders, die Wahl der Gassen verstärkt das: Für die Stadt mit Stichstraßen (Saat 4) zählt die App im Browser 15.439 Parzellen, davon 74 ohne Zugang, die Tests in Node 14.661 und 50. Diese Seite nennt die Zahlen der App.", "<b>Same seed, same result – only within one environment.</b> The browser and Node (the environment that runs the tests outside the browser) compute minimally differently, and the choice of lanes amplifies this: for the city with cul-de-sacs (seed 4) the app in the browser counts 15,439 plots, 74 of them without access, the tests in Node 14,661 and 50. This page gives the app's figures.")}</li>
     </ul>
   </div>
 """)
@@ -1049,9 +1053,9 @@ A10 = abschnitt("planung", "Was folgt daraus für die Planung?", "What does this
   <div class="zwei oben">
     <div>
       {lehre("Regeln werden sichtbar", "Rules become visible", "Wenige Regeln für Wachstum, Prüfung, Teilung und Bebauung erzeugen ganze Siedlungen. Wer eine Regel ändert, etwa das Regelwerk oder die Zielfläche der Parzellen, sieht gleich, was sie für Netz, Blöcke und Grundstücke bedeutet. So lassen sich Regeln besprechen, bevor jemand zeichnet.",
-             "A few rules for growth, checking, division and building produce whole settlements. Anyone who changes a rule, such as the rule set or the target area of the lots, sees at once what it means for network, blocks and plots. Rules can thus be discussed before anyone draws.")}
-      {lehre("Erschließung zeigt sich früh", "Access shows up early", "Schon die einfache Teilung lässt in großen Blöcken Tausende Grundstücke ohne Straße zurück. Wo auch Gassen nicht helfen, wie in Randblöcken von 50–90 ha, fehlen eigentlich Straßen. Das Modell macht solche Lücken sichtbar, bevor ein Plan im Detail steht.",
-             "Even simple division leaves thousands of plots without a street in large blocks. Where lanes do not help either, as in edge blocks of 50–90 ha, streets are really missing. The model makes such gaps visible before a plan is worked out in detail.")}
+             "A few rules for growth, checking, division and building produce whole settlements. Anyone who changes a rule, such as the rule set or the target area of the plots, sees at once what it means for network, blocks and plots. Rules can thus be discussed before anyone draws.")}
+      {lehre("Erschließung zeigt sich früh", "Access shows up early", "Schon die einfache Teilung lässt in großen Blöcken Tausende Grundstücke ohne Straße zurück. Wo auch Gassen nicht helfen, wie in Randblöcken von 55 und 93 Hektar, fehlen eigentlich Straßen. Das Modell macht solche Lücken sichtbar, bevor ein Plan im Detail steht.",
+             "Even simple division leaves thousands of plots without a street in large blocks. Where lanes do not help either, as in edge blocks of 55 and 93 hectares, streets are really missing. The model makes such gaps visible before a plan is worked out in detail.")}
       {lehre("Messen statt nur anschauen", "Measure, do not just look", "Ob eine Siedlung einem Ortstyp ähnelt, zeigen gleiche Kennzahlen für erzeugte und reale Orte: Ordnung des Netzes, Kreuzungen, Blockgröße, Bebauung. Mit denselben Zahlen ließen sich auch eigene Entwürfe neben reale Orte stellen.",
              "Whether a settlement resembles a type of place is shown by the same indicators for generated and real places: order of the network, crossings, block size, buildings. The same figures could also place one's own designs beside real places.")}
     </div>
@@ -1083,17 +1087,17 @@ QUELLEN = [
 ]
 
 NAV = [("aufgabe", "Worum es geht", "What it is about"), ("kette", "Sieben Schritte", "Seven steps"), ("wachsen", "Straßen wachsen", "Streets grow"),
-       ("pruefen", "Prüfen", "Checking"), ("parzellen", "Parzellen", "Lots"), ("dorf", "Dorf", "Village"), ("gebaeude", "Häuser", "Houses"),
+       ("pruefen", "Prüfen", "Checking"), ("parzellen", "Parzellen", "Plots"), ("dorf", "Dorf", "Village"), ("gebaeude", "Häuser", "Houses"),
        ("ergebnis", "Ergebnisse", "Results"), ("grenzen", "Grenzen", "Limits"), ("planung", "Für die Planung", "For planning")]
 
 html = seite(
     doku_id="proceduralcities",
     titel=("So entsteht eine Stadt aus wenigen Regeln", "How a city grows from a few rules"),
     kicker=("Procedural Cities · einfach erklärt", "Procedural Cities · explained simply"),
-    lead=("Procedural Cities lässt eine Stadt an der Küste oder ein Dorf am Hang Schritt für Schritt entstehen. Straßen wachsen und werden geprüft, die Blöcke dazwischen werden in Grundstücke geteilt, und auf jedes Grundstück kommt ein Haus – alles nach wenigen, einfachen Regeln.",
-          "Procedural Cities lets a city on the coast or a village on a slope arise step by step. Streets grow and are checked, the blocks in between are divided into plots, and every plot gets a house – all by a few simple rules."),
+    lead=("Procedural Cities lässt eine Stadt an der Küste oder ein Dorf am Hang Schritt für Schritt entstehen. Straßen wachsen und werden geprüft, die Blöcke dazwischen werden in Grundstücke geteilt, und auf Grundstücke mit Zugang kommt ein Haus, wenn ein Haustyp passt – alles nach wenigen, einfachen Regeln.",
+          "Procedural Cities lets a city on the coast or a village on a slope arise step by step. Streets grow and are checked, the blocks in between are divided into plots, and plots with access get a house if a building type fits – all by a few simple rules."),
     beschreibung=("Einfach erklärt, mit Schaubildern: wie Procedural Cities aus wachsenden Straßen, Prüfregeln, Parzellen und Gebäuderegeln eine Stadt oder ein Dorf erzeugt.",
-                  "Explained simply, with diagrams: how Procedural Cities generates a city or a village from growing streets, checking rules, lots and building rules."),
+                  "Explained simply, with diagrams: how Procedural Cities generates a city or a village from growing streets, checking rules, plots and building rules."),
     knoepfe=[(APP, "Procedural Cities ausprobieren", "Try Procedural Cities")],
     nav=NAV,
     inhalt=A1 + A2 + A3 + A4 + A5 + A6 + A7 + A8 + A9 + A10,
@@ -1105,7 +1109,7 @@ META = {
     "titel": {"de": "So entsteht eine Stadt aus wenigen Regeln", "en": "How a city grows from a few rules"},
     "kurz": {"de": "Einfach erklärt", "en": "Explained simply"},
     "ziel": {"de": "Einfach erklärt, mit Schaubildern: wachsende Straßen, Prüfen und Verbinden, Blöcke und Parzellen, Dorfschleife, Häuser und der Abgleich mit echten Orten.",
-             "en": "Explained simply, with diagrams: growing streets, checking and connecting, blocks and lots, the village loop, houses and the comparison with real places."},
+             "en": "Explained simply, with diagrams: growing streets, checking and connecting, blocks and plots, the village loop, houses and the comparison with real places."},
     "cover": "img/proceduralcities/pc_a_modell.webp",
 }
 

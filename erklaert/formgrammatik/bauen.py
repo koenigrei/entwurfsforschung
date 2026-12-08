@@ -288,7 +288,7 @@ def bild_zaehlen():
     yl = 32 + 14 * 17 + 18
     s += R(150, yl - 10, 12, 12, "kq0", 'rx="2"') + T("210 mögliche Raumaufteilungen", "210 possible room layouts", 168, yl, "kl", "start")
     s += R(150, yl + 8, 12, 12, "bsoft kq", 'rx="2"') + T("57 erfüllen die Provisos", "57 meet the provisos", 168, yl + 18, "kl", "start")
-    s += R(150, yl + 26, 12, 12, "fb", 'rx="2"') + T("7 hat Palladio gebaut", "7 were built by Palladio", 168, yl + 36, "kl", "start")
+    s += R(150, yl + 26, 12, 12, "fb", 'rx="2"') + T("7 hat Palladio verwendet", "7 were used by Palladio", 168, yl + 36, "kl", "start")
     return s
 
 
@@ -450,8 +450,8 @@ def bild_og():
     s += LN(140, 84, 160, 84, "ar", 'marker-end="url(#spitze)"')
     s += '<rect class="kast" x="164" y="28" width="162" height="116" rx="10"/>'
     s += T("Güte: was ist besser?", "Quality: what is better?", 245, 48, "kt")
-    for n, (de, en) in enumerate([("wenig Flur", "little corridor"), ("gute Proportionen", "good proportions"),
-                                  ("Doppelzimmer", "double bedrooms"), ("Bad über Bad", "bath above bath")]):
+    for n, (de, en) in enumerate([("wenig Flur", "little corridor"), ("nicht zu gestreckt", "not too elongated"),
+                                  ("Doppelzimmer", "double bedroom"), ("Bad über Bad", "stacked bathrooms")]):
         y = 70 + n * 20
         s += f'<circle class="knf" cx="178" cy="{y - 4}" r="3"/>' + T(de, en, 187, y, "kl", "start")
     s += LN(330, 84, 348, 84, "ar", 'marker-end="url(#spitze)"')
@@ -487,8 +487,8 @@ def bild_skala():
     for v in range(50, 101, 10):
         s += LN(xv(v), y - 4, xv(v), y + 4, "null") + f'<text class="ax" x="{xv(v):.1f}" y="{y + 20}" text-anchor="middle">{v} %</text>'
     s += f'<circle class="rg" cx="{x0}" cy="{y}" r="9" style="fill-opacity:.4"/>'
-    s += T("Ziel: 50 % = nur geraten,", "goal: 50% = mere guessing,", x0 - 4, y + 42, "kl", "start")
-    s += T("nicht zu unterscheiden", "indistinguishable", x0 - 4, y + 57, "kl", "start")
+    s += T("50 % = reines Raten", "50% = pure guessing", x0 - 4, y + 42, "kl", "start")
+    s += T("(halb Originale, halb erzeugt)", "(half originals, half generated)", x0 - 4, y + 57, "kl", "start")
     s += T("100 % = immer erkannt", "100% = always spotted", x1, y + 42, "kl", "end")
     for v, de1, en1, de2, en2, hoch in ((88, "Bild-Prüfer: 88 %", "image tester: 88%", "42 von 48 Tafeln", "42 of 48 sheets", 48),
                                          (98.9, "Merkmals-Prüfer: 98,9 %", "feature tester: 98.9%", "19 Merkmale", "19 features", 92)):
@@ -500,7 +500,7 @@ def bild_skala():
 
 def bild_unterschiede():
     s = T("Siza", "Siza", 84, 64, "kt", "end") + T("Generator", "Generator", 84, 140, "kt", "end")
-    spalten = [("Bad", "Bath"), ("Raumform", "Room shape"), ("Übergang", "Passage"), ("Flur oben", "Upper corridor")]
+    spalten = [("Bad", "Bathroom"), ("Raumform", "Room shape"), ("Übergang", "Passage"), ("Flur oben", "Upper corridor")]
     for k, (de, en) in enumerate(spalten):
         x = 100 + k * 132
         s += T(de, en, x + 56, 18, "kt")
@@ -610,8 +610,8 @@ VILLA_TEXT = [
      "Rules 13, 12 and 18 (above) produce the cross-shaped hall."),
     ("Innenwände", "Interior walls", "Wände trennen die Räume. Sie dürfen sich für bessere Proportionen verschieben; hier ist das nicht nötig.",
      "Walls separate the rooms. They may shift for better proportions; here that is not needed."),
-    ("Haupteingänge", "Main entrances", "Vorn ein Portikus, 36 Fuß breit; hinten springt die Wand ein Stück vor.",
-     "A portico at the front, 36 feet wide; at the back the wall projects a little."),
+    ("Haupteingänge", "Main entrances", "Vorn ein Portikus (eine Vorhalle mit Säulen), 36 Fuß breit; hinten springt die Wand ein Stück vor.",
+     "A portico (a porch carried by columns) at the front, 36 feet wide; at the back the wall projects a little."),
     ("Säulen", "Columns", "Acht Säulen tragen den Portikus.", "Eight columns carry the portico."),
     ("Fenster und Türen", "Windows and doors", "14 Fenster; wo die Linien zwischen gegenüberliegenden Fenstern Wände kreuzen, kommen 16 Türen hin, dazu zwei Außentüren auf der Achse.",
      "14 windows; where the lines between opposite windows cross walls, 16 doors are placed, plus two outer doors on the axis."),
@@ -679,8 +679,8 @@ A.append(abschnitt("idee", "Ein Baustil als Regelwerk", "An architectural style 
          "A <b>shape grammar</b> describes a design style as a set of rules. Each rule says: wherever this shape occurs, it may be replaced by that shape. You begin with an initial shape and apply rule after rule until a design is finished.")}
       {P("George Stiny und James Gips haben das Verfahren 1972 eingeführt. Seitdem sind Grammatiken für Villen, Gärten, Fenstergitter, Wohnhäuser und Hotels veröffentlicht worden. Das Schöne daran: Jeder erzeugte Entwurf trägt seine <b>Ableitung</b> mit sich, also die Liste der Regeln, die ihn hervorgebracht haben. Man sieht, welche Regel was gemacht hat.",
          "George Stiny and James Gips introduced the method in 1972. Since then, grammars have been published for villas, gardens, window lattices, houses and hotels. The nice thing is that every generated design carries its <b>derivation</b> with it, that is, the list of rules that produced it. You can see which rule did what.")}
-      {P("Wir haben veröffentlichte Grammatiken als Generatoren im Browser nachgebaut und gefragt: Lässt sich die Handschrift eines Architekten so fassen? Und halten die erzeugten Entwürfe einen Vergleich mit den Originalen aus?",
-         "We rebuilt published grammars as generators in the browser and asked: can an architect's signature be captured this way? And do the generated designs stand up to a comparison with the originals?")}
+      {P("Wir haben veröffentlichte Grammatiken als Generatoren im Browser nachgebaut, also als Programme, die nach den Regeln neue Entwürfe erzeugen, und gefragt: Lässt sich die Handschrift eines Architekten so fassen? Und halten die erzeugten Entwürfe einen Vergleich mit den Originalen aus?",
+         "We rebuilt published grammars as generators in the browser, that is, programs that create new designs by following the rules, and asked: can an architect's signature be captured this way? And do the generated designs stand up to a comparison with the originals?")}
   <figure class="tafel diag" style="margin-top:18px">{svg(bild_ablauf(), "0 0 640 200", "Ablauf", 640)}</figure>
   {P("Zwei Grammatiken stehen im Mittelpunkt, weil ihre Regeln vollständig vorliegen und es etwas zum Vergleichen gibt: die <b>Palladio-Grammatik</b> von Stiny und Mitchell (1978), zu der alle möglichen Raumaufteilungen gezählt wurden, und <b>José Duartes Grammatik für Álvaro Sizas Hofhäuser</b> in Malagueira, zu der es gebaute Varianten gibt. Sechs weitere Grammatiken laufen im selben Gerüst.",
      "Two grammars are at the centre because their rules are fully available and there is something to compare with: the <b>Palladian grammar</b> by Stiny and Mitchell (1978), for which all possible room layouts were counted, and <b>José Duarte's grammar for Álvaro Siza's courtyard houses</b> in Malagueira, for which built variants exist. Six further grammars run in the same framework.")}
@@ -693,30 +693,30 @@ A.append(abschnitt("regel", "Eine Regel: ersetze Form A durch Form B", "A rule: 
          "A rule has two sides. On the left is a shape that is searched for. On the right is what takes its place. If the generator finds the left shape anywhere in the drawing, it may replace it with the right one.")}
       {P("Das einfachste Beispiel in der Studie sind <b>chinesische Fenstergitter</b>, die George Stiny 1977 als Grammatik beschrieben hat („Ice-ray“, Eisgitter). Ihre Regeln teilen ein Feld mit einem geraden Stab in zwei Felder: ein Dreieck in Dreieck und Viereck, ein Viereck in zwei Vierecke oder in Dreieck und Fünfeck, ein Fünfeck in Viereck und Fünfeck.",
          "The simplest example in the study is <b>Chinese window lattices</b>, which George Stiny described as a grammar in 1977 (“ice-ray”). Its rules divide a field into two fields with a straight bar: a triangle into a triangle and a quadrilateral, a quadrilateral into two quadrilaterals or into a triangle and a pentagon, a pentagon into a quadrilateral and a pentagon.")}
-      {P("Dazu kommen Bedingungen: Ein Stab endet immer mitten auf einer Kante, kein Stab kreuzt einen anderen, und zu kleine Felder werden nicht mehr geteilt.",
-         "On top of this come constraints: a bar always ends partway along an edge, no bar crosses another, and fields that are too small are not divided any further.")}
+      {P("Dazu kommen Bedingungen: Ein Stab endet immer auf einer Kante, nie in einer Ecke, kein Stab kreuzt einen anderen, und zu kleine Felder werden nicht mehr geteilt.",
+         "On top of this come constraints: a bar always ends on an edge, never at a corner, no bar crosses another, and fields that are too small are not divided any further.")}
     </div>
     {tafel(svg(bild_regel(), "0 0 360 170", "Regel"), "Links suchen, rechts einsetzen", "Search left, insert right",
            "Die blaue Fläche ist die gesuchte Form, der blaue Stab das Neue. Diese Regel verbindet zwei gegenüberliegende Kanten.", "The blue area is the shape searched for, the blue bar is what is new. This rule connects two opposite edges.")}
   </div>
   <div class="film">{ice_film}</div>
-  {P("Der Zufall entscheidet, welches Feld als nächstes geteilt wird und wo der Stab liegt. Der Generator rechnet aber mit einer <b>Saat</b>, einer Startzahl für den Zufall: Gleiche Saat, gleiches Gitter. So lässt sich jeder Entwurf wiederholen. Wir haben 300 erzeugte Gitter geprüft: nur erlaubte Vielecke, kein Stab kreuzt, die Felder schließen lückenlos aneinander und sind nirgends nach innen geknickt.",
-     "Chance decides which field is divided next and where the bar lies. But the generator computes with a <b>seed</b>, a starting number for the chance: same seed, same lattice. So every design can be repeated. We tested 300 generated lattices: only allowed polygons, no bar crosses, the fields fit together without gaps and nowhere bend inwards.", "klein")}
+  {P("Der Zufall entscheidet, welches Feld als nächstes geteilt wird und wo der Stab liegt. Der Generator rechnet aber mit einer <b>Saat</b>, einem Startwert für den Zufallsgenerator: Gleiche Saat, gleiches Gitter. So lässt sich jeder Entwurf wiederholen. Wir haben 300 erzeugte Gitter geprüft: nur erlaubte Vielecke, kein Stab kreuzt, die Felder schließen lückenlos aneinander und sind nirgends nach innen geknickt.",
+     "Chance decides which field is divided next and where the bar lies. But the generator computes with a <b>seed</b>, a starting value for the random number generator: same seed, same lattice. So every design can be repeated. We tested 300 generated lattices: only allowed polygons, no bar crosses, the fields fit together without gaps and nowhere bend inwards.", "klein")}
 """))
 
 A.append(abschnitt("palladio-regeln", "Palladio: aus Rasterfeldern werden Räume", "Palladio: grid cells become rooms", f"""
   {P("Andrea Palladio hat 1570 seine Villen in den „Vier Büchern zur Architektur“ veröffentlicht. George Stiny und William J. Mitchell haben deren Grundrisse 1978 als Grammatik mit 72 Regeln in acht Stufen beschrieben. Das Herzstück ist die <b>Raumaufteilung</b>: Am Anfang ist jedes Feld eines symmetrischen Rasters ein eigener Raum. Regeln legen dann benachbarte Räume zusammen, immer spiegelbildlich zur Mittelachse.",
      "Andrea Palladio published his villas in 1570 in the “Four Books of Architecture”. In 1978 George Stiny and William J. Mitchell described their plans as a grammar with 72 rules in eight stages. Its core is the <b>room layout</b>: at the start, every cell of a symmetrical grid is a room of its own. Rules then merge neighbouring rooms, always mirror-symmetrically about the central axis.")}
-  {P("Drei Regeln genügen für die Villa Foscari, genannt Malcontenta. Blau ist jeweils, was die Regel sucht und was sie daraus macht:",
-     "Three rules are enough for the Villa Foscari, known as La Malcontenta. Blue marks what each rule looks for and what it turns it into:")}
+  {P("Drei Regeln genügen für die Raumaufteilung der Villa Foscari, genannt Malcontenta. Blau ist jeweils, was die Regel sucht und was sie daraus macht:",
+     "Three rules are enough to produce the room layout of the Villa Foscari, known as La Malcontenta. Blue marks what each rule looks for and what it turns it into:")}
   <div class="paar3">{regelpaare}</div>
   {P("Schematisch gezeichnet, alle Felder gleich groß; vorn ist unten, die gestrichelte Linie ist die Achse. Sobald ein I-, T- oder kreuzförmiger Saal entstanden ist (Regeln 16 bis 18), ist die Raumaufteilung fertig.",
      "Drawn schematically with all cells the same size; the front is at the bottom, the dashed line is the axis. As soon as an I-, T- or cross-shaped hall has been created (rules 16 to 18), the room layout is finished.", "klein")}
 """))
 
 A.append(abschnitt("villa", "Eine Villa entsteht, Schritt für Schritt", "A villa takes shape, step by step", f"""
-  {P("Die acht Stufen der Grammatik, wie sie unser Generator für die Malcontenta durchläuft. Die Maße in Vicentiner Fuß hat die Grammatik offen gelassen; für die Malcontenta haben wir sie nach Wittkower angenähert, für andere Villen sucht der Generator sie selbst (Abschnitt „Grenzen“).",
-     "The eight stages of the grammar as our generator runs through them for La Malcontenta. The grammar leaves the dimensions in Vicentine feet open; for La Malcontenta we approximated them after Wittkower, for other villas the generator searches for them itself (section “Limits”).")}
+  {P("Die acht Stufen der Grammatik, wie sie unser Generator für die Malcontenta durchläuft. Die Maße in Vicentiner Fuß (ein altes Längenmaß aus Vicenza, rund 36 cm) hat die Grammatik offen gelassen; für die Malcontenta haben wir sie nach Wittkower angenähert, für andere Villen sucht der Generator sie selbst (Abschnitt „Grenzen“).",
+     "The eight stages of the grammar as our generator runs through them for La Malcontenta. The grammar leaves the dimensions in Vicentine feet (an old unit of length from Vicenza, about 36 cm) open; for La Malcontenta we approximated them after Wittkower, for other villas the generator searches for them itself (section “Limits”).")}
   {villa_film}
   {P("In der App lässt sich die Ableitung mit einem Schieber vor- und zurückspulen; zu jedem Schritt steht die Regelnummer aus dem Aufsatz dabei, etwa „Regel 35: Portikus vor der Fassade“. So kann jeder nachprüfen, ob der Generator die Grammatik richtig liest. Vorderansicht und 3D-Modell in der App sind Ergänzungen von uns, nicht Teil der Grammatik.",
      "In the app the derivation can be wound forwards and backwards with a slider; each step shows the rule number from the paper, for example “rule 35: portico in front of the façade”. This way anyone can check whether the generator reads the grammar correctly. The front elevation and 3D model in the app are our additions, not part of the grammar.", "klein")}
@@ -727,14 +727,14 @@ A.append(abschnitt("zaehlen", "Prüfung 1: Stimmen die Zahlen?", "Test 1: do the
     <div>
       {P("Wie prüft man, ob eine nachgebaute Grammatik richtig arbeitet? Bei Palladio gibt es einen strengen Prüfstein. Stiny und Mitchell haben 1978 <b>alle</b> Raumaufteilungen gezählt, die ihre Regeln zulassen: 20 auf einem Raster von 3 × 3 Feldern, 210 auf 5 × 3. Stiny und Gips haben zwei Zusatzbedingungen (Provisos) formuliert, die 3 bzw. 57 davon übrig lassen.",
      "How do you check whether a rebuilt grammar works correctly? For Palladio there is a strict touchstone. In 1978 Stiny and Mitchell counted <b>all</b> room layouts their rules allow: 20 on a grid of 3 × 3 cells, 210 on 5 × 3. Stiny and Gips formulated two additional conditions (provisos) that leave 3 and 57 of them.")}
-      {P("Unser Generator zählt ebenfalls alle Möglichkeiten auf, Regel für Regel, und kommt auf genau dieselben Zahlen. Das zeigt: Er liest die Regeln so wie die Autoren.",
-     "Our generator also enumerates every possibility, rule by rule, and arrives at exactly the same numbers. This shows that it reads the rules the way the authors did.")}
+      {P("Unser Generator zählt ebenfalls alle Möglichkeiten auf, Regel für Regel, und kommt auf genau dieselben Zahlen. Er stimmt also bei diesen geprüften Anzahlen mit der Veröffentlichung überein. Das spricht für unsere Lesart der Regeln, beweist aber nicht, dass jede Einzelheit übereinstimmt.",
+     "Our generator also enumerates every possibility, rule by rule, and arrives at exactly the same numbers. So it matches the published counts in these tests. This supports our reading of the rules, but it does not prove that every detail matches.")}
       {lehre("Was sind die Provisos?", "What are the provisos?",
-             "Erstens: Kein Raum reicht von einer Seitenwand zur anderen, und nur der Raum auf der Achse reicht von vorn nach hinten. Zweitens: Die äußeren Räume auf der Achse sind so groß wie jeder andere Raum.",
-             "First: no room reaches from one side wall to the other, and only the room on the axis reaches from front to back. Second: the outer rooms on the axis are as large as any other room.")}
+             "Erstens: Kein Raum reicht von einer Seitenwand zur anderen, und nur der Raum auf der Achse reicht von vorn nach hinten. Zweitens: Die äußeren Räume auf der Achse sind mindestens so groß wie jeder andere Raum (gezählt in Rasterfeldern).",
+             "First: no room reaches from one side wall to the other, and only the room on the axis reaches from front to back. Second: the outer rooms on the axis are at least as large as any other room (counted in grid cells).")}
     </div>
-    {tafel(svg(bild_zaehlen(), "0 0 420 338", "Zählung"), "Alle Pläne, gezählt", "All plans, counted",
-           "Jedes Kästchen ist eine Raumaufteilung, die die Regeln zulassen.", "Each box is a room layout the rules allow.")}
+    {tafel(svg(bild_zaehlen(), "0 0 420 338", "Zählung"), "Erlaubte Raumaufteilungen, alle gezählt", "Permitted room layouts, all counted",
+           "Jedes Kästchen ist eine Raumaufteilung, die die Regeln zulassen. Nach den Provisos bleiben auf 3 × 3 Feldern 3 von 20 übrig, auf 5 × 3 Feldern 57 von 210.", "Each box is a room layout the rules allow. The provisos leave 3 of 20 on the 3 × 3 grid and 57 of 210 on the 5 × 3 grid.")}
   </div>
   <h3 style="margin-top:28px">{L("Mehrdeutige Regeln: die Zahlen entscheiden", "Ambiguous rules: the numbers decide")}</h3>
   {P("Die Regeln sind an vier Stellen mehrdeutig. Statt nach Gefühl zu entscheiden, haben wir jede Lesart durchgerechnet und die genommen, die die veröffentlichten Zahlen trifft. Ein Beispiel: Sind die Säle der Regeln 16 und 18 oben und unten verschieden breit, entstehen 215 statt 210 Pläne. Andere Lesarten der zweiten Zusatzbedingung ergeben 34, 108 oder 59 statt 57 Pläne.",
@@ -748,8 +748,8 @@ A.append(abschnitt("zaehlen", "Prüfung 1: Stimmen die Zahlen?", "Test 1: do the
            "The 57 room layouts on 5 × 3 that meet the provisos, ordered by a measure from Stiny &amp; Gips; ★ = used by Palladio.")}
   </div>
   <div class="zahlen">
-    {zahl("0", "Abweichungen von den veröffentlichten Zahlen (Test vom 23.11.2026)", "deviations from the published counts (test of 23 Nov 2026)")}
-    {zahl(L("3.000", "3,000"), "erzeugte Villen geprüft, ohne Planfehler: symmetrisch, alle Räume erreichbar", "generated villas tested, without plan errors: symmetrical, all rooms reachable")}
+    {zahl("0", "Abweichungen von den veröffentlichten Zahlen 20, 3, 210 und 57 (nachgerechnet am 8.12.2026)", "deviations from the published counts 20, 3, 210 and 57 (recomputed on 8 Dec 2026)")}
+    {zahl(L("3.000", "3,000"), "erzeugte Villen geprüft; keine verletzt eine der sechs Prüfregeln, etwa Symmetrie, alle Räume erreichbar, keine Säule in einer Wand", "generated villas tested; none breaks any of the six test rules, such as symmetry, all rooms reachable, no column inside a wall")}
     {zahl("82 %", "der rechteckigen Räume in Palladios Proportionen, etwa 1:1, 2:3 oder 1:2", "of rectangular rooms in Palladio's proportions, such as 1:1, 2:3 or 1:2")}
     {zahl(L("7 von 210", "7 of 210"), "Raumaufteilungen auf 5 × 3 hat Palladio selbst verwendet", "room layouts on 5 × 3 were used by Palladio himself")}
   </div>
@@ -763,8 +763,8 @@ A.append(abschnitt("siza", "Siza: Hofhäuser in Malagueira", "Siza: courtyard ho
       {P("José P. Duarte hat daraus in seiner Doktorarbeit (MIT, 2001) eine Grammatik mit 164 Regeln gemacht. Sein Ziel: Häuser nach dem Wunsch einer Familie anpassen, aber in Sizas Sprache. Sein Test war bemerkenswert: Siza erkannte ein mit der Grammatik erzeugtes Haus zwischen seinen eigenen Entwürfen nicht als fremd.",
          "José P. Duarte turned this into a grammar with 164 rules in his doctoral thesis (MIT, 2001). His aim: to adapt houses to a family's wishes, but in Siza's language. His test was remarkable: Siza did not recognise a house generated with the grammar as foreign among his own designs.")}
       {lehre("Anders als bei Palladio", "Unlike Palladio",
-           "Hier geht es nicht um Rasterfelder, sondern um Rechtecke in Metern. Regeln teilen das Grundstück in Zonen und die Zonen in Räume. Die Regelnummern R0 bis R164 folgen Duarte.",
-           "Here it is not about grid cells but about rectangles in metres. Rules divide the plot into zones and the zones into rooms. The rule numbers R0 to R164 follow Duarte.")}
+           "Hier geht es nicht um Rasterfelder, sondern um Rechtecke in Metern. Regeln teilen das Grundstück in Zonen und die Zonen in Räume. Die Regelnummern R0 bis R164 folgen Duarte; R0 legt das Grundstück an.",
+           "Here it is not about grid cells but about rectangles in metres. Rules divide the plot into zones and the zones into rooms. The rule numbers R0 to R164 follow Duarte; R0 sets out the plot.")}
     </div>
     {bild2("fg_duarte", "Bildschirmfoto der App, Tab Duarte/Siza", "Screenshot of the app, Duarte/Siza tab",
            "Tab Duarte/Siza", "Duarte/Siza tab",
@@ -783,17 +783,17 @@ A.append(abschnitt("gene", "Regeln als Gene, Lücken durch Ausprobieren", "Rules
     <figcaption>{L("<b>Ein Weg durch die Entscheidungen</b>Der blaue Weg ergibt das Haus aus dem Filmstreifen. Es gibt weitere Gene, etwa Zonenbreiten.", "<b>One path through the decisions</b>The blue path gives the house from the film strip. There are further genes, such as zone widths.")}</figcaption></figure>
   <div class="paar2">
     <div>
-      {P("<b>Bedingungen</b> verwerfen Häuser, die nicht taugen: zu kleine Räume, kein Zugang, kein Licht, falsche Zimmerzahl. Wie viele Häuser durchkommen, hängt stark vom Typ ab. Große Häuser mit Hof vorn gelingen fast nie.",
-         "<b>Constraints</b> reject houses that are not fit for use: rooms too small, no access, no light, wrong number of rooms. How many houses get through depends strongly on the type. Large houses with a front yard almost never succeed.")}
+      {P("<b>Bedingungen</b> verwerfen Häuser, die nicht taugen: zu kleine Räume, kein Zugang, kein Licht, falsche Zimmerzahl. Wie viele Häuser durchkommen, hängt stark vom Typ ab. Häuser mit fünf Zimmern und Hof vorn gelingen fast nie (4 von 400).",
+         "<b>Constraints</b> reject houses that are not fit for use: rooms too small, no access, no light, wrong number of rooms. How many houses get through depends strongly on the type. Houses with five rooms and a front yard almost never succeed (4 in 400).")}
       {tafel(svg(bild_gueltig(), "0 0 420 216", "Gültige Häuser"), "Gültige Häuser je 400 Saaten", "Valid houses per 400 seeds",
-             "Gemessen am 23.11.2026 mit dem strengen Regelwerk.", "Measured on 23 Nov 2026 with the strict rule set.")}
+             "Strenges Regelwerk, nachgerechnet am 8.12.2026 mit dem aktuellen Generator.", "Strict rule set, recomputed on 8 Dec 2026 with the current generator.")}
     </div>
     <div>
-      {P("Wo Duartes Regeln schwer zu fassen sind, im <b>Obergeschoss</b>, haben wir sie ersetzt: Der Generator macht viele Vorschläge und behält den besten nach einer <b>Güte</b>, einer Bewertung, was besser ist. Erzeugen und Prüfen statt Einzelregeln.",
-         "Where Duarte's rules are hard to capture, on the <b>upper floor</b>, we replaced them: the generator makes many proposals and keeps the best according to a <b>quality</b> score, a rating of what is better. Generate and test instead of single rules.")}
+      {P("Duartes Regeln für das <b>Obergeschoss</b> ließen sich für uns schwer in ein Programm fassen. Dort verwenden wir deshalb ein anderes Verfahren: Der Generator erzeugt bis zu zwölf gültige Vorschläge und gibt jedem Punkte, die <b>Güte</b>. Abzüge gibt es für Flurfläche und für Zimmer oder Bäder, die mehr als doppelt so lang wie breit sind; Pluspunkte für ein Doppelzimmer (ab 10,5 m²) und ein Bad über dem Bad. Er behält den Vorschlag mit der höchsten Güte. Erzeugen und Prüfen statt Einzelregeln.",
+         "We found Duarte's rules for the <b>upper floor</b> hard to turn into a program, so we use a different method there: the generator produces up to twelve valid proposals and gives each one points, the <b>quality score</b>. Points are deducted for corridor area and for bedrooms or bathrooms more than twice as long as they are wide; points are added for a double bedroom (from 10.5 m²) and for a bathroom above the one below. It keeps the proposal with the highest score. Generate and test instead of single rules.")}
       {tafel(svg(bild_og(), "0 0 420 152", "Obergeschoss"), "Obergeschoss durch Erzeugen und Prüfen", "Upper floor by generate and test",
-             "Schematisch: Die Güte bevorzugt wenig Flur, gute Proportionen, Doppelzimmer und ein Bad über dem Bad.",
-             "Schematic: the quality score prefers little corridor, good proportions, double bedrooms and a bath above the bath.")}
+             "Schematisch: Die Güte bevorzugt wenig Flur, nicht zu gestreckte Zimmer und Bäder, ein Doppelzimmer und ein Bad über dem Bad.",
+             "Schematic: the quality score prefers little corridor, bedrooms and bathrooms that are not too elongated, a double bedroom and stacked bathrooms.")}
     </div>
   </div>
   {P("Die App legt einen <b>Vorrat</b> an: 70 gültige Häuser, geordnet nach Stilnähe, davon 24 möglichst verschiedene. Wie viele verschiedene Häuser die Grammatik insgesamt kann, haben wir geschätzt:",
@@ -801,33 +801,33 @@ A.append(abschnitt("gene", "Regeln als Gene, Lücken durch Ausprobieren", "Rules
   <div class="zahlen">
     {zahl("164", "Regeln in Duartes Grammatik", "rules in Duarte's grammar")}
     {zahl("70", "gültige Häuser im Vorrat der App, 24 davon möglichst verschieden", "valid houses in the app's pool, 24 of them as different as possible")}
-    {zahl(L("16.000", "16,000"), "sichtbar verschiedene Grundrisse, mindestens (Schätzung vom 20.11.2026)", "visibly different floor plans, at least (estimate of 20 Nov 2026)")}
+    {zahl(L("16.000", "16,000"), "sichtbar verschiedene Grundrisse, hochgerechnet: 20.000 Saaten ergaben 10.324 gültige Häuser mit 4.861 verschiedenen Grundrissen (Spiegelungen nicht gezählt); das Schätzverfahren Chao1 rechnet daraus rund 15.980 insgesamt (8.12.2026)", "visibly different floor plans, extrapolated: 20,000 seeds gave 10,324 valid houses with 4,861 different floor plans (mirror images not counted); the Chao1 estimator projects about 15,980 in total (8 Dec 2026)")}
   </div>
 """))
 
 A.append(abschnitt("pruefen", "Prüfung 2: Sieht man den Unterschied?", "Test 2: can you tell the difference?", f"""
-  {P("Bei Siza gibt es keine Zählung, aber gebaute Häuser. Als Maßstab haben wir <b>72 Grundrisse</b> (38 Erdgeschosse, 34 Obergeschosse) von 38 Varianten aus Duartes Doktorarbeit digitalisiert, im selben Format wie der Generator. Diese Daten stammen aus Sizas Plänen und bleiben deshalb bei uns. Zwei Prüfer sollen dann Originale und erzeugte Häuser auseinanderhalten.",
-     "For Siza there is no count, but there are built houses. As a yardstick we digitised <b>72 floor plans</b> (38 ground floors, 34 upper floors) of 38 variants from Duarte's thesis, in the same format as the generator. These data come from Siza's plans and therefore stay with us. Two testers then try to tell originals and generated houses apart.")}
+  {P("Bei Siza gibt es keine Zählung, aber gebaute Häuser. Als Maßstab haben wir <b>72 Grundrisse</b> (38 Erdgeschosse, 34 Obergeschosse) von 38 Varianten aus Duartes Doktorarbeit digitalisiert (12 Grundtypen in Fassungen mit verschiedener Zimmerzahl; zwei Grundtypen stammen von Sizas Mitarbeiter Nuno Lopes), im selben Format wie der Generator. Diese Daten stammen aus Sizas Plänen und bleiben deshalb bei uns. Zwei Prüfer sollen dann Originale und erzeugte Häuser auseinanderhalten.",
+     "For Siza there is no count, but there are built houses. As a yardstick we digitised <b>72 floor plans</b> (38 ground floors, 34 upper floors) of 38 variants from Duarte's thesis (12 basic types in versions with different numbers of rooms; two of the basic types are by Siza's collaborator Nuno Lopes), in the same format as the generator. These data come from Siza's plans and therefore stay with us. Two testers then try to tell originals and generated houses apart.")}
   <div class="grid">
-    {karte("Merkmals-Prüfer", "Feature tester", "Misst 19 Merkmale, etwa Größe des Bades, Form der Räume, Länge des Flurs, und lernt daraus, Siza vom Generator zu trennen (38 Originale gegen 84 erzeugte Häuser).",
-           "Measures 19 features, such as bath size, room shape, corridor length, and learns from them to separate Siza from the generator (38 originals against 84 generated houses).")}
-    {karte("Bild-Prüfer", "Image tester", "Ein KI-Modell, das Bilder versteht, sieht 10 Originale als Beispiele und ordnet dann 48 gemischte, gleich gezeichnete Tafeln ein.",
-           "An AI model that understands images sees 10 originals as examples and then sorts 48 mixed sheets, all drawn the same way.")}
-    {karte("Harte Regeln", "Hard rules", "Treppen und Türen, Öffnungen, Kamine: als Tests, die „0 Fehler“ melden müssen. Am 23.11.2026 ohne Fehler.",
-           "Stairs and doors, openings, chimneys: as tests that must report “0 errors”. Without errors on 23 Nov 2026.")}
+    {karte("Merkmals-Prüfer", "Feature tester", "Misst 19 Merkmale, etwa Größe des Bades, Form der Räume, Anteil des Flurs im Obergeschoss, und lernt daraus, Siza vom Generator zu trennen. Verglichen werden je 38 Originale und erzeugte Häuser gleicher Zimmerzahl und Hoflage; geprüft wird immer an Häusern, die beim Lernen nicht dabei waren (fünffache Kreuzvalidierung).",
+           "Measures 19 features, such as bathroom size, room shape and the share of corridor on the upper floor, and learns from them to separate Siza from the generator. It compares 38 originals with 38 generated houses of the same room count and yard position, and is always tested on houses it did not see while learning (five-fold cross-validation).")}
+    {karte("Bild-Prüfer", "Image tester", "Ein KI-Sprachmodell, das Bilder auswerten kann, erhält 10 Originale als Beispiele. Danach ordnet es 48 einheitlich gezeichnete Tafeln, je 24 Originale und erzeugte Häuser, als Original oder erzeugt ein. Die richtige Zuordnung und den Generator kennt es nicht.",
+           "An AI language model that can analyse images is given 10 originals as examples. It then classifies 48 uniformly drawn sheets, 24 originals and 24 generated houses, as original or generated. It knows neither the correct labels nor the generator.")}
+    {karte("Harte Regeln", "Hard rules", "Treppen und Türen, Öffnungen, Kamine: als Tests, die „0 Fehler“ melden müssen. Nachgerechnet am 8.12.2026: Keiner der Tests meldet einen Fehler. Das heißt nur, dass diese Regeln eingehalten sind, nicht dass jedes Haus gelungen ist.",
+           "Stairs and doors, openings, chimneys: as tests that must report “0 errors”. Recomputed on 8 Dec 2026: none of the tests reports an error. That only means these rules are kept, not that every house is good.")}
   </div>
   <figure class="tafel diag" style="margin-top:18px">{svg(bild_skala(), "0 0 640 180", "Trefferquote", 640)}
-    <figcaption>{L("<b>Runde 1 (20.11.2026): Der Generator ist noch klar erkennbar</b>Ein Prüfer, der nur rät, läge bei 50 %. Unsere Prüfer liegen weit darüber.", "<b>Round 1 (20 Nov 2026): the generator is still clearly recognisable</b>A tester who merely guesses would score 50%. Our testers score far above that.")}</figcaption></figure>
+    <figcaption>{L("<b>Runde 1 (20.11.2026): Der Generator ist noch klar erkennbar</b>Beide Prüfer bekommen gleich viele Originale wie erzeugte Häuser. Wer nur rät, liegt deshalb bei 50 %. Unsere Prüfer liegen weit darüber: Der Bild-Prüfer erkannte alle 24 erzeugten Häuser und hielt 6 der 24 Originale für erzeugt. 50 % wären das Ziel, allein aber noch kein Beweis, dass die Entwürfe gleich gestaltet sind.", "<b>Round 1 (20 Nov 2026): the generator is still clearly recognisable</b>Both testers are given as many originals as generated houses, so pure guessing scores 50%. Our testers score far above that: the image tester spotted all 24 generated houses and took 6 of the 24 originals for generated ones. 50% would be the goal, but on its own it would not prove that the designs share the same character.")}</figcaption></figure>
   <figure class="tafel diag" style="margin-top:14px">{svg(bild_unterschiede(), "0 0 640 196", "Unterschiede", 640)}</figure>
   <div class="zwei" style="margin-top:18px">
     <div>
-      {P("Siza ist kleinteiliger, offener, gestreckter und sparsamer im Flur. Seine Mehrdeutigkeit liegt in offenen Übergängen zwischen Räumen, nicht in zusätzlichen Türen. Interessant: Für „Programm“ hielt der Bild-Prüfer unter anderem Sizas eigenes Haus und die beiden Häuser seines Mitarbeiters Nuno Lopes.",
-         "Siza is more fine-grained, more open, more elongated and more economical with corridors. His ambiguity lies in open passages between rooms, not in additional doors. Interestingly, the image tester took Siza's own house and the two houses by his collaborator Nuno Lopes, among others, for “program”.")}
+      {P("In den untersuchten Plänen sind Sizas Häuser kleinteiliger gegliedert, offener verbunden und stärker in die Länge gezogen, und Flure nehmen weniger Fläche ein. Seine Mehrdeutigkeit liegt in offenen Übergängen zwischen Räumen, nicht in zusätzlichen Türen. Interessant: Für „Programm“ hielt der Bild-Prüfer unter anderem Sizas eigenes Haus und die beiden Häuser seines Mitarbeiters Nuno Lopes.",
+         "In the plans we studied, Siza's houses are more finely divided, more openly connected and more elongated, and corridors take up less floor area. His ambiguity lies in open passages between rooms, not in additional doors. Interestingly, the image tester took Siza's own house and the two houses by his collaborator Nuno Lopes, among others, for “program”.")}
     </div>
     <div>
       {lehre("Befunde werden Regeln", "Findings become rules",
-             "Was die Prüfer finden, ändern wir von Hand im Regelwerk. Beispiel: Typ B legt die Treppe jetzt so wie Siza. Gültige Häuser mit drei Zimmern stiegen dadurch von 54 % auf 98 %.",
-             "What the testers find, we change by hand in the rule set. Example: type B now places the stair the way Siza does. Valid three-room houses rose from 54% to 98% as a result.")}
+             "Was die Prüfer finden, ändern wir von Hand im Regelwerk. Beispiel: Typ B legt die Treppe jetzt so wie Siza. Mit dem heutigen Regelwerk gelingen bei drei Zimmern und Hof hinten 374 von 400 Häusern (94 %).",
+             "What the testers find, we change by hand in the rule set. Example: type B now places the stair the way Siza does. With today's rule set, 374 of 400 houses with three rooms and a back yard succeed (94%).")}
       {lehre("Eine einfache Stilprüfung reicht nicht", "A simple style check is not enough",
              "Die Stilprüfung in der App fragt notwendige Merkmale ab. Fast alle gültigen Häuser erreichen dort 90–100 %. Erst Prüfer, die an Sizas Plänen geeicht sind, zeigen den Abstand.",
              "The style check in the app asks for necessary features. Almost all valid houses reach 90–100% there. Only testers calibrated on Siza's plans reveal the gap.")}
@@ -854,15 +854,15 @@ A.append(abschnitt("grenzen", "Grenzen", "Limits", f"""
       {lehre("Wo das Original schweigt, wird ausprobiert", "Where the original is silent, we try things out",
              "Palladios Grammatik lässt die Maße offen, Duartes Obergeschoss-Regeln haben wir nicht übernommen. Beides füllt Erzeugen und Prüfen. Das ist unsere Ergänzung, nicht die Handschrift des Architekten.",
              "Palladio's grammar leaves the dimensions open, and we did not adopt Duarte's upper-floor rules. Both gaps are filled by generate and test. That is our addition, not the architect's signature.")}
-      {lehre("Die Grammatik kann mehr als der Architekt", "The grammar can do more than the architect",
-             "Von 210 Raumaufteilungen auf 5 × 3 hat Palladio 7 gebaut. Treppen, Villen mit zwei Achsen wie die Rotonda und Fassaden nach Palladios Regeln kennt unser Nachbau noch nicht.",
-             "Of 210 room layouts on 5 × 3, Palladio built 7. Our rebuild does not yet know stairs, villas with two axes such as the Rotonda, or façades following Palladio's rules.")}
+      {lehre("Die Grammatik erlaubt mehr, als Palladio verwendet hat", "The grammar allows more than Palladio used",
+             "Von 210 Raumaufteilungen auf 5 × 3 hat Palladio in seinen Vier Büchern 7 verwendet. Treppen, Villen mit zwei Achsen wie die Rotonda und Fassaden nach Palladios Regeln kennt unser Nachbau noch nicht.",
+             "Of 210 room layouts on 5 × 3, Palladio used 7 in his Four Books. Our rebuild does not yet know stairs, villas with two axes such as the Rotonda, or façades following Palladio's rules.")}
       {lehre("Siza ist noch nicht erreicht", "Siza has not been reached yet",
-             "Beide Prüfer erkennen den Generator. Große Häuser mit Hof vorn gelingen nur zu 1 %. Einzelheiten wie Sizas schräge Speisekammer kann der Generator nicht.",
-             "Both testers recognise the generator. Large houses with a front yard succeed only 1% of the time. Details such as Siza's slanted pantry are beyond the generator.")}
+             "Beide Prüfer erkennen den Generator. Von Häusern mit fünf Zimmern und Hof vorn erfüllen nur 4 von 400 (1 %) die Bedingungen. Einzelheiten wie Sizas schräge Speisekammer kann der Generator nicht.",
+             "Both testers recognise the generator. Of houses with five rooms and a front yard, only 4 in 400 (1%) meet the constraints. Details such as Siza's slanted pantry are beyond the generator.")}
       {lehre("Kein Urteil von Menschen", "No judgement by people",
-             "Geprüft haben bisher Zahlen, Statistik und ein KI-Modell. Ein Blindtest mit Menschen, wie ihn Duarte mit Siza gemacht hat, steht noch aus.",
-             "So far the tests have been counts, statistics and an AI model. A blind test with people, like the one Duarte did with Siza, is still to come.")}
+             "Geprüft haben bisher Zahlen, Statistik und ein KI-Modell. Ein Blindtest mit Menschen, die die Herkunft der Pläne nicht kennen, wie ihn Duarte mit Siza gemacht hat, steht noch aus.",
+             "So far the tests have been counts, statistics and an AI model. A blind test with people who do not know where the plans come from, like the one Duarte did with Siza, is still to come.")}
     </div>
   </div>
 """))
@@ -873,8 +873,8 @@ A.append(abschnitt("planung", "Was folgt daraus für die Planung?", "What does t
   <ul class="plain" style="margin-top:16px">
     <li>{L("<b>Regeln machen Entscheidungen nachvollziehbar.</b> Jede Variante zeigt Schritt für Schritt, welche Regel was gemacht hat. Man kann über einzelne Regeln sprechen statt nur über das fertige Bild.",
            "<b>Rules make decisions traceable.</b> Every variant shows step by step which rule did what. One can discuss individual rules instead of only the finished picture.")}</li>
-    <li>{L("<b>Viele passende Varianten in einer Sprache.</b> Duartes Ziel war, Häuser einer Siedlung an die Wünsche einzelner Familien anzupassen, ohne Sizas Sprache zu verlassen. Unser Nachbau schätzt mindestens 16.000 sichtbar verschiedene Grundrisse.",
-           "<b>Many suitable variants in one language.</b> Duarte's aim was to adapt the houses of an estate to the wishes of individual families without leaving Siza's language. Our rebuild estimates at least 16,000 visibly different floor plans.")}</li>
+    <li>{L("<b>Viele verschiedene Varianten innerhalb eines Regelwerks.</b> Duartes Ziel war, Häuser einer Siedlung an die Wünsche einzelner Familien anzupassen, ohne Sizas Sprache zu verlassen. Unser Nachbau schätzt rund 16.000 sichtbar verschiedene Grundrisse.",
+           "<b>Many different variants within one set of rules.</b> Duarte's aim was to adapt the houses of an estate to the wishes of individual families without leaving Siza's language. Our rebuild estimates about 16,000 visibly different floor plans.")}</li>
     <li>{L("<b>Prüfen statt glauben.</b> Ob ein Generator einen Stil trifft, zeigt erst der Vergleich mit den Originalen: mit veröffentlichten Zahlen oder mit gebauten Plänen. Der Augenschein und einfache Checklisten täuschen.",
            "<b>Test instead of believe.</b> Whether a generator matches a style is only shown by comparison with the originals: with published counts or with built plans. Appearance and simple checklists deceive.")}</li>
     <li>{L("<b>Das Urteil bleibt beim Menschen.</b> Programm, Auswahl unter den Varianten und das letzte Wort liegen bei Planerinnen und Planern. Was die Regeln nicht fassen, etwa Sizas offene Übergänge, bleibt ihre Aufgabe.",

@@ -132,31 +132,6 @@ def bild_fluss():
     return s
 
 
-def bild_auswahl():
-    s = '<rect class="kast" x="10" y="10" width="240" height="205" rx="10"/>'
-    s += T("61 Gemeinden", "61 municipalities", 24, 38, "kt", "start")
-    s += T("mit Stadtrecht und 5.000 bis", "with town status and 5,000 to", 24, 58, "kl", "start")
-    s += T("25.000 Einwohnern (31.12.2025)", "25,000 inhabitants (31 Dec 2025)", 24, 74, "kl", "start")
-    for k in range(61):
-        s += f'<circle class="kng" cx="{34 + (k % 11) * 19}" cy="{98 + (k // 11) * 19}" r="6"/>'
-    s += pfeil(258, 112, 294, 112)
-    s += '<rect class="kast" x="302" y="10" width="200" height="205" rx="10"/>'
-    s += T("4 gestrichen", "4 removed", 316, 38, "kt", "start")
-    s += T("Zusammenschlüsse ohne", "mergers without a", 316, 58, "kl", "start")
-    s += T("echte Kernstadt:", "genuine core town:", 316, 74, "kl", "start")
-    for k, n in enumerate(("Am Ettersberg", "An der Schmücke", "Nottertal-Heilinger Höhen", "Werra-Suhl-Tal")):
-        y = 104 + k * 26
-        s += f'<circle class="kng" cx="324" cy="{y - 4}" r="6"/><path class="lr" d="M318 {y - 10} l12 12 M330 {y - 10} l-12 12"/>'
-        s += T(n, n, 338, y, "kl", "start")
-    s += pfeil(510, 112, 546, 112)
-    s += '<rect class="kastb" x="554" y="10" width="240" height="205" rx="10"/>'
-    s += T("57 Städte", "57 towns", 568, 38, "kt", "start")
-    s += T("in vier Planungsregionen", "in four planning regions", 568, 58, "kl", "start")
-    for k in range(57):
-        s += f'<circle class="knf" cx="{578 + (k % 11) * 19}" cy="{98 + (k // 11) * 19}" r="6"/>'
-    return s
-
-
 REGIONEN = [("Ostthüringen", "East Thuringia", 18), ("Südwestthüringen", "Southwest Thuringia", 16),
             ("Mittelthüringen", "Central Thuringia", 12), ("Nordthüringen", "North Thuringia", 11)]
 regionen_html = "".join(
@@ -319,33 +294,6 @@ def bild_gebiet():
     return s
 
 
-def _umschlag(x, y):
-    return f'<rect class="kast" x="{x}" y="{y}" width="20" height="13"/><polyline class="ln" style="stroke-width:.9" points="{x},{y} {x + 10},{y + 7} {x + 20},{y}"/>'
-
-
-def bild_briefwahl():
-    """Kompakt (480 × 262) für die Spalte neben dem Text."""
-    s = '<rect class="kast" x="6" y="44" width="172" height="170" rx="10"/>'
-    s += T("Gemeinde", "Municipality", 92, 72, "kt")
-    s += '<rect class="kastb" x="65" y="118" width="54" height="42" rx="2"/><line class="lb" x1="79" y1="118" x2="105" y2="118" style="stroke-width:3"/>'
-    s += '<rect class="r" x="84" y="98" width="16" height="24"/>'
-    s += T("Urnenwahl", "in-person vote", 92, 192, "kl")
-    s += '<path class="arg" d="M178 84 C 210 46 250 40 282 52" stroke-dasharray="5 4" marker-end="url(#spitzeg)"/>'
-    for x, y in ((196, 54), (238, 40)):
-        s += _umschlag(x, y)
-    s += '<rect class="kast" x="290" y="6" width="184" height="100" rx="10"/>'
-    s += T("Verband", "Association", 382, 32, "kt")
-    s += T("zählt die Briefwahl", "often counts the", 382, 54, "kl")
-    s += T("oft gemeinsam", "postal votes jointly", 382, 72, "kl")
-    s += pfeil(178, 170, 282, 186)
-    s += '<rect class="kastb" x="290" y="126" width="184" height="128" rx="10"/>'
-    s += T("Ergebnis der Gemeinde", "Municipal result", 382, 152, "kt")
-    s += T("nur Urnenwahl, darum", "in-person votes only,", 382, 174, "kl")
-    s += T("Beteiligung zu niedrig", "so turnout is too low", 382, 192, "kl")
-    s += '<circle class="hohl" cx="312" cy="226" r="5.5"/>' + T("hohl, nicht geschätzt", "hollow, not estimated", 324, 230, "kl", "start")
-    return s
-
-
 def bild_briefwahl_zahlen():
     s = T("741 Gemeindeergebnisse seit 2013", "741 municipal results since 2013", 10, 22, "kt", "start")
     sk = 400 / 741
@@ -458,55 +406,6 @@ def bild_choice_integration():
 
 
 # ------------------------------------------------------------------ 5 Läden und Zentralität
-OBEN = [(55, 42, 30, 22), (95, 56, 26, 28), (132, 32, 40, 22), (180, 60, 30, 24), (222, 36, 26, 40), (258, 62, 34, 22),
-        (302, 46, 24, 30), (140, 6, 30, 16), (250, 8, 40, 16)]
-UNTEN = [(50, 132, 34, 24), (95, 128, 22, 30), (126, 150, 40, 24), (176, 130, 28, 26), (216, 140, 40, 22), (270, 128, 30, 30),
-         (310, 150, 26, 22), (180, 176, 40, 18), (98, 180, 30, 18)]
-
-
-def _treffer(px, py, a, rects, L=95):
-    dx, dy = math.cos(a), math.sin(a)
-    best, wer = L, None
-    for k, (x, y, w, h) in enumerate(rects):
-        t0, t1 = -1e9, 1e9
-        for p, d, lo, hi in ((px, dx, x, x + w), (py, dy, y, y + h)):
-            if abs(d) < 1e-9:
-                if p < lo or p > hi:
-                    t0, t1 = 1, 0
-                continue
-            ta, tb = (lo - p) / d, (hi - p) / d
-            t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
-        if t1 >= t0 and t0 > 0 and t0 < best:
-            best, wer = t0, k
-    return best, wer
-
-
-def bild_sicht():
-    rects = OBEN + UNTEN
-    getroffen = set()
-    s = ""
-    strahlen = ""
-    for px in (110, 190, 270):
-        for k in range(36):
-            a = k / 36 * 2 * math.pi
-            t, wer = _treffer(px, 105, a, rects)
-            if wer is not None:
-                getroffen.add(wer)
-            strahlen += f'<line class="ray" x1="{px}" y1="105" x2="{px + math.cos(a) * t:.1f}" y2="{105 + math.sin(a) * t:.1f}"/>'
-    for k, (x, y, w, h) in enumerate(rects):
-        s += f'<rect class="{"r" if k in getroffen else "bh"}" x="{x}" y="{y}" width="{w}" height="{h}"/>'
-    s += strahlen
-    s += '<line class="lb" x1="40" y1="105" x2="345" y2="105" style="stroke-width:3.2"/>'
-    for x in range(44, 346, 13):
-        s += f'<circle class="kn" cx="{x}" cy="105" r="1.8"/>'
-    for px in (110, 190, 270):
-        s += f'<circle class="knf" cx="{px}" cy="105" r="3.6"/>'
-    s += '<line class="ln" x1="250" y1="210" x2="345" y2="210"/><line class="ln" x1="250" y1="205" x2="250" y2="215"/><line class="ln" x1="345" y1="205" x2="345" y2="215"/>'
-    s += T("100 m", "100 m", 297, 204, "k9")
-    s += T("Segment", "segment", 40, 98, "k9", "start")
-    return s
-
-
 RBARS = [("Walk Score*", "Walk Score*", 0.84), ("ÖV-Güteklasse", "Public transport class", 0.51),
          ("Einwohner je Hektar", "Inhabitants per hectare", 0.48), ("Geschosse (Mittel)", "Storeys (mean)", 0.46),
          ("Bodenrichtwert", "Standard land value", 0.38), ("Wohngebäude (Anzahl)", "Residential buildings (number)", 0.35),
@@ -519,7 +418,7 @@ RBARS = [("Walk Score*", "Walk Score*", 0.84), ("ÖV-Güteklasse", "Public trans
 def bild_rbars():
     x0, sk, zh, oben = 430, 380, 26, 58
     s = T("Zusammenhang mit der Zentralität, je Straßensegment", "Association with centrality, per street segment", 10, 22, "kt", "start")
-    s += T("r, Mittel über 55 Städte", "r, mean over 55 towns", 10, 40, "kl", "start")
+    s += T("r, Mittel über die 55 Städte mit mindestens 5 Handelsgebäuden", "r, mean over the 55 towns with at least 5 retail buildings", 10, 40, "kl", "start")
     unten = oben + len(RBARS) * zh
     for v in (-0.3, 0.3):
         s += f'<line class="ld" x1="{x0 + v * sk}" y1="{oben - 8}" x2="{x0 + v * sk}" y2="{unten + 4}"/>'
@@ -583,8 +482,8 @@ def bild_oev():
         x += w
     s += '<line class="ln" x1="24" y1="70" x2="24" y2="82"/>' + T("A 0 %, B 2 %", "A 0%, B 2%", 20, 66, "kl", "start")
     s += T("A sehr gut … F Grundangebot", "A very good … F basic service", 200, 166, "kl")
-    s += T("Ein Stundentakt mit dem Zug ergibt nahe", "An hourly train gives only class D", 200, 188, "kl")
-    s += T("am Bahnhof nur Klasse D.", "close to the station.", 200, 204, "kl")
+    s += T("Ein Stundentakt mit dem Zug ergibt nahe", "An hourly train gives at best class D", 200, 188, "kl")
+    s += T("am Bahnhof höchstens Klasse D.", "close to the station.", 200, 204, "kl")
     return s
 
 
@@ -607,29 +506,6 @@ def bild_wege():
     s += T("mit Bus und Bahn in 60 Minuten", "by bus and train within 60 minutes", 10, 146, "kl", "start")
     s += f'<rect class="st1" x="10" y="152" width="{8535 * sk2:.1f}" height="22" rx="2"/>' + T("8.535", "8,535", 18 + 8535 * sk2, 168, "wz", "start")
     return s + "</g>"
-
-
-def bild_lq():
-    bs = [("Nahversorgung zu Fuß", "Local shops on foot"), ("Walkability", "Walkability"), ("ÖPNV-Anschluss", "Public transport"),
-          ("Weg zur nächsten Stadt", "Trip to the nearest town"), ("erreichbare Arbeitsplätze", "Jobs within reach"),
-          ("wenig Leerstand", "Low vacancy")]
-    s = ""
-    for k, (d, e) in enumerate(bs):
-        y = 16 + k * 37
-        s += f'<rect class="kast" x="10" y="{y}" width="228" height="29" rx="6"/>' + T(d, e, 22, y + 19, "kl", "start")
-        s += T("Rang", "rank", 228, y + 19, "k9", "end")
-        s += f'<line class="lg" x1="238" y1="{y + 14.5}" x2="330" y2="125"/>'
-    s += '<rect class="kastb" x="330" y="95" width="196" height="60" rx="8"/>'
-    s += T("Mittel der sechs Ränge", "mean of the six ranks", 428, 120, "kt") + T("= Lebensqualität (0–100)", "= quality of life (0–100)", 428, 140, "kl")
-    s += pfeil(532, 125, 564, 125)
-    s += T("vorn", "top", 576, 34, "kt", "start")
-    for k, (n, w) in enumerate((("Heilbad Heiligenstadt", 80.5), ("Sömmerda", 80.2), ("Apolda", 78.6))):
-        s += T(n, n, 576, 56 + k * 20, "kl", "start") + TZ(w, 1, 800, 56 + k * 20, "wz", "end")
-    s += T("hinten", "bottom", 576, 136, "kt", "start")
-    for k, (n, w) in enumerate((("Kaltennordheim", 23.7), ("Brotterode-Trusetal", 22.8), ("Großbreitenbach", 20.2))):
-        s += T(n, n, 576, 158 + k * 20, "kl", "start") + TZ(w, 1, 800, 158 + k * 20, "wz", "end")
-    s += T("ein Vergleich, kein absolutes Maß", "a comparison, not an absolute measure", 576, 232, "kl", "start")
-    return s
 
 
 # ------------------------------------------------------------------ 7 Wahl und Raum
@@ -698,43 +574,7 @@ def bild_afd():
     return s, y + 12
 
 
-def bild_ringe():
-    s = ""
-    for r_, cls in ((95, "cz1"), (66, "cz2"), (36, "cz3")):
-        s += f'<circle class="{cls}" cx="110" cy="120" r="{r_}"/>'
-    for x, y in ((110, 120), (150, 92), (70, 150), (40, 80), (176, 168), (190, 70)):
-        s += f'<rect class="wlf" x="{x - 5}" y="{y - 5}" width="10" height="10"/>'
-    s += T("Mitte", "centre", 110, 108, "k9") + T("Rand", "edge", 110, 214, "k9")
-    s += T("Wahlbeteiligung im Wahllokal", "Turnout at the polling station", 222, 30, "kt", "start")
-    s += T("Mitte: dicht, Mietwohnungen,", "Centre: dense, rented flats,", 222, 56, "kl", "start")
-    s += T("viele Einrichtungen → niedriger", "many amenities → lower", 222, 72, "kl", "start")
-    s += T("Rand: Eigenheime → höher", "Edge: owner homes → higher", 222, 96, "kl", "start")
-    s += T("Walk Score r = −0,71", "Walk Score r = −0.71", 222, 134, "wz", "start")
-    s += T("Eigentum r = +0,66", "Ownership r = +0.66", 222, 154, "wz", "start")
-    s += T("Abstand zur Mitte r = +0,64", "Distance to centre r = +0.64", 222, 174, "wz", "start")
-    s += T("nur Urnenwahl", "in-person votes only", 222, 200, "kl", "start")
-    return s
-
-
 # ------------------------------------------------------------------ 8 Wandel der Gemeinden
-def bild_anstieg():
-    def Y(p):
-        return 210 - p * 3.4
-    s = T("AfD-Anteil bei der Bundestagswahl", "AfD share in the Bundestag election", 10, 22, "kt", "start")
-    for p in (10, 20, 30, 40):
-        s += f'<line class="lg" x1="50" y1="{Y(p)}" x2="270" y2="{Y(p)}"/>' + T(f"{p} %", f"{p}%", 44, Y(p) + 4, "ax", "end")
-    s += f'<line class="ln" x1="50" y1="{Y(0)}" x2="270" y2="{Y(0)}"/>'
-    s += f'<line class="ld" x1="80" y1="{Y(6.2):.1f}" x2="250" y2="{Y(43.0):.1f}" style="stroke-width:1.8"/>'
-    s += f'<line class="lb" x1="80" y1="{Y(6.2):.1f}" x2="250" y2="{Y(38.6):.1f}" style="stroke-width:2.8"/>'
-    s += f'<circle class="knf" cx="80" cy="{Y(6.2):.1f}" r="4.5"/><circle class="knf" cx="250" cy="{Y(38.6):.1f}" r="4.5"/><circle class="kng" cx="250" cy="{Y(43.0):.1f}" r="4"/>'
-    s += T("6,2 %", "6.2%", 72, Y(6.2) - 8, "wz", "end")
-    s += T("Land 38,6 %", "State 38.6%", 260, Y(38.6) + 10, "wz", "start")
-    s += T("57 Kleinstädte 43,0 %", "57 small towns 43.0%", 260, Y(43.0) - 4, "kl", "start")
-    s += T("(Median, teils nur Urnenwahl)", "(median, partly in-person only)", 260, Y(43.0) + 10, "k9", "start")
-    s += T("2013", "2013", 80, 228, "ax") + T("2025", "2025", 250, 228, "ax")
-    return s
-
-
 TEILE = [("A", 72, 12, 0), ("B", 22, 4, 0), ("C", 42, 4, 0), ("D", 20, 0, 13)]
 
 
@@ -758,10 +598,10 @@ def bild_tests():
 
 BEV = [("Teil A, drei Wahlpaare", "Part A, three election pairs", [6.13, 5.08, 3.96], None, True),
        ("Teil A ohne Ober- und Mittelzentren", "Part A without regional centres", [3.43, 4.02, 3.15], None, False),
-       ("Panel B, nach Wahlberechtigten gewichtet", "Panel B, weighted by electorate", [8.78], (3.83, 11.15), True),
-       ("Panel B, ungewichtet", "Panel B, unweighted", [3.97], (1.87, 6.48), False),
-       ("Panel B ohne Ober- und Mittelzentren", "Panel B without regional centres", [2.96], (0.80, 4.75), False),
-       ("Panel B mit eigenem Trend je Gebiet", "Panel B with each area's own trend", [0.85], (-2.47, 4.22), False)]
+       ("Teil B, nach Wahlberechtigten gewichtet", "Part B, weighted by electorate", [8.78], (3.83, 11.15), True),
+       ("Teil B, ungewichtet", "Part B, unweighted", [3.97], (1.87, 6.48), False),
+       ("Teil B ohne Ober- und Mittelzentren", "Part B without regional centres", [2.96], (0.80, 4.75), False),
+       ("Teil B mit eigenem Trend je Gebiet", "Part B with each area's own trend", [0.85], (-2.47, 4.22), False)]
 
 
 def bild_bev():
@@ -902,41 +742,16 @@ def bild_aehnlich():
     return s, unten + 44
 
 
-GRUPPEN = [("Dichte (folgt großenteils aus der Zahl der Häuser)", "Density (follows largely from the number of houses)", 0.28, "stg2", ("+0,28", "+0.28")),
-           ("Gebäude, Lage im Gelände, Zentralität", "Buildings, position in the terrain, centrality", 0.125, "st1", ("+0,12 bis +0,13", "+0.12 to +0.13")),
-           ("Wege und Netz", "Paths and network", -0.03, "st3", ("−0,03", "−0.03")),
-           ("Parzellen", "Parcels", -0.10, "st3", ("−0,10", "−0.10"))]
-
-
-def bild_gruppen():
-    x0, sk = 470, 900
-    s = T("Nachbau minus typische andere Stadt, je Maßgruppe (Kern)", "Rebuild minus typical other town, per group of measures (core)", 10, 22, "kt", "start")
-    oben = 50
-    for k, (d, e, v, cls, (vd, ve)) in enumerate(GRUPPEN):
-        y = oben + k * 34
-        s += T(d, e, 360, y + 15, "kl", "end")
-        x, b = (x0, v * sk) if v >= 0 else (x0 + v * sk, -v * sk)
-        s += f'<rect class="{cls}" x="{x:.1f}" y="{y + 3}" width="{b:.1f}" height="16" rx="2"/>'
-        s += T(vd, ve, x0 + v * sk + (6 if v >= 0 else -6), y + 16, "wz", "start" if v >= 0 else "end")
-    unten = oben + 4 * 34
-    s += f'<line class="null" x1="{x0}" y1="{oben - 6}" x2="{x0}" y2="{unten}"/>'
-    s += T("0 = wie eine typische andere Stadt", "0 = like a typical other town", x0, unten + 18, "ax")
-    return s, unten + 26
-
-
 # ------------------------------------------------------------------ 10/11 Grenzen und Planung: Symbole
 ICO = {
-    "personen": '<svg viewBox="0 0 44 44"><rect class="kastb" x="4" y="8" width="20" height="28"/><rect class="fb" x="8" y="13" width="5" height="5"/><rect class="fb" x="15" y="13" width="5" height="5"/><rect class="fb" x="8" y="22" width="5" height="5"/><circle class="kng" cx="34" cy="14" r="4"/><path class="lg" d="M34 18 V30 M28 23 H40 M34 30 L30 38 M34 30 L38 38"/><path class="lr" d="M27 8 L41 40"/></svg>',
     "ursache": '<svg viewBox="0 0 44 44"><circle class="knf" cx="10" cy="30" r="4"/><circle class="knf" cx="34" cy="14" r="4"/><line class="lb" x1="13" y1="28" x2="31" y2="16" stroke-dasharray="3 3"/><text class="kt" x="22" y="40" text-anchor="middle">≠</text></svg>',
     "brief": '<svg viewBox="0 0 44 44"><rect class="kastb" x="6" y="12" width="32" height="22"/><polyline class="lb" points="6,12 22,25 38,12"/></svg>',
     "netz": '<svg viewBox="0 0 44 44"><path class="ln" d="M4 10 H40 M4 14 H40 M14 4 V40 M30 4 V40"/><path class="lb" d="M4 32 H40" style="stroke-width:2.4"/></svg>',
     "uhr": '<svg viewBox="0 0 44 44"><circle class="kastb" cx="22" cy="22" r="16"/><path class="lb" d="M22 12 V22 L29 27"/></svg>',
     "pin": '<svg viewBox="0 0 44 44"><path class="kastb" d="M22 40 C 12 28 9 22 9 17 A13 13 0 0 1 35 17 C 35 22 32 28 22 40 Z"/><circle class="knf" cx="22" cy="17" r="4.5"/></svg>',
-    "kern": '<svg viewBox="0 0 44 44"><rect class="kast" x="3" y="3" width="38" height="38" stroke-dasharray="3 3"/><rect class="kastb" x="14" y="14" width="16" height="16"/><rect class="fi" x="18" y="18" width="3" height="3"/><rect class="fi" x="23" y="21" width="3" height="3"/></svg>',
     "fuss": '<svg viewBox="0 0 44 44"><circle class="knf" cx="22" cy="8" r="4"/><polyline class="lb" points="22,13 22,26 15,38" style="stroke-width:2.2"/><polyline class="lb" points="22,26 29,38" style="stroke-width:2.2"/><polyline class="lb" points="12,20 22,16 32,22" style="stroke-width:2.2"/></svg>',
     "laden": H_ICO["laden"],
     "wahl": '<svg viewBox="0 0 44 44"><rect class="kastb" x="8" y="18" width="28" height="20" rx="2"/><line class="lb" x1="16" y1="18" x2="28" y2="18" style="stroke-width:3"/><rect class="r" x="17" y="5" width="10" height="16"/></svg>',
-    "rang": '<svg viewBox="0 0 44 44"><rect class="st1" x="6" y="10" width="30" height="6"/><rect class="st2" x="6" y="20" width="22" height="6"/><rect class="st3" x="6" y="30" width="14" height="6"/></svg>',
     "daten": '<svg viewBox="0 0 44 44"><ellipse class="kastb" cx="22" cy="10" rx="14" ry="5"/><path class="lb" d="M8 10 V34 C 8 41 36 41 36 34 V10 M8 22 C 8 29 36 29 36 22"/></svg>',
     "bausteine": '<svg viewBox="0 0 44 44"><rect class="kastb" x="4" y="24" width="16" height="16"/><rect class="kast" x="24" y="24" width="16" height="16" stroke-dasharray="3 2"/><rect class="kast" x="14" y="4" width="16" height="16" stroke-dasharray="3 2"/><path class="lb" d="M32 28 v8 M28 32 h8"/></svg>',
 }
@@ -1071,8 +886,8 @@ INHALT = "".join([
               + "</div>"
               + tafel(svg(bild_briefwahl_zahlen(), "0 0 420 236", "Briefwahl in Zahlen"),
                       "Wie oft die Briefwahl fehlt", "How often postal votes are missing",
-                      "Zusammen mit den abweichenden Gebieten sind 299 der 741 Werte hohl gezeichnet. Ohrdruf: Bundestagswahl 2025.",
-                      "Together with the areas that differ, 299 of the 741 values are drawn hollow. Ohrdruf: Bundestag election 2025.")
+                      "Hohl gezeichnet ist jeder Wert, bei dem die Briefwahl ganz oder teilweise fehlt, das Gebiet abweicht oder der Wert unsicher ist (2 Werte): zusammen 299 der 741 Werte, jeder nur einmal gezählt, auch wenn mehrere Gründe zutreffen. Ohrdruf: Bundestagswahl 2025.",
+                      "A value is drawn hollow if all or part of the postal vote is missing, if the area differs or if the value is uncertain (2 values): 299 of the 741 values in all, each counted once even where several reasons apply. Ohrdruf: Bundestag election 2025.")
               + "</div>"),
     # 4 -------------------------------------------------------------- Wegenetz
     abschnitt("netz", "Wegenetz und Läden: wo viel Durchgang ist", "Street network and shops: where through-movement gathers",
@@ -1088,10 +903,10 @@ INHALT = "".join([
                          "by changes of direction (angular) and by metres (metric).")
               + f'<h3 class="unter">{L("Erst aufräumen, dann rechnen", "Clean up first, then compute")}</h3>'
               + P("Die Rohdaten von OpenStreetMap bilden jede Fahrbahn, jeden Gehweg und jede Parkplatzgasse einzeln ab. Zwei Fahrbahnen einer Straße zählen dann doppelt, "
-                  "ein Kreisverkehr besteht aus Dutzenden Knoten. Seit dem 28.11.2026 rechnen wir deshalb auf einem bereinigten Netz. Im Median schrumpft ein Stadtnetz "
+                  "ein Kreisverkehr besteht aus Dutzenden Knoten. Seit dem 28.11.2026 rechnen wir deshalb auf einem bereinigten Netz. Im Median, also beim mittleren Wert, wenn man die Städte der Größe nach ordnet, schrumpft ein Stadtnetz "
                   "dadurch von etwa 8.300 auf 3.300 Segmente; rund 40 % bleiben übrig.",
                   "The raw OpenStreetMap data map every carriageway, every pavement and every parking aisle separately. The two carriageways of one street then count twice, "
-                  "and a roundabout consists of dozens of nodes. Since 28 Nov 2026 we therefore compute on a cleaned network. In the median a town network shrinks "
+                  "and a roundabout consists of dozens of nodes. Since 28 Nov 2026 we therefore compute on a cleaned network. In the median, that is, the middle value when the towns are put in order, a town network shrinks "
                   "from about 8,300 to 3,300 segments; around 40 % remain.")
               + '<div class="paar3">'
               + tafel(svg(bild_netz_fahrbahn(), "0 0 260 112", "Fahrbahnen"), "Zwei Fahrbahnen werden eine Linie", "Two carriageways become one line",
@@ -1103,17 +918,17 @@ INHALT = "".join([
               + "</div>"
               + lehre("Zentralität hängt an der Aufbereitung des Netzes.", "Centrality depends on how the network is prepared.",
                       "Ein Beispiel: Auf dem Rohnetz hing die Choice mit der Wahlbeteiligung zusammen (r = +0,48), auf dem bereinigten Netz kaum noch (+0,15). "
-                      "r misst den Zusammenhang zweier Größen zwischen −1 und +1; 0 heißt kein Zusammenhang. Wer Zentralität vergleicht, muss sagen, auf welchem Netz sie gerechnet ist.",
+                      "r misst den Zusammenhang zweier Größen zwischen −1 und +1; 0 heißt: Dieses Maß findet keinen Zusammenhang; andere Formen eines Zusammenhangs schließt das nicht aus. Wer Zentralität vergleicht, muss sagen, auf welchem Netz sie gerechnet ist.",
                       "An example: on the raw network, Choice was associated with turnout (r = +0.48); on the cleaned network hardly at all (+0.15). "
-                      "r measures the association of two quantities between −1 and +1; 0 means no association. Anyone comparing centrality must say which network it was computed on.")
+                      "r measures the association of two quantities between −1 and +1; 0 means that this measure finds no association; it does not rule out other forms of association. Anyone comparing centrality must say which network it was computed on.")
               + '<div class="zwei oben"><div>'
               + f'<h3 class="unter">{L("Liegen Läden an zentralen Straßen?", "Are shops on central streets?")}</h3>'
               + P("Schneider und Kollegen fanden in ihren drei Städten: Je mehr Durchgang eine Straße hat, desto mehr gewerblich genutzte Gebäude stehen dort. "
-                  "Wir haben das für alle 57 Städte nachgeprüft, je Straßensegment. Jedem Segment gehören die Gebäude, die man von ihm aus sieht: Von Punkten alle "
+                  "Wir haben das für alle 57 Städte nachgeprüft, je Straßensegment. Jedem Segment ordnen wir die Gebäude zu, die man von ihm aus sieht: Von Punkten alle "
                   "5 Meter gehen 72 Strahlen bis 100 Meter weit, so weit, wie man ein Schild noch erkennt. Dazu kommen Läden und Gaststätten aus OpenStreetMap, zur Probe "
                   "auch aus einer zweiten Quelle (Overture Maps), sowie Einwohner, Miete und Bodenrichtwert.",
                   "Schneider and colleagues found in their three towns: the more through-movement a street has, the more commercially used buildings stand on it. "
-                  "We checked this for all 57 towns, per street segment. Each segment owns the buildings that can be seen from it: from points every 5 metres, "
+                  "We checked this for all 57 towns, per street segment. We assign to each segment the buildings that can be seen from it: from points every 5 metres, "
                   "72 rays go out up to 100 metres, about as far as a sign can still be read. Added to this are shops and restaurants from OpenStreetMap, as a check "
                   "also from a second source (Overture Maps), and inhabitants, rent and standard land value.")
               + "</div><div>"
@@ -1125,8 +940,8 @@ INHALT = "".join([
               + "</div></div>"
               + '<div class="grid">'
               + karte("H1 Handel", "H1 Retail",
-                      "Läden: alle 4 Kerntests gestützt, 7 von 8 insgesamt, keiner in der Gegenrichtung, auch mit Overture. H1 scheitert trotzdem, an einem Test für Wohn- und Geschäftshäuser, der in die Gegenrichtung zeigt.",
-                      "Shops: all 4 core tests supported, 7 of 8 overall, none in the opposite direction, also with Overture. H1 still fails, because of one test for mixed residential and commercial buildings that points the other way.",
+                      "Bei den Läden stützen alle vier Tests im Kern die Erwartung, insgesamt sieben von acht. Keiner zeigt in die Gegenrichtung, auch nicht mit den Läden aus Overture Maps statt OpenStreetMap. H1 scheitert trotzdem an einem Test für Wohn- und Geschäftshäuser, der in die Gegenrichtung zeigt.",
+                      "For shops, all four tests in the core support the expectation, seven of eight overall. None points the other way, including with shops from Overture Maps instead of OpenStreetMap. H1 still fails, because of one test for mixed residential and commercial buildings that points the other way.",
                       H_ICO["laden"], f'<div class="chips">{chip("Läden im Kern: gestützt", "shops in the core: supported", "pos")}{chip("H1 als Ganzes: nicht gestützt", "H1 as a whole: not supported")}</div>')
               + karte("H2 Öffentliche Nutzungen", "H2 Public uses",
                       "Öffentliche Gebäude, Rathaus, Kirche und Kultur liegen eher an zentralen Segmenten. Gescheitert an 4 Tests mit der Integration im ganzen Ausschnitt.",
@@ -1152,45 +967,45 @@ INHALT = "".join([
                   "Overture, too, the value stays weak; so it is not mainly due to how OpenStreetMap records shops.")
               + diag_cap(rbars_inhalt, f"0 0 800 {rbars_h:.0f}", "Zusammenhänge je Segment", 800,
                          "Zentral liegen Dichte, Höhe und Wert, kaum der Handel", "Density, height and value lie centrally, retail hardly",
-                         "Je Kennwert der stärkste von 20 Maßen der Zentralität, nachträglich gewählt und darum nur beschreibend; meist ist es die metrische Integration. "
+                         "Je Kennwert der stärkste von 20 Maßen der Zentralität, nachträglich gewählt und darum nur beschreibend; meist ist es die metrische Integration. Zwei der 57 Städte haben weniger als fünf Handelsgebäude und fehlen. "
                          "* Walk Score und metrische Integration messen beide Wege im Netz; der hohe Wert ist zum Teil methodisch.",
-                         "For each measure the strongest of 20 centrality measures, chosen afterwards and therefore descriptive only; mostly it is metric integration. "
+                         "For each measure the strongest of 20 centrality measures, chosen afterwards and therefore descriptive only; mostly it is metric integration. Two of the 57 towns have fewer than five retail buildings and are left out. "
                          "* Walk Score and metric integration both measure routes in the network; the high value is partly methodological.")),
     # 6 -------------------------------------------------------------- Erreichbarkeit
     abschnitt("erreichbar", "Kurze Wege im Ort, lange Wege hinaus", "Short walks in town, long trips out",
               P("Für jede bewohnte 100-Meter-Zelle messen wir den kürzesten Fußweg zur nächsten Einrichtung jeder Art: Lebensmittel, Bäcker, Schule, Kita, Arzt, Apotheke, "
                 "Haltestelle und weitere. Daraus wird ein Walk Score, eine Punktzahl von 0 bis 100 für kurze Wege. Für Bus und Bahn nutzen wir den bundesweiten Fahrplan "
                 "an einem Dienstag im November 2026 und vergeben nach einem Schweizer Verfahren Güteklassen von A bis F. Im Ort sind die Wege kurz: Der Walk Score der "
-                "Städte liegt zwischen 64 und 88 (Median 80), und im Median wohnen 79 % der Einwohner höchstens 800 Meter vom nächsten Lebensmittelladen.",
+                "Städte liegt zwischen 64 und 89 (Median 79,5), und im Median wohnen 79 % der Einwohner höchstens 800 Meter vom nächsten Lebensmittelladen.",
                 "For every inhabited 100-metre cell we measure the shortest walk to the nearest amenity of each kind: groceries, bakery, school, nursery, doctor, pharmacy, "
                 "stop and more. From this we compute a Walk Score, a score from 0 to 100 for short walks. For bus and train we use the nationwide timetable on a Tuesday in "
-                "November 2026 and assign quality classes from A to F following a Swiss method. Within town, walks are short: the towns' Walk Score lies between 64 and 88 "
-                "(median 80), and in the median 79 % of inhabitants live within 800 metres of the nearest grocery shop.")
+                "November 2026 and assign quality classes from A to F following a Swiss method. Within town, walks are short: the towns' Walk Score lies between 64 and 89 "
+                "(median 79.5), and in the median 79 % of inhabitants live within 800 metres of the nearest grocery shop.")
               + '<div class="paar2">'
               + tafel(svg(bild_walk(), "0 0 400 236", "Walk Score"), "So zählt der Walk Score", "How the Walk Score counts",
-                      "Lebensmittel zählen dreifach, Arzt und Haltestelle anderthalbfach. Je Stadt gemittelt über die Einwohner.",
-                      "Groceries count three times, doctor and stop one and a half times. Averaged over the inhabitants of each town.")
+                      "Lebensmittel zählen dreifach, Arzt und Haltestelle anderthalbfach, Kultur halb, alles andere einfach. Je Stadt gemittelt über die Einwohner.",
+                      "Groceries count three times, doctor and stop one and a half times, culture half, everything else once. Averaged over the inhabitants of each town.")
               + tafel(svg(bild_oev(), "0 0 400 214", "ÖV-Güteklassen"), "Güteklassen von Bus und Bahn", "Public transport quality classes",
                       "Je Haltestelle zählen die Abfahrten zwischen 6 und 20 Uhr; jede bewohnte Zelle erhält die beste Klasse nach dem Abstand zum Halt.",
                       "Each stop counts its departures between 6 am and 8 pm; each inhabited cell gets the best class by its distance to a stop.")
               + "</div>"
               + diag_cap(bild_wege(), "0 0 780 186", "Reisezeiten und Arbeitsplätze", 780,
                          "Der Weg hinaus ist die Schwachstelle", "The trip out is the weak spot",
-                         "Schnellste Verbindungen für Abfahrten zwischen 6 und 8 Uhr, mit Umstiegen und Fußwegen. Die Autozeit ist ein Schätzwert aus der Luftlinie; gegen echte Routen für 15 Städte liegt er im Median beim 0,97-Fachen.",
-                         "Fastest connections for departures between 6 and 8 am, with transfers and walks. The car time is an estimate from straight-line distance; against real routes for 15 towns it is 0.97 times as long in the median.")
+                         "Mittlere Reisezeit mit Wartezeit für Abfahrten alle 30 Minuten zwischen 6 und 8 Uhr, mit Umstiegen und Fußwegen; die schnellste Verbindung braucht im Median 58 Minuten. Die Autozeit ist ein Schätzwert aus der Luftlinie; gegen echte Routen für 15 Städte liegt er im Median beim 0,97-Fachen.",
+                         "Mean travel time including waiting, for departures every 30 minutes between 6 and 8 am, with transfers and walks; the fastest connection takes 58 minutes in the median. The car time is an estimate from straight-line distance; against real routes for 15 towns it is 0.97 times as long in the median.")
 ),
     # 7 -------------------------------------------------------------- Wahl und Raum
     abschnitt("wahlraum", "Hängen Raum und Wahl zusammen?", "Are space and voting related?",
               P("Diese Frage haben wir im November 2026 als Ausgangslage untersucht, auf zwei Ebenen: die Stadt als Ganzes und die Gebiete um die Wahllokale innerhalb der "
                 "Städte. Die Studie ist explorativ, also suchend und nicht vorab festgelegt. "
                 "Wir vergleichen Rangfolgen: Liegt eine Stadt bei einem Merkmal weit oben, liegt sie dann auch bei der Wahlbeteiligung oder einem Parteianteil weit oben? "
-                "Weil wir sehr viele Paare prüfen (2.985 Tests), fallen einige allein durch Zufall auf. Eine Korrektur für Mehrfachtests siebt sie aus. Ausgewertet werden "
-                "die 43 bis 45 Städte, deren Ergebnis die Briefwahl enthält.",
+                "Weil wir sehr viele Paare prüfen (2.985 Tests), fallen einige allein durch Zufall auf. Eine Korrektur für Mehrfachtests verringert das Risiko, solche Zufallstreffer für gesicherte Zusammenhänge zu halten. Als gesichert gilt ein Zusammenhang hier erst, wenn sein korrigierter Prüfwert q unter 0,05 liegt. Ausgewertet werden "
+                "die 43 bis 45 Städte, deren Ergebnis die Briefwahl ganz oder größtenteils enthält.",
                 "We examined this question in November 2026 as a starting point, on two levels: the town as a whole, and the areas around the polling stations within "
                 "the towns. The study is exploratory, that is, searching and not pre-registered. "
                 "We compare rankings: if a town ranks high on a feature, does it also rank high on turnout or on a party's share? Because we check a great many pairs "
-                "(2,985 tests), some stand out by chance alone. A correction for multiple testing filters them out. We analyse the 43 to 45 towns whose results include "
-                "postal votes.")
+                "(2,985 tests), some stand out by chance alone. A correction for multiple testing reduces the risk of taking such chance findings for established associations. Here an association counts as established only if its corrected test value q is below 0.05. We analyse the 43 to 45 towns whose results include "
+                "all or most postal votes.")
               + f'<h3 class="unter">{L("Wahlbeteiligung: Wohnform – und vor allem Arbeitslosigkeit", "Turnout: type of housing – and above all unemployment")}</h3>'
               + P("Die Beteiligung ist höher in Städten mit größeren Haushalten und mehr Wohneigentum, niedriger bei dichter, höherer Bebauung und viel Fernwärme, also mehr "
                   "Geschosswohnungsbau. Am stärksten hängt sie aber mit der Arbeitslosenquote zusammen: Je höher sie ist, desto weniger Menschen wählen. Die Arbeitslosigkeit "
@@ -1203,22 +1018,22 @@ INHALT = "".join([
                   "the associations with housing shrink; none remains established. With 45 towns, an association of housing beyond that can be neither shown nor ruled out.")
               + diag_cap(kontrolle_inhalt, f"0 0 810 {kontrolle_h:.0f}", "Kontrolle", 810,
                          "Was übrig bleibt, wenn man Arbeitslosigkeit und Einkommen herausrechnet", "What remains once unemployment and income are taken out",
-                         "Rangkorrelation mit der Wahlbeteiligung, Landtagswahl 2024, 45 Städte. In der dritten Stufe ist keiner der Werte mehr signifikant.",
-                         "Rank correlation with turnout, state election 2024, 45 towns. At the third stage none of the values is significant any more.")
+                         "Rangkorrelation mit der Wahlbeteiligung, Landtagswahl 2024, 45 Städte. In der dritten Stufe ist keiner der Werte mehr gesichert.",
+                         "Rank correlation with turnout, state election 2024, 45 towns. At the third stage none of the values is established any more.")
               + f'<h3 class="unter">{L("AfD-Anteil: kein räumlicher Zusammenhang gesichert", "AfD share: no spatial association established")}</h3>'
               + P("Für den Anteil der AfD übersteht kein räumliches Merkmal die Korrektur für Mehrfachtests. Robust nach der Regel des Kapitels ist nur der Zusammenhang mit "
                   "der Einkommenshöhe: weniger AfD, wo die Einkünfte je Steuerpflichtigem höher sind. Die stärksten räumlichen Richtungen sind über drei Wahlen stabil, aber "
-                  "schwach und nicht gesichert: etwas mehr AfD bei mehr Leerstand, niedrigeren Mieten und längerem Weg zur nächsten Stadt. Die Anteile reichen bei der "
-                  "Landtagswahl 2024 von 26 bis 47 %.",
+                  "schwach und nicht gesichert: etwas mehr AfD bei mehr Leerstand, niedrigeren Mieten und längerem Weg zur nächsten Stadt. In den 45 ausgewerteten "
+                  "Städten reichen die Anteile bei der Landtagswahl 2024 von 26,6 bis 44,8 %.",
                   "For the AfD share, no spatial feature survives the correction for multiple testing. Robust by the chapter's rule is only the association with income "
                   "level: less AfD where income per taxpayer is higher. The strongest spatial directions are stable across three elections, but weak and not established: "
-                  "somewhat more AfD with more vacancy, lower rents and a longer trip to the nearest town. In the 2024 state election the shares range from 26 to 47%.")
+                  "somewhat more AfD with more vacancy, lower rents and a longer trip to the nearest town. In the 45 towns analysed, the shares in the 2024 state election range from 26.6 to 44.8%.")
               + diag_cap(afd_inhalt, f"0 0 810 {afd_h:.0f}", "AfD-Anteil", 810,
                          "Schwache Richtungen, ein robuster Zusammenhang mit dem Einkommen", "Weak directions, one robust association with income",
-                         "Einkommen und Bevölkerungsentwicklung (mit 95-%-Intervall, das null einschließt): Landtagswahl 2024. „Robust“ ist eine eigene, heuristische Regel: "
-                         "nach der Korrektur signifikant, in den beiden anderen Wahlen dieselbe Richtung und dieselbe Richtung auch in einer Teilgruppe der Städte.",
-                         "Income and population change (with a 95% interval that includes zero): state election 2024. “Robust” is our own heuristic rule: significant "
-                         "after correction, the same direction in the two other elections and the same direction in a subgroup of towns.")
+                         "Alle Werte: Landtagswahl 2024, 45 Städte. Für die Bevölkerungsentwicklung ist das 95-%-Intervall eingezeichnet; es schließt null ein. „Robust“ ist eine eigene, heuristische Regel: "
+                         "nach der Korrektur gesichert (q < 0,05), in den beiden anderen Wahlen dieselbe Richtung und dieselbe Richtung auch in einer Teilgruppe der Städte.",
+                         "All values: 2024 state election, 45 towns. For population change the 95% interval is shown; it includes zero. “Robust” is our own heuristic rule: established "
+                         "after correction (q < 0.05), the same direction in the two other elections and the same direction in a subgroup of towns.")
               + '<div class="zwei oben" style="margin-top:12px"><div>'
               + P("Innerhalb der Städte geht jede bewohnte Zensus-Zelle an das nächste Wahllokal (44 Gebiete in 8 Städten, Landtag 2024). Das Muster wiederholt sich: "
                   "Rund um zentrale, dichte, gut versorgte Wahllokale mit Mietwohnungen gehen weniger Menschen ins Wahllokal als am Rand mit Eigenheimen; das gilt nur "
@@ -1252,22 +1067,22 @@ INHALT = "".join([
                   "across ten elections, C checks GPs, pharmacies, schools, railway stops and broadband between 2017/18 and 2022/23, D asks what changes after a closure "
                   "or opening; there, 13 of 20 tests could not be estimated because there are too few events.")
               + "</div>"
-              + tafel(svg(tests_inhalt, f"0 0 400 {tests_h:.0f}", "Tests"), "Keiner der 156 Tests ist gesichert", "None of the 156 tests is established",
-                      "Der kleinste korrigierte Wert liegt knapp über der Schwelle (q = 0,06). Die Tests hängen untereinander zusammen; der Überschuss bei p < 0,05 ist nur ein Hinweis.",
-                      "The smallest corrected value lies just above the threshold (q = 0.06). The tests depend on each other; the excess at p < 0.05 is only a hint.")
+              + tafel(svg(tests_inhalt, f"0 0 400 {tests_h:.0f}", "Tests"), "Nach der Korrektur ist keiner der 156 Tests gesichert", "After correction, none of the 156 tests is established",
+                      "p ist der Prüfwert vor, q der Prüfwert nach der Korrektur. Der kleinste korrigierte Wert liegt knapp über der Schwelle (q = 0,06). Die Tests hängen untereinander zusammen; der Überschuss bei p < 0,05 ist nur ein Hinweis.",
+                      "p is the test value before correction, q the value after it. The smallest corrected value lies just above the threshold (q = 0.06). The tests depend on each other; the excess at p < 0.05 is only a hint.")
               + "</div>"
               + P("Die einzige Richtung, die immer wiederkehrt, betrifft die Bevölkerung: Wo sie schrumpfte, stieg die AfD im Mittel stärker. Ohne die großen, wachsenden "
                   "Zentren ist dieser Unterschied aber deutlich kleiner. Explorative Rechnungen legen nahe, dass das Muster auf langfristigen Unterschieden zwischen Gebieten "
-                  "beruht, nicht auf Abweichungen vom eigenen Trend eines Gebiets.",
+                  "beruht, nicht auf Abweichungen vom eigenen Trend eines Gebiets. Gemessen wird der Anstieg in Prozentpunkten, dem Abstand zwischen zwei Prozentwerten: von 30 auf 33 % sind es 3 Prozentpunkte.",
                   "The only direction that keeps recurring concerns population: where it shrank, the AfD rose more on average. Without the large, growing centres, however, "
                   "this difference is clearly smaller. Exploratory analyses suggest that the pattern rests on long-run differences between areas, not on deviations from "
-                  "an area's own trend.", "") 
+                  "an area's own trend. The rise is measured in percentage points, the difference between two percentages: from 30 to 33% is 3 percentage points.", "") 
               + diag_cap(bev_inhalt, f"0 0 810 {bev_h:.0f}", "Bevölkerung", 810,
-                         "Eine Richtung, kein Befund", "A direction, not a finding",
+                         "Eine Richtung, aber kein gesicherter Zusammenhang", "A pattern, but no established association",
                          "Punkte: Schätzwerte, Linien: 95-%-Intervalle. Die Umrechnung in Prozentpunkte je 10 % Verlust ist explorativ, nicht vorab festgelegt. "
-                         "„Ober- und Mittelzentren“ sind die größeren Zentralorte.",
+                         "„Ober- und Mittelzentren“ sind Städte, die nach der Landesplanung Einrichtungen für ihr Umland bereithalten.",
                          "Dots: estimates, lines: 95% intervals. The conversion to percentage points per 10% loss is exploratory, not pre-registered. "
-                         "“Regional centres” are the higher-order central places.")
+                         "“Regional centres” stands for the German planning categories Oberzentrum and Mittelzentrum: towns that provide services for their surrounding area.")
               + '<div class="zwei" style="margin-top:20px">'
               + "<div>" + lehre("Ein Nullbefund heißt nicht „kein Zusammenhang“.", "A null result does not mean “no association”.",
                                 "Er heißt: Diese Daten zeigen keinen Zusammenhang, der groß genug wäre, um nach der Korrektur über 156 Tests aufzufallen. In Teil A bliebe ein "
@@ -1322,9 +1137,9 @@ INHALT = "".join([
                   "perimeter blocks, large buildings, row housing, industry or railways. Density matches mainly because the number of houses is given.")
               + "</div>"
               + bild2("ks_k_nachbau_16068034.webp?v=86eb9b68", None, "Kölleda: Original und Nachbau", "Kölleda: original and rebuild",
-                      "Kölleda: der ähnlichste Nachbau", "Kölleda: the most similar rebuild",
-                      "Ähnlichkeit 0,63 im Mittel über sechs Varianten, Rang 5. Dichte und Gebäude treffen; die gewachsenen Gassen ersetzen das Netz aus Straßenzügen und Blöcken nicht. Bildschirmfoto der App; ALKIS © GDI-Th, © OpenStreetMap-Mitwirkende, AWS Terrain Tiles.",
-                      "Similarity 0.63 as the mean of six variants, rank 5. Density and buildings match; the grown lanes do not replace the original's network of streets and blocks. Screenshot of the app; ALKIS © GDI-Th, © OpenStreetMap contributors, AWS Terrain Tiles.")
+                      "Kölleda: der Nachbau mit der höchsten Ähnlichkeit", "Kölleda: the rebuild with the highest similarity",
+                      "Ähnlichkeit 0,63 im Mittel über sechs Varianten, der höchste Wert unter den 57 Nachbauten. Rang 5 heißt: 5 der 56 anderen echten Städte sind dem Original noch ähnlicher als sein Nachbau. Dichte und Gebäude treffen; die gewachsenen Gassen ersetzen das Netz aus Straßenzügen und Blöcken nicht. Bildschirmfoto der App; ALKIS © GDI-Th, © OpenStreetMap-Mitwirkende, AWS Terrain Tiles.",
+                      "Similarity 0.63 as the mean of six variants, the highest value among the 57 rebuilds. Rank 5 means: 5 of the 56 other real towns are still more similar to the original than its rebuild. Density and buildings match; the grown lanes do not replace the original's network of streets and blocks. Screenshot of the app; ALKIS © GDI-Th, © OpenStreetMap contributors, AWS Terrain Tiles.")
               + "</div>"),
     # 10 ------------------------------------------------------------- Grenzen
     abschnitt("grenzen", "Was die Messung nicht kann", "What the measurement cannot do",
@@ -1350,7 +1165,7 @@ INHALT = "".join([
                       "Im Median wohnen 79 % der Einwohner höchstens 800 m vom nächsten Lebensmittelladen. Zur nächsten Stadt ab 30.000 Einwohnern braucht man mit Bus und Bahn aber 73 Minuten, mit dem Auto etwa 28. Die Schwachstelle liegt in der Verbindung zwischen den Städten, weniger im Ort selbst.",
                       "In the median, 79% of the inhabitants live within 800 m of the nearest grocery shop. But reaching the nearest town of 30,000 or more takes 73 minutes by bus and train, about 28 by car. The weak spot lies in the connection between towns rather than within the town.",
                       ICO["fuss"])
-              + karte("Läden im Kern folgen den zentralen Straßen", "Shops in the core follow the central streets",
+              + karte("Läden im Kern liegen eher an zentralen Straßen", "Shops in the core tend to lie on central streets",
                       "Die vorab festgelegte Prüfung stützt das für die Kerne. Über den ganzen Ausschnitt sagt die Zentralität wenig über den Handel; dort zeigt sie vor allem, wo es dichter, höher und teurer ist. Zentralitätskarten sind so ein Hinweis für den Kern, keine Vorhersage für die ganze Stadt.",
                       "The pre-registered test supports this for the cores. Over the whole frame, centrality says little about retail; there it mainly shows where it is denser, taller and more expensive. Centrality maps are thus a hint for the core, not a prediction for the whole town.",
                       ICO["laden"])
@@ -1358,7 +1173,7 @@ INHALT = "".join([
                       "Zentralitätswerte hängen davon ab, wie das Wegenetz aufbereitet ist. Wer sie in der Planung nutzt, sollte das Netz offenlegen und mit einer zweiten Aufbereitung gegenprüfen.",
                       "Centrality values depend on how the street network is prepared. Anyone using them in planning should disclose the network and cross-check with a second preparation.",
                       ICO["netz"])
-              + karte("Wahl und Raum: nichts gesichert", "Voting and space: nothing established",
+              + karte("Wahl und Raum: kein räumlicher Zusammenhang gesichert", "Voting and space: no spatial association established",
                       "Kein räumliches Merkmal hängt nach der Korrektur gesichert mit dem AfD-Anteil zusammen, und ein Modell aus sechs vorab gewählten Größen erklärt die Unterschiede zwischen den Städten kaum. Die Beteiligung hängt am stärksten mit der Arbeitslosigkeit zusammen. Mit 43 bis 45 Städten sind schwächere Zusammenhänge aber weder nachzuweisen noch auszuschließen.",
                       "After correction, no spatial feature is reliably associated with the AfD share, and a model of six pre-chosen quantities hardly explains the differences between towns. Turnout is most strongly associated with unemployment. With 43 to 45 towns, however, weaker associations can be neither shown nor ruled out.",
                       ICO["wahl"])
@@ -1367,8 +1182,8 @@ INHALT = "".join([
                       "Cadastre, census and election data make it possible to measure 57 towns alike. At a small scale this reaches its limits: without open polling-district boundaries the polling station remains a point, and where the association counts the postal votes, they are missing from the municipal result.",
                       ICO["daten"])
               + karte("Neue Bausteine für Stadtgebiete", "New building blocks for town areas",
-                      "Ein Generator für Dörfer trifft Stadtkerne nur zum Teil. Für Stadterweiterungen bräuchte er eigene Bausteine: ein Straßennetz größeren Maßstabs, Zeilenbauten, Gewerbe, Bahn, mehrere Keime und große Flurstücke.",
-                      "A generator built for villages captures town cores only in part. For town extensions it would need its own building blocks: a larger-scale street network, row housing, industry, railways, several seeds and large plots.",
+                      "Ein Generator für Dörfer trifft Stadtkerne nur zum Teil. Für Stadterweiterungen bräuchte er eigene Bausteine: ein Straßennetz größeren Maßstabs, Zeilenbauten, Gewerbe, Bahn, mehrere Keime, also Ausgangspunkte, von denen aus die Siedlung wächst, und große Flurstücke.",
+                      "A generator built for villages captures town cores only in part. For town extensions it would need its own building blocks: a larger-scale street network, row housing, industry, railways, several seeds, that is, starting points from which the settlement grows, and large plots.",
                       ICO["bausteine"])
               + "</div>"),
 ])
