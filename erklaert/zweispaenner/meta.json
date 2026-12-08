@@ -1,0 +1,15 @@
+{
+ "titel": {
+  "de": "Konzeptstudie Zweispänner einfach erklärt",
+  "en": "The two-flats-per-landing concept study explained simply"
+ },
+ "kurz": {
+  "de": "Einfach erklärt",
+  "en": "Explained simply"
+ },
+ "ziel": {
+  "de": "Einfach erklärt, mit Schaubildern: sechs Varianten derselben Wohnung, Wohnen : Neben, Daten statt Zeichnung, Haus und Eingabeplan, Forschungsatlas, Grundrisssammlung und KREMLAS-Nachbau.",
+  "en": "Explained simply, with diagrams: six variants of the same flat, living : ancillary, data instead of drawing, building and submission drawing, research atlas, floor plan collection and KREMLAS rebuild."
+ },
+ "cover": "img/zweispaenner/zs_plan_v0.webp"
+}

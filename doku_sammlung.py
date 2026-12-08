@@ -27,6 +27,46 @@ def adresse(p, zur_lab):
     return f"{zur_lab}doku/#{p['doku'].split('#', 1)[1]}" if p.get("doku") and "#" in p["doku"] else None
 
 
+ERKLAERT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "erklaert")
+
+
+def erklaert_kapitel(e, en):
+    """Erklärseite „einfach erklärt“ vorn in die Dokumentation (Wunsch Reinhard 8.12.2026, nach dem Vorbild #kremlas-erklaert-1):
+    Gibt es erklaert/<id>/meta.json, wird die Seite lab/doku/erklaert/<id>/ als erstes Kapitel „erklaert“ eingebettet und
+    lab/doku/#<id> öffnet sie direkt (p.start). Dokumentationen, die das Kapitel selbst mitbringen (KREMLAS), bleiben unverändert."""
+    mp = os.path.join(ERKLAERT, e["id"], "meta.json")
+    if any(t.get("id") == "erklaert" for t in e.get("topics", [])):
+        return e
+    if not os.path.isfile(mp):
+        if not en:
+            print(f"Hinweis: Dokumentation #{e['id']} hat noch keine Erklärseite (erklaert/{e['id']}/bauen.py, Regel 8.12.2026)")
+        return e
+    m = json.load(open(mp, encoding="utf-8"))
+    s = "en" if en else "de"
+    src = f"/{ZIEL}erklaert/{e['id']}/"
+    kap = {"id": "erklaert", "title": m["titel"][s], "goal": m["ziel"][s], "result": "", "commands": [], "cmdLabel": "Neu",
+           "cover": m.get("cover", ""), "bericht": False,
+           "units": [{"slide": 1, "title": m["titel"][s], "short": m["kurz"][s], "subtitle": "", "notes": "", "orient": [], "orientLabel": "",
+                      "labels": [], "images": [], "captions": [], "hints": [], "downloads": [],
+                      "actions": [{"label": "Open as a separate page" if en else "Als eigene Seite öffnen", "href": src + ("?lang=en" if en else "")}],
+                      "prompts": [], "promptsFirst": False, "steps": [], "boxes": [], "kontrolle": "", "fehler": [], "bloecke": [],
+                      "app": {"src": f"{src}?lang={s}", "title": m["titel"][s], "h": 6000, "voll": True}}]}
+    return dict(e, topics=[kap] + e.get("topics", []), start="erklaert-1")
+
+
+def erklaert_kopieren(site):
+    """erklaert/<id>/ (mit meta.json) nach site/lab/doku/erklaert/<id>/ – nach sammle(), das lab/doku/ neu anlegt. Ohne Bauskripte."""
+    n = 0
+    for did in sorted(os.listdir(ERKLAERT)) if os.path.isdir(ERKLAERT) else []:
+        q = os.path.join(ERKLAERT, did)
+        if not os.path.isfile(os.path.join(q, "meta.json")):
+            continue
+        z = os.path.join(site, *ZIEL.strip("/").split("/"), "erklaert", did)
+        shutil.copytree(q, z, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.py", "meta.json", "__pycache__"))
+        n += 1
+    return n
+
+
 def _lies_data(html):
     i = html.index("const DATA = ") + len("const DATA = ")
     data, ende = json.JSONDecoder().raw_decode(html, i)
@@ -201,11 +241,11 @@ def sammle(site, projekte, Q, methode_ids, stand_von=None):
         mid = p.get("methode_von") or p["id"]
         for i, e in enumerate(data["apps"]):
             pid = e["id"]
-            e = _umrechnen(e, alt_ordner, pid, bleibt)
+            e = erklaert_kapitel(_umrechnen(e, alt_ordner, pid, bleibt), False)   # Erklärseite vorn (8.12.2026)
             if m and not e.get("standDoku"):
                 e["standDoku"], e["standApp"] = m.group(1), m.group(2)
             progs.append(e)
-            e_en = _umrechnen(data_en["apps"][i], alt_ordner, pid, bleibt) if data_en else e
+            e_en = erklaert_kapitel(_umrechnen(data_en["apps"][i], alt_ordner, pid, bleibt), True) if data_en else e
             for k in ("standDoku", "standApp"):
                 if e.get(k) and not e_en.get(k):
                     e_en[k] = e[k]

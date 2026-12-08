@@ -680,6 +680,7 @@ def bauen(alt="/"):
     kremlas()
     # Sammelseite der Dokumentationen lab/doku/#<id> (Wunsch Reinhard 26.11.2026): lab/<app>/doku/ wird Weiterleitung, Links der Apps zeigen dorthin
     doku_sammlung.sammle(SITE, cfg["projekte"], Q, {p["id"] for p in cfg["projekte"] if p.get("methode")})
+    doku_sammlung.erklaert_kopieren(SITE)                              # Erklärseiten „einfach erklärt“ lab/doku/erklaert/<id>/ (8.12.2026)
 
     # ---------------------------------------------------------------- Wissensbasis (wissensbasis/, 25.11.2026): Anleitung und Paket für Coding-Agenten
     wissensbasis_seite(vorlage, alt, cfg)

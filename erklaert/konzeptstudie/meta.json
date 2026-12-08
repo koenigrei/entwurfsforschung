@@ -1,0 +1,15 @@
+{
+ "titel": {
+  "de": "So funktioniert die Konzeptstudie",
+  "en": "How the Concept Study works"
+ },
+ "kurz": {
+  "de": "Einfach erklärt",
+  "en": "Explained simply"
+ },
+ "ziel": {
+  "de": "Einfach erklärt, mit Schaubildern: Rezept und Bedingungen, drei Ebenen, die verschiedensten Varianten zuerst, Weiterzüchten, KI-Bilder und die Kette bis Archicad.",
+  "en": "Explained simply, with diagrams: recipe and constraints, three levels, the most different variants first, breeding, AI images and the chain to Archicad."
+ },
+ "cover": "img/konzeptstudie/konzeptstudie_ks_cover_ki.webp"
+}

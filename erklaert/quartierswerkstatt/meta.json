@@ -1,0 +1,15 @@
+{
+ "titel": {
+  "de": "So funktioniert die Quartierswerkstatt",
+  "en": "How the Urban Quarter Workshop works"
+ },
+ "kurz": {
+  "de": "Einfach erklärt",
+  "en": "Explained simply"
+ },
+ "ziel": {
+  "de": "Einfach erklärt, mit Schaubildern: offene Daten, Kennzahlen, Dächer im Blockrand, Abstandsflächen, Lückenschluss und Grenzen.",
+  "en": "Explained simply, with diagrams: open data, key figures, perimeter-block roofs, setback areas, closing gaps and limits."
+ },
+ "cover": "img/quartierswerkstatt/qw_3d.webp"
+}

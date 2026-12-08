@@ -1,0 +1,15 @@
+{
+ "titel": {
+  "de": "So funktionieren die Bergdörfer",
+  "en": "How the mountain villages work"
+ },
+ "kurz": {
+  "de": "Einfach erklärt",
+  "en": "Explained simply"
+ },
+ "ziel": {
+  "de": "Einfach erklärt, mit Schaubildern: Sammlung aus offenen Karten, Wege und Nutzung, Wachstum aus dem Gelände, Suche der Parameter, strukturelle Ähnlichkeit, Ergebnisse und Grenzen.",
+  "en": "Explained simply, with diagrams: collection from open maps, paths and use, growth from the terrain, parameter search, structural similarity, results and limits."
+ },
+ "cover": "img/bergdoerfer/bd_k_a_wand.webp"
+}

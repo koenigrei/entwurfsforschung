@@ -1,0 +1,15 @@
+{
+ "titel": {
+  "de": "So funktionieren die Design Explorations",
+  "en": "How Design Explorations works"
+ },
+ "kurz": {
+  "de": "Einfach erklärt",
+  "en": "Explained simply"
+ },
+ "ziel": {
+  "de": "Einfach erklärt, mit Schaubildern: Archiv und Ausarbeitung, der Weg zum Post, Begleittexte in 18 Stilen, der tägliche Lauf, strenge Regeln statt Freigabe, Karte und Atlas, Grenzen.",
+  "en": "Explained simply, with diagrams: archive and detailed design, the path to the post, captions in 18 styles, the daily run, strict rules instead of approval, map and atlas, limits."
+ },
+ "cover": "img/designexplorations/design_explorations_de_haus.webp"
+}

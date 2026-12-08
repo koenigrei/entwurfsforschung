@@ -1,0 +1,15 @@
+{
+ "titel": {
+  "de": "So funktionieren Formgrammatiken",
+  "en": "How shape grammars work"
+ },
+ "kurz": {
+  "de": "Einfach erklärt",
+  "en": "Explained simply"
+ },
+ "ziel": {
+  "de": "Einfach erklärt, mit Schaubildern: Regeln „ersetze A durch B“, Palladios Villa Schritt für Schritt, Sizas Hofhäuser, Prüfung gegen die Originale.",
+  "en": "Explained simply, with diagrams: rules “replace A by B”, Palladio's villa step by step, Siza's courtyard houses, testing against the originals."
+ },
+ "cover": "img/formgrammatik/fg_palladio.webp"
+}
