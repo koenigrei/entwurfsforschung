@@ -420,7 +420,8 @@ versuche_inhalt, versuche_h = bild_versuche()
 STUFEN = [("KREMLAS, wie es war", "KREMLAS as it was", 74.5, False), ("+ Wände verschieben am Laufende", "+ shift walls at the end of a run", 82.0, False),
           ("+ kürzere Läufe", "+ shorter runs", 84.7, False), ("+ gründlichere Reparatur", "+ more thorough repair", 88.8, True),
           ("+ Server-Löser, ein Kern", "+ server solver, one core", 93.6, False), ("+ Löser ohne LP-Relaxation", "+ solver without LP relaxation", 96.1, False),
-          ("+ Nachrechnung bei „unlösbar“", "+ re-solve after “infeasible”", 96.4, True)]
+          ("+ Nachrechnung bei „unlösbar“", "+ re-solve after “infeasible”", 96.4, False),
+          ("+ 10-cm-Raster im Löser", "+ 10 cm grid in the solver", 97.8, True)]
 stufen_html = "".join(
     f'<div class="row{" neu" if neu else ""}"><span class="lab">{L(de, en)}</span><div class="bar"><span style="width:{w}%"></span></div>'
     f'<span class="w">{L(f"{w:.1f}".replace(".", ","), f"{w:.1f}")} %</span></div>' for de, en, w, neu in STUFEN)
@@ -608,7 +609,8 @@ if(t==="light"||t==="dark")d.dataset.theme=t}})();</script>
   <p lang="de">Gültige Pläne bei 525 echten Wohnungen, von denen bekannt ist, dass sie lösbar sind. Jede Stufe wurde vorab festgelegt und an Wohnungen bestätigt, die bei der Entwicklung nicht benutzt wurden.</p>
   <p lang="en">Valid plans for 525 real flats that are known to be solvable. Every step was fixed in advance and confirmed on flats that were not used during development.</p>
   <div class="rows">{stufen_html}</div>
-  <p class="klein" style="margin-top:12px"><span lang="de">Mehr dazu auf der Seite zur <a href="../../../../publikationen/grundrissstudie/">Grundrissstudie</a>.</span><span lang="en">More on the page about the <a href="../../../../publikationen/grundrissstudie/">floor plan study</a>.</span></p>
+  <p class="klein" style="margin-top:12px"><span lang="de">Der letzte Wert ist der Stand des Dienstes seit 8.12.2026, gemessen bei geringer Rechnerlast. Bei Wohnungen mit 11 und mehr Räumen sind es 91,8 %. Was dann noch fehlt, löst der Server meist mit mehr Zeit; mehr Prozessorkerne würden also helfen.</span><span lang="en">The last value is the state of the service since 8 Dec 2026, measured under low machine load. For flats with 11 or more rooms it is 91.8%. What is still missing the server mostly solves with more time, so more processor cores would help.</span></p>
+  <p class="klein" style="margin-top:8px"><span lang="de">Mehr dazu auf der Seite zur <a href="../../../../publikationen/grundrissstudie/">Grundrissstudie</a>.</span><span lang="en">More on the page about the <a href="../../../../publikationen/grundrissstudie/">floor plan study</a>.</span></p>
 </div></section>
 
 <section class="band" id="versuche"><div class="wrap">

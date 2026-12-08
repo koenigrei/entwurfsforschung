@@ -235,7 +235,7 @@ footer p{max-width:90ch}
 </div></section>
 
 <section class="band" id="ergebnisse"><div class="wrap">
-  <h2><span lang="de">Zwischenstand: von 74,5 auf 96,4 % gültige Pläne</span><span lang="en">Results so far: from 74.5 to 96.4% valid plans</span></h2>
+  <h2><span lang="de">Zwischenstand: von 74,5 auf 97,8 % gültige Pläne</span><span lang="en">Results so far: from 74.5 to 97.8% valid plans</span></h2>
   <div class="zwei">
     <div>
       <p lang="de">Jede Stufe ist gegen die vorige gepaart getestet und auf dem Prüfteil bestätigt. Die Werte gelten für den Prüfteil, je Mittel zweier Saaten.</p>
@@ -243,7 +243,7 @@ footer p{max-width:90ch}
       <div class="zahl">
         <div><strong><span lang="de">74,5 %</span><span lang="en">74.5%</span></strong><span lang="de">KREMLAS, wie es war</span><span lang="en">KREMLAS as it was</span></div>
         <div><strong><span lang="de">88,8 %</span><span lang="en">88.8%</span></strong><span lang="de">KREMLAS allein, neu eingestellt</span><span lang="en">KREMLAS alone, retuned</span></div>
-        <div><strong><span lang="de">96,4 %</span><span lang="en">96.4%</span></strong><span lang="de">mit Server-Löser, ein Kern</span><span lang="en">with server solver, one core</span></div>
+        <div><strong><span lang="de">97,8 %</span><span lang="en">97.8%</span></strong><span lang="de">mit Server-Löser, ein Kern</span><span lang="en">with server solver, one core</span></div>
       </div>
       <p lang="de"><b>Die Anordnung ist der Engpass.</b> Liest man aus dem besten gescheiterten Plan nur ab, welcher Raum links, rechts, über oder unter welchem liegt, und sucht dazu exakte Maße, gelingt das nur in 6–7 % der Fälle. Bei den Beweisplänen gelingt es in 94 %. Die gescheiterten Pläne sind also nicht „fast richtig“; die Räume liegen falsch zueinander.</p>
       <p lang="en"><b>The arrangement is the bottleneck.</b> If one reads from the best failed plan only which room lies left of, right of, above or below which, and then searches for exact dimensions, this succeeds in only 6–7% of cases. For the proof plans it succeeds in 94%. The failed plans are therefore not “almost right”; the rooms are in the wrong relation to each other.</p>
@@ -260,13 +260,14 @@ footer p{max-width:90ch}
         <div class="row"><span class="lab" lang="de">+ Server-Löser</span><span class="lab" lang="en">+ server solver</span><span class="paar"><span class="bar"><span style="width:93.6%"></span></span><span class="bar"><span class="h" style="width:79.3%"></span></span></span><span class="w"><span lang="de">93,6 · 79,3</span><span lang="en">93.6 · 79.3</span></span></div>
         <div class="row"><span class="lab" lang="de">+ ohne LP-Relaxation</span><span class="lab" lang="en">+ without LP relaxation</span><span class="paar"><span class="bar"><span style="width:96.1%"></span></span><span class="bar"><span class="h" style="width:86.1%"></span></span></span><span class="w"><span lang="de">96,1 · 86,1</span><span lang="en">96.1 · 86.1</span></span></div>
         <div class="row"><span class="lab" lang="de">+ Nachrechnung bei „unlösbar“</span><span class="lab" lang="en">+ re-solve after “infeasible”</span><span class="paar"><span class="bar"><span style="width:96.4%"></span></span><span class="bar"><span class="h" style="width:86.5%"></span></span></span><span class="w"><span lang="de">96,4 · 86,5</span><span lang="en">96.4 · 86.5</span></span></div>
+        <div class="row neu"><span class="lab" lang="de">+ 10-cm-Raster, geringe Last</span><span class="lab" lang="en">+ 10 cm grid, low load</span><span class="paar"><span class="bar"><span style="width:97.8%"></span></span><span class="bar"><span class="h" style="width:91.8%"></span></span></span><span class="w"><span lang="de">97,8 · 91,8</span><span lang="en">97.8 · 91.8</span></span></div>
       </div>
       <div class="card kern" style="margin-top:14px">
-        <p lang="de"><b>Neu seit 8.12.2026: Server-Löser im 10-cm-Raster.</b> Er rechnet die Koordinaten jetzt in 10-cm- statt 5-cm-Schritten. Gegen die bisherige Fassung gemessen, beide unter gleicher Rechnerlast, bringt das auf dem Prüfteil <b>+2,3 Prozentpunkte</b> (p = 0,005) und halbiert die Lösungszeit (Median 40 → 16 s). Auf dem Server fand er bei den acht größten Prüfaufgaben 7 statt 3 gültige Pläne. Weil diese Runde unter anderer Last lief als die Stufen darüber, steht hier kein neuer Gesamtwert; er wird für das Arbeitspapier neu gemessen.</p>
-        <p lang="en"><b>New since 8 Dec 2026: server solver on a 10 cm grid.</b> It now computes coordinates in 10 cm instead of 5 cm steps. Measured against the previous version, both under the same machine load, this adds <b>+2.3 percentage points</b> on the test part (p = 0.005) and halves the solving time (median 40 → 16 s). On the server it found 7 instead of 3 valid plans for the eight largest test tasks. Because this round ran under a different load than the steps above, no new overall value is given here; it will be re-measured for the working paper.</p>
+        <p lang="de"><b>Neu seit 8.12.2026: Server-Löser im 10-cm-Raster.</b> Er rechnet die Koordinaten jetzt in 10-cm- statt 5-cm-Schritten. Gegen die bisherige Fassung gemessen, beide unter gleicher Rechnerlast, bringt das auf dem Prüfteil <b>+2,3 Prozentpunkte</b> (p = 0,005) und halbiert die Lösungszeit (Median 40 → 16 s). Auf dem Server fand er bei den acht größten Prüfaufgaben 7 statt 3 gültige Pläne. Eine eigene Messung des Dienstes bei geringer Rechnerlast ergab danach <b>97,8 %</b> (≥ 11 Räume: 91,8 %), die letzte Stufe oben. Sie ist kein gepaarter Vergleich mit der Stufe davor; der Abstand enthält Raster und Lastunterschied zusammen.</p>
+        <p lang="en"><b>New since 8 Dec 2026: server solver on a 10 cm grid.</b> It now computes coordinates in 10 cm instead of 5 cm steps. Measured against the previous version, both under the same machine load, this adds <b>+2.3 percentage points</b> on the test part (p = 0.005) and halves the solving time (median 40 → 16 s). On the server it found 7 instead of 3 valid plans for the eight largest test tasks. A separate measurement of the service under low machine load then gave <b>97.8%</b> (≥ 11 rooms: 91.8%), the last step above. It is not a paired comparison with the step before; the gap contains grid and load difference together.</p>
       </div>
-      <p class="klein" style="margin-top:12px" lang="de">Mit vier Prozessorkernen statt einem erreicht der Server-Löser 97,3 % (≥ 11 Räume: 90,4 %). Der jetzige Server hat praktisch einen Kern; diese Fassung ist für einen Server der Universität vorgemerkt.</p>
-      <p class="klein" style="margin-top:12px" lang="en">With four processor cores instead of one, the server solver reaches 97.3% (≥ 11 rooms: 90.4%). The current server has practically one core; this version is earmarked for a university server.</p>
+      <p class="klein" style="margin-top:12px" lang="de">Was jetzt noch fehlt (2,2 Prozentpunkte), löst der Server-Löser zu mehr als der Hälfte, wenn er mehr Zeit bekommt (900 statt 90–150 s). Mehr Prozessorkerne würden also helfen: Mit vier Kernen löste er große Aufgaben in einer früheren Fassung etwa doppelt so schnell. Der jetzige Server hat praktisch einen Kern; eine Fassung mit mehreren Kernen ist für einen Server der Universität vorgemerkt.</p>
+      <p class="klein" style="margin-top:12px" lang="en">More than half of what is still missing (2.2 percentage points) the server solver finds when given more time (900 instead of 90–150 s). More processor cores would therefore help: with four cores an earlier version solved large tasks about twice as fast. The current server has practically one core; a version with several cores is earmarked for a university server.</p>
     </div>
   </div>
   <div class="grid">
@@ -309,8 +310,8 @@ footer p{max-width:90ch}
   <div>
     <h3 lang="de">Was man nicht daraus lesen sollte</h3>
     <h3 lang="en">What one should not read into it</h3>
-    <p lang="de">96,4 % heißt nicht, dass 96 von 100 erzeugten Plänen gute Wohnungen sind. Es heißt: Für so viele Aufgaben findet das Werkzeug im Zeitbudget einen Plan, der alle Regeln der Prüfung erfüllt. Ob er gut belichtet, gut möbliert oder schön ist, misst diese Zahl nicht.</p>
-    <p lang="en">96.4% does not mean that 96 out of 100 generated plans are good flats. It means: for that many tasks the tool finds, within the time budget, a plan that satisfies every rule of the check. Whether it is well lit, well furnished or beautiful is not measured by this number.</p>
+    <p lang="de">97,8 % heißt nicht, dass 98 von 100 erzeugten Plänen gute Wohnungen sind. Es heißt: Für so viele Aufgaben findet das Werkzeug im Zeitbudget einen Plan, der alle Regeln der Prüfung erfüllt. Ob er gut belichtet, gut möbliert oder schön ist, misst diese Zahl nicht.</p>
+    <p lang="en">97.8% does not mean that 98 out of 100 generated plans are good flats. It means: for that many tasks the tool finds, within the time budget, a plan that satisfies every rule of the check. Whether it is well lit, well furnished or beautiful is not measured by this number.</p>
   </div>
 </div></section>
 
