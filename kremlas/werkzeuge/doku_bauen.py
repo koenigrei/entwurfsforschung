@@ -152,7 +152,7 @@ def schritte(items):
 
 
 RUNDGANG = [
-    {"short": "Dichte Packung", "sub": "Ein Grundriss aus sechs Räumen",
+    {"short": "KREMLAS", "sub": "Ein Grundriss aus sechs Räumen",
      "notes": "Die App startet mit dem Grundriss aus sechs Räumen: Flur, Wohnen, Küche, Elternschlafzimmer, Zimmer und Bad, angenommene Wohnung mit Eingang am Flur. "
               "Links die beste Lösung der aktuellen Generation als Plan mit Wänden und Türen, rechts daneben der Verlauf von Sg und f2, ganz rechts das Bedienfeld.",
      "img": [("a_packung", "Grundriss mit sechs Räumen nach 400 Generationen (Saat 2), helle Darstellung.")],
@@ -206,7 +206,7 @@ RUNDGANG = [
      "kontrolle": "Du kannst erklären, warum ein Haus aus zwei Geschossen schwerer zu finden ist als jedes Geschoss für sich."},
 ]
 RUNDGANG_EN = [
-    {"short": "Dense packing", "sub": "A floor plan of six rooms",
+    {"short": "KREMLAS", "sub": "A floor plan of six rooms",
      "notes": "The app starts with the floor plan of six rooms: hall, living room, kitchen, parents' bedroom, room and bathroom, an assumed flat with its entrance at the hall. "
               "On the left the best solution of the current generation as a plan with walls and doors, next to it the course of Sg and f2, on the far right the control panel.",
      "img": ["Floor plan of six rooms after 400 generations (seed 2), light mode."],
@@ -263,7 +263,7 @@ if EN:                                                                  # gleich
         u.update({k: e[k] for k in ("short", "sub", "notes", "steps", "kontrolle")})
         u["img"] = [(ref, cap) for (ref, _), cap in zip(u["img"], e["img"])]
         u["act"] = [(lab, href) for (_, href), lab in zip(u.get("act", []), e.get("act", []))]
-rundgang = {"id": "rundgang", "title": T("Rundgang durch die App", "Tour of the app"), "goal": T("Die drei Tabs der App bedienen: Dichte Packung, Palladio-Villen, Siza/Duarte.", "Using the three tabs of the app: Dense packing, Palladian villas, Siza/Duarte."), "result": "",
+rundgang = {"id": "rundgang", "title": T("Rundgang durch die App", "Tour of the app"), "goal": T("Die drei Tabs der App bedienen: KREMLAS, Palladio-Villen, Siza/Duarte.", "Using the three tabs of the app: KREMLAS, Palladian villas, Siza/Duarte."), "result": "",
             "commands": [], "cmdLabel": "Neu", "cover": webp("a_palladio")[0], "bericht": False, "units": []}
 for k, u in enumerate(RUNDGANG):
     imgs, caps = [], []
@@ -275,6 +275,19 @@ for k, u in enumerate(RUNDGANG):
 
 topics = [bericht_kapitel(*k) for k in kapitel]
 topics.insert(5, rundgang)                                              # nach Kapitel 4 (Grundrisse, die funktionieren)
+# Erklärseite vorn (Wunsch Reinhard 8.12.2026): kremlas/erklaert/ einfach erklärt, mit Schaubildern, eingebettet; die Seite passt ihre Höhe
+# selbst an den Rahmen an (gleiche Herkunft) und folgt Sprache (?lang=) und Hell/Dunkel der Dokumentation. Absolute Adresse, damit sie in
+# lab/doku/#kremlas und in lab/grundrissstudie/kremlas/doku/ gleich funktioniert.
+ERKL = "/lab/grundrissstudie/kremlas/erklaert/"
+topics.insert(0, {"id": "erklaert", "title": T("So funktioniert KREMLAS", "How KREMLAS works"),
+                  "goal": T("Einfach erklärt, mit Schaubildern: Packen, Federn, Evolution, viele kurze Läufe, Server-Löser, und was nicht geklappt hat.",
+                          "Explained simply, with diagrams: packing, springs, evolution, many short runs, server solver, and what did not work."),
+                  "result": "", "commands": [], "cmdLabel": "Neu", "cover": webp("fig_verfahren")[0], "bericht": False,
+                  "units": [{"slide": 1, "title": T("So funktioniert KREMLAS", "How KREMLAS works"), "short": T("Einfach erklärt", "Explained simply"),
+                             "subtitle": "", "notes": "", "orient": [], "orientLabel": "", "labels": [], "images": [], "captions": [], "hints": [],
+                             "downloads": [], "actions": [{"label": T("Als eigene Seite öffnen", "Open as a separate page"), "href": ERKL + ("?lang=en" if EN else "")}],
+                             "prompts": [], "promptsFirst": False, "steps": [], "boxes": [], "kontrolle": "", "fehler": [], "bloecke": [],
+                             "app": {"src": ERKL + "?lang=" + ("en" if EN else "de"), "title": T("So funktioniert KREMLAS", "How KREMLAS works"), "h": 5200, "voll": True}}]})
 prog = {"id": "kremlas", "name": T("KREMLAS · Dichte Packung", "KREMLAS · Dense packing"), "kind": T("Dokumentation", "Documentation"),
         "lead": T("Woher das evolutionäre Verfahren kommt, wie wir es als Web-App weiterentwickelt haben, wie es Palladios Villen und Sizas Häuser nachgeneriert, "
                   "und welche Verbesserungen wir getestet haben, mit allen Messwerten und Vergleichsbildern.",
