@@ -799,7 +799,7 @@ sec.append(abschnitt("ergebnis", "Was dabei herauskommt", "What comes out",
     + zahl(L("12 von 12", "12 of 12"), "Varianten schließen die Lücke, drei Geschosse auf dem alten Umriss", "variants close the gap, three storeys on the old footprint")
     + zahl("0", "harte Befunde in diesen Varianten", "hard findings in these variants")
     + zahl("9", "Anträge auf Abweichung je Variante", "applications for deviation per variant")
-    + zahl(L("&lt;&nbsp;5 s", "&lt;&nbsp;5 s"), "für alle zwölf Varianten zusammen, so prüft es der Test; gemessen 2,7 bis 3,9 s (ohne Oberfläche)", "for all twelve variants together, as the test checks; measured 2.7 to 3.9 s (without the interface)")
+    + zahl(L("&lt;&nbsp;5 s", "&lt;&nbsp;5 s"), "für alle zwölf Varianten zusammen, so prüft es der Test; gemessen 2,7 bis 3,9 s (ohne Oberfläche, unbelasteter Rechner)", "for all twelve variants together, as the test checks; measured 2.7 to 3.9 s (without the interface, idle machine)")
     + "</div>"
     + P("DigiWo baut auf derselben Lücke nichts: Sie ist schmaler als zwei Bautiefen. Für Lücken im Bestand braucht es den eigenen Generator.",
         "DigiWo builds nothing in the same gap: it is narrower than two building depths. For gaps in existing blocks we need a purpose-built generator.")
