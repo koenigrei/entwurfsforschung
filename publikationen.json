@@ -158,10 +158,19 @@
    "jahr": 2026,
    "datum": "2026-12-07",
    "vorschau": {
-    "de": "Dieselben 120 Zählstellen, sechs Fassungen des Weimarer Wegenetzes: von OSM roh bis zum Handmodell, mit und ohne Fuß- und Parkwege. Vorab festgelegte Unterstudie zur Hauptstudie, Konzept zur Diskussion, noch ohne Ergebnisse.",
-    "en": "The same 120 counting gates, six versions of Weimar’s path network: from raw OSM to hand-drawn models, with and without footpaths and park paths. Pre-registered sub-study of the main study, concept for discussion, no results yet."
+    "de": "Ein aus OpenStreetMap automatisch gebautes Wegenetz wurde auf eine Handkarte hin optimiert und an 120 Zählstellen in Weimar geprüft. Es erklärt die Zählungen schwächer als die Karte (R² 0,27 gegen 0,48); sicher ist der Abstand nicht.",
+    "en": "A path network built automatically from OpenStreetMap was tuned towards a hand-drawn map and tested at 120 counting points in Weimar. It explains the counts less well than the map (R² 0.27 against 0.48); the gap is not certain."
    },
-   "pdf": "_prozess/recherche_space_syntax/artefakte/deckblatt/graph.pdf"
+   "pdf": "_prozess/recherche_space_syntax/artefakte/deckblatt/graph.pdf",
+   "band_links": [
+    {
+     "href": "bewertung/",
+     "titel": {
+      "de": "Netze vergleichen und bewerten",
+      "en": "Compare and rate the networks"
+     }
+    }
+   ]
   },
   {
    "id": "grundrissstudie",

@@ -732,7 +732,8 @@ PUB_KACHEL_CSS = ("<style>/* Publikationen (Reinhard 7.12.2026): Bilder und Text
 
 def pub_band(p, zurueck, beilagen):
     """Band oben in der HTML-Fassung einer Publikation (Reinhard 7.12.2026): gut sichtbarer Link zur Zenodo-Veröffentlichung,
-    Rücklink, Reihe/Nummer/Version, Beilagen. Deutsch, englisch wenn die Seite auf Englisch gestellt ist (entwurfsforschung-sprache)."""
+    Rücklink, Reihe/Nummer/Version, Beilagen. „band_links“ aus publikationen.json ([{href, titel{de,en}}], z. B. eine Vergleichs-
+    oder Bewertungsseite) stehen als Knopf direkt neben dem Rücklink (Reinhard 8.12.2026). Deutsch, englisch wenn die Seite auf Englisch gestellt ist (entwurfsforschung-sprache)."""
     esc = html.escape
     doi = p.get("doi")
     if not doi:      # angekündigtes Arbeitspapier (Reinhard 7.12.2026): Band ohne Zenodo-Link
@@ -742,12 +743,14 @@ def pub_band(p, zurueck, beilagen):
                  if p.get("nummer") else esc(p["kategorie"]["de"]))
     links = "".join(f'<a class="efz-knopf" href="{esc(h)}" data-de="{esc(t["de"])}" data-en="{esc(t["en"])}">{esc(t["de"])}</a>'
                     for h, t in beilagen)
+    neben = "".join(f'<a class="efz-knopf efz-neben" href="{esc(l["href"])}" data-de="{esc(l["titel"]["de"])}" data-en="{esc(l["titel"]["en"])}">{esc(l["titel"]["de"])}</a>'
+                    for l in p.get("band_links", []))
     zenodo = (f'<a class="efz-knopf" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener" data-de="Auf Zenodo: PDF, Daten, Zitieren ↗" '
               f'data-en="On Zenodo: PDF, data, citation ↗">Auf Zenodo: PDF, Daten, Zitieren ↗</a>') if doi else ''
     doi_klein = ('var d=b.querySelector(\'a[href^="https://doi.org/"]\');var s=document.createElement("small");s.textContent="'
                  + esc(doi.replace("10.5281/", "")) + '";d.appendChild(s);') if doi else ''
     return (PUB_BAND_CSS + '<nav class="efz-band" aria-label="Zenodo">'
-            f'<a class="efz-zurueck" href="{esc(zurueck[0])}" data-de="← {esc(zurueck[1]["de"])}" data-en="← {esc(zurueck[1]["en"])}">← {esc(zurueck[1]["de"])}</a>'
+            f'<a class="efz-zurueck" href="{esc(zurueck[0])}" data-de="← {esc(zurueck[1]["de"])}" data-en="← {esc(zurueck[1]["en"])}">← {esc(zurueck[1]["de"])}</a>{neben}'
             f'<span class="efz-reihe">{reihe}</span><span class="efz-rechts">{links}{zenodo}</span></nav>'
             '<script>(function(){var b=document.currentScript.previousElementSibling,en=false;'
             'try{en=localStorage.getItem("entwurfsforschung-sprache")==="en"}catch(e){}' + PUB_DUNKEL_JS +
