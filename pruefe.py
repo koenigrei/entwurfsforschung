@@ -193,9 +193,18 @@ def pruefe_wissensbasis(site, P):
     if not os.path.isfile(zp):
         return b + [f"wissensbasis: {ZIP} fehlt"]
     with zipfile.ZipFile(zp) as zf:
-        inhalt = {n[len(WURZEL) + 1:]: zf.read(n).decode("utf-8") for n in zf.namelist() if not n.endswith("/")}
+        namen = [n for n in zf.namelist() if not n.endswith("/")]
+        inhalt = {n[len(WURZEL) + 1:]: zf.read(n).decode("utf-8") for n in namen if not n.endswith(".woff2")}
+        schriften = [n for n in namen if n.endswith(".woff2")]                  # Schriften der Zenodo-Vorlage, nur im ZIP (8.12.2026)
     muss = ["AGENTS.md", "CLAUDE.md", "LIESMICH.md", "PROJEKTE.md", "methoden/README.md", "methoden/VORLAGE_METHODE.md",
             "rezepte/simulationen/REZEPT.md", "rezepte/katalog/REZEPT.md", ".claude/skills/generative-studie/SKILL.md"]
+    muss += ["arbeitspapier/README.md", "arbeitspapier/VORLAGE_KONZEPT.md", "arbeitspapier/auftrag_konzeptkritik.md",   # Arbeitspapiere (8.12.2026)
+             "arbeitspapier/artikel_geruest/artikel.vorlage.md", "arbeitspapier/VORLAGEN_AUSWERTUNG.md", "arbeitspapier/werkzeuge/fuelle.py",
+             "arbeitspapier/werkzeuge/nummer.py", "arbeitspapier/werkzeuge/zenodo-vorlage/baue.py",
+             "arbeitspapier/werkzeuge/zenodo-vorlage/vorlage/schriften/OFL_Geist.txt"]
+    muss += [f".claude/skills/arbeitspapier-{s}/SKILL.md" for s in ("konzept", "auswerten", "schreiben", "veroeffentlichen", "erklaeren")]
+    if len(schriften) < 10:
+        b.append(f"wissensbasis: {ZIP} ohne Schriften der Zenodo-Vorlage")
     muss += [f"methoden/projekte/{q['id']}/METHODE.md" for q in P if q.get("methode")]
     muss += [f"methoden/projekte/{q['id']}/METHODE.en.md" for q in P if q.get("methode")                # englische Fassungen (30.11.2026)
              and os.path.isfile(os.path.join(site, "lab", "methode", q["id"], "METHODE.en.md"))]

@@ -16,6 +16,7 @@ This page shows how to use the knowledge base for a new project. The package abo
 | Skills | in the package `.claude/skills/<name>/SKILL.md` | workflows the agent loads before it takes on a kind of task |
 | Recipes | in the package `rezepte/` | how old programs and Grasshopper modules became series of web apps |
 | Start file | in the package `AGENTS.md` and `CLAUDE.md` | tells the agent what to read first and which rules apply |
+| Working papers | in the package `arbeitspapier/` and skills `arbeitspapier-*` | process from concept to explainer page, briefs for independent reviewers, paper skeleton, Zenodo template for PDF and HTML |
 
 A **skill** is a short instruction in a file `SKILL.md`: name and description of when it applies at the top, the workflow below. Claude Code finds skills in the project folder `.claude/skills/` and loads one as soon as a task matches its description. Other coding agents such as Codex or Gemini CLI read `AGENTS.md` and, from there, the matching `SKILL.md` as an instruction.
 
@@ -84,6 +85,62 @@ For smaller plans the source package of a single app is enough, for instance to 
 Read README.md, AGENTS.md and METHODE.md. Explain the structure to me, run the tests and tell me which rules must not break. Do not change anything.
 ```
 
+## Working papers: from concept to explainer page
+
+The AI Lab produces not only apps but also scientific working papers, the InfAU Working Papers (see [Publications](../../publikationen/)). This route is in the package as well, so that a coding agent can follow it with another topic: five skills, an overview, brief templates for independent reviewers, a paper skeleton and the template from which PDF and web version are built.
+
+**Put simply:** First, write down what the paper wants to show and whom it helps in planning. A second AI system reviews this plan before anything is computed. Whoever tests a hypothesis decides beforehand what counts as support and freezes that verifiably. Then the analysis is run and the text written. Two independent readers check the manuscript like a reviewer and an editor of a journal, every reference one by one. Only then does the paper appear with a DOI on Zenodo. On the website, a page explains in five minutes what came out and what follows for planning.
+
+| Phase | What happens | What the person decides |
+|---|---|---|
+| 1 Concept | plan with one main message and the added value for planning; critique by a second AI system | approves the revised concept |
+| 2 Pre-registration and analysis | fix hypotheses and decision rules, have them reviewed, freeze them with a checksum; then compute exactly that; log deviations | makes the open decisions before freezing |
+| 3 Writing and review | manuscript in the skeleton, understandable for planners; reviewer and editor check it, every reference one by one | approves publication |
+| 4 Publishing | reserve the DOI, series number, PDF and HTML from one source, code and data in a record of their own, re-run in an empty folder | clicks “Publish” on Zenodo |
+| 5 Explaining | explainer page “What it is about” ending with “What follows for planning?”, number check, tile | approves the upload |
+
+Each phase has a skill, in this order: `arbeitspapier-konzept`, `arbeitspapier-auswerten`, `arbeitspapier-schreiben`, `arbeitspapier-veroeffentlichen` and `arbeitspapier-erklaeren`.
+
+What has proven itself:
+
+- **One core question through all phases:** what added value does the paper create for urban planning, urban design or architecture, even with a null result?
+- **One main message,** recognisable in the title. Two topics are two papers.
+- **Numbers only from the result file** of the analysis, never typed in; an error is fixed in the analysis.
+- **Independent reviewers** get material and criteria, never the agent's own judgement. Every finding is checked and adopted or rejected with a reason.
+- **Written for planners:** results first in words and pictures (traffic light, map), technical terms explained at once, as cautious as the result.
+
+To start, the agent reads `arbeitspapier/README.md`. A chat assistant without file access can follow the process too if it is given this overview and the skill of the current phase as text; computing, building and uploading are then up to the person. The files are in German; agents read them without difficulty. Prompts for the five phases can look like this:
+
+### Concept
+
+```
+Read arbeitspapier/README.md and ask me the questions under “Vor dem Start mit dem Autor klären” (what to settle before starting). Then use the skill arbeitspapier-konzept. My notes in recherche/ should become a working paper on the question <question>. Write KONZEPT.md following the template, including section 2 on the added value for planning, and prepare the brief for the critic. Do not compute anything yet.
+```
+
+### Pre-registration
+
+```
+The concept is approved. Use the skill arbeitspapier-auswerten: download the data by script with a manifest and checksums, draft the pre-registration with numbered open decisions and write the scripts with tests. Do not analyse anything yet.
+```
+
+### Analysis
+
+```
+My decisions are in VORAB_Entwurf.md. Freeze the pre-registration, have the script verify the checksum, compute exactly the pre-registered tests and write BERICHT.md and ABWEICHUNGEN.md.
+```
+
+### Writing and review
+
+```
+Use the skill arbeitspapier-schreiben: write the manuscript in the skeleton, understandable for planners, numbers only from ergebnisse.json. Then two independent reviews (reviewer and editor); work in the findings and show me what you rejected and why.
+```
+
+### Publishing and explaining
+
+```
+I approve the manuscript. Use the skill arbeitspapier-veroeffentlichen: create the Zenodo drafts, assign the number, build PDF, HTML and the code package and re-run it in an empty folder. I will click Publish myself. Then write the explainer page with the skill arbeitspapier-erklaeren.
+```
+
 ## Feeding results back
 
 A knowledge base only grows if new projects give their knowledge back:
@@ -97,6 +154,7 @@ To contribute a project to the AI Lab, send METHODE.md and the catalogue row to 
 ## Limits
 
 - **Check quality:** agents are wrong with the same confidence with which they are right. Look at results, run tests, read the changes. A checker measures only what it measures; a blind judgement by people is still missing in all studies.
+- **Internal review does not replace review by experts:** reviews by AI systems find many errors, but not all; working papers are preprints, not peer-reviewed articles.
 - **Figures age:** the METHODE.md files give measurements with dates. Measure again before quoting.
 - **Sources:** facts only from files and documented sources with author, year and DOI. What the agent “knows” without evidence does not belong in a METHODE.md.
 - **Licences:** contents of the AI Lab are under CC BY 4.0 with the attribution “Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic” (in collaboration with Claude by Anthropic). Originals by others have their own licences (in the packages under `QUELLE.md` and `LICENSE.md`). Third-party plans stay local; licensed cost data such as BKI figures are in no package.

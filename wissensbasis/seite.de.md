@@ -16,6 +16,7 @@ Diese Seite zeigt, wie man die Wissensbasis für ein neues Projekt verwendet. Da
 | Skills | im Paket `.claude/skills/<name>/SKILL.md` | Abläufe, die der Agent lädt, bevor er eine Aufgabenart bearbeitet |
 | Rezepte | im Paket `rezepte/` | wie aus alten Programmen und Grasshopper-Modulen Serien von Web-Apps wurden |
 | Startdatei | im Paket `AGENTS.md` und `CLAUDE.md` | sagt dem Agenten, was er zuerst liest und welche Regeln gelten |
+| Arbeitspapiere | im Paket `arbeitspapier/` und Skills `arbeitspapier-*` | Ablauf vom Konzept bis zur Erklärseite, Aufträge für unabhängige Prüfer, Artikelgerüst, Zenodo-Vorlage für PDF und HTML |
 
 Ein **Skill** ist eine kurze Anleitung in einer Datei `SKILL.md`: oben Name und Beschreibung, wann sie gilt, darunter der Ablauf. Claude Code findet Skills im Ordner `.claude/skills/` des Projekts und lädt einen, sobald eine Aufgabe zu seiner Beschreibung passt. Andere Coding-Agenten wie Codex oder Gemini CLI lesen `AGENTS.md` und von dort aus die passende `SKILL.md` als Anleitung.
 
@@ -82,6 +83,62 @@ Für kleinere Vorhaben genügt das Quellcode-Paket einer App, etwa um den Genera
 Lies README.md, AGENTS.md und METHODE.md. Erkläre mir den Aufbau, lass die Tests laufen und sag mir, welche Regeln nicht brechen dürfen. Ändere nichts.
 ```
 
+## Arbeitspapiere: vom Konzept bis zur Erklärseite
+
+Im KI Lab entstehen nicht nur Apps, sondern auch wissenschaftliche Arbeitspapiere, die InfAU Working Papers (siehe [Publikationen](../../publikationen/)). Auch dieser Weg liegt im Paket, damit ein Coding-Agent ihn mit einem anderen Thema nachgehen kann: fünf Skills, ein Überblick, Auftragsvorlagen für unabhängige Prüfer, ein Artikelgerüst und die Vorlage, aus der PDF und Webfassung entstehen.
+
+**Einfach gesagt:** Zuerst wird aufgeschrieben, was das Papier zeigen will und wem es in der Planung nützt. Ein zweites KI-System prüft diesen Plan, bevor gerechnet wird. Wer eine Hypothese testet, legt vorher fest, was als Bestätigung gilt, und friert das nachprüfbar ein. Dann wird gerechnet und geschrieben. Zwei unabhängige Leser prüfen das Manuskript wie Gutachter und Editor einer Zeitschrift, jede Quelle einzeln. Erst danach erscheint das Papier mit DOI auf Zenodo. Auf der Website erklärt eine Seite in fünf Minuten, was herauskam und was daraus für die Planung folgt.
+
+| Phase | Was passiert | Was der Mensch entscheidet |
+|---|---|---|
+| 1 Konzept | Plan mit Hauptbotschaft und Mehrwert für die Planung; Kritik durch ein zweites KI-System | gibt das überarbeitete Konzept frei |
+| 2 Vorab-Festlegung und Auswertung | Hypothesen und Entscheidungsregeln festlegen, prüfen lassen, mit Prüfsumme einfrieren; dann genau das rechnen; Abweichungen protokollieren | trifft die offenen Entscheidungen vor dem Einfrieren |
+| 3 Schreiben und Begutachten | Manuskript im Gerüst, für Planer verständlich; Gutachter und Editor prüfen, jede Referenz einzeln | gibt zur Veröffentlichung frei |
+| 4 Veröffentlichen | DOI reservieren, Nummer der Reihe, PDF und HTML aus einer Quelle, Code und Daten in eigenem Eintrag, Nachrechnen im leeren Ordner | klickt auf Zenodo „Publish“ |
+| 5 Erklären | Erklärseite „Worum es geht“ mit dem Schluss „Was folgt daraus für die Planung?“, Zahlenprüfung, Kachel | gibt den Upload frei |
+
+Zu jeder Phase gibt es einen Skill, in dieser Reihenfolge: `arbeitspapier-konzept`, `arbeitspapier-auswerten`, `arbeitspapier-schreiben`, `arbeitspapier-veroeffentlichen` und `arbeitspapier-erklaeren`.
+
+Was sich bewährt hat:
+
+- **Eine Kernfrage durch alle Phasen:** Welchen Mehrwert erzeugt das Papier für Stadtplanung, Städtebau oder Architektur, auch bei einem Nullbefund?
+- **Eine Hauptbotschaft,** im Titel erkennbar. Zwei Themen sind zwei Papiere.
+- **Zahlen nur aus der Ergebnisdatei** der Rechnung, nie abgetippt; ein Fehler wird in der Rechnung behoben.
+- **Unabhängige Prüfer** bekommen Material und Maßstab, nie das eigene Urteil des Agenten. Jeder Befund wird nachgeprüft und mit Grund übernommen oder verworfen.
+- **Für Planer geschrieben:** Ergebnisse zuerst in Worten und Bildern (Ampel, Karte), Fachbegriffe sofort erklärt, so vorsichtig wie das Ergebnis.
+
+Zum Einstieg liest der Agent `arbeitspapier/README.md`. Ein Chat-Assistent ohne Zugriff auf Dateien kann dem Ablauf ebenfalls folgen, wenn man ihm diesen Überblick und den Skill der aktuellen Phase als Text gibt; Rechnen, Bauen und Hochladen übernimmt dann der Mensch. So können die Prompts für die fünf Phasen lauten:
+
+### Konzept
+
+```
+Lies arbeitspapier/README.md und stell mir die Fragen aus „Vor dem Start mit dem Autor klären“. Nutze dann den Skill arbeitspapier-konzept. Aus meinen Notizen in recherche/ soll ein Arbeitspapier zur Frage <Frage> werden. Schreib KONZEPT.md nach der Vorlage, mit Abschnitt 2 „Mehrwert für die Planung“, und bereite den Auftrag an den Kritiker vor. Rechne noch nichts.
+```
+
+### Vorab-Festlegung
+
+```
+Das Konzept ist freigegeben. Nutze den Skill arbeitspapier-auswerten: Lade die Daten per Skript mit Manifest und Prüfsummen, entwirf die Vorab-Festlegung mit nummerierten offenen Entscheidungen und schreib die Skripte mit Tests. Werte noch nichts aus.
+```
+
+### Auswerten
+
+```
+Meine Entscheidungen stehen in VORAB_Entwurf.md. Friere die Vorab-Festlegung ein, lass das Skript die Prüfsumme prüfen, rechne genau die festgelegten Tests und schreib BERICHT.md und ABWEICHUNGEN.md.
+```
+
+### Schreiben und prüfen
+
+```
+Nutze den Skill arbeitspapier-schreiben: Schreib das Manuskript im Gerüst, verständlich für Planer, Zahlen nur aus ergebnisse.json. Dann zwei unabhängige Begutachtungen (Gutachter und Editor); arbeite die Befunde ein und zeig mir, was du verworfen hast und warum.
+```
+
+### Veröffentlichen und erklären
+
+```
+Ich gebe das Manuskript frei. Nutze den Skill arbeitspapier-veroeffentlichen: Leg die Zenodo-Entwürfe an, vergib die Nummer, bau PDF, HTML und das Code-Paket und rechne es in einem leeren Ordner nach. Publish klicke ich selbst. Danach mit dem Skill arbeitspapier-erklaeren die Erklärseite.
+```
+
 ## Ergebnisse zurückführen
 
 Eine Wissensbasis wächst nur, wenn neue Projekte ihr Wissen zurückgeben:
@@ -95,6 +152,7 @@ Wer ein Projekt in das KI Lab einbringen möchte, schickt METHODE.md und Katalog
 ## Grenzen
 
 - **Qualität prüfen:** Agenten irren mit derselben Sicherheit, mit der sie richtig liegen. Ergebnisse ansehen, Tests laufen lassen, Änderungen lesen. Ein Prüfer misst nur, was er misst; ein Blindurteil durch Menschen fehlt bisher in allen Studien.
+- **Interne Prüfung ersetzt keine Begutachtung durch Fachleute:** Gutachten von KI-Systemen finden viele Fehler, aber nicht alle; Arbeitspapiere sind Preprints, keine begutachteten Artikel.
 - **Zahlen veralten:** Die METHODE.md nennen Messwerte mit Datum. Vor dem Zitieren neu messen.
 - **Quellen:** Fakten nur aus Dateien und belegten Quellen mit Autor, Jahr und DOI. Was der Agent ohne Beleg „weiß“, gehört nicht in eine METHODE.md.
 - **Lizenzen:** Inhalte des KI Lab stehen unter CC BY 4.0 mit der Namensnennung „Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic“. Originale anderer haben eigene Lizenzen (in den Paketen unter `QUELLE.md` und `LICENSE.md`). Fremde Pläne bleiben lokal; lizenzierte Kennwerte wie die des BKI sind in keinem Paket.

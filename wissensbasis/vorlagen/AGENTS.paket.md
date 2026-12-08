@@ -1,6 +1,6 @@
 # AGENTS.md · Startdatei für Coding-Agenten
 
-Dieses Projekt nutzt die Wissensbasis des KI Lab ({{WEB}}): Methoden, Erfahrungen, Prüfer und Abläufe aus generativen Studien für Architektur und Städtebau.
+Dieses Projekt nutzt die Wissensbasis des KI Lab ({{WEB}}): Methoden, Erfahrungen, Prüfer und Abläufe aus generativen Studien für Architektur und Städtebau, dazu den Ablauf, nach dem die Arbeitspapiere der Professur entstehen (Konzept, Vorab-Festlegung, Begutachtung, Veröffentlichung auf Zenodo, Erklärseite).
 {{ATTRIBUTION}} · Stand {{STAND}} · Lizenz CC BY 4.0
 
 Ein Mensch verantwortet dieses Projekt. Du arbeitest in seinem Auftrag: Er entscheidet, du schlägst vor, setzt um und prüfst.
@@ -12,6 +12,8 @@ Ein Mensch verantwortet dieses Projekt. Du arbeitest in seinem Auftrag: Er entsc
 3. `PROJEKTE.md` – alle Projekte mit App, Methode und Quellcode-Paket.
 4. Die `METHODE.md` der ein bis drei Projekte, die der Aufgabe am nächsten sind (`methoden/projekte/<id>/METHODE.md`).
 5. Den passenden Skill unter `.claude/skills/`, bevor du mit einer Aufgabenart beginnst.
+
+Geht es um ein Arbeitspapier, Preprint oder Working Paper, lies stattdessen zuerst `arbeitspapier/README.md` (Phasen, Regeln, Ordner) und dann den Skill `arbeitspapier-*` der aktuellen Phase.
 
 Lies nur, was du brauchst. Die METHODE.md sind kurz und folgen demselben Raster: Frage, Vorbild und Quellen, Darstellung, Korpus, Generator, Prüfer, Handschrift, Was trägt, Stolperfallen, Offen.
 
@@ -25,6 +27,8 @@ Lies nur, was du brauchst. Die METHODE.md sind kurz und folgen demselben Raster:
 | `.claude/skills/<name>/SKILL.md` | Abläufe für wiederkehrende Aufgaben |
 | `rezepte/simulationen/REZEPT.md`, `rezepte/katalog/REZEPT.md` | Rezepte, nach denen alte Programme und Grasshopper-Module zu Serien von Web-Apps wurden |
 | `konzepte/KONZEPT_Coding_Agent_Kapitel.md` | wie jede App ein Kapitel „Weiterarbeiten mit einem Coding-Agenten“ bekommt |
+| `arbeitspapier/README.md` | Arbeitspapiere: Phasen vom Konzept bis zur Erklärseite, Regeln über alle Phasen, Ordner eines Papiers |
+| `arbeitspapier/` (übrige Dateien) | Vorlage für das Konzept, Aufträge an unabhängige Prüfer (Konzept, Vorab-Festlegung, Gutachter, Editor, Erklärseite), Artikelgerüst, Werkzeuge: Nummernregister, Zahlenprüfung, Zenodo-Vorlage (Markdown → HTML + PDF) |
 | `PROJEKTE.md` | Projekte mit Links zu App, Methode und Quellcode |
 | `LIESMICH.md` | für Menschen: Nutzung, Lizenz, Anpassungen dieser Kopie |
 

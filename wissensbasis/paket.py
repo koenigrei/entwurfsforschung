@@ -6,6 +6,10 @@ bauen.py ruft baue_paket() am Ende des Baus auf. Das Paket entsteht immer aus de
 - Skills: generative-studie aus Planungsgrundlagen/.claude/skills/ (angepasst) und die eigenen Skills in wissensbasis/skills/,
 - Rezepte simulationen/REZEPT.md und katalog/REZEPT.md, Konzept des Coding-Agent-Kapitels (gekürzt),
 - AGENTS.md, CLAUDE.md, LIESMICH.md aus wissensbasis/vorlagen/, PROJEKTE.md aus projekte.json und dem Bau in site/.
+- Arbeitspapiere (8.12.2026): wissensbasis/arbeitspapier/ (Überblick, Vorlagen, Aufträge, Werkzeuge, Artikelgerüst) und die Skills
+  arbeitspapier-* in wissensbasis/skills/ – allgemeine Fassungen der persönlichen Skills arbeitspapier-beginnen, infau-working-paper,
+  publikation-website und codex-uebergabe; ändern sich diese, hier nachziehen. Dazu die Zenodo-Vorlage aus
+  Planungsgrundlagen/_prozess/zenodo_vorlage/ (Text angepasst, Schriften binär nur ins ZIP, Wortmarken als Platzhalter).
 
 Datenschutz: Jede Datei geht vor der Aufnahme durch privat_befunde(); ein Befund bricht den Bau ab. Interne Stellen werden
 in der Paketkopie angepasst (ANPASSUNGEN); jede Anpassung muss greifen, sonst bricht der Bau ab – dann hat sich die Quelle
@@ -19,6 +23,11 @@ REPO = os.path.dirname(HIER)
 WURZEL = "KI-Lab_Wissensbasis"
 ZIP = WURZEL + ".zip"
 WEB = "https://entwurfsforschung.de/"
+ZV = "arbeitspapier/werkzeuge/zenodo-vorlage/"                         # Ort der Zenodo-Vorlage im Paket (8.12.2026)
+ZV_TEXT = ["README.md", "baue.py", "vorlage/artikel.html", "vorlage/stil.css", "vorlage/filter.lua", "vorlage/meta.tpl",
+           "vorlage/apa.csl", "vorlage/schriften/schriften.css"]
+PLATZHALTER = {"vorlage/uni.html": "<!-- Platzhalter: Wortmarke der eigenen Hochschule als Inline-SVG (erscheint, wenn im YAML nicht marke: false steht) -->\n",
+               "vorlage/infau.html": "<!-- Platzhalter: Logo der eigenen Professur oder Gruppe als Inline-SVG -->\n"}
 ATTRIBUTION = "Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic"
 
 # ------------------------------------------------------------------ Datenschutz und Sicherheit
@@ -92,6 +101,34 @@ def anpassungen(cfg):
             (r"Autorenzeile „Prof\. Dr\. Reinhard König in Zusammenarbeit mit Claude von Anthropic“;",
              f"Autorenzeile des eigenen Projekts; wer Inhalte aus dem KI Lab übernimmt, nennt „{ATTRIBUTION}“ (CC BY 4.0);",
              "Autorenzeile für eigene Projekte allgemein gefasst"),
+        ],
+        ZV + "README.md": [                                             # Zenodo-Vorlage für Arbeitspapiere (8.12.2026)
+            (r"Beispiel mit allen Elementen: `py -3\.14 baue\.py beispiel/beispiel\.md`\.[^\n]*\n[^\n]*\(`beispiel/\.gitignore`\)\.",
+             "Beispiel: das Gerüst `arbeitspapier/artikel_geruest/` dieser Wissensbasis; erst in einen eigenen Ordner kopieren,\ndann wie im Skill `arbeitspapier-schreiben` bauen (`fuelle.py`, danach `baue.py`).",
+             "Zenodo-Vorlage: Beispielartikel mit Archivbildern durch das Gerüst eines Arbeitspapiers ersetzt"),
+            (r"(?m)^- \*\*Beispielliteratur\*\*[^\n]*\n", "", "Zenodo-Vorlage: Hinweis auf die nicht mitgelieferte Beispielliteratur entfernt"),
+            (r"\| `vorlage/marken/`, `uni\.html`, `infau\.html` \| [^\n]*\|",
+             "| `vorlage/uni.html`, `infau.html` | Platzhalter für eigene Wortmarken als Inline-SVG; die Marken der Bauhaus-Universität und der Professur sind nicht im Paket |",
+             "Zenodo-Vorlage: Wortmarken der Universität und der Professur durch Platzhalter ersetzt"),
+            (r"(?m)^\| `beispiel/` \|[^\n]*\n", "", "Zenodo-Vorlage: Zeile zum nicht mitgelieferten Beispielordner entfernt"),
+            (r"(?m)^(\| `vorlage/schriften/` \| [^\n]*?)\s*\|$", r"\1; Lizenztexte `OFL_*` daneben |", "Zenodo-Vorlage: Lizenztexte der Schriften genannt"),
+            (r"py -3\.14 (-m pip install) --user", r"python \1", "Zenodo-Vorlage: Installation ohne die Python-Version des Autorenrechners"),
+            (r"py -3\.14", "python", "Zenodo-Vorlage: Aufrufe mit `python` statt der Python-Version des Autorenrechners"),
+            (r"Die Gestaltung folgt den InfAU-Seiten der Tutorials und des KI Lernlabors:",
+             "Die Gestaltung folgt den Webseiten der Professur InfAU (Bauhaus-Universität Weimar):", "Zenodo-Vorlage: interne Namen von Lernseiten neutral gefasst"),
+            (r" \(seit 2\.12\.2026, vorher 40 mm Randspalte mit Unterschriften und Notizen\)", "", "Zenodo-Vorlage: Änderungsprotokoll der Randspalte entfernt"),
+            (r"; Reinhard 7\.12\.2026\)", ")", "Zenodo-Vorlage: interne Datumsangabe entfernt"),
+            (r"; Kleinstädte seit 2\.12\.2026\)", ")", "Zenodo-Vorlage: interner Projektbezug entfernt"),
+            (r" \(seit 3\.12\.2026\)", "", "Zenodo-Vorlage: interne Datumsangabe entfernt"),
+            (r" Das Beispiel-PDF ist mit einem Rendering in voller Größe\n\s*4,4 MB groß\.", "", "Zenodo-Vorlage: Hinweis auf das nicht mitgelieferte Beispiel-PDF entfernt"),
+            (r"\*\*IJAC-Fassung:\*\* Sie entsteht", "**Fassung für eine Zeitschrift** (z. B. das International Journal of Architectural Computing, IJAC): Sie entsteht",
+             "Zenodo-Vorlage: Abkürzung IJAC erklärt"),
+        ],
+        ZV + "baue.py": [
+            (r"py -3\.14 baue\.py", "python baue.py", "Zenodo-Vorlage: Aufruf im Kopf von baue.py mit `python`"),
+        ],
+        ZV + "vorlage/apa.csl": [
+            (r"\s*<email>[^<]*</email>", "", "Zitierstil APA: E-Mail-Adressen der CSL-Autoren entfernt (Namen und Lizenz bleiben)"),
         ],
         "konzepte/KONZEPT_Coding_Agent_Kapitel.md": [
             (r"\(`Apps/malagueira/lernbereich\.py`[^)]*\)",
@@ -167,6 +204,14 @@ def quellen(cfg, methoden):
     L += [("rezepte/simulationen/REZEPT.md", os.path.join(REPO, "simulationen", "REZEPT.md")),
           ("rezepte/katalog/REZEPT.md", os.path.join(REPO, "katalog", "REZEPT.md")),
           ("konzepte/KONZEPT_Coding_Agent_Kapitel.md", os.path.join(Q, "Apps", "_werkzeuge", "KONZEPT_Coding_Agent_Kapitel.md"))]
+    # Arbeitspapiere (8.12.2026): Überblick, Vorlagen, Aufträge, Werkzeuge aus wissensbasis/arbeitspapier/, Zenodo-Vorlage aus Planungsgrundlagen
+    ap = os.path.join(HIER, "arbeitspapier")
+    for wurzel, ordner, fs in os.walk(ap):
+        ordner[:] = sorted(o for o in ordner if o not in ("lizenzen", "__pycache__"))
+        rel = os.path.relpath(wurzel, ap).replace(os.sep, "/")
+        L += [("arbeitspapier/" + ("" if rel == "." else rel + "/") + f, os.path.join(wurzel, f)) for f in sorted(fs) if not f.endswith(".pyc")]
+    L += [(ZV + "vorlage/schriften/" + f, os.path.join(ap, "lizenzen", f)) for f in sorted(os.listdir(os.path.join(ap, "lizenzen")))]
+    L += [(ZV + f, os.path.join(Q, "_prozess", "zenodo_vorlage", *f.split("/"))) for f in ZV_TEXT]
     for pp, q in L:
         if not os.path.isfile(q):
             sys.exit(f"wissensbasis: Quelle fehlt für {pp}: {q}")
@@ -189,6 +234,12 @@ def baue_paket(ziel, cfg, methoden, site):
             t = anpassen(pp, t, regeln[pp])
             angepasst += [(pp, was) for _, _, was in regeln[pp]]
         dateien[pp] = t
+    for pp, t in PLATZHALTER.items():                                     # Wortmarken nicht weitergeben (8.12.2026)
+        dateien[ZV + pp] = t
+    sq = os.path.join(cfg["quelle_basis"], "_prozess", "zenodo_vorlage", "vorlage", "schriften")
+    binaer = {ZV + "vorlage/schriften/" + f: os.path.join(sq, f) for f in sorted(os.listdir(sq)) if f.endswith(".woff2")}   # nur ins ZIP
+    if len(binaer) < 10 or not any(n.endswith(("OFL_Geist.txt",)) for n in dateien):
+        sys.exit("wissensbasis: Schriften der Zenodo-Vorlage oder ihre Lizenztexte fehlen")
     stand = datetime.date.fromtimestamp(max(os.path.getmtime(q) for _, q in Lq))
     liste = projekt_liste(cfg, site)
     dateien["PROJEKTE.md"] = projekte_md(liste)
@@ -200,7 +251,9 @@ def baue_paket(ziel, cfg, methoden, site):
             sys.exit(f"wissensbasis: Skill {s} ohne description im Kopf")
         return m.group(1).strip()
     nicht = ["Skill `tutorial-erstellen`: ohne die internen Pfade und Werkzeuge der Tutorial-Seite nicht verständlich, deshalb nicht im Paket.",
-             "Gedächtnisdateien, Zugangsdaten, Daten von Studierenden und lizenzierte Kennwerte (BKI) gehören nie ins Paket; jede Datei wird beim Bau darauf geprüft."]
+             "Gedächtnisdateien, Zugangsdaten, Daten von Studierenden und lizenzierte Kennwerte (BKI) gehören nie ins Paket; jede Datei wird beim Bau darauf geprüft.",
+             f"Zenodo-Vorlage: Wortmarken der Bauhaus-Universität und der Professur durch Platzhalter ersetzt (`{ZV}vorlage/uni.html`, `infau.html`); die Schriften (woff2, SIL Open Font License) liegen nur im ZIP, nicht als Einzeldateien.",
+             "Arbeitspapiere: Die Skills `arbeitspapier-*` sind allgemeine Fassungen der internen Abläufe der Professur, ohne private Pfade, Register und Zugänge."]
     werte = {"STAND": stand.strftime("%d.%m.%Y"), "ATTRIBUTION": ATTRIBUTION, "WEB": WEB,
              "SKILLS": "\n".join(f"- **`{s}`** (`.claude/skills/{s}/SKILL.md`): {beschreibung(s)}" for s in skills),
              "ANPASSUNGEN": "\n".join(f"- `{pp}`: {was}" for pp, was in angepasst) + "\n" + "\n".join(f"- {x}" for x in nicht)}
@@ -224,10 +277,18 @@ def baue_paket(ziel, cfg, methoden, site):
             info = zipfile.ZipInfo(f"{WURZEL}/{n}", date_time=zeit)
             info.external_attr = 0o644 << 16; info.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(info, dateien[n].encode("utf-8"))
+        for n, q in binaer.items():
+            info = zipfile.ZipInfo(f"{WURZEL}/{n}", date_time=zeit)
+            info.external_attr = 0o644 << 16; info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, open(q, "rb").read())
     for n in namen:
         p = os.path.join(ziel, *web_pfad(n).split("/"))
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w", encoding="utf-8", newline="\n").write(dateien[n])
     open(os.path.join(ziel, ".htaccess"), "w", encoding="utf-8").write('AddType "text/plain; charset=utf-8" .md\n')
+    open(os.path.join(ziel, "dateien", ".htaccess"), "w", encoding="utf-8").write(   # Vorlagen und Skripte als Text zeigen (8.12.2026)
+        'AddType "text/plain; charset=utf-8" .md .py .bib .csl .lua .tpl .css .json .txt\n'
+        '<FilesMatch "\\.html$">\n  ForceType "text/plain; charset=utf-8"\n</FilesMatch>\n')
     return {"dateien": [(n, web_pfad(n), len(dateien[n].encode("utf-8"))) for n in namen], "zip": os.path.getsize(os.path.join(ziel, ZIP)),
+            "binaer": [(n, os.path.getsize(q)) for n, q in binaer.items()],
             "angepasst": angepasst, "nicht": nicht, "stand": stand, "liste": liste}
