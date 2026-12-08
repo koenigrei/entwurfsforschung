@@ -16,7 +16,7 @@ Diese Seite zeigt, wie man die Wissensbasis für ein neues Projekt verwendet. Da
 | Skills | im Paket `.claude/skills/<name>/SKILL.md` | Abläufe, die der Agent lädt, bevor er eine Aufgabenart bearbeitet |
 | Rezepte | im Paket `rezepte/` | wie aus alten Programmen und Grasshopper-Modulen Serien von Web-Apps wurden |
 | Startdatei | im Paket `AGENTS.md` und `CLAUDE.md` | sagt dem Agenten, was er zuerst liest und welche Regeln gelten |
-| Arbeitspapiere | im Paket `arbeitspapier/` und Skills `arbeitspapier-*` | Ablauf vom Konzept bis zur Erklärseite, Aufträge für unabhängige Prüfer, Artikelgerüst, Zenodo-Vorlage für PDF und HTML |
+| Arbeitspapiere | im Paket `working-paper/` (englisch) und Skills `working-paper-*` | Ablauf vom Konzept bis zur Erklärseite, Vorlage eines Papier-Projekts, Aufträge für unabhängige Prüfer, Zenodo-Vorlage für PDF und HTML, Werkzeuge |
 
 Ein **Skill** ist eine kurze Anleitung in einer Datei `SKILL.md`: oben Name und Beschreibung, wann sie gilt, darunter der Ablauf. Claude Code findet Skills im Ordner `.claude/skills/` des Projekts und lädt einen, sobald eine Aufgabe zu seiner Beschreibung passt. Andere Coding-Agenten wie Codex oder Gemini CLI lesen `AGENTS.md` und von dort aus die passende `SKILL.md` als Anleitung.
 
@@ -85,59 +85,70 @@ Lies README.md, AGENTS.md und METHODE.md. Erkläre mir den Aufbau, lass die Test
 
 ## Arbeitspapiere: vom Konzept bis zur Erklärseite
 
-Im KI Lab entstehen nicht nur Apps, sondern auch wissenschaftliche Arbeitspapiere, die InfAU Working Papers (siehe [Publikationen](../../publikationen/)). Auch dieser Weg liegt im Paket, damit ein Coding-Agent ihn mit einem anderen Thema nachgehen kann: fünf Skills, ein Überblick, Auftragsvorlagen für unabhängige Prüfer, ein Artikelgerüst und die Vorlage, aus der PDF und Webfassung entstehen.
+Im KI Lab entstehen nicht nur Apps, sondern auch wissenschaftliche Arbeitspapiere, die InfAU Working Papers (siehe [Publikationen](../../publikationen/)). Jedes Papier ist bei uns ein eigenes GitLab-Projekt in der Untergruppe Lab Projects der Professur; wie es dort entsteht, beschreibt ein **Handbuch**. Es liegt als Kopie im Paket, im Ordner `working-paper/`, damit ein Coding-Agent den Weg mit einem anderen Thema nachgehen kann: Ablauf, Vorlage eines Papier-Projekts, fünf Skills für die Phasen, Aufträge für unabhängige Prüfer, die Vorlage, aus der PDF und Webfassung entstehen, und Werkzeuge. **Die Dateien sind englisch**, damit Kolleginnen und Kollegen aus anderen Ländern mitarbeiten können; Coding-Agenten lesen sie ohne Mühe, und Erklärseiten entstehen weiter zweisprachig.
 
-**Einfach gesagt:** Zuerst wird aufgeschrieben, was das Papier zeigen will und wem es in der Planung nützt. Ein zweites KI-System prüft diesen Plan, bevor gerechnet wird. Wer eine Hypothese testet, legt vorher fest, was als Bestätigung gilt, und friert das nachprüfbar ein. Dann wird gerechnet und geschrieben. Zwei unabhängige Leser prüfen das Manuskript wie Gutachter und Editor einer Zeitschrift, jede Quelle einzeln. Erst danach erscheint das Papier mit DOI auf Zenodo. Auf der Website erklärt eine Seite in fünf Minuten, was herauskam und was daraus für die Planung folgt.
+**Einfach gesagt:** Zuerst wird aufgeschrieben, was das Papier zeigen will und wem es in der Planung nützt. Ein zweites KI-System prüft diesen Plan, bevor gerechnet wird. Wer eine Hypothese testet, legt vorher fest, was als Bestätigung gilt, und friert das nachprüfbar ein. Dann wird gerechnet und geschrieben. Zwei unabhängige Leser prüfen das Manuskript wie Gutachter und Editor einer Zeitschrift, jede Quelle einzeln. Erst danach erscheint das Papier mit DOI auf Zenodo. Auf der Website erklärt eine Seite in fünf Minuten, was herauskam und was daraus für die Planung folgt; sie wächst schon während der Arbeit mit (Stufe 1 „in Vorbereitung“, ohne Ergebnisse).
 
-| Phase | Was passiert | Was der Mensch entscheidet |
+| Phase | Was passiert | Was der Hauptautor entscheidet |
 |---|---|---|
 | 1 Konzept | Plan mit Hauptbotschaft und Mehrwert für die Planung; Kritik durch ein zweites KI-System | gibt das überarbeitete Konzept frei |
 | 2 Vorab-Festlegung und Auswertung | Hypothesen und Entscheidungsregeln festlegen, prüfen lassen, mit Prüfsumme einfrieren; dann genau das rechnen; Abweichungen protokollieren | trifft die offenen Entscheidungen vor dem Einfrieren |
-| 3 Schreiben und Begutachten | Manuskript im Gerüst, für Planer verständlich; Gutachter und Editor prüfen, jede Referenz einzeln | gibt zur Veröffentlichung frei |
+| 3 Schreiben und Begutachten | Manuskript im Gerüst, für Planer verständlich; Gutachter und Editor prüfen, jede Referenz einzeln; Zusammenfassungen in einfacher Sprache | gibt zur Veröffentlichung frei |
 | 4 Veröffentlichen | DOI reservieren, Nummer der Reihe, PDF und HTML aus einer Quelle, Code und Daten in eigenem Eintrag, Nachrechnen im leeren Ordner | klickt auf Zenodo „Publish“ |
-| 5 Erklären | Erklärseite „Worum es geht“ mit dem Schluss „Was folgt daraus für die Planung?“, Zahlenprüfung, Kachel | gibt den Upload frei |
+| 5 Erklären | Erklärseite „Worum es geht“ mit dem Schluss „Was folgt daraus für die Planung?“, Zahlenprüfung | gibt den Upload frei |
 
-Zu jeder Phase gibt es einen Skill, in dieser Reihenfolge: `arbeitspapier-konzept`, `arbeitspapier-auswerten`, `arbeitspapier-schreiben`, `arbeitspapier-veroeffentlichen` und `arbeitspapier-erklaeren`.
+Zu jeder Phase gibt es einen Skill, in dieser Reihenfolge: `working-paper-concept`, `working-paper-analysis`, `working-paper-writing`, `working-paper-publishing` und `working-paper-explaining`; dazu `lab-project-create` und `lab-project-continue` für das Anlegen eines Papier-Projekts und das Weiterarbeiten darin.
 
 Was sich bewährt hat:
 
 - **Eine Kernfrage durch alle Phasen:** Welchen Mehrwert erzeugt das Papier für Stadtplanung, Städtebau oder Architektur, auch bei einem Nullbefund?
+- **Ein Mensch hat die Kontrolle:** Änderungen an Konzept, Artikel und Erklärseite übernimmt nur der Hauptautor; Mitwirkende und ihre Agenten schlagen sie als Merge Request vor.
 - **Eine Hauptbotschaft,** im Titel erkennbar. Zwei Themen sind zwei Papiere.
 - **Zahlen nur aus der Ergebnisdatei** der Rechnung, nie abgetippt; ein Fehler wird in der Rechnung behoben.
 - **Unabhängige Prüfer** bekommen Material und Maßstab, nie das eigene Urteil des Agenten. Jeder Befund wird nachgeprüft und mit Grund übernommen oder verworfen.
 - **Für Planer geschrieben:** Ergebnisse zuerst in Worten und Bildern (Ampel, Karte), Fachbegriffe sofort erklärt, so vorsichtig wie das Ergebnis.
 
-Zum Einstieg liest der Agent `arbeitspapier/README.md`. Ein Chat-Assistent ohne Zugriff auf Dateien kann dem Ablauf ebenfalls folgen, wenn man ihm diesen Überblick und den Skill der aktuellen Phase als Text gibt; Rechnen, Bauen und Hochladen übernimmt dann der Mensch. So können die Prompts für die fünf Phasen lauten:
+Zum Einstieg liest der Agent `working-paper/README.md` und `working-paper/process/README.md`. Die Seiten `working-paper/process/SETTINGS.md`, `COLLABORATION.md`, `WEBSITE.md` und `ZENODO.md` beschreiben die Festlegungen der Professur (Reihe, GitLab, Zenodo-Community, Website); wer das Handbuch für die eigene Gruppe nutzt, passt sie an. Ein Chat-Assistent ohne Zugriff auf Dateien kann dem Ablauf ebenfalls folgen, wenn man ihm diesen Überblick und den Skill der aktuellen Phase als Text gibt; Rechnen, Bauen und Hochladen übernimmt dann der Mensch. So können die Prompts für die fünf Phasen lauten:
 
 ### Konzept
 
 ```
-Lies arbeitspapier/README.md und stell mir die Fragen aus „Vor dem Start mit dem Autor klären“. Nutze dann den Skill arbeitspapier-konzept. Aus meinen Notizen in recherche/ soll ein Arbeitspapier zur Frage <Frage> werden. Schreib KONZEPT.md nach der Vorlage, mit Abschnitt 2 „Mehrwert für die Planung“, und bereite den Auftrag an den Kritiker vor. Rechne noch nichts.
+Lies working-paper/process/README.md und stell mir die Fragen aus „Clarify with the lead author before you start“. Leg ein Papier-Projekt nach working-paper/template/ an und nutze den Skill working-paper-concept. Aus meinen Notizen in recherche/ soll ein Arbeitspapier zur Frage <Frage> werden. Schreib concept/CONCEPT.md nach der Vorlage, mit Abschnitt 2 „Value for planning“, und bereite den Auftrag an den Kritiker vor. Rechne noch nichts.
 ```
 
 ### Vorab-Festlegung
 
 ```
-Das Konzept ist freigegeben. Nutze den Skill arbeitspapier-auswerten: Lade die Daten per Skript mit Manifest und Prüfsummen, entwirf die Vorab-Festlegung mit nummerierten offenen Entscheidungen und schreib die Skripte mit Tests. Werte noch nichts aus.
+Das Konzept ist freigegeben. Nutze den Skill working-paper-analysis: Lade die Daten per Skript mit Manifest und Prüfsummen, entwirf die Vorab-Festlegung (analysis/PREREG_draft.md) mit nummerierten offenen Entscheidungen und schreib die Skripte mit Tests. Werte noch nichts aus.
 ```
 
 ### Auswerten
 
 ```
-Meine Entscheidungen stehen in VORAB_Entwurf.md. Friere die Vorab-Festlegung ein, lass das Skript die Prüfsumme prüfen, rechne genau die festgelegten Tests und schreib BERICHT.md und ABWEICHUNGEN.md.
+Meine Entscheidungen stehen in analysis/PREREG_draft.md. Friere die Vorab-Festlegung ein, lass das Skript die Prüfsumme prüfen, rechne genau die festgelegten Tests und schreib analysis/REPORT.md und analysis/DEVIATIONS.md.
 ```
 
 ### Schreiben und prüfen
 
 ```
-Nutze den Skill arbeitspapier-schreiben: Schreib das Manuskript im Gerüst, verständlich für Planer, Zahlen nur aus ergebnisse.json. Dann zwei unabhängige Begutachtungen (Gutachter und Editor); arbeite die Befunde ein und zeig mir, was du verworfen hast und warum.
+Nutze den Skill working-paper-writing: Schreib das Manuskript in article/article.template.md, verständlich für Planer, Zahlen nur aus analysis/data/results/results.json. Dann zwei unabhängige Begutachtungen (Gutachter und Editor); arbeite die Befunde ein und zeig mir, was du verworfen hast und warum.
 ```
 
 ### Veröffentlichen und erklären
 
 ```
-Ich gebe das Manuskript frei. Nutze den Skill arbeitspapier-veroeffentlichen: Leg die Zenodo-Entwürfe an, vergib die Nummer, bau PDF, HTML und das Code-Paket und rechne es in einem leeren Ordner nach. Publish klicke ich selbst. Danach mit dem Skill arbeitspapier-erklaeren die Erklärseite.
+Ich gebe das Manuskript frei. Nutze den Skill working-paper-publishing: Leg die Zenodo-Entwürfe an, vergib die Nummer, bau PDF, HTML und das Code-Paket und rechne es in einem leeren Ordner nach. Publish klicke ich selbst. Danach mit dem Skill working-paper-explaining die Erklärseite.
 ```
+
+### Neu im Team: so liest sich ein Chatbot ein
+
+Wer neu an der Professur ist, beginnt mit `working-paper/ONBOARDING.md` (im Paket; Mitglieder klonen das Handbuch aus GitLab): Zugänge (GitLab mit der Rolle Maintainer, Zugangsschlüssel, ORCID, Zenodo), Handbuch holen, Chatbot einlesen lassen, einmal probeweise ein Papier-Projekt anlegen, ohne dass etwas entsteht. Den Coding-Agenten im Ordner des Handbuchs (oder im Ordner `working-paper/` des entpackten Pakets) starten und ihm sagen:
+
+```
+Ich bin neu an der Professur und werde mit Lab Projects Arbeitspapiere schreiben. Lies in dieser Reihenfolge: README.md, ONBOARDING.md, AGENTS.md, process/README.md, process/COLLABORATION.md, process/SETTINGS.md, dann von jeder skills/*/SKILL.md Kopf und Ablauf. Ändere keine Datei. Erklär mir dann auf Deutsch auf höchstens einer Seite: 1. was ein Papier-Projekt ist und wer was entscheidet (Hauptautor, Mitwirkende, Reinhard König), 2. die fünf Phasen mit dem, was ich jeweils liefere und was der Hauptautor freigibt, 3. die Stufen 1–3 der Erklärseite und was wann online darf, 4. die drei Dinge, die ich nie tun darf, und warum, 5. welchen Befehl ich für ein neues Papier zuerst aufrufe und welchen Skill mein Agent in jeder Phase lädt. Stell mir danach drei Fragen, ob ich es verstanden habe, und korrigiere meine Antworten.
+```
+
+Ein Chat-Assistent ohne Zugriff auf Dateien bekommt denselben Text und dazu den Inhalt dieser Dateien aus dem Paket.
 
 ## Ergebnisse zurückführen
 

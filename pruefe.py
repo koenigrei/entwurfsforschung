@@ -205,11 +205,14 @@ def pruefe_wissensbasis(site, P):
         schriften = [n for n in namen if n.endswith(".woff2")]                  # Schriften der Zenodo-Vorlage, nur im ZIP (8.12.2026)
     muss = ["AGENTS.md", "CLAUDE.md", "LIESMICH.md", "PROJEKTE.md", "methoden/README.md", "methoden/VORLAGE_METHODE.md",
             "rezepte/simulationen/REZEPT.md", "rezepte/katalog/REZEPT.md", ".claude/skills/generative-studie/SKILL.md"]
-    muss += ["arbeitspapier/README.md", "arbeitspapier/VORLAGE_KONZEPT.md", "arbeitspapier/auftrag_konzeptkritik.md",   # Arbeitspapiere (8.12.2026)
-             "arbeitspapier/artikel_geruest/artikel.vorlage.md", "arbeitspapier/VORLAGEN_AUSWERTUNG.md", "arbeitspapier/werkzeuge/fuelle.py",
-             "arbeitspapier/werkzeuge/nummer.py", "arbeitspapier/werkzeuge/zenodo-vorlage/baue.py",
-             "arbeitspapier/werkzeuge/zenodo-vorlage/vorlage/schriften/OFL_Geist.txt"]
-    muss += [f".claude/skills/arbeitspapier-{s}/SKILL.md" for s in ("konzept", "auswerten", "schreiben", "veroeffentlichen", "erklaeren")]
+    muss += [f"working-paper/{n}" for n in (                                  # Arbeitspapiere: Handbuch von Lab Projects (8.12.2026 abends)
+        "README.md", "ONBOARDING.md", "process/README.md", "process/TEMPLATES_ANALYSIS.md", "process/brief_concept_review.md", "process/brief_explainer.md",
+        "template/concept/CONCEPT.md", "template/article/article.template.md", "tools/fill.py", "tools/check_numbers.py", "tools/number.py",
+        "tools/new_project.py", "tools/config.json", "tools/zenodo-template/build.py", "tools/zenodo-template/LICENSES/OFL_Geist.txt")]
+    muss += [f".claude/skills/working-paper-{s}/SKILL.md" for s in ("concept", "analysis", "writing", "publishing", "explaining")]
+    muss += [".claude/skills/lab-project-create/SKILL.md", ".claude/skills/lab-project-continue/SKILL.md"]
+    if any(n.startswith(("arbeitspapier/", "working-paper/docs/")) or "/marken/" in n for n in inhalt):
+        b.append(f"wissensbasis: {ZIP} enthält alte Arbeitspapier-Dateien, den Probelauf oder Wortmarken")
     if len(schriften) < 10:
         b.append(f"wissensbasis: {ZIP} ohne Schriften der Zenodo-Vorlage")
     muss += [f"methoden/projekte/{q['id']}/METHODE.md" for q in P if q.get("methode")]

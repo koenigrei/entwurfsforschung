@@ -16,7 +16,7 @@ This page shows how to use the knowledge base for a new project. The package abo
 | Skills | in the package `.claude/skills/<name>/SKILL.md` | workflows the agent loads before it takes on a kind of task |
 | Recipes | in the package `rezepte/` | how old programs and Grasshopper modules became series of web apps |
 | Start file | in the package `AGENTS.md` and `CLAUDE.md` | tells the agent what to read first and which rules apply |
-| Working papers | in the package `arbeitspapier/` and skills `arbeitspapier-*` | process from concept to explainer page, briefs for independent reviewers, paper skeleton, Zenodo template for PDF and HTML |
+| Working papers | in the package `working-paper/` and skills `working-paper-*` | process from concept to explainer page, template of a paper project, briefs for independent reviewers, Zenodo template for PDF and HTML, tools |
 
 A **skill** is a short instruction in a file `SKILL.md`: name and description of when it applies at the top, the workflow below. Claude Code finds skills in the project folder `.claude/skills/` and loads one as soon as a task matches its description. Other coding agents such as Codex or Gemini CLI read `AGENTS.md` and, from there, the matching `SKILL.md` as an instruction.
 
@@ -87,59 +87,70 @@ Read README.md, AGENTS.md and METHODE.md. Explain the structure to me, run the t
 
 ## Working papers: from concept to explainer page
 
-The AI Lab produces not only apps but also scientific working papers, the InfAU Working Papers (see [Publications](../../publikationen/)). This route is in the package as well, so that a coding agent can follow it with another topic: five skills, an overview, brief templates for independent reviewers, a paper skeleton and the template from which PDF and web version are built.
+The AI Lab produces not only apps but also scientific working papers, the InfAU Working Papers (see [Publications](../../publikationen/)). Each paper is its own GitLab project in the chair's subgroup Lab Projects, and a **handbook** describes how it is made there. A copy of the handbook is in the package, in the folder `working-paper/`, so that a coding agent can follow the route with another topic: the process, the template of a paper project, five skills for the phases, briefs for independent reviewers, the template from which PDF and web version are built, and tools.
 
-**Put simply:** First, write down what the paper wants to show and whom it helps in planning. A second AI system reviews this plan before anything is computed. Whoever tests a hypothesis decides beforehand what counts as support and freezes that verifiably. Then the analysis is run and the text written. Two independent readers check the manuscript like a reviewer and an editor of a journal, every reference one by one. Only then does the paper appear with a DOI on Zenodo. On the website, a page explains in five minutes what came out and what follows for planning.
+**Put simply:** First, write down what the paper wants to show and whom it helps in planning. A second AI system reviews this plan before anything is computed. Whoever tests a hypothesis decides beforehand what counts as support and freezes that verifiably. Then the analysis is run and the text written. Two independent readers check the manuscript like a reviewer and an editor of a journal, every reference one by one. Only then does the paper appear with a DOI on Zenodo. On the website, a page explains in five minutes what came out and what follows for planning; it grows with the work (stage 1 "in preparation", without results).
 
-| Phase | What happens | What the person decides |
+| Phase | What happens | What the lead author decides |
 |---|---|---|
-| 1 Concept | plan with one main message and the added value for planning; critique by a second AI system | approves the revised concept |
-| 2 Pre-registration and analysis | fix hypotheses and decision rules, have them reviewed, freeze them with a checksum; then compute exactly that; log deviations | makes the open decisions before freezing |
-| 3 Writing and review | manuscript in the skeleton, understandable for planners; reviewer and editor check it, every reference one by one | approves publication |
-| 4 Publishing | reserve the DOI, series number, PDF and HTML from one source, code and data in a record of their own, re-run in an empty folder | clicks “Publish” on Zenodo |
-| 5 Explaining | explainer page “What it is about” ending with “What follows for planning?”, number check, tile | approves the upload |
+| 1 Concept | plan with key message and value for planning; review by a second AI system | approves the revised concept |
+| 2 Pre-registration and analysis | fix hypotheses and decision rules, have them reviewed, freeze them with a checksum; then compute exactly that; record deviations | makes the open decisions before freezing |
+| 3 Writing and review | manuscript in the skeleton, understandable for planners; reviewer and editor check it, every reference one by one; summaries in plain language | approves publication |
+| 4 Publishing | reserve the DOI, series number, PDF and HTML from one source, code and data in a separate record, re-run in an empty folder | clicks "Publish" on Zenodo |
+| 5 Explaining | explainer page "What it is about" ending with "What follows for planning?", number check | approves the upload |
 
-Each phase has a skill, in this order: `arbeitspapier-konzept`, `arbeitspapier-auswerten`, `arbeitspapier-schreiben`, `arbeitspapier-veroeffentlichen` and `arbeitspapier-erklaeren`.
+Each phase has a skill, in this order: `working-paper-concept`, `working-paper-analysis`, `working-paper-writing`, `working-paper-publishing` and `working-paper-explaining`; plus `lab-project-create` and `lab-project-continue` for creating a paper project and continuing work in it.
 
-What has proven itself:
+What has proved its worth:
 
-- **One core question through all phases:** what added value does the paper create for urban planning, urban design or architecture, even with a null result?
-- **One main message,** recognisable in the title. Two topics are two papers.
-- **Numbers only from the result file** of the analysis, never typed in; an error is fixed in the analysis.
-- **Independent reviewers** get material and criteria, never the agent's own judgement. Every finding is checked and adopted or rejected with a reason.
+- **One core question through all phases:** what value does the paper create for urban planning, urban design or architecture, even with a null result?
+- **One person stays in control:** only the lead author takes over changes to concept, article and explainer page; contributors and their agents propose them as merge requests.
+- **One key message,** recognisable in the title. Two topics are two papers.
+- **Numbers only from the results file** of the analysis, never typed; an error is fixed in the analysis.
+- **Independent reviewers** get material and standard, never the agent's own judgement. Every finding is checked and adopted or rejected with a reason.
 - **Written for planners:** results first in words and pictures (traffic light, map), technical terms explained at once, as cautious as the result.
 
-To start, the agent reads `arbeitspapier/README.md`. A chat assistant without file access can follow the process too if it is given this overview and the skill of the current phase as text; computing, building and uploading are then up to the person. The files are in German; agents read them without difficulty. Prompts for the five phases can look like this:
+To start, the agent reads `working-paper/README.md` and `working-paper/process/README.md`. The pages `working-paper/process/SETTINGS.md`, `COLLABORATION.md`, `WEBSITE.md` and `ZENODO.md` describe the chair's own arrangements (series, GitLab, Zenodo community, website); adapt them when you use the handbook for your own group. A chat assistant without file access can follow the process too if it is given this overview and the skill of the current phase as text; computing, building and uploading are then up to the person. The prompts for the five phases could read:
 
 ### Concept
 
 ```
-Read arbeitspapier/README.md and ask me the questions under “Vor dem Start mit dem Autor klären” (what to settle before starting). Then use the skill arbeitspapier-konzept. My notes in recherche/ should become a working paper on the question <question>. Write KONZEPT.md following the template, including section 2 on the added value for planning, and prepare the brief for the critic. Do not compute anything yet.
+Read working-paper/process/README.md and ask me the questions under "Clarify with the lead author before you start". Create a paper project from working-paper/template/ and use the skill working-paper-concept. My notes in research/ are to become a working paper on the question <question>. Write concept/CONCEPT.md following the template, with section 2 "Value for planning", and prepare the brief for the reviewer. Do not compute anything yet.
 ```
 
 ### Pre-registration
 
 ```
-The concept is approved. Use the skill arbeitspapier-auswerten: download the data by script with a manifest and checksums, draft the pre-registration with numbered open decisions and write the scripts with tests. Do not analyse anything yet.
+The concept is approved. Use the skill working-paper-analysis: download the data by script with a manifest and checksums, draft the pre-registration (analysis/PREREG_draft.md) with numbered open decisions and write the scripts with tests. Do not analyse anything yet.
 ```
 
 ### Analysis
 
 ```
-My decisions are in VORAB_Entwurf.md. Freeze the pre-registration, have the script verify the checksum, compute exactly the pre-registered tests and write BERICHT.md and ABWEICHUNGEN.md.
+My decisions are in analysis/PREREG_draft.md. Freeze the pre-registration, let the script check the checksum, compute exactly the pre-registered tests and write analysis/REPORT.md and analysis/DEVIATIONS.md.
 ```
 
 ### Writing and review
 
 ```
-Use the skill arbeitspapier-schreiben: write the manuscript in the skeleton, understandable for planners, numbers only from ergebnisse.json. Then two independent reviews (reviewer and editor); work in the findings and show me what you rejected and why.
+Use the skill working-paper-writing: write the manuscript in article/article.template.md, understandable for planners, numbers only from analysis/data/results/results.json. Then two independent reviews (reviewer and editor); incorporate the findings and show me what you rejected and why.
 ```
 
 ### Publishing and explaining
 
 ```
-I approve the manuscript. Use the skill arbeitspapier-veroeffentlichen: create the Zenodo drafts, assign the number, build PDF, HTML and the code package and re-run it in an empty folder. I will click Publish myself. Then write the explainer page with the skill arbeitspapier-erklaeren.
+I approve the manuscript. Use the skill working-paper-publishing: create the Zenodo drafts, assign the number, build PDF, HTML and the code package and re-run it in an empty folder. I will click Publish myself. Then the explainer page with the skill working-paper-explaining.
 ```
+
+### New to the team: how a chatbot reads in
+
+New colleagues at the chair start with `working-paper/ONBOARDING.md` (in the package; members clone the handbook from GitLab): accounts (GitLab with the role Maintainer, token, ORCID, Zenodo), getting the handbook, letting the chatbot read in, and creating a paper project once as a trial without creating anything. Start the coding agent in the handbook folder (or in the folder `working-paper/` of the unpacked package) and tell it:
+
+```
+I am new at the chair and will write working papers with Lab Projects. Read, in this order: README.md, ONBOARDING.md, AGENTS.md, process/README.md, process/COLLABORATION.md, process/SETTINGS.md, then skim every skills/*/SKILL.md (front matter and steps only). Do not change any file. Then explain to me, in my language and in at most one page: 1. what a paper project is and who decides what (lead author, contributors, Reinhard König), 2. the five phases with what I deliver in each and what the lead author approves, 3. the explainer page stages 1–3 and what may go online when, 4. the three things I must never do (and why), 5. which command I run first for a new paper, and which skill my agent loads in each phase. Then ask me three questions to check that I understood, and correct my answers.
+```
+
+A chat assistant without file access gets the same text plus the content of these files from the package.
 
 ## Feeding results back
 

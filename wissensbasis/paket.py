@@ -6,28 +6,32 @@ bauen.py ruft baue_paket() am Ende des Baus auf. Das Paket entsteht immer aus de
 - Skills: generative-studie aus Planungsgrundlagen/.claude/skills/ (angepasst) und die eigenen Skills in wissensbasis/skills/,
 - Rezepte simulationen/REZEPT.md und katalog/REZEPT.md, Konzept des Coding-Agent-Kapitels (gekürzt),
 - AGENTS.md, CLAUDE.md, LIESMICH.md aus wissensbasis/vorlagen/, PROJEKTE.md aus projekte.json und dem Bau in site/.
-- Arbeitspapiere (8.12.2026): wissensbasis/arbeitspapier/ (Überblick, Vorlagen, Aufträge, Werkzeuge, Artikelgerüst) und die Skills
-  arbeitspapier-* in wissensbasis/skills/ – allgemeine Fassungen der persönlichen Skills arbeitspapier-beginnen, infau-working-paper,
-  publikation-website und codex-uebergabe; ändern sich diese, hier nachziehen. Dazu die Zenodo-Vorlage aus
-  Planungsgrundlagen/_prozess/zenodo_vorlage/ (Text angepasst, Schriften binär nur ins ZIP, Wortmarken als Platzhalter).
+- Arbeitspapiere (seit 8.12.2026 abends): das Handbuch von Lab Projects (GitLab infau/lab-projects/handbook, englisch), geklont
+  neben diesem Repo unter ../lab-projects/handbook. Ins Paket kommt der committete Stand (git archive HEAD) als working-paper/,
+  die Skills zusätzlich unter .claude/skills/. Nicht ins Paket: docs/ (Probelauf), .gitlab/, Wortmarken (Platzhalter),
+  tools/config.json (Vorlage statt der InfAU-Werte); Schriften binär nur ins ZIP (Entscheidung Reinhard 8.12.2026: ganzes Handbuch).
 
 Datenschutz: Jede Datei geht vor der Aufnahme durch privat_befunde(); ein Befund bricht den Bau ab. Interne Stellen werden
 in der Paketkopie angepasst (ANPASSUNGEN); jede Anpassung muss greifen, sonst bricht der Bau ab – dann hat sich die Quelle
 geändert und die Liste hier ist nachzuziehen. Nicht ins Paket: Skill tutorial-erstellen (ohne interne Pfade nicht verständlich),
 Gedächtnisdateien, Zugangsdaten, Daten Studierender, BKI-Kennwerte.
 """
-import datetime, os, re, sys, zipfile
+import atexit, datetime, io, os, re, shutil, subprocess, sys, tarfile, tempfile, zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 WURZEL = "KI-Lab_Wissensbasis"
 ZIP = WURZEL + ".zip"
 WEB = "https://entwurfsforschung.de/"
-ZV = "arbeitspapier/werkzeuge/zenodo-vorlage/"                         # Ort der Zenodo-Vorlage im Paket (8.12.2026)
-ZV_TEXT = ["README.md", "baue.py", "vorlage/artikel.html", "vorlage/stil.css", "vorlage/filter.lua", "vorlage/meta.tpl",
-           "vorlage/apa.csl", "vorlage/schriften/schriften.css"]
-PLATZHALTER = {"vorlage/uni.html": "<!-- Platzhalter: Wortmarke der eigenen Hochschule als Inline-SVG (erscheint, wenn im YAML nicht marke: false steht) -->\n",
-               "vorlage/infau.html": "<!-- Platzhalter: Logo der eigenen Professur oder Gruppe als Inline-SVG -->\n"}
+HB = os.path.join(os.path.dirname(REPO), "lab-projects", "handbook")   # Handbuch von Lab Projects, Klon neben diesem Repo (8.12.2026)
+WP = "working-paper/"                                                   # Ort des Handbuchs im Paket
+ZV = WP + "tools/zenodo-template/"                                      # Zenodo-Vorlage im Paket
+HB_NICHT = ("docs/", ".gitlab/", "tools/zenodo-template/template/marken/")   # Probelauf, GitLab-Oberfläche, Wortmarken
+PLATZHALTER = {"template/uni.html": "<!-- Placeholder: word mark of your own university as inline SVG (shown unless the front matter says logo: false) -->\n",
+               "template/infau.html": "<!-- Placeholder: logo of your own chair or group as inline SVG -->\n"}
+CONFIG_VORLAGE = """{"gitlab_api": "https://<your-gitlab>/api/v4", "group": "<group>/<subgroup>", "register_project": "<group>/<subgroup>/register",
+ "handbook_project": "<group>/<subgroup>/handbook", "community": "<zenodo-community-slug>", "community_id": "<zenodo-community-uuid>"}
+"""
 ATTRIBUTION = "Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic"
 
 # ------------------------------------------------------------------ Datenschutz und Sicherheit
@@ -102,32 +106,12 @@ def anpassungen(cfg):
              f"Autorenzeile des eigenen Projekts; wer Inhalte aus dem KI Lab übernimmt, nennt „{ATTRIBUTION}“ (CC BY 4.0);",
              "Autorenzeile für eigene Projekte allgemein gefasst"),
         ],
-        ZV + "README.md": [                                             # Zenodo-Vorlage für Arbeitspapiere (8.12.2026)
-            (r"Beispiel mit allen Elementen: `py -3\.14 baue\.py beispiel/beispiel\.md`\.[^\n]*\n[^\n]*\(`beispiel/\.gitignore`\)\.",
-             "Beispiel: das Gerüst `arbeitspapier/artikel_geruest/` dieser Wissensbasis; erst in einen eigenen Ordner kopieren,\ndann wie im Skill `arbeitspapier-schreiben` bauen (`fuelle.py`, danach `baue.py`).",
-             "Zenodo-Vorlage: Beispielartikel mit Archivbildern durch das Gerüst eines Arbeitspapiers ersetzt"),
-            (r"(?m)^- \*\*Beispielliteratur\*\*[^\n]*\n", "", "Zenodo-Vorlage: Hinweis auf die nicht mitgelieferte Beispielliteratur entfernt"),
-            (r"\| `vorlage/marken/`, `uni\.html`, `infau\.html` \| [^\n]*\|",
-             "| `vorlage/uni.html`, `infau.html` | Platzhalter für eigene Wortmarken als Inline-SVG; die Marken der Bauhaus-Universität und der Professur sind nicht im Paket |",
+        ZV + "README.md": [                                             # Zenodo-Vorlage aus dem Handbuch (8.12.2026)
+            (r"\| `template/marken/`, `uni\.html`, `infau\.html` \| [^\n]*\|",
+             "| `template/uni.html`, `infau.html` | placeholders for your own word marks as inline SVG; the marks of Bauhaus-Universität Weimar and of the chair are not in the package |",
              "Zenodo-Vorlage: Wortmarken der Universität und der Professur durch Platzhalter ersetzt"),
-            (r"(?m)^\| `beispiel/` \|[^\n]*\n", "", "Zenodo-Vorlage: Zeile zum nicht mitgelieferten Beispielordner entfernt"),
-            (r"(?m)^(\| `vorlage/schriften/` \| [^\n]*?)\s*\|$", r"\1; Lizenztexte `OFL_*` daneben |", "Zenodo-Vorlage: Lizenztexte der Schriften genannt"),
-            (r"py -3\.14 (-m pip install) --user", r"python \1", "Zenodo-Vorlage: Installation ohne die Python-Version des Autorenrechners"),
-            (r"py -3\.14", "python", "Zenodo-Vorlage: Aufrufe mit `python` statt der Python-Version des Autorenrechners"),
-            (r"Die Gestaltung folgt den InfAU-Seiten der Tutorials und des KI Lernlabors:",
-             "Die Gestaltung folgt den Webseiten der Professur InfAU (Bauhaus-Universität Weimar):", "Zenodo-Vorlage: interne Namen von Lernseiten neutral gefasst"),
-            (r" \(seit 2\.12\.2026, vorher 40 mm Randspalte mit Unterschriften und Notizen\)", "", "Zenodo-Vorlage: Änderungsprotokoll der Randspalte entfernt"),
-            (r"; Reinhard 7\.12\.2026\)", ")", "Zenodo-Vorlage: interne Datumsangabe entfernt"),
-            (r"; Kleinstädte seit 2\.12\.2026\)", ")", "Zenodo-Vorlage: interner Projektbezug entfernt"),
-            (r" \(seit 3\.12\.2026\)", "", "Zenodo-Vorlage: interne Datumsangabe entfernt"),
-            (r" Das Beispiel-PDF ist mit einem Rendering in voller Größe\n\s*4,4 MB groß\.", "", "Zenodo-Vorlage: Hinweis auf das nicht mitgelieferte Beispiel-PDF entfernt"),
-            (r"\*\*IJAC-Fassung:\*\* Sie entsteht", "**Fassung für eine Zeitschrift** (z. B. das International Journal of Architectural Computing, IJAC): Sie entsteht",
-             "Zenodo-Vorlage: Abkürzung IJAC erklärt"),
         ],
-        ZV + "baue.py": [
-            (r"py -3\.14 baue\.py", "python baue.py", "Zenodo-Vorlage: Aufruf im Kopf von baue.py mit `python`"),
-        ],
-        ZV + "vorlage/apa.csl": [
+        ZV + "template/apa.csl": [
             (r"\s*<email>[^<]*</email>", "", "Zitierstil APA: E-Mail-Adressen der CSL-Autoren entfernt (Namen und Lizenz bleiben)"),
         ],
         "konzepte/KONZEPT_Coding_Agent_Kapitel.md": [
@@ -186,6 +170,36 @@ def projekte_md(liste):
     return "\n".join(z)
 
 
+# ------------------------------------------------------------------ Handbuch von Lab Projects (8.12.2026)
+_EXPORT = []
+
+
+def handbuch_export():
+    """Committeter Stand des Handbuchs (git archive HEAD) in einem temporären Ordner → (ordner, kurzer commit). Nur Committetes
+    geht ins Paket, nie Arbeitsstände anderer Sitzungen im Klon."""
+    if _EXPORT:
+        return _EXPORT[0]
+    if not os.path.isdir(os.path.join(HB, ".git")):
+        sys.exit(f"wissensbasis: Handbuch fehlt – git clone https://gitlab.uni-weimar.de/infau/lab-projects/handbook.git neben dieses Repo ({HB})")
+    git = lambda *a: subprocess.run(["git", "-C", HB, *a], capture_output=True, check=True).stdout
+    ziel = tempfile.mkdtemp(prefix="handbook_")
+    atexit.register(shutil.rmtree, ziel, True)
+    with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", "HEAD"))) as t:
+        t.extractall(ziel, filter="data")
+    _EXPORT.append((ziel, git("rev-parse", "--short", "HEAD").decode().strip()))
+    return _EXPORT[0]
+
+
+def handbuch_dateien(hb):
+    """Alle Dateien des Exports, relativ und mit /, sortiert."""
+    out = []
+    for wurzel, ordner, fs in os.walk(hb):
+        ordner.sort()
+        rel = os.path.relpath(wurzel, hb).replace(os.sep, "/")
+        out += [("" if rel == "." else rel + "/") + f for f in sorted(fs)]
+    return out
+
+
 # ------------------------------------------------------------------ Paket
 def quellen(cfg, methoden):
     """→ [(paket_pfad, quelle)] in fester Reihenfolge."""
@@ -204,14 +218,14 @@ def quellen(cfg, methoden):
     L += [("rezepte/simulationen/REZEPT.md", os.path.join(REPO, "simulationen", "REZEPT.md")),
           ("rezepte/katalog/REZEPT.md", os.path.join(REPO, "katalog", "REZEPT.md")),
           ("konzepte/KONZEPT_Coding_Agent_Kapitel.md", os.path.join(Q, "Apps", "_werkzeuge", "KONZEPT_Coding_Agent_Kapitel.md"))]
-    # Arbeitspapiere (8.12.2026): Überblick, Vorlagen, Aufträge, Werkzeuge aus wissensbasis/arbeitspapier/, Zenodo-Vorlage aus Planungsgrundlagen
-    ap = os.path.join(HIER, "arbeitspapier")
-    for wurzel, ordner, fs in os.walk(ap):
-        ordner[:] = sorted(o for o in ordner if o not in ("lizenzen", "__pycache__"))
-        rel = os.path.relpath(wurzel, ap).replace(os.sep, "/")
-        L += [("arbeitspapier/" + ("" if rel == "." else rel + "/") + f, os.path.join(wurzel, f)) for f in sorted(fs) if not f.endswith(".pyc")]
-    L += [(ZV + "vorlage/schriften/" + f, os.path.join(ap, "lizenzen", f)) for f in sorted(os.listdir(os.path.join(ap, "lizenzen")))]
-    L += [(ZV + f, os.path.join(Q, "_prozess", "zenodo_vorlage", *f.split("/"))) for f in ZV_TEXT]
+    # Arbeitspapiere (8.12.2026 abends): das ganze committete Handbuch von Lab Projects als working-paper/, Skills auch unter .claude/skills/
+    hb, _ = handbuch_export()
+    for rel in handbuch_dateien(hb):
+        if rel.startswith(HB_NICHT) or rel.endswith(".woff2") or rel == "tools/config.json" or rel in {"tools/zenodo-template/" + k for k in PLATZHALTER}:
+            continue
+        L.append((WP + rel, os.path.join(hb, *rel.split("/"))))
+        if re.fullmatch(r"skills/[^/]+/SKILL\.md", rel):
+            L.append((".claude/" + rel, os.path.join(hb, *rel.split("/"))))
     for pp, q in L:
         if not os.path.isfile(q):
             sys.exit(f"wissensbasis: Quelle fehlt für {pp}: {q}")
@@ -236,8 +250,10 @@ def baue_paket(ziel, cfg, methoden, site):
         dateien[pp] = t
     for pp, t in PLATZHALTER.items():                                     # Wortmarken nicht weitergeben (8.12.2026)
         dateien[ZV + pp] = t
-    sq = os.path.join(cfg["quelle_basis"], "_prozess", "zenodo_vorlage", "vorlage", "schriften")
-    binaer = {ZV + "vorlage/schriften/" + f: os.path.join(sq, f) for f in sorted(os.listdir(sq)) if f.endswith(".woff2")}   # nur ins ZIP
+    dateien[WP + "tools/config.json"] = CONFIG_VORLAGE                       # Vorlage statt der Werte der Professur
+    hb, hb_commit = handbuch_export()
+    sq = os.path.join(hb, "tools", "zenodo-template", "template", "schriften")
+    binaer = {ZV + "template/schriften/" + f: os.path.join(sq, f) for f in sorted(os.listdir(sq)) if f.endswith(".woff2")}   # nur ins ZIP
     if len(binaer) < 10 or not any(n.endswith(("OFL_Geist.txt",)) for n in dateien):
         sys.exit("wissensbasis: Schriften der Zenodo-Vorlage oder ihre Lizenztexte fehlen")
     stand = datetime.date.fromtimestamp(max(os.path.getmtime(q) for _, q in Lq))
@@ -252,8 +268,8 @@ def baue_paket(ziel, cfg, methoden, site):
         return m.group(1).strip()
     nicht = ["Skill `tutorial-erstellen`: ohne die internen Pfade und Werkzeuge der Tutorial-Seite nicht verständlich, deshalb nicht im Paket.",
              "Gedächtnisdateien, Zugangsdaten, Daten von Studierenden und lizenzierte Kennwerte (BKI) gehören nie ins Paket; jede Datei wird beim Bau darauf geprüft.",
-             f"Zenodo-Vorlage: Wortmarken der Bauhaus-Universität und der Professur durch Platzhalter ersetzt (`{ZV}vorlage/uni.html`, `infau.html`); die Schriften (woff2, SIL Open Font License) liegen nur im ZIP, nicht als Einzeldateien.",
-             "Arbeitspapiere: Die Skills `arbeitspapier-*` sind allgemeine Fassungen der internen Abläufe der Professur, ohne private Pfade, Register und Zugänge."]
+             f"Zenodo-Vorlage: Wortmarken der Bauhaus-Universität und der Professur durch Platzhalter ersetzt (`{ZV}template/uni.html`, `infau.html`); die Schriften (woff2, SIL Open Font License) liegen nur im ZIP, nicht als Einzeldateien.",
+             f"Arbeitspapiere: `{WP}` ist eine Kopie des englischen Handbuchs von Lab Projects der Professur InfAU (Stand {hb_commit}), ohne den Bericht des Probelaufs (`docs/`) und die GitLab-Vorlagen (`.gitlab/`); `{WP}tools/config.json` ist eine Vorlage mit Platzhaltern. Die Seiten `{WP}process/SETTINGS.md`, `COLLABORATION.md`, `WEBSITE.md`, `ZENODO.md` beschreiben die Festlegungen der Professur – für die eigene Gruppe anpassen. Die Skills liegen zusätzlich unter `.claude/skills/`."]
     werte = {"STAND": stand.strftime("%d.%m.%Y"), "ATTRIBUTION": ATTRIBUTION, "WEB": WEB,
              "SKILLS": "\n".join(f"- **`{s}`** (`.claude/skills/{s}/SKILL.md`): {beschreibung(s)}" for s in skills),
              "ANPASSUNGEN": "\n".join(f"- `{pp}`: {was}" for pp, was in angepasst) + "\n" + "\n".join(f"- {x}" for x in nicht)}
