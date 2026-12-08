@@ -516,9 +516,10 @@ def methoden_uebersicht(vorlage, alt, liste):
           artikel(e, inhalt, "../../", eltern=("KI Lab", "AI Lab"), eltern_href="../../"), "../../", "Methoden · Entwurfsforschung", "lab", alt)
 
 
-def artikel(e, inhalt, base, unterseiten=None, eltern=None, zu_unter="", eltern_href="../", inhalt_en=None, kasten=""):
+def artikel(e, inhalt, base, unterseiten=None, eltern=None, zu_unter="", eltern_href="../", inhalt_en=None, kasten="", menue=""):
     """unterseiten: Liste, die in der Seitenleiste steht; zu_unter: Weg von dieser Seite zu den Unterseiten-Ordnern ("" oder "../");
-    eltern/eltern_href: Rückweg zur übergeordneten Seite (Eintrag oder Unterseite). inhalt_en: englische Fassung (archiv_uebersetzung/)."""
+    eltern/eltern_href: Rückweg zur übergeordneten Seite (Eintrag oder Unterseite). inhalt_en: englische Fassung (archiv_uebersetzung/).
+    menue: HTML für ein Menü in der Seitenleiste unter dem Rückweg (Wissensbasis, 8.12.2026); die Leiste bleibt dann stehen und scrollt eigen."""
     t = e["titel"]; k = e["kategorie"]
     meta = (f'<div class="meta mono"><span data-t="kategorie">Kategorie</span><b>{zwei(k["de"], k.get("en"))}</b>'
             f'<span>{zwei("Jahr", "Year")}</span><b>{e["jahr"]}</b><span>{zwei("Autor", "Author")}</span><b>{html.escape(e["autoren"])}</b>'
@@ -532,7 +533,8 @@ def artikel(e, inhalt, base, unterseiten=None, eltern=None, zu_unter="", eltern_
     text = KRUEMEL.sub("", inhalt)
     if inhalt_en:
         text = f'<div class="nur-de" lang="de">{text}</div><div class="nur-en" lang="en">{englisch_links(KRUEMEL.sub("", inhalt_en))}</div>'
-    return f'<main class="artikel"><aside><h1>{zwei(t["de"], t.get("en"))}</h1>{meta}{liste}{zurueck}</aside><div class="text">{kasten}{text}</div></main>'
+    leiste = '<aside class="mit-menue">' if menue else "<aside>"
+    return f'<main class="artikel">{leiste}<h1>{zwei(t["de"], t.get("en"))}</h1>{meta}{liste}{zurueck}{menue}</aside><div class="text">{kasten}{text}</div></main>'
 
 
 
@@ -896,6 +898,78 @@ def wissensbasis_seite(vorlage, alt, cfg):
             sys.exit(f"wissensbasis/seite.{sp}.md: Platzhalter nicht ersetzt")
         return md_html(t)
 
+    # Menü links (Wunsch Reinhard 8.12.2026): Abschnitte der Seite als Sprungmarken und Inhalt des Pakets als Übersicht.
+    # Überschriften bekommen ids mit Sprachpräfix, weil beide Fassungen im selben Dokument stehen.
+    abschnitte = {}
+    def mit_ids(h, sp):
+        abschnitte[sp], vergeben = [], set()
+        def setze(m):
+            name = re.sub(r"<[^>]+>", "", m.group(2))
+            s = f"{sp}-" + (re.sub(r"[^a-z0-9]+", "-", name.lower().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}))).strip("-") or "abschnitt")
+            while s in vergeben:
+                s += "-2"
+            vergeben.add(s); abschnitte[sp].append((m.group(1), s, name))
+            return f'<h{m.group(1)} id="{s}">{m.group(2)}</h{m.group(1)}>'
+        return re.sub(r"<h([23])>(.*?)</h\1>", setze, h)
+    text_de, text_en = mit_ids(text("de"), "de"), mit_ids(text("en"), "en")
+
+    def menue_abschnitte(sp):
+        return "".join(f'<a class="{"unter" if n == "3" else "haupt"}" href="#{s}">{name}</a>' for n, s, name in abschnitte[sp])
+    dd = os.path.join(d, "dateien")
+    def anzahl(o):
+        return sum(len(fs) for _, _, fs in os.walk(os.path.join(dd, o)))
+    ordner = [("working-paper", "README.md", "Arbeitspapiere: Handbuch von Lab Projects", "Working papers: Lab Projects handbook"),
+              ("methoden", "README.md", "Methodenkatalog und alle METHODE.md", "Method catalogue and all METHODE.md files"),
+              ("skills", None, "Skills für Coding-Agenten", "Skills for coding agents"),
+              ("rezepte", None, "Rezepte für wiederkehrende Aufgaben", "Recipes for recurring tasks"),
+              ("konzepte", None, "Konzepte", "Concepts")]
+    paket = [f'<a class="haupt" href="dateien/AGENTS.md">AGENTS.md</a><span class="info">{zwei("Startdatei für Agenten", "start file for agents")}</span>']
+    for o, start, de_, en_ in ordner:
+        if not os.path.isdir(os.path.join(dd, o)):
+            continue
+        n = anzahl(o)
+        if start:
+            kopf_o = f'<a class="haupt" href="dateien/{o}/{start}">{o}/</a>'
+        else:                                                           # ohne Startdatei: zur Dateiliste unten, je Sprache eigene Sprungmarke
+            tabelle = {sp: next((s for _, s, name in abschnitte[sp] if name.startswith(("Inhalt des Pakets", "Contents of the package"))), "") for sp in ("de", "en")}
+            kopf_o = "".join(f'<a class="haupt nur-{sp}" href="#{tabelle[sp]}">{o}/</a>' for sp in ("de", "en"))
+        paket.append(f'{kopf_o}<span class="info">{zwei(de_, en_)} · {n} {zwei("Dateien" if n != 1 else "Datei", "files" if n != 1 else "file")}</span>')
+        if o == "skills":                                               # Skills einzeln, sie sind der Einstieg für Agenten
+            for s_ in sorted(os.listdir(os.path.join(dd, o))):
+                if os.path.isfile(os.path.join(dd, o, s_, "SKILL.md")):
+                    paket.append(f'<a class="unter" href="dateien/{o}/{s_}/SKILL.md">{s_}</a>')
+    paket.append(f'<a class="haupt" href="{ZIP}">{ZIP}</a><span class="info">{zwei("alles in einer Datei", "everything in one file")} · {kb(info["zip"])}</span>')
+    menue = ('<style>'
+             '.artikel > aside.mit-menue { position: sticky; top: var(--kopf-h, var(--row)); align-self: start; max-height: calc(100vh - var(--kopf-h, var(--row))); overflow-y: auto; overscroll-behavior: contain; }'
+             ' .menue { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }'
+             ' .menue summary { cursor: pointer; color: var(--accent-text); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; list-style-position: outside; }'
+             ' .menue .m-liste { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }'
+             ' .menue a { color: var(--ink-2, var(--ink)); text-decoration: none; padding: 3px 0 3px 10px; border-left: 2px solid transparent; line-height: 1.35; }'
+             ' .menue a:hover { color: var(--accent-text); }'
+             ' .menue a.unter { padding-left: 24px; font-size: .9em; color: var(--muted); }'
+             ' .menue a.aktiv { color: var(--accent-text); border-left-color: var(--accent-text); }'
+             ' .menue .info { color: var(--muted); font-size: .82em; padding: 0 0 6px 12px; line-height: 1.3; }'
+             ' .text h2[id], .text h3[id] { scroll-margin-top: calc(var(--kopf-h, var(--row)) + 16px); }'
+             ' @media (max-width: 900px) { .artikel > aside.mit-menue { position: static; max-height: none; overflow: visible; } }'
+             '</style>'
+             f'<div class="menue">'
+             f'<details open class="m-inhalt"><summary class="mono">{zwei("Inhalt dieser Seite", "On this page")}</summary>'
+             f'<div class="m-liste nur-de" lang="de">{menue_abschnitte("de")}</div><div class="m-liste nur-en" lang="en">{menue_abschnitte("en")}</div></details>'
+             f'<details open class="m-paket"><summary class="mono">{zwei("Im Paket", "In the package")}</summary><div class="m-liste">{"".join(paket)}</div></details>'
+             '</div>'
+             '<script>(function () {'                                   # schmal: Menü zu; breit: aktuellen Abschnitt hervorheben
+             ' var kopf = document.querySelector("header"), kh = function () { return kopf ? kopf.getBoundingClientRect().height : 64; };'   # Kopf ist höher als --row (Logozeile)
+             ' var setze = function () { document.documentElement.style.setProperty("--kopf-h", kh() + "px"); }; setze(); addEventListener("resize", setze);'
+             ' if (matchMedia("(max-width: 900px)").matches) document.querySelectorAll(".menue details").forEach(function (d) { d.open = false; });'
+             ' var beobachten = function () { var links = [].slice.call(document.querySelectorAll(".m-inhalt a"));'
+             '  var koepfe = [].slice.call(document.querySelectorAll(".text h2[id], .text h3[id]")), wartet = false;'
+             '  var markiere = function () { wartet = false; var linie = kh() + 24, id = null;'   # aktiv = letzte Überschrift oberhalb der Leselinie unter dem Kopf
+             '   koepfe.forEach(function (h) { if (h.offsetParent && h.getBoundingClientRect().top <= linie) id = h.id; });'
+             '   links.forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("href") === "#" + id); }); };'
+             '  addEventListener("scroll", function () { if (!wartet) { wartet = true; requestAnimationFrame(markiere); } }, { passive: true }); markiere(); };'
+             ' if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", beobachten); else beobachten();'
+             '})();</script>')
+
     haupt = [("AGENTS.md", "Startdatei für Agenten", "start file for agents"), ("CLAUDE.md", "für Claude Code, bindet AGENTS.md ein", "for Claude Code, includes AGENTS.md"),
              ("LIESMICH.md", "für Menschen, Lizenz", "for people, licence"), ("PROJEKTE.md", "Projekte mit Paketen", "projects with packages"),
              ("methoden/README.md", "Methodenkatalog", "method catalogue")]
@@ -915,7 +989,7 @@ def wissensbasis_seite(vorlage, alt, cfg):
     e = {"titel": p["titel"], "kategorie": p["kategorie"], "jahr": p["jahr"], "autoren": p["autoren"],
          "stand": stand_text(glob.glob(os.path.join(HIER, "wissensbasis", "**", "*.md"), recursive=True))}   # Zeitstempel (25.11.2026)
     ziel = os.path.join(d, "index.html")
-    seite(vorlage, ziel, artikel(e, text("de"), "../../", eltern=("KI Lab", "AI Lab"), eltern_href="../../", inhalt_en=text("en"), kasten=kasten),
+    seite(vorlage, ziel, artikel(e, text_de, "../../", eltern=("KI Lab", "AI Lab"), eltern_href="../../", inhalt_en=text_en, kasten=kasten, menue=menue),
           "../../", f"{p['titel']['de']} · Entwurfsforschung", "lab", alt)
     h_ = versionieren(open(ziel, encoding="utf-8").read(), d)            # ?v= am ZIP gegen den Cloudflare-Cache (erst lesen, dann schreiben)
     open(ziel, "w", encoding="utf-8").write(h_)
