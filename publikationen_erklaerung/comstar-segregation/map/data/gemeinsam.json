@@ -1,0 +1,36 @@
+{
+ "t1": {
+  "beta": 0.5159314087607875,
+  "unten": 0.12213080465657339,
+  "oben": 0.9097320128650015,
+  "n_paare": 72491,
+  "ampel": "kein relevanter positiver linearer Zusammenhang",
+  "schwelle": 2.0
+ },
+ "t2": {
+  "beta": 0.08934535404603142,
+  "unten": 0.0012347110678571777,
+  "oben": 0.17745599702420567,
+  "n_paare": 114534,
+  "ampel": "kein relevanter positiver linearer Zusammenhang",
+  "schwelle": 0.25
+ },
+ "urteil": "kein relevanter positiver Zusammenhang",
+ "miete_quintile": [
+  6.42,
+  8.66,
+  12.35,
+  14.462000000000009
+ ],
+ "schwellen_paare": {
+  "u": 1.5,
+  "z1": 20.0,
+  "z2": 2.0
+ },
+ "staedte": [
+  "leipzig",
+  "muenchen",
+  "erfurt",
+  "jena"
+ ]
+}

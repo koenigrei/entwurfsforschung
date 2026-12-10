@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{var t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Worum es geht: Räumlich nah, zu Fuß getrennt? · Entwurf mit Ergebnissen</title>
+<style>
+/* VOICE   ruhig und genau, für Planer und Architektinnen; Aussagen so vorsichtig wie der Artikel
+   IDEA    zwei Zellen, 200 m Luftlinie: einmal direkt verbunden, einmal um die Bahn herum
+   COLOUR  Papier weiß / Nacht schwarz, Blau für Wege und Schätzungen, Zinnober nur für die Relevanzschwelle
+   TYPE    Systemschrift, Mono für Kennungen. Keine Anfragen an fremde Server. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#6e6e78,#8f8f98);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#111115);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--blue2:light-dark(#c9ccfb,#2c2f6b);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--rail:light-dark(#3a3a40,#c9c9cf)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,54px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:30ch}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--ink2);max-width:64ch}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px}
+.meta{color:var(--muted);font-size:14px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
+.sprache button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.entwurf{display:inline-block;border:1.5px dashed var(--red);color:var(--red);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;margin-bottom:10px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+/* Skizze */
+.skizzen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,22px);margin-top:20px;max-width:880px}
+.sk{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.sk svg{display:block;width:100%;height:auto}
+.sk figcaption{margin-top:8px;font-size:15px;line-height:1.4;color:var(--ink2)}
+.sk figcaption b{display:block;color:var(--ink)}
+.sk text{font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+.sk text.m{font-weight:400;fill:var(--muted)}
+.blk{fill:var(--soft)}
+/* Schritte */
+.schritte{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:22px}
+.schritt{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.schritt::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font-weight:600;font-size:14px;margin-bottom:8px}
+.schritt p{font-size:15px;color:var(--ink2);margin:0}
+/* Fragen und Ampel */
+.fragen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:12px;margin-top:16px}
+.fr{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fr.kern{border:2px solid var(--blue)}
+.fr .mono{color:var(--blue);font-weight:600}
+.fr p{font-size:15px;color:var(--ink2);margin:0 0 8px}
+.ampel{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;max-width:80ch}
+.ampel li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;color:var(--ink2)}
+.ampel li i{width:14px;height:14px;border-radius:50%;margin-top:4px;border:2px solid var(--muted)}
+.ampel li.a i{border-color:var(--red)}
+.ampel li.b i{border-color:var(--blue);background:var(--blue)}
+.ampel li b{color:var(--ink)}
+.regel{margin-top:18px;border-left:3px solid var(--blue);padding:4px 0 4px 14px;color:var(--ink2);max-width:80ch}
+/* Ergebnis: Punkt und Intervall */
+.ivs{display:grid;gap:26px;margin-top:6px}
+.iv h3{margin-bottom:2px}
+.iv .klein{margin:0 0 10px}
+.spur{position:relative;height:58px;margin:0 2px}
+.spur .rel{position:absolute;top:18px;bottom:0;right:0;background:var(--redSoft);border-left:2px dashed var(--red)}
+.spur .rel>span{position:absolute;top:-18px;right:0;font-size:12px;color:var(--red);white-space:nowrap;font-weight:600}
+.spur .null{position:absolute;top:18px;bottom:0;width:0;border-left:1.5px solid var(--muted)}
+.spur .int{position:absolute;top:36px;height:4px;border-radius:2px;background:var(--blue)}
+.spur .pkt{position:absolute;top:30px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}
+.spur .wert{position:absolute;top:0;transform:translateX(-50%);font-size:14px;font-weight:600;white-space:nowrap}
+.achse{position:relative;height:22px;margin:0 2px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.achse>span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.achse>span.s{transform:translateX(-100%);margin-left:6px}
+.urteil{margin:8px 0 0;font-size:15px}
+.urteil b{color:var(--blue)}
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:22px}
+.zahlen div{border-top:2px solid var(--blue);padding-top:8px;font-size:14px;color:var(--ink2)}
+.gross{display:block;font-size:clamp(26px,3vw,34px);font-weight:300;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
+.karte{margin:0;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.karte img{display:block;width:100%;height:auto}
+.kartecap{margin-top:8px;font-size:14px;color:var(--ink2);max-width:70ch}
+.klein{font-size:14px;color:var(--muted)}
+/* Listen und Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card.nicht{border:1.5px dashed var(--red)}
+.card .mono{color:var(--muted)}
+.card.nicht .mono{color:var(--red)}
+.card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.card .grund{font-size:13.5px;color:var(--muted);margin-top:8px}
+ul.plain{padding-left:18px;margin:6px 0}
+ul.plain li{margin:7px 0;color:var(--ink2);max-width:82ch}
+ul.plain li b{color:var(--ink)}
+.quellen li{font-size:15px}
+code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:900px){.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.skizzen{grid-template-columns:minmax(0,1fr)}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
+    </div>
+    <span class="entwurf"><span lang="de">Entwurf mit Ergebnissen · nicht veröffentlicht · 10.12.2026</span><span lang="en">Draft with results · not published · 10 December 2026</span></span>
+    <h1><span lang="de">Räumlich nah, zu Fuß getrennt?</span><span lang="en">Close in space, apart on foot?</span></h1>
+    <p class="lead" lang="de">Zwei Wohnungen können in Luftlinie nah beieinander liegen und zu Fuß doch weit voneinander entfernt sein, weil eine Bahn, ein Fluss, ein Park oder ein geschlossener Block dazwischen liegt. Unterscheiden sich solche schlecht verbundenen Nachbarschaften stärker darin, wer dort wohnt? Die Studie prüft das in Leipzig, München, Erfurt und Jena.</p>
+    <p class="lead" lang="en">Two homes can be close as the crow flies and still far apart on foot, because a railway, a river, a park or a closed block lies in between. Do such poorly connected neighbourhoods differ more in who lives there? The study tests this in Leipzig, Munich, Erfurt and Jena.</p>
+    <p class="meta" lang="de">Arbeitspapier · Entwurf 2, nach interner Begutachtung<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik (InfAU)</p>
+    <p class="meta" lang="en">Working paper · draft 2, after internal review<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism (InfAU)</p>
+    <div class="knoepfe">
+      <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen (Entwurf)</span><span lang="en">Read the article (draft)</span></a>
+      <a class="knopf" href="map/index.html"><span lang="de">Karte erkunden</span><span lang="en">Explore the map</span></a>
+      <span class="knopf" aria-disabled="true" style="opacity:.55;cursor:default"><span lang="de">Code und Daten: folgen mit der Veröffentlichung</span><span lang="en">Code and data: with the publication</span></span>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Abschnitte / sections">
+  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+  <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
+  <a href="#getestet"><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></a>
+  <a href="#ergebnis"><span lang="de">Ergebnis</span><span lang="en">Result</span></a>
+  <a href="#lesart"><span lang="de">Einordnung</span><span lang="en">How to read it</span></a>
+  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
+  <a href="#daten"><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></a>
+  <a href="#planung"><span lang="de">Planung</span><span lang="en">Planning</span></a>
+</nav>
+
+<section class="band" id="warum">
+  <div class="wrap">
+    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+    <div lang="de">
+      <p>Bahnlinien, Flüsse, große Straßen, Parks und geschlossene Wohnanlagen teilen Städte. Die Stadtforschung vermutet seit Langem, dass sie auch Menschen trennen: dass nahe, aber schlecht verbundene Wohngebiete sich stärker darin unterscheiden, wer dort wohnt, als nahe und gut verbundene. Studien aus den USA stützen das, etwa für Chicago.</p>
+      <p>Für die Planung hätte das eine praktische Folge. Sozialmonitoring vergleicht Gebiete meist nach Luftlinie oder nach Verwaltungsbezirken. Wenn das Wegenetz trennt, übersieht ein solcher Vergleich Gegensätze, die nur im Netz sichtbar sind, und das Netz wäre ein Werkzeug, um Orte zu finden, die einen genaueren Blick verdienen. Ob sich diese Spur in deutschen Städten, im Maßstab weniger hundert Meter und mit amtlichen Daten findet, war bisher wenig geklärt.</p>
+    </div>
+    <div lang="en">
+      <p>Railway lines, rivers, large roads, parks and closed housing estates divide cities. Urban research has long suspected that they also separate people: that residential areas which are close but poorly connected differ more in who lives there than areas which are close and well connected. Studies from the United States support this, for example for Chicago.</p>
+      <p>For planning this would have a practical consequence. Social monitoring usually compares areas by straight-line distance or by administrative districts. If the walking network separates, such a comparison overlooks contrasts that are visible only in the network, and the network would be a tool for finding places that deserve a closer look. Whether this trace can be found in German cities, at the scale of a few hundred metres and with official data, was so far little studied.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="bild">
+  <div class="wrap">
+    <h2><span lang="de">Das Bild der Studie: gleicher Abstand, anderer Fußweg</span><span lang="en">The picture of the study: same distance, different walk</span></h2>
+    <p lang="de">Der <b>Umwegfaktor U</b> ist der kürzeste Fußweg zwischen zwei Zellen geteilt durch die Luftlinie. U&nbsp;=&nbsp;1 heißt: ein direkter Weg. U&nbsp;=&nbsp;2 heißt: ein doppelt so langer Weg wie die Luftlinie.</p>
+    <p lang="en">The <b>detour factor U</b> is the shortest walk between two cells divided by the straight line. U&nbsp;=&nbsp;1 means a direct route. U&nbsp;=&nbsp;2 means a walk twice as long as the straight line.</p>
+    <div class="skizzen">
+      <figure class="sk">
+        <svg viewBox="0 0 260 170" role="img" aria-label="Zwei Zellen A und B, 200 m Luftlinie, direkt durch eine Straße verbunden: 200 m zu Fuß, U ungefähr 1 / two cells A and B, 200 m apart, directly connected by a street: 200 m on foot, U about 1">
+          <g class="blk"><rect x="10" y="10" width="100" height="58" rx="4"/><rect x="150" y="10" width="100" height="58" rx="4"/><rect x="10" y="122" width="100" height="38" rx="4"/><rect x="150" y="122" width="100" height="38" rx="4"/></g>
+          <path d="M0 95 H260" stroke="var(--line)" stroke-width="10"/>
+          <path d="M58 95 H202" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="40" y="77" width="36" height="36" fill="var(--blue2)" stroke="var(--blue)" stroke-width="1.5"/>
+          <rect x="184" y="77" width="36" height="36" fill="var(--blue2)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="58" y="99" text-anchor="middle">A</text><text x="202" y="99" text-anchor="middle">B</text>
+          <text x="130" y="88" text-anchor="middle">200 m</text>
+          <path d="M58 140 H202 M58 135 V145 M202 135 V145" stroke="var(--muted)" stroke-width="1.2" fill="none"/>
+        </svg>
+        <figcaption><b lang="de">Direkt verbunden: U&nbsp;≈&nbsp;1</b><b lang="en">Directly connected: U&nbsp;≈&nbsp;1</b><span lang="de">200 m Luftlinie (unten), 200 m zu Fuß (blau)</span><span lang="en">200 m as the crow flies (below), 200 m on foot (blue)</span></figcaption>
+      </figure>
+      <figure class="sk">
+        <svg viewBox="0 0 260 170" role="img" aria-label="Dieselben Zellen, eine Bahn dazwischen; der Weg führt über eine Brücke: 400 m zu Fuß, U&nbsp;=&nbsp;2 / the same cells with a railway in between; the walk crosses a bridge: 400 m on foot, U&nbsp;=&nbsp;2">
+          <g class="blk"><rect x="10" y="38" width="100" height="30" rx="4"/><rect x="150" y="38" width="100" height="30" rx="4"/><rect x="10" y="122" width="100" height="38" rx="4"/><rect x="150" y="122" width="100" height="38" rx="4"/></g>
+          <path d="M0 95 H112 M148 95 H260" stroke="var(--line)" stroke-width="10"/>
+          <g stroke="var(--rail)" stroke-width="1.6"><path d="M124 0 V170 M136 0 V170"/><path d="M121 8 H139 M121 20 H139 M121 44 H139 M121 56 H139 M121 68 H139 M121 80 H139 M121 92 H139 M121 104 H139 M121 116 H139 M121 128 H139 M121 140 H139 M121 152 H139 M121 164 H139"/></g>
+          <rect x="114" y="27" width="32" height="10" fill="var(--bg)" stroke="var(--rail)" stroke-width="1.2"/>
+          <path d="M58 95 V23 H202 V95" stroke="var(--blue)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M76 95 H118 M142 95 H184" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <rect x="40" y="77" width="36" height="36" fill="var(--blue2)" stroke="var(--blue)" stroke-width="1.5"/>
+          <rect x="184" y="77" width="36" height="36" fill="var(--blue2)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="58" y="99" text-anchor="middle">A</text><text x="202" y="99" text-anchor="middle">B</text>
+          <text x="96" y="17" text-anchor="middle">400 m</text>
+          <path d="M58 140 H202 M58 135 V145 M202 135 V145" stroke="var(--muted)" stroke-width="1.2" fill="none"/>
+        </svg>
+        <figcaption><b lang="de">Bahn dazwischen: U&nbsp;=&nbsp;2</b><b lang="en">Railway in between: U&nbsp;=&nbsp;2</b><span lang="de">dieselben 200 m Luftlinie, aber 400 m zu Fuß über die Brücke</span><span lang="en">the same 200 m as the crow flies, but 400 m on foot across the bridge</span></figcaption>
+      </figure>
+    </div>
+    <p class="klein" style="margin-top:10px" lang="de">Skizze zur Erklärung, keine echte Lage. Die Frage der Studie: Unterscheiden sich A und B rechts stärker als links?</p>
+    <p class="klein" style="margin-top:10px" lang="en">Explanatory sketch, not a real location. The question of the study: do A and B on the right differ more than on the left?</p>
+    <div class="schritte">
+      <div class="schritt"><h3 lang="de">Zellen</h3><h3 lang="en">Cells</h3><p lang="de">Bewohnte Zellen des Zensus 2022 im 100-m-Gitter in Leipzig, München, Erfurt und Jena.</p><p lang="en">Inhabited cells of the 2022 census on a 100 m grid in Leipzig, Munich, Erfurt and Jena.</p></div>
+      <div class="schritt"><h3 lang="de">Paare</h3><h3 lang="en">Pairs</h3><p lang="de">Alle Paare, deren Mittelpunkte 150 bis 300 m auseinanderliegen. Direkte Nachbarn zählen nicht mit, weil dort vor allem der Zugang jeder Zelle den Weg bestimmt.</p><p lang="en">All pairs whose centres are 150 to 300 m apart. Direct neighbours are left out, because their walk is dominated by how each cell is reached.</p></div>
+      <div class="schritt"><h3 lang="de">Umweg</h3><h3 lang="en">Detour</h3><p lang="de">Weg im vereinfachten Fußwegenetz aus OpenStreetMap geteilt durch die Luftlinie.</p><p lang="en">Distance on the simplified OpenStreetMap walking network divided by the straight line.</p></div>
+      <div class="schritt"><h3 lang="de">Fairer Vergleich</h3><h3 lang="en">Fair comparison</h3><p lang="de">Verglichen werden nur Paare im selben Quadratkilometer, bei gleicher Luftlinie und unter Berücksichtigung von Einwohnerzahl, Baualter und Gebäudetyp.</p><p lang="en">Only pairs in the same square kilometre are compared, at the same straight-line distance and taking into account population, building age and building type.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="getestet">
+  <div class="wrap">
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <p lang="de">Alle Hypothesen, Maße, Modelle und Entscheidungsregeln wurden vorab festgelegt und am 9. Dezember 2026 eingefroren, bevor die Zensuswerte mit dem Wegenetz verknüpft wurden (Vorab-Festlegung). Festgelegt war auch, ab welcher Größe ein Unterschied als relevant gelten sollte. Diese Schwellen sind Festlegungen für diese Studie, keine Planungsstandards.</p>
+    <p lang="en">All hypotheses, measures, models and decision rules were fixed in advance and frozen on 9 December 2026, before the census values were linked to the walking network (a pre-registration). It was also fixed what size of difference would count as relevant. These thresholds are judgements fixed for this study, not established planning standards.</p>
+    <div class="fragen">
+      <div class="fr kern"><span class="mono"><span lang="de">H1 · bestätigend</span><span lang="en">H1 · confirmatory</span></span><h3 lang="de">Größerer Umweg, größerer Unterschied?</h3><h3 lang="en">Larger detour, larger difference?</h3><p lang="de">Bei gleicher Luftlinie, Einwohnerzahl und gleichem Gebäudeprofil unterscheiden sich zwei Zellen stärker, wenn der Umweg zwischen ihnen größer ist. Gemessen wird, um wie viel der Unterschied wächst, wenn sich der Umweg verdoppelt.</p><p lang="en">At the same straight-line distance, population and building profile, two cells differ more when the detour between them is larger. What is measured is how much the difference grows when the detour doubles.</p></div>
+      <div class="fr"><span class="mono"><span lang="de">Test T1</span><span lang="en">Test T1</span></span><h3 lang="de">Ausländeranteil</h3><h3 lang="en">Share of foreign nationals</h3><p lang="de">Unterschied der veröffentlichten Anteile in&nbsp;Prozentpunkten. „Ausländer“ ist die amtliche Kategorie für Menschen ohne deutsche Staatsangehörigkeit, kein Maß für Migrationshintergrund oder Armut. Nur Paare, in denen beide Zellen mehr als 50 Einwohner haben.</p><p lang="en">Difference between the published shares, in&nbsp;percentage points. “Foreign national” is the official category of people without German citizenship, not a measure of migration background or poverty. Only pairs in which both cells have more than 50 inhabitants.</p><p lang="de"><b>Relevanzschwelle: 2&nbsp;Prozentpunkte</b> je Verdopplung des Umwegs.</p><p lang="en"><b>Threshold of relevance: 2&nbsp;percentage points</b> per doubling of the detour.</p></div>
+      <div class="fr"><span class="mono"><span lang="de">Test T2</span><span lang="en">Test T2</span></span><h3 lang="de">Nettokaltmiete</h3><h3 lang="en">Net rent</h3><p lang="de">Unterschied der veröffentlichten durchschnittlichen Nettokaltmieten in&nbsp;€/m² (Miete ohne Heiz- und Nebenkosten). Nur Zellen mit Mietwohnungen haben einen Wert.</p><p lang="en">Difference between the published average net rents in&nbsp;€/m² (rent without heating and service charges). Only cells with rented flats have a value.</p><p lang="de"><b>Relevanzschwelle: 0,25&nbsp;€/m²</b> je Verdopplung des Umwegs.</p><p lang="en"><b>Threshold of relevance: 0.25&nbsp;€/m²</b> per doubling of the detour.</p></div>
+      <div class="fr"><span class="mono"><span lang="de">H1b · erkundend</span><span lang="en">H1b · exploratory</span></span><h3 lang="de">Schwächer bei großen Gebäuden?</h3><h3 lang="en">Weaker with large buildings?</h3><p lang="de">Wo große Gebäude überwiegen, sollte der Zusammenhang schwächer sein. Wird nur mit Intervall berichtet, ohne Urteil.</p><p lang="en">Where large buildings dominate, the association was expected to be weaker. Reported with its interval only, without a verdict.</p></div>
+    </div>
+    <p class="regel" lang="de">Jeder Haupttest erhält eines von drei vorab festgelegten Urteilen. Grundlage ist ein 97,5-%-Unsicherheitsbereich (Intervall) um die Schätzung:</p>
+    <p class="regel" lang="en">Each main test receives one of three verdicts fixed in advance. It rests on a 97.5&nbsp;% uncertainty range (interval) around the estimate:</p>
+    <ul class="ampel" lang="de">
+      <li class="a"><i></i><span><b>„positiv gesichert, Punktschätzung relevant“</b>: Das Intervall liegt über null und die Schätzung erreicht die Schwelle.</span></li>
+      <li class="b"><i></i><span><b>„kein relevanter positiver linearer Zusammenhang“</b>: Selbst das obere Ende des Intervalls bleibt unter der Schwelle. Ein Zusammenhang relevanter Größe ist dann mit den Daten nicht vereinbar.</span></li>
+      <li><i></i><span><b>„Daten entscheiden nicht“</b>: alle anderen Fälle.</span></li>
+    </ul>
+    <ul class="ampel" lang="en">
+      <li class="a"><i></i><span><b>“positive, secured, point estimate relevant”</b>: the interval lies above zero and the estimate reaches the threshold.</span></li>
+      <li class="b"><i></i><span><b>“no relevant positive linear association”</b>: even the upper end of the interval stays below the threshold. An association of relevant size is then not compatible with the data.</span></li>
+      <li><i></i><span><b>“data do not decide”</b>: all other cases.</span></li>
+    </ul>
+    <p class="klein" style="margin-top:14px" lang="de">In den Simulationen vor dem Einfrieren wäre ein Zusammenhang in Höhe der Schwelle in allen Läufen erkannt worden. Die simulierten Daten können aber nicht jede Eigenschaft der echten Daten nachbilden.</p>
+    <p class="klein" style="margin-top:14px" lang="en">In the simulations before freezing, an association at the threshold would have been detected in all runs. The simulated data cannot, however, reproduce every feature of the real data.</p>
+  </div>
+</section>
+
+<section class="band" id="ergebnis">
+  <div class="wrap">
+    <h2><span lang="de">Ergebnis: positiv, aber unter der Relevanzschwelle</span><span lang="en">Result: positive, but below the threshold of relevance</span></h2>
+    <div class="zwei">
+      <div>
+        <div lang="de">
+          <p>Verglichen wurden 72.491 Paare für den Ausländeranteil und 114.534 Paare für die Miete. Beide Haupttests zeigen einen positiven Zusammenhang: Das Intervall liegt über null, sein oberes Ende aber unter der Relevanzschwelle. Beide Tests erhalten deshalb das Urteil <b>„kein relevanter positiver linearer Zusammenhang“</b>, H1 insgesamt <b>„kein relevanter positiver Zusammenhang“</b>.</p>
+          <p>Bei doppeltem Umweg war der Unterschied im Ausländeranteil um 0,52&nbsp;Prozentpunkte größer, der Unterschied der Nettokaltmiete um 0,09&nbsp;€/m².</p>
+          <p>Das Urteil hängt nur vom oberen Ende des Intervalls ab. Das untere Ende ist weniger stabil: Bei der Miete liegt es nur knapp über null und fällt in 6 von 12 Sensitivitätsanalysen unter null (beim Ausländeranteil in 2 von 13). Dass der Mietzusammenhang überhaupt positiv ist, ist deshalb nicht sicher belegt.</p>
+        </div>
+        <div lang="en">
+          <p>We compared 72,491 pairs for the share of foreign nationals and 114,534 pairs for rent. Both main tests show a positive association: the interval lies above zero, but its upper end stays below the threshold of relevance. Both tests therefore receive the verdict <b>“no relevant positive linear association”</b>, and H1 as a whole <b>“no relevant positive association”</b>.</p>
+          <p>When the detour doubled, the difference in the share of foreign nationals was 0.52&nbsp;percentage points larger, and the difference in net rent 0.09&nbsp;€/m² larger.</p>
+          <p>The verdict depends only on the upper end of the interval. The lower end is less stable: for rent it is just above zero and falls below zero in 6 of 12 sensitivity analyses (for the share of foreign nationals in 2 of 13). That the rent association is positive at all is therefore not firmly established.</p>
+        </div>
+        <div class="ivs" role="group" aria-label="Ergebnis T1 und T2 / result T1 and T2">
+          <div class="iv">
+            <h3 lang="de">T1 · Ausländeranteil</h3><h3 lang="en">T1 · Share of foreign nationals</h3>
+            <p class="klein" lang="de">Schätzung 0,52&nbsp;Prozentpunkte je Verdopplung, 97,5-%-Intervall 0,12 bis 0,91</p>
+            <p class="klein" lang="en">Estimate 0.52&nbsp;percentage points per doubling, 97.5&nbsp;% interval 0.12 to 0.91</p>
+            <div class="spur">
+              <div class="rel" style="left:91.667%"><span lang="de">relevant</span><span lang="en">relevant</span></div>
+              <div class="null" style="left:8.333%"></div>
+              <div class="int" style="left:13.333%;width:32.917%" title="0.12 – 0.91"></div>
+              <div class="pkt" style="left:30%" title="0.52"></div>
+              <span class="wert" style="left:30%"><span lang="de">0,52</span><span lang="en">0.52</span></span>
+            </div>
+            <div class="achse"><span style="left:8.333%">0</span><span class="s" style="left:91.667%"><span lang="de">Schwelle 2 Pp.</span><span lang="en">threshold 2 pp</span></span></div>
+            <p class="urteil" lang="de">Urteil: <b>kein relevanter positiver linearer Zusammenhang</b></p>
+            <p class="urteil" lang="en">Verdict: <b>no relevant positive linear association</b></p>
+          </div>
+          <div class="iv">
+            <h3 lang="de">T2 · Nettokaltmiete</h3><h3 lang="en">T2 · Net rent</h3>
+            <p class="klein" lang="de">Schätzung 0,089&nbsp;€/m² je Verdopplung, 97,5-%-Intervall 0,001 bis 0,177</p>
+            <p class="klein" lang="en">Estimate 0.089&nbsp;€/m² per doubling, 97.5&nbsp;% interval 0.001 to 0.177</p>
+            <div class="spur">
+              <div class="rel" style="left:91.667%"><span lang="de">relevant</span><span lang="en">relevant</span></div>
+              <div class="null" style="left:8.333%"></div>
+              <div class="int" style="left:8.667%;width:29.333%" title="0.001 – 0.177"></div>
+              <div class="pkt" style="left:38%" title="0.089"></div>
+              <span class="wert" style="left:38%"><span lang="de">0,089</span><span lang="en">0.089</span></span>
+            </div>
+            <div class="achse"><span style="left:8.333%">0</span><span class="s" style="left:91.667%"><span lang="de">Schwelle 0,25&nbsp;€/m²</span><span lang="en">threshold 0.25&nbsp;€/m²</span></span></div>
+            <p class="urteil" lang="de">Urteil: <b>kein relevanter positiver linearer Zusammenhang</b></p>
+            <p class="urteil" lang="en">Verdict: <b>no relevant positive linear association</b></p>
+          </div>
+        </div>
+        <p class="klein" style="margin-top:14px" lang="de">Punkt: Schätzung; Linie: 97,5-%-Intervall; senkrechter Strich: null; gestrichelt: Relevanzschwelle. Beide Achsen reichen gleich weit über null und die Schwelle hinaus, damit man sie vergleichen kann. Gezeichnet aus den Zahlen des Artikels.</p>
+        <p class="klein" style="margin-top:14px" lang="en">Dot: estimate; line: 97.5&nbsp;% interval; vertical line: zero; dashed: threshold of relevance. Both axes extend equally beyond zero and the threshold so that they can be compared. Drawn from the numbers in the article.</p>
+      </div>
+      <div>
+        <figure class="karte" style="margin:0"><img id="karte" src="map_muenchen.png" width="1540" height="1595" loading="lazy" alt="Karte von München: Ausländeranteil je 100-m-Zelle, dazu Linien zwischen nahen Zellpaaren mit großem Umweg, großem Unterschied oder beidem"></figure>
+        <p class="kartecap" lang="de"><b>Aus dem Artikel:</b> München, Zellpaare mit 150 bis 300 m Abstand. Die Linien verbinden die beiden Zellen eines Paars; sie sind keine Fußwege. Schwarz: Umweg mindestens 2 und Unterschied unter 20&nbsp;Prozentpunkten; dünn rot: Unterschied mindestens 20&nbsp;Prozentpunkte und Umweg unter 2; dick rot: beides. A, B, C: Ortsbeispiele nach fester Regel. Beschriftung englisch. Alle vier Städte in der <a href="map/index.html">Karte</a>.</p>
+        <p class="kartecap" lang="en"><b>From the article:</b> Munich, pairs of cells 150–300 m apart. The lines join the two cells of a pair; they are not walking routes. Black: detour of at least 2 and difference below 20&nbsp;percentage points; thin red: difference of at least 20&nbsp;percentage points and detour below 2; thick red: both. A, B, C: site examples chosen by a fixed rule. All four cities in the <a href="map/index.html">map</a>.</p>
+        <div lang="de" style="margin-top:14px">
+          <p><b>Was die Karten zeigen.</b> Von den Paaren mit einem Unterschied von mindestens 20&nbsp;Prozentpunkten haben in München 88&nbsp;% und in Leipzig 95&nbsp;% einen Umweg unter 2. Große Umwege gibt es an Bahnen, Flüssen, großen Parks und Rändern von Wohnanlagen; von den Paaren mit einem Umweg von mindestens 2 haben in München 76&nbsp;% und in Leipzig 93&nbsp;% einen Unterschied unter 20 Punkten. Solche Mehrheiten allein zeigen nicht, dass Umwege nichts aussagen, denn große Unterschiede sind insgesamt selten. Aussagekräftiger ist der Vergleich der Anteile: Von den Paaren mit einem Umweg von mindestens 2 haben in München 24,4&nbsp;% einen Unterschied von mindestens 20 Punkten, von den übrigen Paaren 17,7&nbsp;%; in Leipzig sind es 6,6&nbsp;% und 7,9&nbsp;%. Das sind unbereinigte Beschreibungen, keine Tests; der bereinigte Zusammenhang ist der oben gezeigte.</p>
+        </div>
+        <div lang="en" style="margin-top:14px">
+          <p><b>What the maps show.</b> Of the pairs with a difference of at least 20&nbsp;percentage points, 88% in Munich and 95% in Leipzig have a detour below 2. Large detours are found along railways, rivers, large parks and the edges of estates; of the pairs with a detour of at least 2, 76% in Munich and 93% in Leipzig have a difference below 20 points. Such majorities alone do not show that detours carry no information, because large differences are rare overall. Comparing rates is more telling: among pairs with a detour of at least 2, 24.4% in Munich have a difference of at least 20 points, against 17.7% of the other pairs; in Leipzig the rates are 6.6% and 7.9%. These rates are unadjusted descriptions, not tests; the adjusted association is the one shown above.</p>
+        </div>
+      </div>
+    </div>
+    <div class="zahlen">
+      <div><span class="gross"><span lang="de">1,32</span><span lang="en">1.32</span></span><span lang="de">mittlerer Umweg (Median); nur 8&nbsp;% haben einen Umweg von mindestens 2 (Paare für den Ausländeranteil)</span><span lang="en">median detour; only 8% have a detour of at least 2 (pairs for the share of foreign nationals)</span></div>
+      <div><span class="gross"><span lang="de">10,6 Pp.</span><span lang="en">10.6 pp</span></span><span lang="de">so stark unterscheiden sich zwei Zellen eines Paars im Mittel im Ausländeranteil (Miete: 2,24&nbsp;€/m²)</span><span lang="en">average difference between the two cells of a pair in the share of foreign nationals (rent: 2.24&nbsp;€/m²)</span></div>
+      <div><span class="gross"><span lang="de">≈ 5&nbsp;%</span><span lang="en">≈ 5%</span></span><span lang="de">dieses mittleren Unterschieds kommt bei doppeltem Umweg hinzu (Miete: etwa 4&nbsp;%)</span><span lang="en">of this average difference is added by a doubling of the detour (rent: about 4%)</span></div>
+      <div><span class="gross"><span lang="de">0,30 Pp.</span><span lang="en">0.30 pp</span></span><span lang="de">bei einem Umweg von 1,5 statt 1, der häufiger ist als eine Verdopplung (Miete: 0,05&nbsp;€/m²)</span><span lang="en">for a detour of 1.5 instead of 1, which is more common than a doubling (rent: 0.05&nbsp;€/m²)</span></div>
+    </div>
+    <div lang="de" style="margin-top:22px">
+      <p><b>Robust.</b> Keine der schätzbaren vorab festgelegten Varianten änderte Vorzeichen oder Urteil: andere Fassungen des Netzes, auch mit Parkwegen und ohne für Fußgänger gesperrte Wege, andere Standardfehler, eine höhere Mindesteinwohnerzahl und ohne jede einzelne der vier Städte. Eine Variante (feste Effekte je Stadt) war nach der Regel nicht schätzbar.</p>
+      <p><b>Städte.</b> München stellt 66&nbsp;% der Paare für den Ausländeranteil; seine Schätzungen liegen nahe an der gemeinsamen. Ohne München wird die Schätzung für den Ausländeranteil kleiner (0,12&nbsp;Prozentpunkte, Intervall −0,59 bis 0,83). In Leipzig ist sie negativ, in Jena am größten, bei wenigen Paaren. Keine Stadt erreicht mit ihrer Schätzung die Schwelle. Die Städte werden nur beschreibend berichtet.</p>
+      <p><b>Erkundend.</b> Für H1b (schwächer bei großen Gebäuden) zeigen die erkundenden Intervalle den erwarteten schwächeren Zusammenhang nicht. Der Unterschied im Anteil selbst genutzter Eigentumswohnungen wächst um 1,49&nbsp;Prozentpunkte je Verdopplung des Umwegs (Intervall 0,89 bis 2,08; 153.443 Paare). Das beruht auf anderen Paaren und einer Zielgröße mit anderer Streuung, ist also nicht direkt mit den Haupttests vergleichbar, und wurde nicht gegen eine Schwelle geprüft.</p>
+    </div>
+    <div lang="en" style="margin-top:22px">
+      <p><b>Robust.</b> None of the estimable pre-registered variations changed the sign or the verdict: other versions of the network, including one with park paths and one without ways closed to pedestrians, other standard errors, a higher minimum of inhabitants and leaving out any one of the four cities. One variation (fixed effects per city) could not be estimated under the rule.</p>
+      <p><b>Cities.</b> Munich contributes 66% of the pairs for the share of foreign nationals, and its estimates are close to the common one. Without Munich, the estimate for the share of foreign nationals becomes smaller (0.12&nbsp;percentage points, interval −0.59 to 0.83). In Leipzig it is negative, in Jena the largest, with few pairs. No city reaches the threshold with its estimate. The cities are reported for description only.</p>
+      <p><b>Exploratory.</b> For H1b (weaker with large buildings), the exploratory intervals do not show the expected weaker association. The difference in the share of owner-occupied flats grows by 1.49&nbsp;percentage points per doubling of the detour (interval 0.89 to 2.08; 153,443 pairs). This rests on another set of pairs and an outcome with another spread, so it cannot be compared directly with the main tests, and it was not tested against a threshold.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lesart">
+  <div class="wrap">
+    <h2><span lang="de">Einordnung: was das Ergebnis heißt und was nicht</span><span lang="en">How to read it: what the result means and what it does not</span></h2>
+    <div class="zwei">
+      <div>
+        <h3 lang="de">Was es heißt</h3><h3 lang="en">What it means</h3>
+        <ul class="plain" lang="de">
+          <li><b>Ein kleiner positiver Zusammenhang, nicht „kein Zusammenhang“.</b> Nahe Wohnzellen, die zu Fuß schlecht verbunden sind, unterscheiden sich etwas stärker als gut verbundene. Zusammenhänge in der vorab als relevant festgelegten Größe sind aber mit den Daten nicht vereinbar.</li>
+          <li><b>Klein im Vergleich.</b> Ein doppelter Umweg geht mit einem Unterschied einher, der etwa 1,6-mal (Ausländeranteil) und 1,4-mal (Miete) so groß ist wie bei 100 m mehr Abstand. Beides ist klein.</li>
+          <li><b>Bei der Miete knapper.</b> Das obere Ende des Intervalls erreicht 45&nbsp;% der Schwelle beim Ausländeranteil, aber 71&nbsp;% bei der Miete. Ein Mietzusammenhang etwas unter der Schwelle ist noch mit den Daten vereinbar. Das untere Ende liegt nur knapp über null und fällt in 6 von 12 Sensitivitätsanalysen darunter.</li>
+          <li><b>Wenig Zusatzinformation durch das Netz.</b> Sind Abstand, Baualter, Gebäudetyp und der Quadratkilometer berücksichtigt, sagt das Wegenetz wenig zusätzlich über soziale Gegensätze. Vieles, was Bevölkerungen in diesem Maßstab trennt, scheint mit den Gebäuden und ihrem Alter zu kommen.</li>
+        </ul>
+        <ul class="plain" lang="en">
+          <li><b>A small positive association, not “no association”.</b> Nearby residential cells that are poorly connected on foot differ a little more than well-connected ones. Associations of the size fixed in advance as relevant are, however, not compatible with the data.</li>
+          <li><b>Small by comparison.</b> A doubling of the detour goes with a difference about 1.6 times (share of foreign nationals) and 1.4 times (rent) as large as 100 m more distance. Both are small.</li>
+          <li><b>Narrower for rent.</b> The upper end of the interval reaches 45% of the threshold for the share of foreign nationals, but 71% for rent. An association with rent somewhat below the threshold is still compatible with the data. The lower end is just above zero and falls below it in 6 of 12 sensitivity analyses.</li>
+          <li><b>Little extra information from the network.</b> Once distance, building age, building type and the square kilometre are taken into account, the walking network adds little information about social contrasts. Much of what separates populations at this scale seems to come with the buildings and their age.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 lang="de">Was es nicht heißt</h3><h3 lang="en">What it does not mean</h3>
+        <ul class="plain" lang="de">
+          <li><b>Keine Aussage über Menschen.</b> Verglichen werden Gebiete, nicht Personen.</li>
+          <li><b>Keine Wirkung neuer Wege.</b> Die Studie ist ein Querschnitt. Sie zeigt nicht, dass ein neuer Weg ein Viertel mischen würde oder nicht, und auch nicht, dass das Netz als Hebel bedeutungslos ist.</li>
+          <li><b>Kein Widerspruch zu den Studien aus den USA.</b> Diese messen, wie sich ein Segregationsmaß insgesamt ändert, oft über größere Abstände und an großen Barrieren. Hier geht es um den zusätzlichen Gegensatz zwischen zwei bestimmten nahen Zellen, bei gleichen Gebäuden.</li>
+          <li><b>Nicht übertragbar ohne Weiteres</b> auf ganze Stadtteile, auf große Barrieren allein oder auf andere Städte und Zeitpunkte. Ob das Netz mitbestimmt hat, wo welche Gebäude stehen, ist hier nicht mitgezählt.</li>
+        </ul>
+        <ul class="plain" lang="en">
+          <li><b>No statement about people.</b> Areas are compared, not persons.</li>
+          <li><b>No effect of new paths.</b> The study is a cross-section. It does not show that a new path would or would not mix a neighbourhood, nor that the network is irrelevant as a lever.</li>
+          <li><b>No contradiction of the US studies.</b> Those measure how much a segregation index changes overall, often over larger distances and with large barriers. Here the question is the added contrast between two specific nearby cells, with the same buildings.</li>
+          <li><b>Not simply transferable</b> to whole districts, to large barriers alone or to other cities and dates. Whether the network shaped where which buildings were built is not counted here.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="grenzen">
+  <div class="wrap">
+    <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Gebiete, nicht Personen; Zusammenhänge, nicht Ursachen.</b> Netz und Bevölkerung können beide dem Alter und Typ der Gebäude folgen; ein Querschnitt kann das nicht trennen.</li>
+      <li><b>Die Gebäudekontrollen können einen Teil einer Netzwirkung aufnehmen.</b> Die Schätzung ist der Zusammenhang über die Gebäude hinaus.</li>
+      <li><b>Vier Städte, ein Zeitpunkt.</b> Das Hauptergebnis ist eine gemeinsame Schätzung, die von München geprägt ist, kein Mittel der Städte.</li>
+      <li><b>Die Zensuswerte sind leicht verrauscht und teils unterdrückt</b> (Geheimhaltung mit der Cell-Key-Methode; Enderle &amp; Kleber 2024). Der Ausländeranteil zählt nur, wo beide Zellen mehr als 50 Einwohner haben; er beschreibt deshalb vor allem die dichteren Teile der Städte.</li>
+      <li><b>Das Netz ist ein kartiertes und vereinfachtes Netz.</b> OpenStreetMap zeigt, was am 1. Januar 2022 kartiert war, nicht jeden begehbaren Weg. Die Zugangslinien zu den Zellen können Barrieren queren, und einige für Fußgänger gesperrte Kanten bleiben im Netz. Ohne diese Kanten und mit Parkwegen bleibt das Urteil gleich. Der Umweg ist eine Näherung für die Gehentfernung, kein gemessener Fußweg.</li>
+      <li><b>Die Hangneigung ist nicht berücksichtigt.</b> Das betrifft vor allem Jena.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Areas, not people; associations, not causes.</b> Networks and populations may both follow the age and type of the buildings; a cross-section cannot separate this.</li>
+      <li><b>Building controls may absorb part of a network effect.</b> The estimate is the association beyond the buildings.</li>
+      <li><b>Four cities, one date.</b> The main result is a pooled estimate dominated by Munich, not an average of the cities.</li>
+      <li><b>Census values are slightly perturbed and partly suppressed</b> (confidentiality with the cell key method; Enderle &amp; Kleber 2024). The share of foreign nationals is used only where both cells have more than 50 inhabitants, so it describes mainly the denser parts of the cities.</li>
+      <li><b>The network is a mapped and simplified network.</b> OpenStreetMap shows what was mapped on 1 January 2022, not every path that could be walked. The access lines to the cells may cross barriers, and some edges closed to pedestrians remain in the network. Without these edges and with park paths, the verdict is unchanged. The detour is a proxy for walking distance, not a measured walking route.</li>
+      <li><b>Slope was not controlled.</b> This affects mainly Jena.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="daten">
+  <div class="wrap">
+    <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
+    <ul class="plain" lang="de">
+      <li><b>Zensus 2022, 100-m-Gitter:</b> Ausländeranteil, Nettokaltmiete, Einwohner, Baualter und Gebäudetyp je Zelle; Statistische Ämter des Bundes und der Länder, Datenlizenz Deutschland – Namensnennung – 2.0. Nach den vorab festgelegten Ausschlüssen gehen nur 35&nbsp;% (Ausländeranteil) und 56&nbsp;% (Miete) der Paare im Abstandsband in die Tests ein; alle Aussagen gelten für diese Paare.</li>
+      <li><b>OpenStreetMap:</b> vereinfachtes Fußwegenetz, Stand 1. Januar 2022 (Geofabrik-Auszüge), aufbereitet nach den Regeln „G2opt“ aus einer Studie zum Weimarer Netz, wo sie auf Straßenzentralität und Gebäudenutzung abgestimmt wurden, nicht auf Fußwege (König 2026). Nach dieser Regel gehören Wege in Parks, Gärten und Friedhöfen nicht zum Hauptnetz; eine Sensitivitätsanalyse nimmt sie hinzu (S12). Einige für Fußgänger gesperrte Kanten bleiben im Netz; eine Sensitivitätsanalyse entfernt sie (S11). Jede Zelle ist mit allen Kanten im Umkreis von 50 m verbunden; diese kurzen Zugangslinien können Barrieren queren. Der Umweg ist deshalb eine Näherung für die Gehentfernung in einem vereinfachten Netz, kein gemessener Fußweg. © OpenStreetMap-Mitwirkende, ODbL.</li>
+      <li><b>Modell:</b> eine Regression über alle vier Städte mit festen Effekten je Quadratkilometer; räumlich-dyadische Standardfehler (Aronow et al. 2015), vorab per Simulation kalibriert; das zweite Urteil folgt der Logik eines Äquivalenztests (Lakens 2017).</li>
+      <li><b>Code und Daten:</b> Vorab-Festlegung mit Prüfsummen, Auswertungsbericht, Abweichungsbericht, Kartenanhang, alle Skripte, Netze und die verwendeten Zensus- und OSM-Auszüge im Projekt <code>gitlab.uni-weimar.de/cora4753/comstar-segregation</code>; es wird zusammen mit dem Arbeitspapier veröffentlicht. Alle Daten sind offen lizenziert; lizenzpflichtige Daten wurden nicht verwendet.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Census 2022, 100 m grid:</b> share of foreign nationals, net rent, inhabitants, building age and building type per cell; Statistical Offices of the Federation and the Länder, Data licence Germany – attribution – 2.0. After the exclusions fixed in advance, only 35% (share of foreign nationals) and 56% (rent) of the pairs in the distance band enter the tests; all statements refer to these pairs.</li>
+      <li><b>OpenStreetMap:</b> simplified walking network as of 1 January 2022 (Geofabrik extracts), prepared with the rules “G2opt” from a study of the Weimar network, where they were tuned to street centrality and building use, not to walking routes (König 2026). Following that rule, paths inside parks, gardens and cemeteries are not part of the main network; a sensitivity analysis adds them (S12). Some edges closed to pedestrians remain in the network; a sensitivity analysis removes them (S11). Each cell is connected to all edges within 50 m; these short access lines may cross barriers. The detour is therefore a proxy for walking distance on a simplified network, not a measured walking route. © OpenStreetMap contributors, ODbL.</li>
+      <li><b>Model:</b> one regression over all four cities with fixed effects per square kilometre; spatial dyadic standard errors (Aronow et al. 2015), calibrated by simulation beforehand; the second verdict follows the logic of an equivalence test (Lakens 2017).</li>
+      <li><b>Code and data:</b> pre-registration with checksums, analysis report, report of deviations, map appendix, all scripts, networks and the census and OSM extracts used, in the project <code>gitlab.uni-weimar.de/cora4753/comstar-segregation</code>, which will be published together with the working paper. All data are openly licensed; no licensed data were used.</li>
+    </ul>
+    <h3 style="margin-top:20px" lang="de">Literatur (Auswahl aus dem Artikel)</h3>
+    <h3 style="margin-top:20px" lang="en">References (selection from the article)</h3>
+    <ul class="plain quellen">
+      <li>Aronow, P. M., Samii, C. &amp; Assenova, V. A. (2015). Cluster-robust variance estimation for dyadic data. <i>Political Analysis</i> 23(4), 564–577. <a href="https://doi.org/10.1093/pan/mpv018">doi:10.1093/pan/mpv018</a></li>
+      <li>Enderle, T. &amp; Kleber, B. (2024). Geheimhaltung mit der Cell-Key-Methode im Zensus 2022. <i>WISTA – Wirtschaft und Statistik</i> 76(6), 82–91. <a href="https://hdl.handle.net/10419/309502">hdl.handle.net/10419/309502</a></li>
+      <li>Grannis, R. (1998). The importance of trivial streets: Residential streets and residential segregation. <i>American Journal of Sociology</i> 103(6), 1530–1564. <a href="https://doi.org/10.1086/231400">doi:10.1086/231400</a></li>
+      <li>Knaap, E. &amp; Rey, S. J. (2024). Segregated by design? Street network topological structure and the measurement of urban segregation. <i>Environment and Planning B</i> 51(7), 1408–1429. <a href="https://doi.org/10.1177/23998083231197956">doi:10.1177/23998083231197956</a></li>
+      <li>König, R. (2010). <i>Simulation und Visualisierung der Dynamik räumlicher Prozesse: Wechselwirkungen zwischen baulichen Strukturen und sozialräumlicher Organisation städtischer Gesellschaften</i>. Wiesbaden: VS Verlag für Sozialwissenschaften. <a href="https://doi.org/10.1007/978-3-531-92270-6">doi:10.1007/978-3-531-92270-6</a> <span lang="de">(Dissertation Universität Karlsruhe 2009; Simulation „Circle City“ in Kap. 5)</span><span lang="en">(dissertation, Universität Karlsruhe 2009; simulation “Circle City” in ch. 5)</span></li>
+      <li>König, R. (2026). A tuned OpenStreetMap graph ranks streets much like a hand-drawn space syntax map, yet explains pedestrian counts less well. <span lang="de">Arbeitspapier in Vorbereitung (Entwurf 4, 9. Dezember 2026), InfAU, Bauhaus-Universität Weimar.</span><span lang="en">Working paper in preparation (draft 4, 9 December 2026), InfAU, Bauhaus-Universität Weimar.</span></li>
+      <li>Lakens, D. (2017). Equivalence tests: A practical primer for t tests, correlations, and meta-analyses. <i>Social Psychological and Personality Science</i> 8(4), 355–362. <a href="https://doi.org/10.1177/1948550617697177">doi:10.1177/1948550617697177</a></li>
+      <li>Noonan, D. S. (2005). Neighbours, barriers and urban environments: Are things ‘different on the other side of the tracks’? <i>Urban Studies</i> 42(10), 1817–1835. <a href="https://doi.org/10.1080/00420980500231720">doi:10.1080/00420980500231720</a></li>
+      <li>Reardon, S. F. &amp; O’Sullivan, D. (2004). Measures of spatial segregation. <i>Sociological Methodology</i> 34(1), 121–162. <a href="https://doi.org/10.1111/j.0081-1750.2004.00150.x">doi:10.1111/j.0081-1750.2004.00150.x</a></li>
+      <li>Roberto, E., Zhu, Y., Segarra, S. &amp; Jalili, J. (2026). Counterfactual road networks: A method for examining social and spatial division in road networks. <i>Sociological Methodology</i> 56(1), 62–95. <a href="https://doi.org/10.1177/00811750251382926">doi:10.1177/00811750251382926</a></li>
+      <li>Schelling, T. C. (1971). Dynamic models of segregation. <i>Journal of Mathematical Sociology</i> 1(2), 143–186. <a href="https://doi.org/10.1080/0022250X.1971.9989794">doi:10.1080/0022250X.1971.9989794</a></li>
+      <li>Spierenburg, L., Ralon-Santizo, E., van Cranenburgh, S. &amp; Cats, O. (2026). Misalignment between residential segregation of non-EU migrants and urban barriers varies across Western European cities. <i>Scientific Reports</i> 16, 14186. <a href="https://doi.org/10.1038/s41598-026-44777-x">doi:10.1038/s41598-026-44777-x</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="planung">
+  <div class="wrap">
+    <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What follows for planning?</span></h2>
+    <p lang="de">Der Artikel ist ein Entwurf (Entwurf 2, nach interner Begutachtung) und noch nicht veröffentlicht. Jeder Punkt nennt das Ergebnis, auf dem er beruht, und ist als <b>Lesart</b>, als <b>Hinweis für die Praxis</b> oder als <b>nicht folgern</b> gekennzeichnet.</p>
+    <p lang="en">The article is a draft (draft 2, after internal review) and not yet published. Each point names the result it rests on and is marked as a <b>reading</b>, a <b>note for practice</b> or <b>do not conclude</b>.</p>
+    <div class="grid">
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Abstand und Gebäudetyp tragen das meiste</h3><h3 lang="en">Distance and building type carry most of it</h3><p lang="de">Für die untersuchten Paare blieben die bereinigten Zusammenhänge mit dem Umweg unter den vorab gesetzten Schwellen. Das spricht dafür, nahe Gebiete im Blockmaßstab nach Abstand und Gebäudetyp zu vergleichen. Eine Bestätigung eines bestimmten Monitoringsystems ist es nicht.</p><p lang="en">For the pairs studied, the adjusted associations with the detour stayed below the thresholds set in advance. This supports comparing nearby areas by distance and building type at the block scale. It is not a validation of any particular monitoring system.</p><p class="grund" lang="de">Beruht auf: T1 und T2, beide unter der Relevanzschwelle.</p><p class="grund" lang="en">Rests on: T1 and T2, both below the threshold of relevance.</p></div>
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Eine Barriere auf dem Plan belegt allein keine soziale Grenze</h3><h3 lang="en">A barrier on the map alone does not establish a social divide</h3><p lang="de">Die meisten großen Umwege verbinden Gebiete mit einem Unterschied unter 20 Punkten, und die meisten großen Gegensätze liegen zwischen Gebieten mit einem Umweg unter 2. In München sind große Gegensätze über lange Umwege etwas häufiger als sonst, in Leipzig nicht. Aus einer Bahn oder einem Park allein lässt sich nicht schließen, dass sich die Bevölkerung auf beiden Seiten unterscheidet.</p><p lang="en">Most large detours join areas that differ by less than 20 points, and most large contrasts lie between areas with a detour below 2. In Munich, large contrasts are somewhat more frequent across long detours than elsewhere; in Leipzig they are not. One cannot infer from a railway or a park alone that the population on its two sides differs.</p><p class="grund" lang="de">Beruht auf: Karten München und Leipzig (unbereinigte Anteile 24,4&nbsp;% gegen 17,7&nbsp;% bzw. 6,6&nbsp;% gegen 7,9&nbsp;%).</p><p class="grund" lang="en">Rests on: maps of Munich and Leipzig (unadjusted rates 24.4% against 17.7% and 6.6% against 7.9%).</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Mit Karten Orte für einen Besuch finden</h3><h3 lang="en">Use maps to find places worth a visit</h3><p lang="de">Paare mit großem Umweg und großem Gegensatz gibt es in jeder Stadt. Überlagerungskarten finden sie; vor Ort lohnt dann ein Blick auf Zugänglichkeit, Nutzung und Wohnungsbestand, statt aus der Karte allein zu schließen.</p><p lang="en">Pairs with both a large detour and a large contrast exist in every city. Overlay maps find them; on site, it is then worth looking at accessibility, use and housing stock, rather than drawing a conclusion from the map alone.</p><p class="grund" lang="de">Beruht auf: Karten und Ortsbeispiele (in München 1.005 Paare mit beidem).</p><p class="grund" lang="en">Rests on: maps and site examples (1,005 pairs with both in Munich).</p></div>
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Der Gegensatz kommt eher mit den Gebäuden</h3><h3 lang="en">The contrast comes rather with the buildings</h3><p lang="de">Das ist eine Lesart der Diskussion im Artikel: Vieles, was Bevölkerungen in diesem Maßstab trennt, „scheint mit den Gebäuden und ihrem Alter zu kommen“. Wer soziale Gegensätze im Nahbereich verstehen will, beginnt deshalb wohl besser beim Gebäudebestand und seiner Bauzeit als bei der Wegeführung. Wie viel die Gebäude erklären, hat die Studie nicht gemessen.</p><p lang="en">This is a reading of the article’s discussion: much of what separates populations at this scale “seems to come with the buildings and their age”. Anyone who wants to understand social contrasts at close range is therefore probably better off starting with the building stock and its construction period than with the layout of paths. The study did not measure how much the buildings explain.</p><p class="grund" lang="de">Beruht auf: T1 und T2 unter Gebäudekontrollen; Diskussion im Artikel.</p><p class="grund" lang="en">Rests on: T1 and T2 with building controls; discussion in the article.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Eigentumsquote eigens untersuchen</h3><h3 lang="en">Tenure warrants separate investigation</h3><p lang="de">Der erkundende Zusammenhang beim Anteil selbst genutzter Eigentumswohnungen war deutlich positiv. Er beruht auf anderen Paaren und ist nicht direkt mit den Haupttests vergleichbar. Bevor man ihn als Indikator nutzt, sollte er in einer eigenen, vorab festgelegten Studie geprüft werden.</p><p lang="en">The exploratory association for home ownership was clearly positive. It rests on another set of pairs and cannot be compared directly with the main tests. Before it is used as an indicator, it should be tested in its own pre-registered study.</p><p class="grund" lang="de">Beruht auf: erkundender Befund, 1,49&nbsp;Prozentpunkte je Verdopplung (0,89 bis 2,08; 153.443 Paare), ohne Urteil.</p><p class="grund" lang="en">Rests on: exploratory result, 1.49&nbsp;percentage points per doubling (0.89 to 2.08; 153,443 pairs), no verdict.</p></div>
+      <div class="card nicht"><span class="mono" lang="de">Nicht folgern</span><span class="mono" lang="en">Do not conclude</span><h3 lang="de">Neue Wege mischen ein Viertel (oder nicht)</h3><h3 lang="en">New paths mix a neighbourhood (or not)</h3><p lang="de">Die Studie ist ein Querschnitt über Gebiete. Sie sagt weder, dass neue Verbindungen die soziale Mischung ändern würden, noch dass sie es nicht täten, und nichts darüber, ob gefilterte Straßen oder verkehrsberuhigte Blöcke die Segregation beeinflussen.</p><p lang="en">The study is a cross-section of areas. It says neither that new connections would change the social mix nor that they would not, and nothing about whether filtered streets or traffic-calmed blocks affect residential segregation.</p><p class="grund" lang="de">Beruht auf: Anlage der Studie (Abschnitt Grenzen).</p><p class="grund" lang="en">Rests on: design of the study (section Limitations).</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p lang="de"><b>Entwurf, nicht veröffentlicht – Zitiervorschlag folgt mit der DOI.</b> Zahlen aus dem Artikelentwurf 2 vom 10. Dezember 2026, nach interner Begutachtung; die Formulierungen können sich bis zur Veröffentlichung noch ändern. Text und Schaubilder dieser Seite: CC BY 4.0. Karte aus dem Artikel: Zensus 2022, 100-m-Gitter (Statistische Ämter des Bundes und der Länder, Datenlizenz Deutschland – Namensnennung – 2.0); © OpenStreetMap-Mitwirkende (ODbL).</p>
+  <p lang="en"><b>Draft, not published – the citation follows with the DOI.</b> Numbers from draft 2 of the article of 10 December 2026, after internal review; the wording may still change before publication. Text and diagrams on this page: CC BY 4.0. Map from the article: Census 2022, 100 m grid (Statistical Offices of the Federation and the Länder, Data licence Germany – attribution – 2.0); © OpenStreetMap contributors (ODbL).</p>
+ </div>
+</footer>
+<script>
+(function(){
+  var titel={de:"Worum es geht: Räumlich nah, zu Fuß getrennt? · Entwurf mit Ergebnissen",en:"What it is about: Close in space, apart on foot? · Draft with results"};
+  var alt={de:"Karte von München: Ausländeranteil je 100-m-Zelle, dazu Linien zwischen nahen Zellpaaren mit großem Umweg, großem Unterschied oder beidem",en:"Map of Munich: share of foreign nationals per 100 m cell, with lines between pairs of nearby cells that have a long walking detour, a large difference, or both"};
+  function setze(l){
+    document.documentElement.lang=l;document.title=titel[l];
+    var k=document.getElementById("karte");if(k)k.alt=alt[l];
+    document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l?"true":"false")});
+  }
+  document.querySelectorAll(".sprache button").forEach(function(b){
+    b.addEventListener("click",function(){try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.l)}catch(e){}setze(b.dataset.l)});
+  });
+  setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>

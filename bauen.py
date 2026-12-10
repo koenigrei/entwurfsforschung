@@ -738,7 +738,10 @@ def pub_band(p, zurueck, beilagen):
     oder Bewertungsseite) stehen als Knopf direkt neben dem Rücklink (Reinhard 8.12.2026). Deutsch, englisch wenn die Seite auf Englisch gestellt ist (entwurfsforschung-sprache)."""
     esc = html.escape
     doi = p.get("doi")
-    if not doi:      # angekündigtes Arbeitspapier (Reinhard 7.12.2026): Band ohne Zenodo-Link
+    if not doi and p.get("entwurf"):      # Arbeitsfassung mit Ergebnissen, noch ohne DOI (Reinhard 10.12.2026)
+        reihe = (f'InfAU Working Paper · <span data-de="{esc(p["entwurf"]["de"])}" data-en="{esc(p["entwurf"]["en"])}">'
+                 f'{esc(p["entwurf"]["de"])}</span>')
+    elif not doi:      # angekündigtes Arbeitspapier (Reinhard 7.12.2026): Band ohne Zenodo-Link
         reihe = 'InfAU Working Paper · <span data-de="in Vorbereitung" data-en="in preparation">in Vorbereitung</span>'
     else:
         reihe = (f'InfAU Working Paper <span data-de="Nr." data-en="No.">Nr.</span> {p["nummer"]} · Version {p["version"]}'
@@ -789,9 +792,14 @@ def pub_html(p, Q):
     return p["id"] + ("/" if mit_erkl else "/artikel.html")
 
 
+Q_PLANUNG = None   # Planungsgrundlagen-Ordner, gesetzt in publikationen()
+
+
 def pub_angekuendigt(p):
     """Angekündigtes Arbeitspapier (Reinhard 7.12.2026): nur die Erklärseite publikationen_erklaerung/<id>/ nach publikationen/<id>/,
-    Band mit Rücklink und „in Vorbereitung“, ohne Artikel und ohne DOI. Gibt den Kachel-Link zurück."""
+    Band mit Rücklink und „in Vorbereitung“, ohne Artikel und ohne DOI. Gibt den Kachel-Link zurück.
+    Arbeitsfassung (Feld „entwurf“, Reinhard 10.12.2026): zusätzlich Unterordner der Erklärseite (z. B. eine Kartenseite map/)
+    und, mit „html“, der Artikelentwurf als artikel.html mit Band; weiter ohne DOI und mit orangem Rahmen auf der Kachel."""
     d = os.path.join(SITE, "publikationen", p["id"])
     os.makedirs(d, exist_ok=True)
     erkl = os.path.join(HIER, "publikationen_erklaerung", p["id"])
@@ -800,10 +808,20 @@ def pub_angekuendigt(p):
     for n in os.listdir(erkl):
         if n != "index.html" and os.path.isfile(os.path.join(erkl, n)) and not n.endswith(".md"):
             shutil.copy2(os.path.join(erkl, n), os.path.join(d, n))
+        elif p.get("entwurf") and os.path.isdir(os.path.join(erkl, n)):
+            shutil.copytree(os.path.join(erkl, n), os.path.join(d, n), dirs_exist_ok=True)
     t = open(os.path.join(erkl, "index.html"), encoding="utf-8").read()
     if t.count("<body>") != 1 or "doi.org/10.5281" in t:
         sys.exit(f"publikationen.json {p['id']}: Erklärseite hat nicht genau ein <body> oder nennt schon eine Zenodo-DOI")
-    band = pub_band(p, ("../", {"de": "Publikationen", "en": "Publications"}), [])
+    beil = []
+    if p.get("entwurf") and p.get("html"):
+        a = open(os.path.join(Q_PLANUNG, p["html"]), encoding="utf-8").read()
+        if a.count("<body>") != 1:
+            sys.exit(f"publikationen.json {p['id']}: Artikelentwurf {p['html']} hat nicht genau ein <body>")
+        open(os.path.join(d, "artikel.html"), "w", encoding="utf-8", newline="\n").write(
+            a.replace("<body>", "<body>\n" + pub_band(p, ("./", {"de": "Worum es geht", "en": "What it is about"}), []), 1))
+        beil = [("artikel.html", {"de": "Artikel lesen (Entwurf)", "en": "Read the article (draft)"})]
+    band = pub_band(p, ("../", {"de": "Publikationen", "en": "Publications"}), beil)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(t.replace("<body>", "<body>\n" + PUB_ERKL_THEMA + band, 1))
     return p["id"] + "/"
 
@@ -819,10 +837,12 @@ def publikationen(vorlage, alt, Q):
     # Neueste zuerst (Reinhard 7.12.2026), das ist die Sortierung „Reihenfolge“: Einträge ohne Nummer (angekündigt, in Vorbereitung)
     # vor den nummerierten, dann nach Working-Paper-Nummer absteigend, bei gleicher Nummer bzw. ohne Nummer nach Datum absteigend
     P = sorted(P, key=lambda p: (p.get("nummer") or "9999-99", p.get("datum") or ""), reverse=True)
+    global Q_PLANUNG
+    Q_PLANUNG = Q
     mods, karten = {}, []
     for p in P:
-        if p.get("angekuendigt"):      # angekündigte Arbeitspapiere mit Erklärseite (Reinhard 7.12.2026)
-            if p["kategorie"]["de"] != "Arbeitspapier in Vorbereitung" or p.get("doi"):
+        if p.get("angekuendigt"):      # angekündigte Arbeitspapiere mit Erklärseite (Reinhard 7.12.2026), Arbeitsfassungen (10.12.2026)
+            if p["kategorie"]["de"] not in ("Arbeitspapier in Vorbereitung", "Arbeitsfassung") or p.get("doi"):
                 sys.exit(f"publikationen.json {p['id']}: angekündigt heißt Kategorie „Arbeitspapier in Vorbereitung“ und noch keine DOI")
         elif p["kategorie"]["de"] not in ("Preprint", "Artikel"):          # nur Preprints und Artikel, kein Quellcode, keine Daten (Reinhard 5.12.2026)
             sys.exit(f"publikationen.json {p['id']}: Kategorie {p['kategorie']['de']!r} – auf die Seite kommen nur Preprints und Artikel")

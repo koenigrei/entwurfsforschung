@@ -191,6 +191,44 @@
     "en": "7,755 real flats with a proven solution as a test bed: how often does KREMLAS find a valid floor plan, and what really helps? Concept and interim results for discussion: from 74.5 to 96.4% valid plans, every step pre-registered and confirmed."
    },
    "pdf": "Grundrisse/testfeld/kandidaten/arbeitspapier/deckblatt/grundrissstudie.pdf"
+  },
+  {
+   "id": "comstar-segregation",
+   "angekuendigt": true,
+   "entwurf": {
+    "de": "Arbeitsfassung · Entwurf 2, noch ohne DOI",
+    "en": "Working version · draft 2, no DOI yet"
+   },
+   "titel": {
+    "de": "Longer walking detours between nearby homes go with only slightly larger differences in nationality mix and rent",
+    "en": "Longer walking detours between nearby homes go with only slightly larger differences in nationality mix and rent"
+   },
+   "anzeige": {
+    "de": "Längere Fußwege zwischen nahen Wohnungen gehen nur mit etwas größeren Unterschieden in Ausländeranteil und Miete einher",
+    "en": "Longer walking detours between nearby homes go with only slightly larger differences in nationality mix and rent"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Arbeitsfassung",
+    "en": "Working version"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-10",
+   "vorschau": {
+    "de": "Unterscheiden sich nahe Wohngebiete stärker, wenn der Fußweg zwischen ihnen lang ist? Vorab festgelegte Prüfung mit dem Zensus 2022 in Leipzig, München, Erfurt und Jena – Entwurf mit Ergebnissen und interaktiver Karte.",
+    "en": "Do nearby residential areas differ more when the walk between them is long? A pre-registered test with the 2022 census in Leipzig, Munich, Erfurt and Jena – draft with results and an interactive map."
+   },
+   "pdf": "../lab-projects/wp-esum-segregation/article/article.pdf",
+   "html": "../lab-projects/wp-esum-segregation/article/article.html",
+   "band_links": [
+    {
+     "href": "map/",
+     "titel": {
+      "de": "Karte erkunden",
+      "en": "Explore the map"
+     }
+    }
+   ]
   }
  ]
 }
