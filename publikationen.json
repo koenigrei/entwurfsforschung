@@ -218,8 +218,8 @@
     "de": "Unterscheiden sich nahe Wohngebiete stärker, wenn der Fußweg zwischen ihnen lang ist? Vorab festgelegte Prüfung mit dem Zensus 2022 in Leipzig, München, Erfurt und Jena – Entwurf mit Ergebnissen und interaktiver Karte.",
     "en": "Do nearby residential areas differ more when the walk between them is long? A pre-registered test with the 2022 census in Leipzig, Munich, Erfurt and Jena – draft with results and an interactive map."
    },
-   "pdf": "../lab-projects/wp-esum-segregation/article/article.pdf",
-   "html": "../lab-projects/wp-esum-segregation/article/article.html",
+   "pdf": "../lab-projects/wp-comstar-segregation/article/article.pdf",
+   "html": "../lab-projects/wp-comstar-segregation/article/article.html",
    "band_links": [
     {
      "href": "map/",
