@@ -18,7 +18,7 @@
 // Grenzen: höchstens 64 KB je Aufgabe, 24 Räume, 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung,
 // 300 gespeicherte Aufträge insgesamt.
 //
-// Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026 · CC BY 4.0
+// Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026, B3c 10.12.2026 · CC BY 4.0
 // Bewusst ohne neuere Sprachmittel, damit es ab PHP 7.4 läuft.
 
 const MAX_KOERPER = 65536;
@@ -69,7 +69,7 @@ function aufgabe_pruefen($a) {
     $nr = count($a['raeume']); $raeume = [];
     foreach ($a['raeume'] as $r) {
         if (!is_array($r) || !isset($r['a'], $r['mb']) || !zahl_ok($r['a'], 0, 500) || !zahl_ok($r['mb'], 0, 50)) return 'raum';
-        $raeume[] = ['a' => $r['a'], 'mb' => $r['mb'], 'fest' => !empty($r['fest'])];
+        $raeume[] = ['a' => $r['a'], 'mb' => $r['mb'], 'fest' => !empty($r['fest']), 'fassade' => !empty($r['fassade']), 'aussen' => !empty($r['aussen'])];
     }
     $paare = [];
     if (!isset($a['paare']) || !liste_ok($a['paare'], 4 * MAX_RAEUME)) return 'paare';
@@ -102,9 +102,23 @@ function aufgabe_pruefen($a) {
     $fest = [];
     if (!isset($a['fest']) || !liste_ok($a['fest'], 4 * MAX_RAEUME)) return 'fest';
     foreach ($a['fest'] as $f) { if (!is_int($f) || $f < 0 || $f > 999) return 'fest'; $fest[] = $f; }
+    // B3c (10.12.2026, Grundrissstudie): Umriss (px) und Fassadenkanten [ax, ay, bx, by] für die Fassadenbedingung (cpsat.py --fassade);
+    // fassade_m > 0 schaltet sie ein (0,9 m: jeder Aufenthaltsraum an die Fassade)
+    $umriss = [];
+    if (isset($a['umriss']) && $a['umriss'] !== null) {
+        if (!liste_ok($a['umriss'], 400)) return 'umriss';
+        foreach ($a['umriss'] as $p) { if (!liste_ok($p, 2) || count($p) !== 2 || !zahl_ok($p[0], -$m, 2 * $m) || !zahl_ok($p[1], -$m, 2 * $m)) return 'umriss'; $umriss[] = [$p[0], $p[1]]; }
+    }
+    $fassade = [];
+    if (isset($a['fassade']) && $a['fassade'] !== null) {
+        if (!liste_ok($a['fassade'], 400)) return 'fassade';
+        foreach ($a['fassade'] as $k) { if (!liste_ok($k, 4) || count($k) !== 4) return 'fassade'; foreach ($k as $v) if (!zahl_ok($v, -$m, 2 * $m)) return 'fassade'; $fassade[] = [$k[0], $k[1], $k[2], $k[3]]; }
+    }
+    $fassade_m = 0.0;
+    if (isset($a['fassade_m']) && $a['fassade_m'] !== null) { if (!zahl_ok($a['fassade_m'], 0, 3)) return 'fassade_m'; $fassade_m = (float)$a['fassade_m']; }
     return ['px_m' => $a['px_m'], 'breite' => $a['breite'], 'hoehe' => $a['hoehe'], 'wand' => $a['wand'], 'tuer' => $a['tuer'],
             'eingang' => $eingang, 'hindernis' => $hindernis, 'schraeg' => !empty($a['schraeg']), 'fest' => $fest,
-            'raeume' => $raeume, 'paare' => $paare, 'gene' => $gene, 'plan' => $plan];
+            'raeume' => $raeume, 'paare' => $paare, 'gene' => $gene, 'plan' => $plan, 'umriss' => $umriss, 'fassade' => $fassade, 'fassade_m' => $fassade_m];
 }
 
 function budget($a) {
@@ -217,16 +231,21 @@ $id = bin2hex(random_bytes(10));
 $d = $basis . '/auftraege/' . $id;
 if (!mkdir($d, 0700)) antwort(500, ['fehler' => 'ordner']);
 $a['id'] = $id;
+$fassade_opt = ($a['fassade_m'] > 0 && $a['umriss'] && $a['fassade']) ? ' --fassade ' . sprintf('%.2F', $a['fassade_m']) : '';   // B3c: nur mit Umriss und Fassade
+unset($a['fassade_m']);
 file_put_contents($d . '/aufgabe.jsonl', json_encode($a) . "\n");
+if ($fassade_opt !== '') file_put_contents($d . '/optionen', trim($fassade_opt));   // zur Nachsicht: zusätzliche Optionen des Laufs
 touch($d . '/start');
 // Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
 // Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
 // Bei bewiesener Unlösbarkeit Nachrechnung mit 10 cm Überstand (--rueckfall ueberstand=0.1): Runde E3f, 7.12.2026 (Prüfteil 96,1 → 96,4 %)
 // Koordinaten im 10-cm-Raster (--raster 0.1), bei „unlösbar“ erst im 5-cm-Raster, dann mit Überstand nachrechnen: Runde E3h, 8.12.2026
 //   (Prüfteil verschränkt +2,3 Pp., Lösungszeit im Median 40 → 16 s; Server-Stichprobe 8 große Aufgaben: 3 → 7 gültig)
+// Mit fassade_m (B3c, 10.12.2026): jeder Aufenthaltsraum mit ≥ fassade_m Fassade (--fassade); die App fragt ohne nach, wenn das scheitert.
+// Stürzt OR-Tools im 10-cm-Raster ab (bad allocation bei großen Mindestbreiten), rechnet cpsat.py im 5-cm-Raster nach.
 // pgid: Prozessgruppe (timeout ist ihr Kopf) für aktion=abbrechen
 $py = escapeshellarg($basis . '/venv/bin/python'); $cp = escapeshellarg($basis . '/cpsat.py'); $dd = escapeshellarg($d);
-$innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --raster 0.1 --rueckfall raster=0.05,ueberstand=0.1 > log.txt 2>&1; touch loesung.jsonl.fertig";
+$innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --raster 0.1 --rueckfall raster=0.05,ueberstand=0.1$fassade_opt > log.txt 2>&1; touch loesung.jsonl.fertig";
 $befehl = 'setsid nohup timeout -k 10 ' . LAUFZEIT . ' nice -n 15 /bin/sh -c ' . escapeshellarg($innen) . ' > /dev/null 2>&1 < /dev/null &';
 exec($befehl);
 antwort(202, ['id' => $id, 'budget_s' => budget($a)]);

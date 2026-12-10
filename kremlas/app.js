@@ -535,7 +535,7 @@
       unloesbar: { de: "keine Lösung im Zeitbudget", en: "no solution within the time budget" },
       besetzt: { de: "besetzt, später noch einmal", en: "busy, try again later" }, zuviele: { de: "zu viele Anfragen, später noch einmal", en: "too many requests, try again later" },
       fehler: { de: "nicht erreichbar", en: "not reachable" } }[server.zustand];
-    return Z ? text({ de: " · Server: ", en: " · Server: " }) + text(Z) : "";
+    return Z ? text({ de: " · Server: ", en: " · Server: " }) + text(Z) + (server.fassade ? text({ de: " (mit Fassade)", en: " (with façade)" }) : server.nachfrage ? text({ de: " (ohne Fassade)", en: " (without façade)" }) : "") : "";
   }
   /** Rechnung auf dem Server abbrechen, wenn ihre Lösung nicht mehr gebraucht wird (Stopp, neue Suche, andere Regler, alle Grundrisse
       gefunden, Seite verlassen): sonst rechnet sie bis zum Ende ihres Budgets weiter und belegt den einen Kern des Dienstes (Praxistest 7.12.2026) */
@@ -546,16 +546,109 @@
     server.zustand = "abgebrochen";
   }
   const serverLaeuft = () => !!server && (server.zustand === "sende" || server.zustand === "rechnet");
-  function serverStart(S) {
-    const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
-    const z = L.z, ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
-    const zS = { feld: z.feld, fest: z.fest, programm: z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap };
-    const nr = ++serverNr, wand = !!S.param.wand, sch = schluessel;
-    server = { nr, zustand: "sende", t0: performance.now() }; S.server = nr;
+
+  /* ---------- Bewohnbarkeit (neu, 10.12.2026, Grundrissstudie Runde B3c; bewohnbar.js, moebel.js): Tab Sammlung, Schalter „Bewohnbar“.
+     Kette 1: KREMLAS sucht mit Programm g (Bäder 1,70/1,20 m breit), der Server rechnet mit Programm h (dazu breitere Wohnräume) und
+     der Bedingung „jeder Aufenthaltsraum an die Fassade“ – wenn KREMLAS nach 3 s keinen Plan oder keinen mit Fassade hat; scheitert
+     das, fragt die App ohne Fassade nach. Jede Karte durchläuft die Dienstprüfung (Fassade, Eingang, Erreichbarkeit, Möblierung,
+     Badbreite). Besteht keine, sucht Kette 2 mit Programm h noch einmal. Gewählt wird die Karte mit den wenigsten Mängeln (erst Fassade,
+     Eingang und Erreichbarkeit, dann Möblierung und Bad), bei Gleichstand die aus Kette 1. Prüfteil der Studie: 70,3 → 81,1 % bewohnbar. ---------- */
+  const BW = window.KremlasBewohnbar, BW_SA = window.KREMLAS_SAMMLUNG;
+  const BW_F = SEITE === "sammlung" && BW && BW_SA && BW_SA.fassung && Modell.FASSUNGEN[BW_SA.fassung + "_h"] ? BW_SA.fassung : null;
+  const bewohnbarAn = () => !!(BW_F && $("l-bewohnbar") && $("l-bewohnbar").checked);
+  let bwStand = null, arbeiter = null, arbeitNr = 0; const arbeitWartet = new Map();
+  if ($("l-bewohnbar") && !BW_F) $("l-bewohnbar").closest("label").hidden = true;
+  function moebliereSpaeter(anfrage) {                                  // Furnisher in einem Web Worker, damit die Seite bedienbar bleibt
+    return new Promise(fertig => {
+      if (arbeiter === null) {
+        try { const v = (document.querySelector('script[src*="moebel.js"]') || {}).src || ""; arbeiter = new Worker("../moebel_arbeiter.js" + (v.includes("?") ? v.slice(v.indexOf("?")) : ""));
+          arbeiter.onmessage = e => { const f = arbeitWartet.get(e.data.nr); arbeitWartet.delete(e.data.nr); if (f) f(e.data.erg); };
+          arbeiter.onerror = () => { arbeiter = false; for (const [nr, f] of arbeitWartet) { arbeitWartet.delete(nr); f(null); } }; }
+        catch (e) { arbeiter = false; }
+      }
+      if (!arbeiter) { setTimeout(() => { let erg; try { erg = window.KremlasMoebel.moebliere(anfrage, true); } catch (x) { erg = { error: String(x) }; } fertig(erg); }, 0); return; }
+      const nr = ++arbeitNr; arbeitWartet.set(nr, erg => fertig(erg || window.KremlasMoebel.moebliere(anfrage, true))); arbeiter.postMessage({ nr, anfrage });
+    });
+  }
+  /** Dienstprüfung einer Karte: Stufe 1 und Badregel sofort, Möblierung im Hintergrund (T.bw.maengel, sobald fertig) */
+  function bwPruefen(T) {
+    if (T.bw || !BW_F || T.og) return T.bw;
+    feld(window.SIM && SIM.zustand);
+    const k = Modell.PX_M, m3 = v => +(v / k).toFixed(3), P0 = Modell.PROGRAMME[BW_F], Z = BW_SA.pruefung || {};
+    const plan = (T.plan || Modell.grundriss(T.ind, 300, Modell.TEILE_PX)).map(q => Object.assign({ r: q.r, x1: m3(q.x1), y1: m3(q.y1), x2: m3(q.x2), y2: m3(q.y2) }, q.poly ? { poly: q.poly.map(([x, y]) => [m3(x), m3(y)]) } : {}));
+    try { const p = BW.pruefe(BW_SA.id, P0, Z.k || P0.feld.kanten, { baeder: Z.b || [], kuecheOffen: Z.o || [] }, plan); T.bw = { p }; }
+    catch (e) { console.warn("Dienstprüfung:", e); T.bw = { p: null, maengel: [99, 99] }; return T.bw; }
+    if (!T.bw.p.anfrage.rooms.length) { T.bw.maengel = BW.maengel(T.bw.p, null); return T.bw; }
+    moebliereSpaeter(T.bw.p.anfrage).then(erg => { T.bw.erg = erg; T.bw.maengel = BW.maengel(T.bw.p, erg); zeichneKarten(); bwWeiter(); });
+    return T.bw;
+  }
+  const bwFassadeOk = T => { const b = bwPruefen(T); return !!(b && b.p && !b.p.stufe1.fassade.fehlt.length); };
+  const bwOk = T => !!(T.bw && T.bw.maengel && T.bw.maengel[0] === 0 && T.bw.maengel[1] === 0);
+  /** Mängel einer Karte als kurzer Text und als ausführliche Liste (Raumnamen) */
+  function bwMaengel(T) {
+    const p = T.bw && T.bw.p, z = { programm: BW_F }, kurz = [], lang = [];
+    if (!p) return { kurz: "?", lang: "" };
+    const n = (L, de, en_) => { if (L.length) { kurz.push(`${text({ de, en: en_ })} ${L.length}`); lang.push(`${text({ de, en: en_ })}: ${L.map(r => raumName(z, r)).join(", ")}`); } };
+    n(p.stufe1.fassade.fehlt, "Fassade", "façade");
+    if (p.stufe1.eingang === false) { kurz.push(text({ de: "Eingang", en: "entrance" })); lang.push(text({ de: "Wohnungstür nicht am Eingang", en: "flat door not at the entrance" })); }
+    n(p.stufe1.unerreicht || [], "unerreichbar", "unreachable");
+    const e = T.bw.erg, leer = !e ? [] : e.error ? null : p.index.filter((r, i) => !(e.rooms[i] && e.rooms[i].furnished && !e.rooms[i].error));
+    if (leer === null) { kurz.push(text({ de: "Möbel ?", en: "furniture ?" })); lang.push(text({ de: "Möblierung gescheitert", en: "furnishing failed" })); }
+    else n(leer, "ohne Möbel", "unfurnished");
+    if (!p.bad) { kurz.push(text({ de: "Bad schmal", en: "bath narrow" })); lang.push(text({ de: "Bad schmaler als 1,70 m (weitere 1,20 m)", en: "bathroom narrower than 1.70 m (further ones 1.20 m)" })); }
+    return { kurz: kurz.join(" · "), lang: lang.join("; ") };
+  }
+  /** Rangfolge: weniger Mängel (erst Stufe 1, dann Stufe 2), bei Gleichstand Kette 1 vor Kette 2, sonst die bisherige Reihenfolge */
+  function bwSortiere(L) {
+    return L.map((T, i) => ({ T, i })).sort((a, b) => {
+      const ma = a.T.bw && a.T.bw.maengel || [999, 999], mb = b.T.bw && b.T.bw.maengel || [999, 999];
+      return ma[0] - mb[0] || ma[1] - mb[1] || (a.T.kette || 1) - (b.T.kette || 1) || a.i - b.i;
+    }).map(x => x.T);
+  }
+  /** Nach jedem Ereignis (Suche zu Ende, Server fertig, Möblierung fertig): Kette 2 starten oder die Auswahl abschließen */
+  function bwWeiter() {
+    if (!bwStand || bwStand.fertig || suche || serverLaeuft()) return;
+    karten.forEach(bwPruefen);
+    if (karten.some(T => T.bw && !T.bw.maengel)) { status(text({ de: "Prüfe die Bewohnbarkeit (Möblierung) …", en: "Checking habitability (furnishing) …" })); return; }
+    const L = bwSortiere(karten);
+    if (bwStand.kette === 1 && !bwStand.gestoppt && !(L.length && bwOk(L[0]))) { bwKette2(); return; }
+    bwStand.fertig = true; karten = L; karten.forEach((T, i) => { T.empfohlen = i === 0; }); gewaehlt = -1; zeichneKarten();
+    const zweite = bwStand.kette === 2 ? text({ de: " Zweite Suche mit breiteren Räumen lief.", en: " A second search with wider rooms ran." }) : "";
+    status(!L.length ? text({ de: "Kein gültiger Grundriss gefunden." + zweite, en: "No valid floor plan found." + zweite })
+      : bwOk(L[0]) ? text({ de: `Karte 1 besteht die Prüfung der Bewohnbarkeit (Fassade, Eingang, Erreichbarkeit, Möblierung, Bad).${zweite} Klick lädt einen Grundriss in die Ansicht oben.`,
+                            en: `Card 1 passes the habitability check (façade, entrance, reachability, furnishing, bathroom).${zweite} Click one to load it above.` })
+      : text({ de: `Keine Karte ohne Mängel; Karte 1 hat die wenigsten (${bwMaengel(L[0]).kurz}).${zweite} Klick lädt einen Grundriss in die Ansicht oben.`,
+               en: `No card without defects; card 1 has the fewest (${bwMaengel(L[0]).kurz}).${zweite} Click one to load it above.` }));
+  }
+  function bwKette2() {
+    const B0 = bwStand.basis; bwStand.kette = 2; bwStand.karten1 = karten.slice();
+    const p = Object.assign({}, B0.param, { fassung: BW_F + "_h" });
+    suche = { anzahl: B0.n, haus: false, t0: performance.now(), param: p, serverJa: B0.serverJa && !bwStand.server, server: null, bw: true, kette: 2, S: Modell.sucheNeu(p, Zufall.zufall, B0.opt) };
+    $("l-suche").disabled = true; $("l-stopp").disabled = false;
+    takt();
+  }
+  const sichtbar = S => (S.kette === 2 && bwStand ? bwStand.karten1 : []).concat(S.S.treffer);
+
+  /** Aufgabe an den Dienst. Mit Bewohnbarkeit (S.bw): Programm h, erst mit Fassade 0,9 m, scheitert das, ohne (nach = erste Anfrage) */
+  function serverStart(S, nach) {
+    let zS, ind;
+    if (nach) { zS = nach.zS; ind = nach.ind; }
+    else {
+      const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
+      const z = L.z; ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
+      zS = { feld: z.feld, fest: z.fest, programm: S.bw ? BW_F + "_h" : z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap };
+    }
+    const mitF = !!S.bw && !nach, nr = ++serverNr, wand = !!S.param.wand, sch = schluessel;
+    server = { nr, zustand: "sende", t0: performance.now(), fassade: mitF, nachfrage: !!nach }; S.server = nr;
+    if (S.bw && bwStand) bwStand.server = true;
     const aktuell = () => server && server.nr === nr;
-    const fertig = (zustand, sek) => { if (!aktuell()) return; server.zustand = zustand; server.sek = sek; if (!suche) $("l-stopp").disabled = true; status(); };
+    const fertig = (zustand, sek) => {
+      if (!aktuell()) return;
+      if (mitF && (zustand === "unloesbar" || zustand === "ungueltig")) { serverStart(S, { zS, ind }); return; }   // B3c: ohne Fassade nachfragen
+      server.zustand = zustand; server.sek = sek; if (!suche) $("l-stopp").disabled = true; status(); bwWeiter();
+    };
     let aufgabe;
-    try { aufgabe = Modell.aufgabeVon(zS, ind); } catch (e) { fertig("fehler"); return; }
+    try { aufgabe = Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; } catch (e) { fertig("fehler"); return; }
     fetch(DIENST + "?aktion=start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aufgabe) })
       .then(r => r.json().then(d => ({ code: r.status, d })))
       .then(({ code, d }) => {
@@ -570,9 +663,9 @@
             if (e.status === "laeuft") { status(); setTimeout(frage, 3000); return; }
             const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
             if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
-            const T = Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800);
+            const T = Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? { funktion: true, fassadeM: BW.FASSADE_M } : null);
             if (!T) return fertig("ungueltig", sek);
-            T.sek = sek;
+            T.sek = sek; T.fassade = mitF; if (S.bw) { T.kette = S.kette; bwPruefen(T); }
             if (suche && suche.server === nr) suche.S.treffer.push(T);
             else if (schluesselVon(SIM.param) === sch) { karten.push(T); zeichneKarten(); }
             fertig("gefunden", sek);
@@ -582,25 +675,45 @@
       })
       .catch(() => fertig("fehler"));
   }
+  /** Möbel des Furnishers auf einer Karte (Linien in m im Rahmen des Programms, wie der Plan) */
+  function zeichneMoebel(ctx, T, F, lw) {
+    const e = T.bw && T.bw.erg; if (!e || !e.rooms) return;
+    const k = Modell.PX_M; ctx.save(); ctx.strokeStyle = F.dunkel ? F.tinte : F.tinte; ctx.globalAlpha = 0.55; ctx.lineWidth = lw;
+    for (const r of e.rooms) for (const s of r.steps || []) for (const g of s.geometry || []) {
+      if (!g.points || g.points.length < 2) continue;
+      ctx.beginPath(); g.points.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k))); if (g.closed) ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
   function zeichneKarten() {
     const box = $("l-karten"); box.innerHTML = "";
     const F = Sim.farben();
     feld(window.SIM && SIM.zustand);
     karten.forEach((T, i) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "l-karte"; b.setAttribute("aria-pressed", i === gewaehlt);
+      const b = document.createElement("button"); b.type = "button"; b.className = "l-karte" + (T.empfohlen ? " l-empfohlen" : ""); b.setAttribute("aria-pressed", i === gewaehlt);
       const bw = T.og ? 2 * B + GESCHOSS : B, c = document.createElement("canvas"), w = T.og ? 300 : 240, dpr = Math.min(window.devicePixelRatio || 1, 2), k = w / bw;
       c.style.width = w + "px"; c.style.height = Math.round(H * k) + "px"; c.width = Math.round(w * dpr); c.height = Math.round(H * k * dpr);
       const ctx = c.getContext("2d"); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
       const zk = { programm: T.programm, paare: T.paare, mindest: true }, Fk = Object.assign({}, F, { px: 1 / k * 0.75 });
       zeichnePlan(ctx, zk, {}, Fk, T.ind);
+      if (T.bw && T.bw.erg) zeichneMoebel(ctx, T, F, 0.6 / k);
       rahmen(ctx, F, 6);
       if (T.og) imFeld(Modell.PROGRAMME[T.og.programm].feld || null, T.og.fest, () => { ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, { programm: T.og.programm, paare: T.og.paare, mindest: true }, {}, Fk, T.og.ind); rahmen(ctx, F, 6); ctx.restore(); }, window.SIM && SIM.zustand);
       const t = Modell.tueren(planVon(zk, T.ind), T.paare, Modell.TUER_PX).length;
       const u = document.createElement("span"); u.className = "mono";
-      u.textContent = (T.quelle === "cpsat" ? `${i + 1} · Server (CP-SAT) · ${T.sek} s` : `${i + 1} · ${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}`) +
+      const quelle = T.quelle === "cpsat" ? `Server (CP-SAT)${T.fassade ? text({ de: " mit Fassade", en: " with façade" }) : ""} · ${T.sek} s` : `${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}`;
+      u.textContent = (T.empfohlen ? text({ de: "Auswahl · ", en: "selected · " }) : "") + `${i + 1} · ${quelle}` +
         ` · ${text({ de: "Türen", en: "doors" })} ${t}/${T.paare.length}` + (T.nachgebessert ? ` · ${text({ de: "nachgebessert", en: "refined" })}` : "") +
         (Modell.PROGRAMME[T.programm].vorbild ? ` · ${text({ de: "Ähnlichkeit", en: "similarity" })} ${proz(T.og ? (Modell.aehnlichkeit(T.ind, T.programm).mittel + Modell.aehnlichkeit(T.og.ind, T.og.programm).mittel) / 2 : Modell.aehnlichkeit(T.ind, T.programm).mittel)}` + (T.og ? text({ de: " (EG + OG)", en: " (GF + UF)" }) : "") : "");
       b.append(c, u);
+      if (T.bw) {                                                        // Bewohnbarkeit (B3c): Ergebnis der Dienstprüfung
+        const v = document.createElement("span"); v.className = "mono l-bewohnbar-text";
+        if (T.kette === 2 || /_h$/.test(T.programm)) v.append(text({ de: "breitere Räume · ", en: "wider rooms · " }));
+        if (!T.bw.maengel) v.append(text({ de: "prüfe Bewohnbarkeit …", en: "checking habitability …" }));
+        else if (bwOk(T)) v.append(text({ de: "bewohnbar ✓ (Prüfung ohne Original)", en: "habitable ✓ (check without the original)" }));
+        else { const m = bwMaengel(T); v.append(text({ de: "Mängel: ", en: "defects: " }) + m.kurz); v.title = m.lang; }
+        b.append(v);
+      }
       b.addEventListener("click", () => {
         const p = SIM.param, z = Modell.zustandAusTreffer(p, T, Zufall.zufall(T.saat * 7919 + T.t));
         gewaehlt = i; SIM.lade(z, T.saat); zeichneKarten();
@@ -611,7 +724,12 @@
   }
   function ende(abgebrochen) {
     const S = suche, n = S.anzahl, dt = ((performance.now() - S.t0) / 1000).toLocaleString(en() ? "en" : "de", { maximumFractionDigits: 1 });
-    karten = Modell.waehleVerschiedene(S.S.treffer, n); gewaehlt = -1; zeichneKarten();
+    if (S.bw) {                                                          // Bewohnbarkeit: Server-Pläne immer behalten, Kette 1 bleibt sichtbar
+      const K = Modell.waehleVerschiedene(S.S.treffer.filter(T => T.quelle !== "cpsat"), n).concat(S.S.treffer.filter(T => T.quelle === "cpsat"));
+      K.forEach(T => { if (!T.kette) T.kette = S.kette; });
+      karten = (S.kette === 2 ? bwStand.karten1 : []).concat(K); if (abgebrochen) bwStand.gestoppt = true;
+    } else karten = Modell.waehleVerschiedene(S.S.treffer, n);
+    gewaehlt = -1; zeichneKarten();
     const h = S.S.treffer.length;
     const gleich = S.S.doppelt ? text({ de: ` ${S.S.doppelt} weitere Treffer waren gleich (auch gespiegelt).`, en: ` ${S.S.doppelt} further hits were the same (also mirrored).` }) : "";
     status(h >= n ? text({ de: `${karten.length} Grundrisse aus ${h} Treffern in ${S.S.laeufe} Läufen (${dt} s), möglichst verschieden gewählt.${gleich} Klick lädt einen in die Ansicht oben.`,
@@ -620,18 +738,21 @@
                                     en: `${h} different floor plan${h === 1 ? "" : "s"} in ${S.S.laeufe} runs (${dt} s).${gleich} For variants, lower the closeness to the model. Click one to load it above.` })
                   : text({ de: `${abgebrochen ? "Abgebrochen" : "Zeit oder Läufe aufgebraucht"}: ${h} gültige Grundrisse in ${S.S.laeufe} Läufen (${dt} s).` + (h ? " Klick lädt einen in die Ansicht oben." : " Mehr Räume oder Sterntopologie machen es schwerer; im Stern mit zehn Räumen reicht die Wandlänge des Flurs kaum für alle Mindestbreiten."),
                            en: `${abgebrochen ? "Stopped" : "Time or runs used up"}: ${h} valid floor plans in ${S.S.laeufe} runs (${dt} s).` + (h ? " Click one to load it above." : " More rooms or the star topology make it harder; with ten rooms in a star, the hall's walls are barely long enough for every minimum width.") }));
-    if (h >= n) serverAbbrechen();                                      // alle gewünschten Grundrisse gefunden: Server nicht mehr nötig
+    // alle gewünschten Grundrisse gefunden: Server nicht mehr nötig (mit Bewohnbarkeit nur, wenn einer die Fassade schon hat)
+    if (h >= n && (!S.bw || S.S.treffer.some(bwFassadeOk))) serverAbbrechen();
     $("l-suche").disabled = false; $("l-stopp").disabled = !serverLaeuft(); suche = null;   // rechnet nur noch der Server, bleibt „Stopp“ aktiv (Praxistest 7.12.2026)
+    if (S.bw) bwWeiter();
   }
   function takt() {
     if (!suche) return;
     const S = suche, t0 = performance.now();
     while (performance.now() - t0 < 30 && !S.S.fertig) Modell.sucheWeiter(S.S, 5);
-    if (S.server == null && S.serverJa && (SERVER_SOFORT || !S.S.treffer.length && performance.now() - S.t0 > SERVER_NACH)) serverStart(S);
-    const h = S.S.treffer.length;
-    if (h !== karten.length) { karten = S.S.treffer.slice(); zeichneKarten(); }
+    if (S.server == null && S.serverJa && (SERVER_SOFORT || (S.bw ? !S.S.treffer.some(bwFassadeOk) : !S.S.treffer.length) && performance.now() - S.t0 > SERVER_NACH)) serverStart(S);
+    const neu = sichtbar(S);
+    if (neu.length !== karten.length) { karten = neu; zeichneKarten(); }
     const L = S.S.lauf, ph = L && L.og ? text({ de: ` · EG gültig, Obergeschoss: Lauf ${L.og.versuch}, Generation ${L.og.z.t}`, en: ` · ground floor valid, upper floor: run ${L.og.versuch}, generation ${L.og.z.t}` }) : L && L.z.og ? text({ de: ` · Erdgeschoss: Generation ${L.z.t}`, en: ` · ground floor: generation ${L.z.t}` }) : "";
-    status(text({ de: `Suche … Lauf ${S.S.laeufe} · ${h} von ${S.S.ziel} Treffern`, en: `Searching … run ${S.S.laeufe} · ${h} of ${S.S.ziel} hits` }) + ph);
+    const k2 = S.kette === 2 ? text({ de: "Zweite Suche (breitere Räume): ", en: "Second search (wider rooms): " }) : "";
+    status(k2 + text({ de: `${k2 ? "" : "Suche … "}Lauf ${S.S.laeufe} · ${S.S.treffer.length} von ${S.S.ziel} Treffern`, en: `${k2 ? "" : "Searching … "}run ${S.S.laeufe} · ${S.S.treffer.length} of ${S.S.ziel} hits` }) + ph);
     if (S.S.fertig || performance.now() - S.t0 > (S.haus ? ZEIT_MAX_HAUS : ZEIT_MAX)) ende(false); else setTimeout(takt, 0);
   }
   $("l-suche").addEventListener("click", () => {
@@ -639,23 +760,28 @@
     if (!z.mindest) { status(text({ de: "Die Suche braucht die Mindestmaße (Schalter unter Fassung).", en: "The search needs the minimum dimensions (switch under Version)." })); return; }
     const n = Math.max(1, Math.min(12, parseInt($("l-anzahl").value, 10) || 3)); $("l-anzahl").value = n;
     SIM.pause();
-    const p = Object.assign({}, SIM.param);
+    const p = Object.assign({}, SIM.param), bw = bewohnbarAn() && !haus(z);
     serverAbbrechen(); server = null; serverNr++;                      // Antworten einer früheren Anfrage nicht mehr annehmen
-    suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: p, serverJa: serverMoeglich(z), server: null, S: Modell.sucheNeu(p, Zufall.zufall, { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
+    const opt = { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
+    const ps = bw ? Object.assign({}, p, { fassung: BW_F + "_g" }) : p;  // Bewohnbarkeit: Kette 1 sucht mit Programm g
+    suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: ps, serverJa: serverMoeglich(z), server: null, bw, kette: 1, S: Modell.sucheNeu(ps, Zufall.zufall, opt) };
+    bwStand = bw ? { kette: 1, server: false, basis: { n, param: p, opt, serverJa: serverMoeglich(z) }, karten1: null, fertig: false, gestoppt: false } : null;
     schluessel = schluesselVon(p); karten = []; gewaehlt = -1; zeichneKarten();
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
   });
   $("l-stopp").addEventListener("click", () => {
+    if (bwStand) bwStand.gestoppt = true;
     if (suche) { if (serverLaeuft()) { serverAbbrechen(); server = null; serverNr++; } ende(true); }
     else if (serverLaeuft()) {                                         // KREMLAS ist fertig, nur der Server rechnet noch: ihn anhalten
       serverAbbrechen(); server = null; serverNr++; $("l-stopp").disabled = true;
       status(statusBasis + text({ de: " Server-Rechnung angehalten.", en: " Server computation stopped." }));
+      bwWeiter();
     }
   });
   window.addEventListener("pagehide", serverAbbrechen);
   // Karten gehören zu den Einstellungen, mit denen gesucht wurde: ändern sich Fassung, Topologie oder Regler, verschwinden sie
-  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; serverAbbrechen(); server = null; serverNr++; $("l-stopp").disabled = true; zeichneKarten(); status(""); } }, 500);
+  setInterval(() => { if (!suche && (karten.length || server) && schluesselVon(SIM.param) !== schluessel) { karten = []; gewaehlt = -1; bwStand = null; serverAbbrechen(); server = null; serverNr++; $("l-stopp").disabled = true; zeichneKarten(); status(""); } }, 500);
   setInterval(() => { if (!suche && server && server.zustand === "rechnet") status(); }, 1000);   // Sekunden des Servers weiterzählen, auch nach dem Ende der Suche
   document.querySelectorAll(".sprache, #theme").forEach(e => e.addEventListener("click", () => setTimeout(zeichneKarten, 0)));
 

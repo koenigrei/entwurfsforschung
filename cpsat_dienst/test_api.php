@@ -10,7 +10,7 @@ $home = posix_getpwuid(posix_geteuid())['dir'] . '/cpsat_dienst';
 $basis = sys_get_temp_dir() . '/cpsat_test_' . bin2hex(random_bytes(4));
 mkdir($basis . '/docroot/dienst/cpsat', 0777, true); mkdir($basis . '/daten');
 copy(__DIR__ . '/api.php', $basis . '/docroot/dienst/cpsat/api.php');
-symlink($home . '/venv', $basis . '/daten/venv'); symlink($home . '/cpsat.py', $basis . '/daten/cpsat.py');
+symlink($home . '/venv', $basis . '/daten/venv'); symlink(getenv('CPSAT_PY') ?: $home . '/cpsat.py', $basis . '/daten/cpsat.py');   // CPSAT_PY: neue Fassung vor dem Tausch prüfen
 $port = 18000 + random_int(0, 999);
 $url = "http://127.0.0.1:$port/dienst/cpsat/api.php";
 
@@ -37,6 +37,8 @@ $kaputt = $aufgabe; $kaputt['raeume'] = []; list($c, $d) = frage('POST', "$url?a
 $kaputt = $aufgabe; $kaputt['breite'] = 1e9; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'breite', "Riesiges Feld → 400 breite ($c)");
 $kaputt = $aufgabe; $kaputt['paare'][0] = [0, 99]; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400, "Paar außerhalb → 400 ($c)");
 $kaputt = $aufgabe; $kaputt['gene'][0]['id'] = 'x; rm -rf ~'; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400, "Text statt Zahl → 400 ($c)");
+$kaputt = $aufgabe; $kaputt['umriss'] = [[0, 0], [1]]; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'umriss', "Umriss mit kaputtem Punkt → 400 umriss ($c)");
+$kaputt = $aufgabe; $kaputt['fassade_m'] = 9; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'fassade_m', "Fassade 9 m → 400 fassade_m ($c)");
 touch($basis . '/daten/AUS'); list($c, $d) = frage('POST', "$url?aktion=start", json_encode($aufgabe)); pruefe($c === 503, "Notschalter → 503 ($c)"); unlink($basis . '/daten/AUS');
 
 $t0 = microtime(true);
@@ -46,6 +48,16 @@ $id = isset($d['id']) ? $d['id'] : '';
 do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
 pruefe($c === 200 && $d['status'] === 'fertig', 'Status fertig nach ' . round(microtime(true) - $t0) . ' s (' . json_encode($d['status']) . ', ' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
 pruefe(isset($d['rechtecke']) && count($d['rechtecke']) > 0, 'Rechtecke zurück (' . (isset($d['rechtecke']) ? count($d['rechtecke']) : 0) . ')');
+// B3c (10.12.2026): mit fassade_m rechnet der Dienst mit --fassade, wenn die Aufgabe Umriss und Fassade hat
+if (!empty($aufgabe['umriss']) && !empty($aufgabe['fassade'])) {
+    $mitF = $aufgabe; $mitF['fassade_m'] = 0.9; $t0 = microtime(true);
+    list($c, $d) = frage('POST', "$url?aktion=start", json_encode($mitF)); $id = isset($d['id']) ? $d['id'] : '';
+    pruefe($c === 202, "Start mit Fassade → 202 ($c)");
+    pruefe(trim((string)@file_get_contents($basis . "/daten/auftraege/$id/optionen")) === '--fassade 0.90', 'Option --fassade 0.90 gesetzt');
+    pruefe(strpos((string)@file_get_contents($basis . "/daten/auftraege/$id/aufgabe.jsonl"), 'fassade_m') === false, 'fassade_m nicht in der Aufgabe');
+    do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
+    pruefe($c === 200 && $d['status'] === 'fertig', 'mit Fassade fertig nach ' . round(microtime(true) - $t0) . ' s (' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
+}
 
 proc_terminate($server);
 foreach (glob($basis . '/daten/auftraege/*/*') as $f) unlink($f);

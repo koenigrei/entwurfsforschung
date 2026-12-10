@@ -29,8 +29,10 @@
   const fassungVon = id => "ks_" + id;
 
   /** Eintrag als Fassung „ks_<id>“ aufnehmen; Regler (federRunden, starr, cluster …) aus der Fassung des Stapellaufs.
-      Haus (zwei Geschosse, seit 28.11.2026): programm_og als „ks_<id>_og“, die Fassung bekommt og (das OG läuft versteckt mit, wie bei Siza) */
-  function registriere(M, id, e) {
+      Haus (zwei Geschosse, seit 28.11.2026): programm_og als „ks_<id>_og“, die Fassung bekommt og (das OG läuft versteckt mit, wie bei Siza).
+      Bewohnbarkeit (B3c, 10.12.2026): mit bw (bewohnbar.js) zusätzlich versteckt „ks_<id>_g“ und „ks_<id>_h“ = dasselbe Programm mit den
+      Mindestbreiten der Regeln g und h (nur Wohnungen) */
+  function registriere(M, id, e, bw) {
     const f = fassungVon(id), prog = Object.assign({}, e.programm);
     if (!prog.titel) prog.titel = e.titel || id;
     if (!prog.titel_en) prog.titel_en = e.titel_en || prog.titel;
@@ -38,7 +40,9 @@
     const programme = { [f]: prog }, fassung = Object.assign({}, e.fassung || {}, { programm: f, naehe: 0 });
     if (e.programm_og) { programme[f + "_og"] = Object.assign({ titel: prog.titel + " · OG", titel_en: prog.titel_en + " · UF" }, e.programm_og); fassung.og = f + "_og"; }
     else delete fassung.og;
-    M.registriere({ programme, fassungen: { [f]: fassung } });
+    const fassungen = { [f]: fassung };
+    if (bw && !e.programm_og) for (const r of ["g", "h"]) { programme[f + "_" + r] = bw.programmMit(prog, r); fassungen[f + "_" + r] = Object.assign({}, fassung, { programm: f + "_" + r, versteckt: true }); }
+    M.registriere({ programme, fassungen });
     return f;
   }
 
@@ -94,16 +98,24 @@
     if (!id) return { fehler: "ohne" };
     try { history.replaceState(null, "", location.pathname + "?id=" + id + (/^#sd[0-9a-f]{10}/.test(location.hash) ? location.hash.replace(/^#sd[0-9a-f]{10}&?/, "#") : location.hash)); } catch (e) {}
     const liste = Array.isArray(basis) ? basis : [basis];             // mehrere Adressen: die erste, die antwortet (ausgelagert, dann eigener Server)
-    let e, fehler = "keine Adresse";
+    let e, fehler = "keine Adresse", basisOk = null;
     for (const b of liste) {
       let version = "";
       try { version = (await (await holen(b + "version.json?t=" + Date.now())).json()).version || ""; }   // Datenversion gegen den Cache
       catch (x) { if (liste.length > 1) { fehler = String(x); continue; } }
-      try { e = (await ladeJson(paketUrl(b, id, version)))[id]; fehler = null; break; } catch (x) { fehler = String(x); }
+      try { e = (await ladeJson(paketUrl(b, id, version)))[id]; fehler = null; basisOk = b; break; } catch (x) { fehler = String(x); }
     }
     if (fehler) return { id, fehler: "laden", text: fehler };
     if (!e) return { id, fehler: "fehlt" };
-    return { id, fassung: registriere(M, id, e), eintrag: e };
+    // Bewohnbarkeit (B3c, 10.12.2026): Angaben aus dem Original für die Dienstprüfung (Außenwände, Bäder, offene Küche),
+    // Pakete pruefung/<id[2:4]>.json.gz (Grundrisse/sammlung/kremlas_sammlung/pruefung_daten.py); fehlen sie, prüft die App mit feld.kanten
+    let pruefung = null;
+    const bw = typeof self !== "undefined" && self.KremlasBewohnbar ? self.KremlasBewohnbar : null;
+    if (bw && !e.programm_og) {
+      try { const b = basisOk, v = (await (await holen(b + "pruefung/version.json?t=" + Date.now())).json()).version || "";
+        pruefung = (await ladeJson(`${b}pruefung/${id.slice(2, 4)}.json.gz` + (v ? "?v=" + encodeURIComponent(v) : "")))[id] || null; } catch (x) { pruefung = null; }
+    }
+    return { id, fassung: registriere(M, id, e, bw), eintrag: e, pruefung };
   }
 
   return { BASIS, idAusAdresse, paketUrl, fassungVon, registriere, indAusPlan, startZustand, ladeJson, laden };

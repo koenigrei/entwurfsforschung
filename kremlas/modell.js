@@ -39,7 +39,7 @@
      ANSCHLUSS (28.11.2026, Versuch 6 verschachtelte Packung) weitere Vorräume außerhalb des Umrisses (feld.anschluesse, Rechtecke in m)
               = Nachbarn −2, −3, … (Anschluss j ist Nachbar −2 − j); wie der Eingang, für Teilfelder einer verschachtelten Packung */
   let UMRISS = null, HINDERNIS = [], HINDERNIS_R = [], KANTEN_U = [], SCHRAEG_U = [], FASSADE = [], EINGANG = null, ANSCHLUSS = [], WAND = 0, FUNKTION = false, DREH90 = false, KNAPP = false;
-  const FASSADE_M = 1.1;                                               // gemeinsame Kante mit der Fassade für ein Fenster (wie die Tür: 0,9 + 0,2 m)
+  let FASSADE_M = 1.1;                                                 // gemeinsame Kante mit der Fassade für ein Fenster (wie die Tür: 0,9 + 0,2 m); Parameter fassadeM (Grundrissstudie B3b/B3c: 0,9 m)
 
   /** Fassungen: Ablauf (RunAdjust oder RunTopo) und Voreinstellungen der Regler.
       einpassung: Stand des Programms (REvo.Run → RunAdjust; Form1.Designer.cs: Rooms 25, Population 1, Pressure 2,
@@ -739,7 +739,7 @@
     const p = Object.assign({}, STANDARD, param), F = FASSUNGEN[p.fassung] || FASSUNGEN.einpassung;
     const prog = F.programm || null, nR = prog ? PROGRAMME[prog].raeume.length : Math.max(2, Math.round(p.raeume)), mu = Math.max(1, Math.round(p.mu));
     setzeFeld(feldVon(prog));                                            // neu: Feld je Programm (Vorbilder), sonst 500 × 430
-    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; DREH90 = !!p.dreh90; KNAPP = !!p.knapp;
+    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; FASSADE_M = p.fassadeM != null ? +p.fassadeM : 1.1; DREH90 = !!p.dreh90; KNAPP = !!p.knapp;
     const L = prog && p.mindest ? lRaeume(prog, p.lform) : [];
     const Tg = prog ? geneListe(nR, new Array(nR).fill(0), prog, L) : [], n = prog ? Tg.length : nR;   // n = Gene (Räume + Teile)
     const sym = prog ? symmetrieGene(prog, Tg) : null, fest = prog ? festGene(prog, Tg) : null;
@@ -941,7 +941,7 @@
   function schritt(z, param) {
     setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
     const p = Object.assign({}, STANDARD, param);
-    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; DREH90 = !!p.dreh90; KNAPP = !!p.knapp;
+    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; FASSADE_M = p.fassadeM != null ? +p.fassadeM : 1.1; DREH90 = !!p.dreh90; KNAPP = !!p.knapp;
     z.rlap = p.rlap;
     if (z.ablauf === "topologie") generationTopologie(z, p); else generationEinpassung(z, p);
     z.t++;
@@ -1710,14 +1710,18 @@
     const re = g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) });
     return { px_m: PX_M, breite: BREITE, hoehe: HOEHE, wand: WAND, tuer: TUER_PX + (fe.tuerRand != null ? fe.tuerRand : 0.2) * PX_M,
       eingang: EINGANG ? re(EINGANG) : null, hindernis: HINDERNIS.map(re), schraeg: R.some(q => q.poly), fest: [...FEST],
-      raeume: prog.raeume.map(q => ({ a: q[2], mb: q[3] || 0, fest: !!(q[4] && q[4].fest) })), paare: z.paare.map(q => q.slice()),
+      raeume: prog.raeume.map(q => ({ a: q[2], mb: q[3] || 0, fest: !!(q[4] && q[4].fest), fassade: !!(q[4] && q[4].fassade), aussen: !!(q[4] && q[4].aussen) })), paare: z.paare.map(q => q.slice()),
+      umriss: UMRISS ? UMRISS.map(p => [p[0], p[1]]) : null, fassade: FASSADE.map(k => k.slice()),   // B3c (10.12.2026): für die Fassadenbedingung des Dienstes
       gene: ind.g.map(g => Object.assign({ id: g.id, r: g.r == null ? g.id : g.r, tr: !!g.tr }, g.bd != null ? { bd: !!g.bd } : {}, g.an != null ? { an: g.an } : {})),
       plan: R.map(q => Object.assign({ id: q.id, r: q.r, x1: q.x1, y1: q.y1, x2: q.x2, y2: q.y2 }, q.zusatz ? { zusatz: true } : {})) };
   }
   /** Lösung des Dienstes (Rechtecke je Gen, px) zurück ins Individuum, feste Räume fixieren, prüfen; ungültig und mit wand noch Wände
       verschieben (wie in der Grundrissstudie: CP-SAT 80,8 % gültig auf dem Entwicklungsteil). Ergebnis ein Treffer wie aus der Suche
-      (quelle "cpsat") oder null. */
-  function trefferAusLoesung(z, ind, rechtecke, zufall, wand, versuche) {
+      (quelle "cpsat") oder null. regler (B3c, 10.12.2026): {funktion, fassadeM} nur für diese Prüfung – mit {funktion: true, fassadeM: 0.9}
+      zählt die Fassade in Gültigkeit und Wandverschiebung wie in der Brücke der Grundrissstudie (Lösungen mit Fassadenbedingung). */
+  function trefferAusLoesung(z, ind, rechtecke, zufall, wand, versuche, regler) {
+    if (regler) { const alt = [FUNKTION, FASSADE_M]; FUNKTION = !!regler.funktion; FASSADE_M = regler.fassadeM != null ? +regler.fassadeM : 1.1;
+      try { return trefferAusLoesung(z, ind, rechtecke, zufall, wand, versuche); } finally { [FUNKTION, FASSADE_M] = alt; } }
     setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
     const neu = new Map((rechtecke || []).map(q => [q.id, q]));
     const g = ind.g.map(g0 => { const c = Object.assign({}, g0), q = neu.get(g0.id); if (!q) return c;
