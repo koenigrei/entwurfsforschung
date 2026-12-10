@@ -410,6 +410,38 @@ Alle Gewinne kamen von der Reparatur am Ende jedes Laufs, und dort liegt die Vor
 
 Zum Vergleich bekam ein exakter Löser dieselben Aufgaben und dasselbe Budget: CP-SAT aus OR-Tools ([Perron und Didier](https://developers.google.com/optimization/cp/cp_solver)), ein Prozessorkern, Rechtecke auf einem 5-cm-Raster, ohne Hinweis auf den Beweisplan. Er löst im Entwicklungsteil 80,8 % der Aufgaben, ab 11 Räumen 58 %, und oft andere als KREMLAS. Rechnerisch ergeben beide nacheinander auf einem Kern 94,8 % statt 88,9 %. CP-SAT läuft nicht im Browser. Seit dem 6.12.2026 kann die App deshalb einen **Server-Löser** zuschalten (Schalter in den Tabs Dichte Packung und Sammlung): Findet KREMLAS nach 3 s keinen gültigen Plan, rechnet CP-SAT auf entwurfsforschung.de mit. Sein Plan wird von KREMLAS geprüft und erscheint als eigene Karte. Der Dienst ist begrenzt (zwei Aufträge zugleich, 20 je Stunde und Adresse). Vorab-Festlegungen, Berichte und Skripte liegen im Ordner `Grundrisse/testfeld/` des Repos Planungsgrundlagen.
 
+Danach wurde der Dienst schrittweise schneller und gründlicher, jede Stufe vorab festgelegt und auf dem Prüfteil gepaart bestätigt:
+
+| Server-Löser (Prüfteil) | gültig | ab 11 Räumen |
+|---|---|---|
+| KREMLAS + Server-Löser, ein Kern | 93,6 % | 79,3 % |
+| + Löser ohne LP-Relaxation (`linearization_level:0`) | 96,1 % | 86,1 % |
+| + Nachrechnung mit 10 cm Spielraum, wenn das Modell Unlösbarkeit beweist | 96,4 % | 86,5 % |
+| + 10-cm- statt 5-cm-Raster (gemessen bei geringer Rechnerlast) | **97,8 %** | **91,8 %** |
+
+Was dann noch fehlt, löst der Server-Löser zu mehr als der Hälfte, wenn er mehr Zeit bekommt; mehr Prozessorkerne würden also helfen.
+
+### Bewohnbar: Fassade, Erschließung, Möblierung
+
+Ein gültiger Plan kann trotzdem unbrauchbar sein: ein Schlafzimmer ohne Fenster, ein Bad, in das keine Wanne passt. Seit dem 8.12.2026 misst die Grundrissstudie deshalb einen zweiten Maßstab. **Bewohnbar** ist ein Plan, wenn er gültig ist und dazu
+
+- jeder Aufenthaltsraum mindestens 0,9 m Außenwand hat (jede Außenwand zählt; ein Essplatz darf sein Licht über Wohnraum oder Küche bekommen),
+- die Wohnungstür am Vorraum liegt und jeder Raum vom Eingang aus erreichbar ist,
+- jeder Raum möbliert werden kann ([SpatialTimber-Furnisher](https://github.com/Bauhaus-InfAU/SpatialTimber-Furnisher), Zweig `schweizer-baeder`) und das größte Bad mindestens 1,70 m, jedes weitere 1,20 m breit ist, beides dort, wo es der Beweisplan derselben Aufgabe auch schafft.
+
+Gemessen wird auf neu gezogenen fairen Teilen (Beweisplan gültig, mit Fassade und bekanntem Eingang; Prüfteil 519 Wohnungen × 2 Saaten):
+
+| Stufe (jeweils auf dem Prüfteil bestätigt) | bewohnbar | gültig geliefert |
+|---|---|---|
+| KREMLAS + Server-Löser wie oben (B2) | 47,4 % | 97,0 % |
+| + Bäder mit Mindestbreite im Programm (B3a) | 64,3 % | 95,8 % |
+| + Fassade 0,9 m im Server-Löser (B3b) | 70,3 % | 96,3 % |
+| + Prüfung ohne Original, bei Mängeln zweiter Anlauf mit breiteren Wohnräumen (B3c) | **81,1 %** | 95,6 % |
+
+Die letzte Stufe brachte +10,8 Prozentpunkte (95-%-Intervall +8,2 bis +13,5). Breitere Wohnräume allein halfen nicht (−0,2 Punkte nur im Server-Löser, −7,8 in der ganzen Kette), weil KREMLAS mit ihnen im Budget seltener überhaupt einen Plan findet. Gewonnen hat die Auswahl: Die Kette prüft ihre Pläne selbst, ohne das Original zu kennen, und nimmt bei Mängeln den Plan aus einem zweiten Anlauf, wenn er weniger Mängel hat. Bei 46 % der Aufgaben läuft dieser zweite Anlauf. Als Hürde bleiben vor allem die Möblierung (98 von 992 gelieferten Plänen), die Badbreite (48) und die Fassade (29).
+
+Seit dem 10.12.2026 macht der Tab Sammlung genau das, Schalter **„Bewohnbar“** (voreingestellt): KREMLAS sucht mit Badbreiten, der Server-Löser mit breiteren Wohnräumen und 0,9 m Fassade (bei Unlösbarkeit ohne Fassade), jede Karte wird im Browser geprüft und möbliert (der Furnisher läuft gebündelt in einem Web Worker), bei Mängeln aller Karten sucht KREMLAS ein zweites Mal mit breiteren Räumen, und die Karte mit den wenigsten Mängeln steht vorn. Die Prüfung im Browser ist aus der Python-Prüfung der Studie übertragen: Sie wählt in 98,7 % der Fälle des Prüfteils denselben Plan, bewohnbar wären damit 80,6 % statt 81,1 %.
+
 ### Was wir daraus schließen
 
 | Idee | Ergebnis | Status |
@@ -424,9 +456,11 @@ Zum Vergleich bekam ein exakter Löser dieselben Aufgaben und dasselbe Budget: C
 | verschachtelte Packung (erst Gruppen, dann Räume) | hilft bei kleinteiligen Siza-Erdgeschossen, sonst schlechter | Modul, aus |
 | Wände verschieben, kürzere Läufe, gründlichere Reparatur am Laufende (Grundrissstudie) | 74,5 → 88,8 % gültige Pläne bei 525 Prüfwohnungen, ab 11 Räumen 38 → 67 % | Voreinstellung |
 | Ruin & Recreate, Wettlauf, Stochastic Ranking, mehr oder weniger Reparatur, automatisches Ziehen in die Restfläche | im Rauschen oder schlechter; Neustarts tragen mehr als Arbeit an einem festgefahrenen Lauf | Regler, aus |
-| exakter Löser CP-SAT auf dem Server | 80,8 %, löst andere Aufgaben; mit KREMLAS rechnerisch 94,8 % | Schalter „Server-Löser“ |
+| exakter Löser CP-SAT auf dem Server | 80,8 %, löst andere Aufgaben; mit KREMLAS 93,6 %, nach drei Verbesserungen des Dienstes 97,8 % | Schalter „Server-Löser“ |
+| breitere Räume in der Suche (bewohnbar) | allein ohne Gewinn (−0,2 / −7,8 Pp.) | nur im zweiten Anlauf |
+| Bäder mit Mindestbreite, Fassade im Server-Löser, Prüfung mit Möblierung und zweiter Anlauf | bewohnbar 47,4 → 81,1 % bei 519 Prüfwohnungen | Schalter „Bewohnbar“ im Tab Sammlung |
 
-Die dichte Packung allein ist für Wohnungen und Vorbilder schwer zu schlagen. Die Grundrissstudie bestätigt das an 1.050 Wohnungen: Gewonnen hat nur die Reparatur am Ende jedes Laufs, keiner der Eingriffe in die Suche selbst. Jede Vorentscheidung, die die Lage von Räumen festlegt, bevor die Packung sie aushandelt (Startlage, Zone, Gruppe), hilft nur, wenn sie die Ordnung des Programms trifft: ein Flur, an dem alles hängt, oder ein kleinteiliges Haus in festen Bereichen. Sonst kostet sie Spielraum. Lohnend erscheinen eine Zonierung „Raster“ für Palladio und Bürobauten, Bänder aus mehreren Teilen für Flurketten, Hallen mit eigenem Zugang, eine Regel, die automatisch wählt, wann eine Zonierung greift, und vor allem Prüfprogramme und echte Grundrisse anderer Bauaufgaben, die nicht zur Entwicklung benutzt wurden.
+Die dichte Packung allein ist für Wohnungen und Vorbilder schwer zu schlagen. Die Grundrissstudie bestätigt das an 1.050 Wohnungen: Gewonnen hat nur die Reparatur am Ende jedes Laufs, keiner der Eingriffe in die Suche selbst. Auch für bewohnbare Pläne half keine strengere Vorgabe in der Suche, sondern die Prüfung danach mit einem zweiten Anlauf. Jede Vorentscheidung, die die Lage von Räumen festlegt, bevor die Packung sie aushandelt (Startlage, Zone, Gruppe), hilft nur, wenn sie die Ordnung des Programms trifft: ein Flur, an dem alles hängt, oder ein kleinteiliges Haus in festen Bereichen. Sonst kostet sie Spielraum. Lohnend erscheinen eine Zonierung „Raster“ für Palladio und Bürobauten, Bänder aus mehreren Teilen für Flurketten, Hallen mit eigenem Zugang, eine Regel, die automatisch wählt, wann eine Zonierung greift, und vor allem Prüfprogramme und echte Grundrisse anderer Bauaufgaben, die nicht zur Entwicklung benutzt wurden.
 
 ## 11 Quellen
 

@@ -344,6 +344,8 @@ nav.scroll a:hover{color:var(--ink)}
 .chip b{font-weight:600;color:var(--ink)}
 .chip.neg{border-color:var(--red)}
 .rows{display:grid;gap:10px;margin-top:6px}
+.schritte{margin:10px 0 0;padding-left:1.4em;display:grid;gap:6px;max-width:62em}
+.schritte li::marker{color:var(--blue);font-weight:600}
 .row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
 .bar{height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--blue);border-radius:8px}
@@ -422,6 +424,11 @@ STUFEN = [("KREMLAS, wie es war", "KREMLAS as it was", 74.5, False), ("+ Wände 
           ("+ Server-Löser, ein Kern", "+ server solver, one core", 93.6, False), ("+ Löser ohne LP-Relaxation", "+ solver without LP relaxation", 96.1, False),
           ("+ Nachrechnung bei „unlösbar“", "+ re-solve after “infeasible”", 96.4, False),
           ("+ 10-cm-Raster im Löser", "+ 10 cm grid in the solver", 97.8, True)]
+BEWOHNBAR = [("Kette wie oben", "Chain as above", 47.4, False), ("+ Bad breit genug in der Suche", "+ bathroom wide enough in the search", 64.3, False),
+             ("+ Fassade im Server-Löser", "+ façade in the server solver", 70.3, False), ("+ selbst prüfen, zweiter Anlauf", "+ self-check, second attempt", 81.1, True)]
+bewohnbar_html = "".join(
+    f'<div class="row{" neu" if neu else ""}"><span class="lab">{L(de, en)}</span><div class="bar"><span style="width:{w}%"></span></div>'
+    f'<span class="w">{L(f"{w:.1f}".replace(".", ","), f"{w:.1f}")} %</span></div>' for de, en, w, neu in BEWOHNBAR)
 stufen_html = "".join(
     f'<div class="row{" neu" if neu else ""}"><span class="lab">{L(de, en)}</span><div class="bar"><span style="width:{w}%"></span></div>'
     f'<span class="w">{L(f"{w:.1f}".replace(".", ","), f"{w:.1f}")} %</span></div>' for de, en, w, neu in STUFEN)
@@ -508,8 +515,8 @@ if(t==="light"||t==="dark")d.dataset.theme=t}})();</script>
     <h1>{L("So funktioniert KREMLAS", "How KREMLAS works")}</h1>
     <p class="lead" lang="de">KREMLAS erzeugt Grundrisse, indem es Räume wie Kartons in einen Umriss packt. Es probiert das tausendfach mit kleinen Änderungen und behält, was besser passt, bis ein Plan alle Regeln erfüllt.</p>
     <p class="lead" lang="en">KREMLAS generates floor plans by packing rooms into an outline like boxes. It tries this thousands of times with small changes and keeps what fits better, until a plan meets every rule.</p>
-    <p class="meta" lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar · Stand 8.12.2026</p>
-    <p class="meta" lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar · as of 8 December 2026</p>
+    <p class="meta" lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar · Stand 10.12.2026</p>
+    <p class="meta" lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar · as of 10 December 2026</p>
     <div class="knoepfe">
       <a class="knopf" href="../">{L("KREMLAS ausprobieren", "Try KREMLAS")}</a>
       <a class="knopf nur-allein" href="../../../doku/#kremlas">{L("Ganze Dokumentation", "Full documentation")}</a>
@@ -524,6 +531,7 @@ if(t==="light"||t==="dark")d.dataset.theme=t}})();</script>
   <a href="#gueltig">{L("Gültig", "Valid")}</a>
   <a href="#laeufe">{L("Viele Läufe", "Many runs")}</a>
   <a href="#server">{L("Server-Löser", "Server solver")}</a>
+  <a href="#bewohnbar">{L("Bewohnbar", "Habitable")}</a>
   <a href="#versuche">{L("Was nicht geklappt hat", "What did not work")}</a>
 </nav>
 
@@ -613,6 +621,33 @@ if(t==="light"||t==="dark")d.dataset.theme=t}})();</script>
   <p class="klein" style="margin-top:8px"><span lang="de">Mehr dazu auf der Seite zur <a href="../../../../publikationen/grundrissstudie/">Grundrissstudie</a>.</span><span lang="en">More on the page about the <a href="../../../../publikationen/grundrissstudie/">floor plan study</a>.</span></p>
 </div></section>
 
+<section class="band" id="bewohnbar"><div class="wrap">
+  <h2>{L("Gültig ist noch nicht bewohnbar", "Valid is not yet habitable")}</h2>
+  <p lang="de">Ein gültiger Plan kann trotzdem unbrauchbar sein: ein Schlafzimmer ohne Fenster, ein Bad, in das keine Wanne passt. Deshalb gibt es eine zweite, strengere Prüfung. <b>Bewohnbar</b> ist ein Plan, wenn jeder Wohn- und Schlafraum mindestens 0,9 m Außenwand hat, die Wohnungstür am Eingang liegt, jeder Raum erreichbar ist, jeder Raum möbliert werden kann und jedes Bad breit genug ist. Möbliert wird mit dem SpatialTimber-Furnisher der Professur, der Betten, Schränke, Tische und Sanitärobjekte in den Raum stellt.</p>
+  <p lang="en">A valid plan can still be unusable: a bedroom without a window, a bathroom that cannot take a bathtub. That is why there is a second, stricter check. A plan is <b>habitable</b> if every living room and bedroom has at least 0.9 m of exterior wall, the front door is at the entrance, every room can be reached, every room can be furnished and every bathroom is wide enough. Furnishing uses the chair's SpatialTimber Furnisher, which places beds, wardrobes, tables and sanitary fittings in the room.</p>
+  <p lang="de">Im Tab Sammlung ist dafür der Schalter <b>„Bewohnbar“</b> voreingestellt (seit 10.12.2026):</p>
+  <p lang="en">In the Collection tab the switch <b>“Habitable”</b> is on by default for this (since 10 Dec 2026):</p>
+  <ol class="schritte" lang="de">
+    <li>KREMLAS sucht, wobei die Bäder Mindestbreiten bekommen (das größte 1,70 m, weitere 1,20 m).</li>
+    <li>Findet es nach 3 Sekunden keinen Plan mit Fassade, rechnet der Server-Löser mit breiteren Wohnräumen und 0,9 m Fassade.</li>
+    <li>Jede Karte wird im Browser geprüft und möbliert. Unter ihr steht „bewohnbar ✓“ oder die Mängel, die Möbel sind eingezeichnet.</li>
+    <li>Hat keine Karte null Mängel, sucht KREMLAS ein zweites Mal mit breiteren Räumen.</li>
+    <li>Die Karte mit den wenigsten Mängeln steht vorn und heißt „Auswahl“.</li>
+  </ol>
+  <ol class="schritte" lang="en">
+    <li>KREMLAS searches, with minimum widths for the bathrooms (the largest 1.70 m, others 1.20 m).</li>
+    <li>If it finds no plan with façade after 3 seconds, the server solver computes with wider living rooms and 0.9 m of façade.</li>
+    <li>Every card is checked and furnished in the browser. Below it you read “habitable ✓” or the defects; the furniture is drawn in.</li>
+    <li>If no card is free of defects, KREMLAS searches a second time with wider rooms.</li>
+    <li>The card with the fewest defects comes first and is labelled “Selection”.</li>
+  </ol>
+  <h3 style="margin-top:26px">{L("Wie weit wir gekommen sind", "How far we have come")}</h3>
+  <p lang="de">Bewohnbare Pläne bei 519 echten Wohnungen, deren Beweisplan selbst die Prüfung besteht. Auch hier wurde jede Stufe vorab festgelegt und an Wohnungen bestätigt, die bei der Entwicklung nicht benutzt wurden.</p>
+  <p lang="en">Habitable plans for 519 real flats whose proof plan passes the check itself. Here too, every step was fixed in advance and confirmed on flats not used during development.</p>
+  <div class="rows">{bewohnbar_html}</div>
+  <p class="klein" style="margin-top:12px"><span lang="de">Der Generator selbst ist dabei nicht besser geworden: Breitere Räume allein halfen nicht, weil KREMLAS mit ihnen seltener rechtzeitig einen Plan findet. Gewonnen hat die Kette, weil sie ihre Pläne selbst prüft, ohne das Original zu kennen, und bei Mängeln neu ansetzt. Bei knapp der Hälfte der Wohnungen läuft deshalb eine zweite Suche.</span><span lang="en">The generator itself has not become better: wider rooms alone did not help, because with them KREMLAS finds a plan in time less often. The chain gained because it checks its own plans, without knowing the original, and starts again when it finds defects. For almost half of the flats a second search therefore runs.</span></p>
+</div></section>
+
 <section class="band" id="versuche"><div class="wrap">
   <h2>{L("Was wir versucht haben, und was nicht geklappt hat", "What we tried, and what did not work")}</h2>
   <p lang="de">Viele naheliegende Ideen haben KREMLAS nicht besser gemacht. Auch das ist ein Ergebnis: Es zeigt, wo die Grenzen des Verfahrens liegen, und erspart anderen dieselben Umwege.</p>
@@ -626,6 +661,7 @@ if(t==="light"||t==="dark")d.dataset.theme=t}})();</script>
   <h3 style="margin-top:28px">{L("Was wir daraus lernen", "What we learn from this")}</h3>
   <div class="lehre"><p lang="de"><b>Die Anordnung ist der Engpass, nicht die Maße.</b> Nimmt man aus einem gescheiterten Plan nur, welcher Raum links, rechts, über oder unter welchem liegt, und sucht dazu passende Maße, gelingt das nur in 6–7 % der Fälle. Die Räume liegen falsch zueinander.</p><p lang="en"><b>The arrangement is the bottleneck, not the dimensions.</b> If one takes from a failed plan only which room lies left, right, above or below which, and searches for matching dimensions, this succeeds in only 6–7% of cases. The rooms are placed wrongly relative to each other.</p></div>
   <div class="lehre"><p lang="de"><b>Neu anfangen schlägt Nachbessern.</b> Mehr Arbeit an einem festgefahrenen Lauf kostet im festen Zeitbudget Neustarts. Ein frischer Lauf mit neuer Anordnung bringt mehr.</p><p lang="en"><b>Starting afresh beats patching up.</b> More work on a stuck run costs restarts within a fixed time budget. A fresh run with a new arrangement brings more.</p></div>
+  <div class="lehre"><p lang="de"><b>Selbst prüfen schlägt strengere Regeln.</b> Strengere Vorgaben in der Suche (breitere Räume, Fassade als harte Regel in KREMLAS) machten die Pläne nicht bewohnbarer, weil die Suche dann öfter scheitert. Zwei Anläufe und eine Prüfung danach brachten +10,8 Punkte.</p><p lang="en"><b>Checking oneself beats stricter rules.</b> Stricter requirements in the search (wider rooms, façade as a hard rule in KREMLAS) did not make the plans more habitable, because the search then fails more often. Two attempts and a check afterwards added +10.8 points.</p></div>
   <div class="lehre"><p lang="de"><b>Fehler finden lohnt mehr als Tricks.</b> Die größten Sprünge kamen aus behobenen Fehlern, etwa im Originalprogramm von 2011: Dort zog rund die Hälfte der Federn in die falsche Richtung. Nach der Korrektur waren 12 statt 4 von 16 Testläufen ganz gelöst.</p><p lang="en"><b>Finding bugs pays more than tricks.</b> The biggest jumps came from fixed bugs, for example in the original program of 2011: there, about half of the springs pulled in the wrong direction. After the fix, 12 instead of 4 of 16 test runs were fully solved.</p></div>
 </div></section>
 
@@ -637,8 +673,8 @@ if(t==="light"||t==="dark")d.dataset.theme=t}})();</script>
 </div></section>
 
 <footer><div class="wrap">
-  <p lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur für Informatik in der Architektur und Urbanistik · Stand 8.12.2026 · Text und Schaubilder CC BY 4.0</p>
-  <p lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism · as of 8 December 2026 · text and diagrams CC BY 4.0</p>
+  <p lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur für Informatik in der Architektur und Urbanistik · Stand 10.12.2026 · Text und Schaubilder CC BY 4.0</p>
+  <p lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism · as of 10 December 2026 · text and diagrams CC BY 4.0</p>
 </div></footer>
 <script>
 (function(){{

@@ -410,6 +410,38 @@ All gains came from the repair at the end of each run, and there the default is 
 
 For comparison, an exact solver got the same tasks and the same budget: CP-SAT from OR-Tools ([Perron and Didier](https://developers.google.com/optimization/cp/cp_solver)), one processor core, rectangles on a 5 cm grid, without any hint from the proof plan. It solves 80.8 % of the development tasks, 58 % with 11 rooms or more, and often different ones than KREMLAS. Computed together, both in turn on one core reach 94.8 % instead of 88.9 %. CP-SAT does not run in the browser. Since 6 Dec 2026 the app can therefore add a **server solver** (switch in the Dense packing and Collection tabs): if KREMLAS has no valid plan after 3 s, CP-SAT computes on entwurfsforschung.de as well. Its plan is checked by KREMLAS and appears as a card of its own. The service is limited (two jobs at a time, 20 per hour and address). Pre-registrations, reports and scripts are in the folder `Grundrisse/testfeld/` of the Planungsgrundlagen repository.
 
+After that the service became faster and more thorough step by step, each step pre-registered and confirmed in pairs on the test part:
+
+| Server solver (test part) | valid | 11 rooms or more |
+|---|---|---|
+| KREMLAS + server solver, one core | 93.6 % | 79.3 % |
+| + solver without LP relaxation (`linearization_level:0`) | 96.1 % | 86.1 % |
+| + re-solve with 10 cm of slack when the model proves infeasibility | 96.4 % | 86.5 % |
+| + 10 cm instead of 5 cm grid (measured under low machine load) | **97.8 %** | **91.8 %** |
+
+More than half of what is still missing the server solver finds when given more time, so more processor cores would help.
+
+### Habitable: façade, access, furnishing
+
+A valid plan can still be unusable: a bedroom without a window, a bathroom that cannot take a bathtub. Since 8 Dec 2026 the floor plan study therefore measures a second standard. A plan is **habitable** if it is valid and in addition
+
+- every habitable room has at least 0.9 m of exterior wall (every exterior wall counts; a dining area may get its light via the living room or kitchen),
+- the front door is at the entrance hall and every room can be reached from the entrance,
+- every room can be furnished ([SpatialTimber Furnisher](https://github.com/Bauhaus-InfAU/SpatialTimber-Furnisher), branch `schweizer-baeder`) and the largest bathroom is at least 1.70 m wide, every further one 1.20 m, both wherever the proof plan of the same task manages it too.
+
+Measurement uses newly drawn fair parts (proof plan valid, with façade and a known entrance; test part 519 flats × 2 seeds):
+
+| Step (each confirmed on the test part) | habitable | valid plan delivered |
+|---|---|---|
+| KREMLAS + server solver as above (B2) | 47.4 % | 97.0 % |
+| + bathrooms with a minimum width in the programme (B3a) | 64.3 % | 95.8 % |
+| + façade 0.9 m in the server solver (B3b) | 70.3 % | 96.3 % |
+| + check without the original, second attempt with wider living rooms on defects (B3c) | **81.1 %** | 95.6 % |
+
+The last step added +10.8 percentage points (95% interval +8.2 to +13.5). Wider living rooms alone did not help (−0.2 points in the server solver only, −7.8 in the whole chain), because with them KREMLAS finds a plan within the budget less often. The selection won: the chain checks its own plans without knowing the original and, if there are defects, takes the plan from a second attempt when it has fewer defects. The second attempt runs for 46% of the tasks. The main remaining hurdles are furnishing (98 of 992 delivered plans), bathroom width (48) and façade (29).
+
+Since 10 Dec 2026 the Collection tab does exactly this, switch **"Habitable"** (on by default): KREMLAS searches with bathroom widths, the server solver with wider living rooms and 0.9 m of façade (without façade if that is infeasible), every card is checked and furnished in the browser (the Furnisher runs bundled in a web worker), if all cards have defects KREMLAS searches a second time with wider rooms, and the card with the fewest defects comes first. The check in the browser was ported from the study's Python check: it picks the same plan in 98.7% of the cases of the test part, which would make 80.6% instead of 81.1% habitable.
+
 ### What we conclude
 
 | Idea | Result | Status |
@@ -424,9 +456,11 @@ For comparison, an exact solver got the same tasks and the same budget: CP-SAT f
 | Nested packing (first groups, then rooms) | helps with small-scale Siza ground floors, otherwise worse | module, off |
 | Shifting walls, shorter runs, more thorough repair at the end of a run (floor plan study) | 74.5 → 88.8 % valid plans for 525 test flats, 11 rooms or more 38 → 67 % | default |
 | Ruin & recreate, race, stochastic ranking, more or less repair, automatic dragging into the leftover area | within the noise or worse; restarts achieve more than work on a stuck run | parameters, off |
-| Exact solver CP-SAT on the server | 80.8 %, solves different tasks; with KREMLAS 94.8 % (computed) | switch "Server solver" |
+| Exact solver CP-SAT on the server | 80.8 %, solves different tasks; with KREMLAS 93.6 %, after three improvements of the service 97.8 % | switch "Server solver" |
+| Wider rooms in the search (habitable) | no gain alone (−0.2 / −7.8 points) | only in the second attempt |
+| Bathrooms with a minimum width, façade in the server solver, check with furnishing and second attempt | habitable 47.4 → 81.1 % for 519 test flats | switch "Habitable" in the Collection tab |
 
-The dense packing alone is hard to beat for flats and models. The floor plan study confirms this for 1,050 flats: only the repair at the end of each run won, none of the changes to the search itself. Every prior decision that fixes the position of rooms before the packing negotiates it (starting position, zone, group) helps only if it matches the order of the programme: a hall on which everything depends, or a small-scale house in fixed areas. Otherwise it costs room to manoeuvre. Promising next steps are a "grid" zoning for Palladio and office buildings, bands made of several parts for chains of halls, halls with their own access, a rule that automatically chooses when a zoning applies, and above all test programmes and real floor plans of other building types that were not used for development.
+The dense packing alone is hard to beat for flats and models. The floor plan study confirms this for 1,050 flats: only the repair at the end of each run won, none of the changes to the search itself. For habitable plans, too, no stricter requirement in the search helped, but the check afterwards with a second attempt. Every prior decision that fixes the position of rooms before the packing negotiates it (starting position, zone, group) helps only if it matches the order of the programme: a hall on which everything depends, or a small-scale house in fixed areas. Otherwise it costs room to manoeuvre. Promising next steps are a "grid" zoning for Palladio and office buildings, bands made of several parts for chains of halls, halls with their own access, a rule that automatically chooses when a zoning applies, and above all test programmes and real floor plans of other building types that were not used for development.
 
 ## 11 Sources
 

@@ -123,8 +123,8 @@ footer p{max-width:90ch}
     <h1><span lang="de">Findet ein Grundrissgenerator für echte Wohnungen einen gültigen Plan?</span><span lang="en">Can a floor plan generator find a valid plan for real flats?</span></h1>
     <p class="lead" lang="de">Ein fairer Prüfstand aus 7.755 Wohnungen mit bewiesener Lösung, und wie weit sich der evolutionäre Grundrissgenerator KREMLAS darauf verbessern lässt: Runde für Runde vorab festgelegt, gemessen und an Aufgaben bestätigt, die nie zur Auswahl dienten.</p>
     <p class="lead" lang="en">A fair test bed of 7,755 flats with a proven solution, and how far the evolutionary floor plan generator KREMLAS can be improved on it: round by round, pre-registered, measured and confirmed on tasks that were never used for selection.</p>
-    <p class="meta" lang="de">InfAU Working Paper · in Vorbereitung · Konzept und Zwischenstand zur Diskussion, Stand 8.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
-    <p class="meta" lang="en">InfAU Working Paper · in preparation · concept and interim results for discussion, as of 8 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <p class="meta" lang="de">InfAU Working Paper · in Vorbereitung · Konzept und Zwischenstand zur Diskussion, Stand 10.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper · in preparation · concept and interim results for discussion, as of 10 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
     <div class="knoepfe">
       <a class="knopf" href="../../lab/grundrissstudie/kremlas/"><span lang="de">KREMLAS ausprobieren</span><span lang="en">Try KREMLAS</span></a>
       <a class="knopf" href="../../lab/grundrissstudie/kremlas/doku/"><span lang="de">Dokumentation KREMLAS</span><span lang="en">KREMLAS documentation</span></a>
@@ -139,6 +139,7 @@ footer p{max-width:90ch}
   <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
   <a href="#pruefstand"><span lang="de">Prüfstand</span><span lang="en">Test bed</span></a>
   <a href="#ergebnisse"><span lang="de">Zwischenstand</span><span lang="en">Results so far</span></a>
+  <a href="#bewohnbar"><span lang="de">Bewohnbar</span><span lang="en">Habitable</span></a>
   <a href="#lesen"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
   <a href="#stand"><span lang="de">Wo die Arbeit steht</span><span lang="en">Where the work stands</span></a>
   <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
@@ -292,6 +293,47 @@ footer p{max-width:90ch}
   </div>
 </div></section>
 
+<section class="band" id="bewohnbar"><div class="wrap">
+  <h2><span lang="de">Zweiter Maßstab: bewohnbar statt nur gültig, von 47 auf 81 %</span><span lang="en">Second standard: habitable, not just valid, from 47 to 81%</span></h2>
+  <div class="zwei">
+    <div>
+      <p lang="de">Ein gültiger Plan kann trotzdem unbrauchbar sein: ein Schlafzimmer ohne Fenster, ein Bad, in das keine Wanne passt. Seit dem 8.12.2026 misst die Studie deshalb einen zweiten, strengeren Maßstab. <b>Bewohnbar</b> ist ein Plan, wenn er gültig ist und dazu</p>
+      <p lang="en">A valid plan can still be unusable: a bedroom without a window, a bathroom that cannot take a bathtub. Since 8 Dec 2026 the study therefore measures a second, stricter standard. A plan is <b>habitable</b> if it is valid and in addition</p>
+      <ul class="plain" lang="de">
+        <li>jeder Wohn- und Schlafraum mindestens 0,9 m Außenwand hat (jede Außenwand zählt, nicht nur die mit Fenster im Original),</li>
+        <li>die Wohnungstür am Eingang liegt und jeder Raum vom Eingang aus erreichbar ist,</li>
+        <li>jeder Raum möbliert werden kann (mit dem SpatialTimber-Furnisher der Professur) und das größte Bad mindestens 1,70 m und jedes weitere 1,20 m breit ist, beides dort, wo es der Beweisplan derselben Aufgabe auch schafft.</li>
+      </ul>
+      <ul class="plain" lang="en">
+        <li>every living room and bedroom has at least 0.9 m of exterior wall (every exterior wall counts, not only those with a window in the original),</li>
+        <li>the flat's front door is at the entrance and every room can be reached from it,</li>
+        <li>every room can be furnished (with the chair's SpatialTimber Furnisher) and the largest bathroom is at least 1.70 m and every further one 1.20 m wide, both wherever the proof plan of the same task manages it too.</li>
+      </ul>
+      <p lang="de">Gemessen wird auf neu gezogenen fairen Teilen: nur Aufgaben, deren Beweisplan selbst gültig ist, die Fassadenregel erfüllt und einen bekannten Eingang hat (Prüfteil 519 Wohnungen × 2 Saaten). Die Kette aus dem Zwischenstand oben schaffte das nur bei <b>47,4 %</b>. Am häufigsten scheiterte sie an der Badbreite (290 Pläne), an der Möblierung (269, meist Bäder) und an der Fassade (162, fast nur Zimmer).</p>
+      <p lang="en">Measurement uses newly drawn fair parts: only tasks whose proof plan is itself valid, meets the façade rule and has a known entrance (test part 519 flats × 2 seeds). The chain from the results above managed this in only <b>47.4%</b>. It failed most often on bathroom width (290 plans), furnishing (269, mostly bathrooms) and façade (162, almost only rooms).</p>
+      <div class="card kern" style="margin-top:14px">
+        <p lang="de"><b>Neu seit 10.12.2026 in der App.</b> Im Tab Sammlung von KREMLAS ist der Schalter „Bewohnbar“ voreingestellt. Die Suche gibt den Bädern Mindestbreiten, der Server-Löser verlangt zusätzlich breitere Wohnräume und 0,9 m Fassade. Jede Karte wird im Browser geprüft und möbliert, die Möbel sind eingezeichnet. Hat keine Karte null Mängel, sucht KREMLAS ein zweites Mal mit breiteren Räumen; die Karte mit den wenigsten Mängeln steht vorn. Die Prüfung im Browser wählt in 98,7 % der Fälle des Prüfteils denselben Plan wie die Studie.</p>
+        <p lang="en"><b>New in the app since 10 Dec 2026.</b> In the KREMLAS Collection tab the switch “Habitable” is on by default. The search gives bathrooms minimum widths; the server solver additionally requires wider living rooms and 0.9 m of façade. Every card is checked and furnished in the browser, with the furniture drawn in. If no card is free of defects, KREMLAS searches a second time with wider rooms; the card with the fewest defects comes first. The check in the browser picks the same plan as the study in 98.7% of the cases of the test part.</p>
+      </div>
+    </div>
+    <div>
+      <div class="leg"><span><i></i><span lang="de">bewohnbar</span><span lang="en">habitable</span></span><span><i class="h"></i><span lang="de">gültig geliefert</span><span lang="en">valid plan delivered</span></span></div>
+      <div class="rows" aria-label="Bestätigte Stufen bewohnbar auf dem Prüfteil / confirmed habitable steps on the test part">
+        <div class="row"><span class="lab" lang="de">Kette wie oben (B2)</span><span class="lab" lang="en">Chain as above (B2)</span><span class="paar"><span class="bar"><span style="width:47.4%"></span></span><span class="bar"><span class="h" style="width:97.0%"></span></span></span><span class="w"><span lang="de">47,4 · 97,0</span><span lang="en">47.4 · 97.0</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ Bad breit genug in der Suche</span><span class="lab" lang="en">+ bathroom wide enough in the search</span><span class="paar"><span class="bar"><span style="width:64.3%"></span></span><span class="bar"><span class="h" style="width:95.8%"></span></span></span><span class="w"><span lang="de">64,3 · 95,8</span><span lang="en">64.3 · 95.8</span></span></div>
+        <div class="row"><span class="lab" lang="de">+ Fassade im Server-Löser</span><span class="lab" lang="en">+ façade in the server solver</span><span class="paar"><span class="bar"><span style="width:70.3%"></span></span><span class="bar"><span class="h" style="width:96.3%"></span></span></span><span class="w"><span lang="de">70,3 · 96,3</span><span lang="en">70.3 · 96.3</span></span></div>
+        <div class="row neu"><span class="lab" lang="de">+ selbst prüfen, zweiter Anlauf</span><span class="lab" lang="en">+ self-check, second attempt</span><span class="paar"><span class="bar"><span style="width:81.1%"></span></span><span class="bar"><span class="h" style="width:95.6%"></span></span></span><span class="w"><span lang="de">81,1 · 95,6</span><span lang="en">81.1 · 95.6</span></span></div>
+      </div>
+      <p class="klein" style="margin-top:12px" lang="de">Prüfteil, Mittel zweier Saaten, jede Stufe vorab festgelegt und gepaart gegen die vorige bestätigt. Letzte Stufe: +10,8 Prozentpunkte (95-%-Intervall +8,2 bis +13,5).</p>
+      <p class="klein" style="margin-top:12px" lang="en">Test part, mean of two seeds, each step pre-registered and confirmed in pairs against the previous one. Last step: +10.8 percentage points (95% interval +8.2 to +13.5).</p>
+      <p lang="de" style="margin-top:14px"><b>Der Generator selbst ist dabei nicht besser geworden.</b> Breitere Räume allein halfen nicht (−0,2 und −7,8 Punkte): Mit ihnen findet KREMLAS im Zeitbudget seltener überhaupt einen Plan. Gewonnen hat die Kette, weil sie ihre Pläne selbst prüft, ohne das Original zu kennen, und bei Mängeln einen zweiten Anlauf macht. Das kostet Zeit: Bei 46 % der Aufgaben läuft eine zweite Suche.</p>
+      <p lang="en" style="margin-top:14px"><b>The generator itself has not become better.</b> Wider rooms alone did not help (−0.2 and −7.8 points): with them KREMLAS finds a plan within the time budget less often. The chain gained because it checks its own plans, without knowing the original, and makes a second attempt when it finds defects. That costs time: a second search runs for 46% of the tasks.</p>
+      <p class="klein" style="margin-top:10px" lang="de">Von 992 gelieferten Plänen verfehlen noch 98 die Möblierung, 48 die Badbreite und 29 die Fassade. Wohnungen mit 3 und 4 Zimmern gewannen am meisten (+17 und +22 Punkte), bei 5 Zimmern sind es 67 %.</p>
+      <p class="klein" style="margin-top:10px" lang="en">Of 992 delivered plans, 98 still fail furnishing, 48 bathroom width and 29 façade. Flats with 3 and 4 rooms gained most (+17 and +22 points); with 5 rooms it is 67%.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="band" id="lesen"><div class="wrap zwei">
   <div>
     <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
@@ -311,8 +353,8 @@ footer p{max-width:90ch}
   <div>
     <h3 lang="de">Was man nicht daraus lesen sollte</h3>
     <h3 lang="en">What one should not read into it</h3>
-    <p lang="de">97,8 % heißt nicht, dass 98 von 100 erzeugten Plänen gute Wohnungen sind. Es heißt: Für so viele Aufgaben findet das Werkzeug im Zeitbudget einen Plan, der alle Regeln der Prüfung erfüllt. Ob er gut belichtet, gut möbliert oder schön ist, misst diese Zahl nicht.</p>
-    <p lang="en">97.8% does not mean that 98 out of 100 generated plans are good flats. It means: for that many tasks the tool finds, within the time budget, a plan that satisfies every rule of the check. Whether it is well lit, well furnished or beautiful is not measured by this number.</p>
+    <p lang="de">97,8 % heißt nicht, dass 98 von 100 erzeugten Plänen gute Wohnungen sind. Es heißt: Für so viele Aufgaben findet das Werkzeug im Zeitbudget einen Plan, der alle Regeln der Prüfung erfüllt. Ob er gut belichtet, gut möbliert oder schön ist, misst diese Zahl nicht. Auch „bewohnbar“ heißt nur: Außenwand, Erschließung, Möblierung und Badbreite sind erfüllt. Über Orientierung, Gestalt und Wohnqualität sagt es nichts.</p>
+    <p lang="en">97.8% does not mean that 98 out of 100 generated plans are good flats. It means: for that many tasks the tool finds, within the time budget, a plan that satisfies every rule of the check. Whether it is well lit, well furnished or beautiful is not measured by this number. “Habitable”, too, only means: exterior wall, access, furnishing and bathroom width are met. It says nothing about orientation, form or quality of living.</p>
   </div>
 </div></section>
 
@@ -323,7 +365,8 @@ footer p{max-width:90ch}
     <div class="zp fertig"><i></i><div><b lang="de">KREMLAS selbst ausgereizt</b><b lang="en">KREMLAS itself exhausted</b><span lang="de">drei Stufen bestätigt, 88,8 %; weitere Regler in beide Richtungen ohne Gewinn. Diese Einstellung ist in der App voreingestellt.</span><span lang="en">three steps confirmed, 88.8%; further settings in both directions without gain. This setting is the default in the app.</span></div></div>
     <div class="zp fertig"><i></i><div><b lang="de">Server-Löser im Dienst</b><b lang="en">Server solver in service</b><span lang="de">ein Kern ohne LP-Relaxation, mit Nachrechnung; Praxistest in der Live-App</span><span lang="en">one core without LP relaxation, with re-solve; field test in the live app</span></div></div>
     <div class="zp fertig"><i></i><div><b lang="de">Große Aufgaben schneller</b><b lang="en">Large tasks faster</b><span lang="de">Ein 10-cm-Raster bringt +2,3 Prozentpunkte und halbiert die Lösungszeit; seit 8.12.2026 im Dienst. Die erste Runde hatte es nur gleichauf gesehen, weil Rechnerlast die Messung verschob; die Nachrunde rechnete beide Fassungen abwechselnd im selben Prozess. Stärkere Schlussregeln beim Packen machen den Löser dagegen langsamer.</span><span lang="en">A 10 cm grid adds +2.3 percentage points and halves the solving time; in service since 8 Dec 2026. The first round had seen it only on a par because machine load shifted the measurement; the follow-up round ran both versions alternately in the same process. Stronger inference rules for packing, by contrast, slow the solver down.</span></div></div>
-    <div class="zp"><i></i><div><b lang="de">Als Nächstes: bewohnbar statt nur gültig</b><b lang="en">Next: habitable, not just valid</b><span lang="de">Möblierung als zweite Prüfung, dazu Aufgaben aus anderen Sammlungen</span><span lang="en">furnishing as a second check, plus tasks from other collections</span></div></div>
+    <div class="zp fertig"><i></i><div><b lang="de">Bewohnbar statt nur gültig</b><b lang="en">Habitable, not just valid</b><span lang="de">Prüfer mit Fassade, Erschließung, Möblierung und Badbreite; faire Teile neu gezogen; drei Runden bestätigt, 47,4 → 81,1 %. Seit 10.12.2026 in der App (Tab Sammlung) und im Dienst.</span><span lang="en">Checker with façade, access, furnishing and bathroom width; fair parts redrawn; three rounds confirmed, 47.4 → 81.1%. In the app (Collection tab) and the service since 10 Dec 2026.</span></div></div>
+    <div class="zp"><i></i><div><b lang="de">Als Nächstes: Sammlung neu nachbauen</b><b lang="en">Next: rebuild the collection</b><span lang="de">alle übersetzbaren Wohnungen der Sammlung mit der neuen Kette, dazu Aufgaben aus anderen Sammlungen als zweiter Prüfstand</span><span lang="en">all translatable flats of the collection with the new chain, plus tasks from other collections as a second test bed</span></div></div>
     <div class="zp"><i></i><div><b lang="de">Arbeitspapier</b><b lang="en">Working paper</b><span lang="de">als InfAU Working Paper auf Zenodo, mit Code und abgeleiteten Daten</span><span lang="en">as an InfAU Working Paper on Zenodo, with code and derived data</span></div></div>
   </div>
 </div></section>
@@ -333,14 +376,14 @@ footer p{max-width:90ch}
   <ul class="plain" lang="de">
     <li><b>Schweizer Wohnungen.</b> Alle Aufgaben stammen aus einem Datensatz; Grundrisstypen anderer Länder können schwerer oder leichter sein.</li>
     <li><b>Rechtecke im rechten Winkel.</b> Pläne wurden orthogonal gedreht, Räume sind Rechtecke oder aus Rechtecken zusammengesetzt. Schräge und runde Formen fehlen.</li>
-    <li><b>Gültig ist, was die Prüfung sagt.</b> Ihre Regeln sind bewusst einfach. Ein strengerer Maßstab (Möblierung) folgt.</li>
+    <li><b>Gültig und bewohnbar ist, was die Prüfung sagt.</b> Ihre Regeln sind bewusst einfach. Möbliert wird mit einem Werkzeug (SpatialTimber-Furnisher) und gemessen nur dort, wo es der Beweisplan auch schafft; Erschließungszonen und Kehrflächen nach Norm fehlen noch.</li>
     <li><b>Beweispläne liegen nahe am Original.</b> Sie zeigen, dass eine Lösung existiert, nicht, wie viele es gibt.</li>
     <li><b>Der Server-Löser läuft nicht im Browser.</b> Die Werte mit Server setzen einen erreichbaren Dienst voraus. Auf dem Server sind erst wenige Aufgaben einzeln nachgemessen.</li>
   </ul>
   <ul class="plain" lang="en">
     <li><b>Swiss flats.</b> All tasks come from one data set; floor plan types of other countries may be harder or easier.</li>
     <li><b>Right-angled rectangles.</b> Plans were rotated to be orthogonal; rooms are rectangles or composed of rectangles. Oblique and curved shapes are missing.</li>
-    <li><b>Valid is what the check says.</b> Its rules are deliberately simple. A stricter standard (furnishing) will follow.</li>
+    <li><b>Valid and habitable is what the check says.</b> Its rules are deliberately simple. Furnishing uses one tool (SpatialTimber Furnisher) and is measured only where the proof plan manages it too; circulation zones and turning areas according to standards are still missing.</li>
     <li><b>Proof plans stay close to the original.</b> They show that a solution exists, not how many there are.</li>
     <li><b>The server solver does not run in the browser.</b> Results with the server assume a reachable service. Only a few tasks have so far been re-measured individually on the server.</li>
   </ul>
@@ -390,15 +433,18 @@ footer p{max-width:90ch}
   <div class="plan-punkt"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span>
     <p lang="de">Verbesserungen an Entwurfswerkzeugen nur gelten lassen, wenn sie an Aufgaben bestätigt sind, die bei der Entwicklung nicht benutzt wurden. Mehrere scheinbar gute Ideen dieser Studie hielten dieser Prüfung nicht stand.</p>
     <p lang="en">Accept improvements to design tools only once they are confirmed on tasks that were not used during development. Several seemingly good ideas in this study did not survive this test.</p></div>
+  <div class="plan-punkt"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span>
+    <p lang="de">Ein Generator, der seine Pläne selbst möbliert und prüft und bei Mängeln neu ansetzt, liefert deutlich öfter bewohnbare Pläne (81 statt 47 %) als einer, der nur Flächen und Türen einhält. Bei Werkzeugen lohnt die Frage, ob und wie sie ihre Ergebnisse selbst prüfen.</p>
+    <p lang="en">A generator that furnishes and checks its own plans and starts again when it finds defects delivers habitable plans far more often (81 instead of 47%) than one that only meets areas and doors. With any tool it is worth asking whether and how it checks its own results.</p></div>
   <div class="plan-punkt nicht"><span class="mono" lang="de">Nicht daraus schließen</span><span class="mono" lang="en">Do not conclude</span>
-    <p lang="de">Dass generierte Pläne fertige Entwürfe sind. Ein gültiger Plan erfüllt Flächen, Breiten und Türen, sagt aber nichts über Licht, Möblierung, Orientierung oder Gestalt. Er ist ein Ausgangspunkt für den Entwurf, kein Ersatz.</p>
-    <p lang="en">That generated plans are finished designs. A valid plan meets areas, widths and doors, but says nothing about light, furnishing, orientation or form. It is a starting point for design, not a substitute.</p></div>
+    <p lang="de">Dass generierte Pläne fertige Entwürfe sind. Ein bewohnbarer Plan erfüllt Flächen, Breiten, Türen, Außenwand und Möblierung, sagt aber nichts über Orientierung, Gestalt oder Wohnqualität. Er ist ein Ausgangspunkt für den Entwurf, kein Ersatz.</p>
+    <p lang="en">That generated plans are finished designs. A habitable plan meets areas, widths, doors, exterior wall and furnishing, but says nothing about orientation, form or quality of living. It is a starting point for design, not a substitute.</p></div>
 </div></section>
 
 <footer>
  <div class="wrap">
-  <p lang="de"><b>Konzept und Zwischenstand, noch nicht veröffentlicht.</b> Stand 8.12.2026. Ein Zitiervorschlag folgt mit dem Arbeitspapier. Bis dahin bitte so verweisen: König, R. (in Vorbereitung): Grundrissstudie KREMLAS. InfAU Working Paper, Bauhaus-Universität Weimar. Text und Schaubilder dieser Seite: CC BY 4.0. Die Zahlen stammen aus den Berichten der abgeschlossenen Runden (intern, erscheinen mit dem Arbeitspapier).</p>
-  <p lang="en"><b>Concept and interim results, not yet published.</b> As of 8 December 2026. A suggested citation will follow with the working paper. Until then please refer to: König, R. (in preparation): KREMLAS floor plan study. InfAU Working Paper, Bauhaus-Universität Weimar. Text and diagrams on this page: CC BY 4.0. The numbers come from the reports of the completed rounds (internal, to be released with the working paper).</p>
+  <p lang="de"><b>Konzept und Zwischenstand, noch nicht veröffentlicht.</b> Stand 10.12.2026. Ein Zitiervorschlag folgt mit dem Arbeitspapier. Bis dahin bitte so verweisen: König, R. (in Vorbereitung): Grundrissstudie KREMLAS. InfAU Working Paper, Bauhaus-Universität Weimar. Text und Schaubilder dieser Seite: CC BY 4.0. Die Zahlen stammen aus den Berichten der abgeschlossenen Runden (intern, erscheinen mit dem Arbeitspapier).</p>
+  <p lang="en"><b>Concept and interim results, not yet published.</b> As of 10 December 2026. A suggested citation will follow with the working paper. Until then please refer to: König, R. (in preparation): KREMLAS floor plan study. InfAU Working Paper, Bauhaus-Universität Weimar. Text and diagrams on this page: CC BY 4.0. The numbers come from the reports of the completed rounds (internal, to be released with the working paper).</p>
  </div>
 </footer>
 <script>
