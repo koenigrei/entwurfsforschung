@@ -808,7 +808,7 @@ def pub_angekuendigt(p):
     for n in os.listdir(erkl):
         if n != "index.html" and os.path.isfile(os.path.join(erkl, n)) and not n.endswith(".md"):
             shutil.copy2(os.path.join(erkl, n), os.path.join(d, n))
-        elif p.get("entwurf") and os.path.isdir(os.path.join(erkl, n)):
+        elif (p.get("entwurf") or n == "vorab") and os.path.isdir(os.path.join(erkl, n)):   # vorab/: eingefrorene Vorab-Festlegung (11.12.2026)
             shutil.copytree(os.path.join(erkl, n), os.path.join(d, n), dirs_exist_ok=True)
     t = open(os.path.join(erkl, "index.html"), encoding="utf-8").read()
     if t.count("<body>") != 1 or "doi.org/10.5281" in t:
