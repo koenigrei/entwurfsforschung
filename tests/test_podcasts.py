@@ -165,3 +165,12 @@ def test_nav_einfuegen_kopf():
     n = nav_einfuegen('<nav class="ef-nav"><a href="../../publikationen/">Publications</a></nav>')
     assert '<nav class="ef-nav"><a href="../../publikationen/">Publications</a><a href="../../podcasts/">Podcasts</a></nav>' in n
     assert nav_einfuegen("<p>ohne Navigation</p>") is None
+
+
+def test_reihenfolge_nach_thema(tmp_path, quelle):
+    """Reinhard 12.12.2026: digitale Architektur oben, Beziehungsthemen unten – Themenreihenfolge aus podcasts.json, im Thema neueste zuerst."""
+    d = daten(thema="b", datum="2026-05-01")
+    d["themen"] = [{"id": "a", "name": {"de": "A", "en": "A"}, "farbe": "#111111"}, {"id": "b", "name": {"de": "B", "en": "B"}, "farbe": "#222222"}]
+    d["folgen"] += [dict(d["folgen"][0], id="alt-a", thema="a", datum="2025-01-01"), dict(d["folgen"][0], id="neu-a", thema="a", datum="2025-06-01")]
+    _, h, _ = baue_seite(tmp_path, quelle, d)
+    assert h.index('id="neu-a"') < h.index('id="alt-a"') < h.index('id="eins"')
