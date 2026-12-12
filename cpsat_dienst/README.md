@@ -12,6 +12,14 @@ Der Dienst rechnet zu einer Wohnungsaufgabe der Grundrissstudie eine exakte Anor
 - **Seit 10.12.2026 nimmt er Umriss und Fassade an** (optionale Felder `umriss`, `fassade` und `fassade_m` 0–3 m → `cpsat.py --fassade`; je Raum `fassade`/`aussen`). Der Tab Sammlung von KREMLAS schickt mit dem Schalter „Bewohnbar“ das Programm h mit 0,9 m Fassade, bei ungelöst dieselbe Aufgabe ohne Fassade (Grundrissstudie B3c, Planungsgrundlagen `Grundrisse/testfeld/bewohnbar/BERICHT_B3c.md`). `cpsat.py` ab Commit aab59c82 rechnet nach einem `MemoryError` (große Mindestbreiten im 10-cm-Raster) im 5-cm-Raster weiter.
 - **Freigabe Reinhard 6.12.2026:** öffentlich zum Testen. Brauchen wir den Dienst nicht mehr, wird er **gelöscht**; sonst kommt er in einen geschützten Bereich.
 
+## Rechengeräte (seit 12.12.2026, Testphase)
+
+Ein Rechner mit mehr Kernen kann die Aufträge abholen und rechnen, zum Beispiel einer zuhause. Er nutzt nur ausgehendes HTTPS und meldet sich mit dem Kopf `X-Geraet-Schluessel` an (Aktionen `holen`, `puls`, `abgeben`). Lebt ein Gerät, wartet ein neuer Auftrag 4 s darauf, abgeholt zu werden. Holt ihn niemand, meldet das Gerät einen Fehler oder bleibt sein Puls 30 s aus, rechnet der Server ihn selbst. Bis zur Freigabe gehen nur Aufträge mit Testschlüssel an ein Gerät. `status` meldet zusätzlich `wo` (`wartet`, `geraet`, `server`).
+
+- **Gerät:** `geraet/` (`geraet.py`, `einrichten_admin.ps1` für Windows, `ANLEITUNG.md` für die Claude-Sitzung am Gerät). Mit 4 Workern je Auftrag, wie Runde E3d.
+- **Auf dem Server:** `~/cpsat_dienst/geraete` mit je Zeile `name sha256(schlüssel)`. Für alle freigeben: `touch ~/cpsat_dienst/GERAET_FUER_ALLE`. Nur Server: `touch ~/cpsat_dienst/GERAET_AUS`.
+- **Test:** `geraet/test_geraet.py` (auf dem Server: `~/cpsat_dienst/venv/bin/python test_geraet.py <ordner mit api.php und geraet.py> <aufgaben.jsonl>`): 34 Prüfungen, darunter Rückfall, späte Lieferung, Abbruch und Notschalter.
+
 ## Wo was liegt
 
 | Was | Wo |

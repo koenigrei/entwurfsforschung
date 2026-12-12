@@ -10,6 +10,19 @@
 //   zaehler.json          Starts je Absender (nur SHA-256 aus IP und Tagessalz), letzte Stunde
 //   AUS                   gibt es diese Datei, nimmt der Dienst nichts an (Notschalter)
 //   testschluessel        Schlüssel für Messungen (Kopf X-Test-Schluessel): ohne Grenze je Stunde, Grenze „zugleich“ bleibt (7.12.2026)
+//   geraete               Rechengeräte, je Zeile „name sha256(schlüssel)“ (12.12.2026, siehe unten)
+//   geraet_lebt           Zeitstempel der letzten Meldung eines Geräts
+//   GERAET_FUER_ALLE      gibt es diese Datei, gehen alle Aufträge zuerst an ein Gerät, sonst nur die mit Testschlüssel
+//   GERAET_AUS            gibt es diese Datei, rechnet nur der Server (Notschalter für die Geräte)
+//
+// Rechengeräte (12.12.2026): Ein Rechner mit mehr Kernen (z. B. zuhause) holt Aufträge hier ab, nur über ausgehendes HTTPS
+// mit dem Kopf X-Geraet-Schluessel. Lebt ein Gerät (Meldung jünger als LEBT_FRIST), wartet ein neuer Auftrag ABHOL_FRIST Sekunden
+// darauf, abgeholt zu werden. Holt ihn niemand, meldet das Gerät einen Fehler oder bleibt sein Puls länger als PULS_FRIST aus,
+// rechnet der Server ihn wie bisher selbst (angestoßen von der nächsten Statusabfrage der App). Liefert das Gerät danach doch,
+// gilt seine Lösung und die Rechnung auf dem Server wird beendet.
+// POST api.php?aktion=holen&warte=<s>   → {"auftrag": null | {"id", "aufgabe", "fassade_m", "frist_s"}} (wartet bis zu WARTE_MAX s)
+// POST api.php?aktion=puls  {"ids": […]} → {"beenden": […]} (laufende Aufträge des Geräts; abgebrochene oder fremd beendete zurück)
+// POST api.php?aktion=abgeben&id=<id>  {"ergebnis": {…erste Zeile von loesung.jsonl…}} oder {"fehler": "…"}
 //
 // POST api.php?aktion=start   Körper JSON = Aufgabe (Format von cpsat.py)  → 202 {"id": "…", "budget_s": n}
 // GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler"|"abgebrochen", …}
@@ -18,7 +31,7 @@
 // Grenzen: höchstens 64 KB je Aufgabe, 24 Räume, 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung,
 // 300 gespeicherte Aufträge insgesamt.
 //
-// Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026, B3c 10.12.2026 · CC BY 4.0
+// Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026, B3c 10.12.2026, Rechengeräte 12.12.2026 · CC BY 4.0
 // Bewusst ohne neuere Sprachmittel, damit es ab PHP 7.4 läuft.
 
 const MAX_KOERPER = 65536;
@@ -28,6 +41,12 @@ const MAX_JE_STUNDE = 20;
 const LAUFZEIT = 320;          // Sekunden, danach wird die Rechnung beendet (Budget von cpsat.py höchstens 300 s)
 const AUFBEWAHREN = 7200;      // Sekunden
 const MAX_AUFTRAEGE = 300;     // gespeicherte Aufträge insgesamt (Dateien auf dem Webspace begrenzt), sonst 503
+const ABHOL_FRIST = 4;         // Sekunden, die ein Auftrag auf ein lebendes Gerät wartet, bevor der Server ihn rechnet
+const LEBT_FRIST = 25;         // Sekunden seit der letzten Meldung, in denen ein Gerät als lebend gilt
+const PULS_FRIST = 30;         // Sekunden ohne Puls, nach denen der Server einen geholten Auftrag selbst rechnet
+const MAX_GERAET = 8;          // Aufträge, die zugleich auf Geräte warten oder dort laufen
+const WARTE_MAX = 10;          // Sekunden, die aktion=holen höchstens auf einen Auftrag wartet
+const MAX_LOESUNG = 262144;    // Bytes je Meldung eines Geräts
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -135,13 +154,115 @@ function aufraeumen($basis) {
     }
 }
 
+// Beginn der Rechnung: Anlage des Auftrags, bei Übernahme durch den Server deren Start
+function startzeit($d) { return max((int)@filemtime($d . '/start'), (int)@filemtime($d . '/lokal')); }
+
+// Rechnungen auf dem Server; nur sie teilen sich den einen Kern. Aufträge bei einem Gerät zählen nicht mit.
 function laufend($basis) {
     $n = 0;
     foreach (glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: [] as $d) {
-        $start = @filemtime($d . '/start');
-        if ($start && time() - $start < LAUFZEIT + 10 && !is_file($d . '/loesung.jsonl.fertig')) $n++;
+        $lokal = @filemtime($d . '/lokal');
+        if ($lokal && time() - $lokal < LAUFZEIT + 10 && !is_file($d . '/loesung.jsonl.fertig')) $n++;
     }
     return $n;
+}
+
+// Aufträge, die auf ein Gerät warten oder dort laufen
+function geraet_auftraege($basis) {
+    $n = 0;
+    foreach (glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: [] as $d) {
+        if (!is_file($d . '/geraet') || is_file($d . '/lokal') || is_file($d . '/loesung.jsonl.fertig')) continue;
+        $s = @filemtime($d . '/start');
+        if ($s && time() - $s < LAUFZEIT + 10) $n++;
+    }
+    return $n;
+}
+
+function geraet_lebt($basis) { $t = @filemtime($basis . '/geraet_lebt'); return $t && time() - $t < LEBT_FRIST; }
+
+// Name des Geräts zum Schlüssel im Kopf X-Geraet-Schluessel; gespeichert ist nur der SHA-256 des Schlüssels
+function geraet_name($basis) {
+    $h = isset($_SERVER['HTTP_X_GERAET_SCHLUESSEL']) ? (string)$_SERVER['HTTP_X_GERAET_SCHLUESSEL'] : '';
+    if (strlen($h) < 32 || strlen($h) > 200) antwort(403, ['fehler' => 'geraet']);
+    $p = hash('sha256', $h);
+    foreach (@file($basis . '/geraete', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $z) {
+        $t = preg_split('/\s+/', trim($z));
+        if (count($t) === 2 && preg_match('/^[a-z0-9_-]{1,32}$/', $t[0]) && preg_match('/^[0-9a-f]{64}$/', $t[1]) && hash_equals($t[1], $p)) return $t[0];
+    }
+    antwort(403, ['fehler' => 'geraet']);
+}
+
+// Prozessgruppe der Server-Rechnung beenden (timeout, sh, python); nur wenn sie wirklich timeout ist
+function beenden($d) {
+    $pg = (int)trim((string)@file_get_contents($d . '/pgid'));
+    if ($pg > 1 && strpos((string)@file_get_contents('/proc/' . $pg . '/cmdline'), 'timeout') === 0 && function_exists('posix_kill')) posix_kill(-$pg, 15);
+}
+
+// Rechnung auf dem Server starten, höchstens einmal je Auftrag (Datei lokal, atomar angelegt)
+function lokal_starten($basis, $d) {
+    $h = @fopen($d . '/lokal', 'x');
+    if (!$h) return false;
+    fclose($h);
+    $opt = trim((string)@file_get_contents($d . '/optionen'));
+    $fassade_opt = preg_match('/^--fassade \d+\.\d{2}$/', $opt) ? ' ' . $opt : '';
+    // Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
+    // Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
+    // Bei bewiesener Unlösbarkeit Nachrechnung mit 10 cm Überstand (--rueckfall ueberstand=0.1): Runde E3f, 7.12.2026 (Prüfteil 96,1 → 96,4 %)
+    // Koordinaten im 10-cm-Raster (--raster 0.1), bei „unlösbar“ erst im 5-cm-Raster, dann mit Überstand nachrechnen: Runde E3h, 8.12.2026
+    //   (Prüfteil verschränkt +2,3 Pp., Lösungszeit im Median 40 → 16 s; Server-Stichprobe 8 große Aufgaben: 3 → 7 gültig)
+    // Mit fassade_m (B3c, 10.12.2026): jeder Aufenthaltsraum mit ≥ fassade_m Fassade (--fassade); die App fragt ohne nach, wenn das scheitert.
+    // Stürzt OR-Tools im 10-cm-Raster ab (bad allocation bei großen Mindestbreiten), rechnet cpsat.py im 5-cm-Raster nach.
+    // pgid: Prozessgruppe (timeout ist ihr Kopf) für aktion=abbrechen
+    $py = escapeshellarg($basis . '/venv/bin/python'); $cp = escapeshellarg($basis . '/cpsat.py'); $dd = escapeshellarg($d);
+    $innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --raster 0.1 --rueckfall raster=0.05,ueberstand=0.1$fassade_opt > log.txt 2>&1; touch loesung.jsonl.fertig";
+    $befehl = 'setsid nohup timeout -k 10 ' . LAUFZEIT . ' nice -n 15 /bin/sh -c ' . escapeshellarg($innen) . ' > /dev/null 2>&1 < /dev/null &';
+    exec($befehl);
+    return true;
+}
+
+// Auftrag für ein Gerät: übernimmt der Server, wenn ihn niemand abholt, das Gerät einen Fehler meldet oder sein Puls ausbleibt.
+// Ist der Kern besetzt, wartet der Auftrag bis zur nächsten Statusabfrage (ein Gerät darf ihn bis dahin noch holen).
+function uebernehmen($basis, $d) {
+    if (!is_file($d . '/geraet') || is_file($d . '/lokal') || is_file($d . '/loesung.jsonl.fertig')) return;
+    $jetzt = time(); $start = (int)@filemtime($d . '/start');
+    if ($jetzt - $start >= LAUFZEIT) return;
+    if (!is_file($d . '/geraet_fehler')) {
+        $geholt = @filemtime($d . '/geholt');
+        if (!$geholt) { if ($jetzt - $start < ABHOL_FRIST) return; }
+        elseif ($jetzt - max((int)$geholt, (int)@filemtime($d . '/puls')) < PULS_FRIST) return;
+    }
+    if (is_file($basis . '/AUS') || laufend($basis) >= MAX_ZUGLEICH) return;
+    lokal_starten($basis, $d);
+}
+
+function wo($d) {
+    if (is_file($d . '/loesung_geraet.jsonl')) return 'geraet';
+    if (is_file($d . '/lokal') || !is_file($d . '/geraet')) return 'server';
+    return is_file($d . '/geholt') ? 'geraet' : 'wartet';
+}
+
+// Ergebnis eines Geräts: nur die Felder, die status ausgibt, jedes geprüft
+function ergebnis_pruefen($e) {
+    if (!is_array($e)) return 'kein Objekt';
+    if (!isset($e['status']) || !is_string($e['status']) || !preg_match('/^[a-z_]{1,40}$/', $e['status'])) return 'status';
+    if (!isset($e['s']) || !zahl_ok($e['s'], 0, 3600)) return 's';
+    $aus = ['status' => $e['status'], 's' => $e['s']];
+    if (isset($e['rechtecke'])) {
+        if (!liste_ok($e['rechtecke'], 8 * MAX_RAEUME)) return 'rechtecke';
+        $r = [];
+        foreach ($e['rechtecke'] as $q) {
+            if (!rechteck_ok($q, 600.0) || !isset($q['id']) || !is_int($q['id'])) return 'rechteck';
+            $x = ['id' => $q['id'], 'x1' => $q['x1'], 'y1' => $q['y1'], 'x2' => $q['x2'], 'y2' => $q['y2']];
+            if (!empty($q['zusatz'])) $x['zusatz'] = true;
+            if (isset($q['r']) && is_int($q['r'])) $x['r'] = $q['r'];
+            $r[] = $x;
+        }
+        $aus['rechtecke'] = $r;
+    }
+    if (isset($e['absturz']) && is_string($e['absturz'])) $aus['absturz'] = substr($e['absturz'], 0, 40);
+    if (isset($e['info']) && is_string($e['info'])) $aus['info'] = substr($e['info'], 0, 200);
+    if (isset($e['rueckfall']['streng_s']) && zahl_ok($e['rueckfall']['streng_s'], 0, 3600)) $aus['rueckfall'] = ['streng_s' => $e['rueckfall']['streng_s']];
+    return $aus;
 }
 
 // Starts je Absender in der letzten Stunde; gespeichert wird nur ein Hash aus IP und Tagessalz
@@ -178,6 +299,76 @@ function testzugang($basis) {
 $basis = ordner();
 $aktion = isset($_GET['aktion']) ? (string)$_GET['aktion'] : '';
 
+// ------------------------------------------------------------------ Rechengeräte
+if ($aktion === 'holen' || $aktion === 'puls' || $aktion === 'abgeben') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') antwort(405, ['fehler' => 'POST']);
+    $name = geraet_name($basis);
+    @mkdir($basis . '/auftraege', 0700, true);
+    file_put_contents($basis . '/geraet_lebt', $name);
+    $roh = file_get_contents('php://input', false, null, 0, MAX_LOESUNG + 1);
+    if ($roh === false || strlen($roh) > MAX_LOESUNG) antwort(413, ['fehler' => 'zu gross']);
+    $k = $roh === '' ? [] : json_decode($roh, true, 8);
+    if (!is_array($k)) antwort(400, ['fehler' => 'json']);
+
+    if ($aktion === 'puls') {
+        $beenden = [];
+        foreach (isset($k['ids']) && liste_ok($k['ids'], 64) ? $k['ids'] : [] as $id) {
+            if (!is_string($id) || !preg_match('/^[0-9a-f]{20}$/', $id)) continue;
+            $d = $basis . '/auftraege/' . $id;
+            if (trim((string)@file_get_contents($d . '/geholt')) !== $name || is_file($d . '/loesung.jsonl.fertig')) { $beenden[] = $id; continue; }
+            touch($d . '/puls');
+        }
+        antwort(200, ['beenden' => $beenden]);
+    }
+
+    if ($aktion === 'abgeben') {
+        $id = isset($_GET['id']) ? (string)$_GET['id'] : '';
+        if (!preg_match('/^[0-9a-f]{20}$/', $id)) antwort(400, ['fehler' => 'id']);
+        $d = $basis . '/auftraege/' . $id;
+        if (trim((string)@file_get_contents($d . '/geholt')) !== $name) antwort(409, ['fehler' => 'nicht geholt']);
+        if (is_file($d . '/loesung.jsonl.fertig')) antwort(409, ['status' => is_file($d . '/abgebrochen') ? 'abgebrochen' : 'fertig']);
+        if (isset($k['fehler'])) {
+            file_put_contents($d . '/geraet_fehler', substr(is_string($k['fehler']) ? $k['fehler'] : 'fehler', 0, 500));
+            uebernehmen($basis, $d);
+            antwort(200, ['ok' => true, 'wo' => wo($d)]);
+        }
+        $e = ergebnis_pruefen(isset($k['ergebnis']) ? $k['ergebnis'] : null);
+        if (!is_array($e)) antwort(400, ['fehler' => 'ergebnis', 'feld' => $e]);
+        $e['id'] = $id; $e['geraet'] = $name;
+        file_put_contents($d . '/loesung_geraet.jsonl.tmp', json_encode($e, JSON_UNESCAPED_UNICODE) . "\n");
+        rename($d . '/loesung_geraet.jsonl.tmp', $d . '/loesung_geraet.jsonl');
+        if (is_file($d . '/lokal')) beenden($d);   // der Server rechnete schon nach: das Gerät war schneller
+        touch($d . '/loesung.jsonl.fertig');
+        antwort(200, ['ok' => true]);
+    }
+
+    // holen: ältesten freien Auftrag für ein Gerät vergeben; sonst bis zu warte Sekunden darauf warten
+    $warte = isset($_GET['warte']) ? max(0, min(WARTE_MAX, (int)$_GET['warte'])) : 0;
+    $ende = microtime(true) + $warte;
+    $pause = is_file($basis . '/AUS') || is_file($basis . '/GERAET_AUS');
+    while (true) {
+        clearstatcache();
+        $kand = [];
+        if (!$pause) foreach (glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: [] as $d) {
+            if (!is_file($d . '/geraet') || is_file($d . '/geholt') || is_file($d . '/lokal') || is_file($d . '/loesung.jsonl.fertig')) continue;
+            $s = (int)@filemtime($d . '/start');
+            if (time() - $s < LAUFZEIT - 30) $kand[$d] = $s;
+        }
+        asort($kand);
+        foreach ($kand as $d => $s) {
+            $h = @fopen($d . '/geholt', 'x');
+            if (!$h) continue;
+            fwrite($h, $name); fclose($h);
+            $a = json_decode((string)@file_get_contents($d . '/aufgabe.jsonl'), true);
+            $opt = trim((string)@file_get_contents($d . '/optionen'));
+            $fm = preg_match('/^--fassade (\d+\.\d{2})$/', $opt, $m) ? (float)$m[1] : 0.0;
+            antwort(200, ['auftrag' => ['id' => basename($d), 'aufgabe' => $a, 'fassade_m' => $fm, 'frist_s' => max(10, LAUFZEIT - 10 - (time() - $s))]]);
+        }
+        if ($pause || microtime(true) >= $ende) antwort(200, ['auftrag' => null, 'pause' => $pause]);
+        usleep(250000);
+    }
+}
+
 if ($aktion === 'abbrechen') {
     $id = isset($_GET['id']) ? (string)$_GET['id'] : '';
     if (!preg_match('/^[0-9a-f]{20}$/', $id)) antwort(400, ['fehler' => 'id']);
@@ -185,10 +376,8 @@ if ($aktion === 'abbrechen') {
     $start = @filemtime($d . '/start');
     if (!$start) antwort(404, ['status' => 'unbekannt']);
     if (is_file($d . '/loesung.jsonl.fertig')) antwort(200, ['status' => is_file($d . '/abgebrochen') ? 'abgebrochen' : 'fertig']);
-    if (time() - $start >= LAUFZEIT + 10) antwort(200, ['status' => 'fehler']);
-    // Prozessgruppe der Rechnung (timeout, sh, python); nur solange sie läuft (fertig fehlt) und nur, wenn sie wirklich timeout ist
-    $pg = (int)trim((string)@file_get_contents($d . '/pgid'));
-    if ($pg > 1 && strpos((string)@file_get_contents('/proc/' . $pg . '/cmdline'), 'timeout') === 0 && function_exists('posix_kill')) posix_kill(-$pg, 15);
+    if (time() - startzeit($d) >= LAUFZEIT + 10) antwort(200, ['status' => 'fehler']);
+    beenden($d);   // nur Server-Rechnungen; ein Gerät erfährt es beim nächsten Puls
     touch($d . '/abgebrochen'); touch($d . '/loesung.jsonl.fertig');   // Platz sofort frei (laufend zählt ihn nicht mehr)
     antwort(200, ['status' => 'abgebrochen']);
 }
@@ -199,15 +388,17 @@ if ($aktion === 'status') {
     $d = $basis . '/auftraege/' . $id;
     $start = @filemtime($d . '/start');
     if (!$start) antwort(404, ['status' => 'unbekannt']);
+    uebernehmen($basis, $d);
     if (is_file($d . '/abgebrochen')) antwort(200, ['status' => 'abgebrochen']);
     if (is_file($d . '/loesung.jsonl.fertig')) {
-        $zeile = json_decode((string)@file_get_contents($d . '/loesung.jsonl'), true);
+        $datei = is_file($d . '/loesung_geraet.jsonl') ? '/loesung_geraet.jsonl' : '/loesung.jsonl';
+        $zeile = json_decode((string)@file_get_contents($d . $datei), true);
         if (!is_array($zeile)) antwort(200, ['status' => 'fehler']);
-        $aus = ['status' => 'fertig', 'ergebnis' => isset($zeile['status']) ? (string)$zeile['status'] : '', 'sekunden' => isset($zeile['s']) ? $zeile['s'] : null];
+        $aus = ['status' => 'fertig', 'ergebnis' => isset($zeile['status']) ? (string)$zeile['status'] : '', 'sekunden' => isset($zeile['s']) ? $zeile['s'] : null, 'wo' => wo($d)];
         if (isset($zeile['rechtecke']) && is_array($zeile['rechtecke'])) $aus['rechtecke'] = $zeile['rechtecke'];
         antwort(200, $aus);
     }
-    if (time() - $start < LAUFZEIT + 10) antwort(200, ['status' => 'laeuft', 'sekunden' => time() - $start]);
+    if (time() - startzeit($d) < LAUFZEIT + 10) antwort(200, ['status' => 'laeuft', 'sekunden' => time() - $start, 'wo' => wo($d)]);
     antwort(200, ['status' => 'fehler']);
 }
 
@@ -224,28 +415,21 @@ if (!is_array($a)) antwort(400, ['fehler' => 'aufgabe', 'feld' => $a]);
 
 @mkdir($basis . '/auftraege', 0700, true);
 aufraeumen($basis);
-if (laufend($basis) >= MAX_ZUGLEICH || count(glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: []) >= MAX_AUFTRAEGE) antwort(503, ['fehler' => 'besetzt']);
-if (!testzugang($basis) && !zaehlen($basis)) antwort(429, ['fehler' => 'zu viele']);
+$test = testzugang($basis);
+// Zum Gerät, wenn eines lebt und es für diesen Auftrag freigegeben ist (bis zur Freigabe für alle nur mit Testschlüssel)
+$zum_geraet = !is_file($basis . '/GERAET_AUS') && geraet_lebt($basis) && ($test || is_file($basis . '/GERAET_FUER_ALLE')) && geraet_auftraege($basis) < MAX_GERAET;
+if ((!$zum_geraet && laufend($basis) >= MAX_ZUGLEICH) || count(glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: []) >= MAX_AUFTRAEGE) antwort(503, ['fehler' => 'besetzt']);
+if (!$test && !zaehlen($basis)) antwort(429, ['fehler' => 'zu viele']);
 
 $id = bin2hex(random_bytes(10));
 $d = $basis . '/auftraege/' . $id;
 if (!mkdir($d, 0700)) antwort(500, ['fehler' => 'ordner']);
 $a['id'] = $id;
-$fassade_opt = ($a['fassade_m'] > 0 && $a['umriss'] && $a['fassade']) ? ' --fassade ' . sprintf('%.2F', $a['fassade_m']) : '';   // B3c: nur mit Umriss und Fassade
+$fassade_opt = ($a['fassade_m'] > 0 && $a['umriss'] && $a['fassade']) ? '--fassade ' . sprintf('%.2F', $a['fassade_m']) : '';   // B3c: nur mit Umriss und Fassade
 unset($a['fassade_m']);
 file_put_contents($d . '/aufgabe.jsonl', json_encode($a) . "\n");
-if ($fassade_opt !== '') file_put_contents($d . '/optionen', trim($fassade_opt));   // zur Nachsicht: zusätzliche Optionen des Laufs
+if ($fassade_opt !== '') file_put_contents($d . '/optionen', $fassade_opt);   // zusätzliche Optionen des Laufs (auch für das Gerät)
 touch($d . '/start');
-// Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
-// Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
-// Bei bewiesener Unlösbarkeit Nachrechnung mit 10 cm Überstand (--rueckfall ueberstand=0.1): Runde E3f, 7.12.2026 (Prüfteil 96,1 → 96,4 %)
-// Koordinaten im 10-cm-Raster (--raster 0.1), bei „unlösbar“ erst im 5-cm-Raster, dann mit Überstand nachrechnen: Runde E3h, 8.12.2026
-//   (Prüfteil verschränkt +2,3 Pp., Lösungszeit im Median 40 → 16 s; Server-Stichprobe 8 große Aufgaben: 3 → 7 gültig)
-// Mit fassade_m (B3c, 10.12.2026): jeder Aufenthaltsraum mit ≥ fassade_m Fassade (--fassade); die App fragt ohne nach, wenn das scheitert.
-// Stürzt OR-Tools im 10-cm-Raster ab (bad allocation bei großen Mindestbreiten), rechnet cpsat.py im 5-cm-Raster nach.
-// pgid: Prozessgruppe (timeout ist ihr Kopf) für aktion=abbrechen
-$py = escapeshellarg($basis . '/venv/bin/python'); $cp = escapeshellarg($basis . '/cpsat.py'); $dd = escapeshellarg($d);
-$innen = "ulimit -v 3000000; cd $dd && cut -d' ' -f5 /proc/\$\$/stat > pgid && $py -I $cp aufgabe.jsonl loesung.jsonl --worker 1 --param linearization_level:0 --raster 0.1 --rueckfall raster=0.05,ueberstand=0.1$fassade_opt > log.txt 2>&1; touch loesung.jsonl.fertig";
-$befehl = 'setsid nohup timeout -k 10 ' . LAUFZEIT . ' nice -n 15 /bin/sh -c ' . escapeshellarg($innen) . ' > /dev/null 2>&1 < /dev/null &';
-exec($befehl);
-antwort(202, ['id' => $id, 'budget_s' => budget($a)]);
+if ($zum_geraet) touch($d . '/geraet');
+else lokal_starten($basis, $d);
+antwort(202, ['id' => $id, 'budget_s' => budget($a), 'wo' => $zum_geraet ? 'wartet' : 'server']);
