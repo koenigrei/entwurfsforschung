@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VERSION = '2026-12-12'
+VERSION = '2026-12-12b'
 LOG = logging.getLogger('geraet')
 
 VOREINSTELLUNGEN = {
@@ -44,6 +44,7 @@ VOREINSTELLUNGEN = {
     'raster': 0.1,                # wie der Server (Runde E3h)
     'rueckfall': 'raster=0.05,ueberstand=0.1',
     'niedrige_prioritaet': True,
+    'drosselung_aus': True,      # Windows: Energiedrosselung (EcoQoS) für Abholer und Löser abschalten
     'puls_s': 10,
     'warte_s': 10,
 }
@@ -73,6 +74,95 @@ def protokoll_einrichten(datei):
     s.setFormatter(logging.Formatter('%(asctime)s %(message)s', '%H:%M:%S'))
     LOG.addHandler(s)
     LOG.setLevel(logging.INFO)
+
+
+# ---------------------------------------------------------------------- Windows: Energiedrosselung
+# Windows 11 drosselt Prozesse ohne Fenster aus einer geplanten Aufgabe gern als Hintergrundprozesse
+# (EcoQoS, niedriger Takt). Gemessen auf heim1 am 12.12.: derselbe Löser direkt 8–63 s, als Dienst 12–190 s.
+# SetProcessInformation(ProcessPowerThrottling) mit StateMask 0 nimmt einen Prozess ausdrücklich aus.
+# Der venv-Starter python.exe startet den echten Interpreter als Kindprozess, deshalb alle Nachkommen.
+def _drossel_api():
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
+
+    class Zustand(ctypes.Structure):
+        _fields_ = [('Version', wintypes.ULONG), ('ControlMask', wintypes.ULONG), ('StateMask', wintypes.ULONG)]
+
+    class Eintrag(ctypes.Structure):
+        _fields_ = [('dwSize', wintypes.DWORD), ('cntUsage', wintypes.DWORD), ('th32ProcessID', wintypes.DWORD),
+                    ('th32DefaultHeapID', ctypes.c_size_t), ('th32ModuleID', wintypes.DWORD), ('cntThreads', wintypes.DWORD),
+                    ('th32ParentProcessID', wintypes.DWORD), ('pcPriClassBase', wintypes.LONG), ('dwFlags', wintypes.DWORD),
+                    ('szExeFile', wintypes.WCHAR * 260)]
+    k.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    k.SetProcessInformation.restype = wintypes.BOOL
+    k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    k.GetCurrentProcess.restype = wintypes.HANDLE
+    k.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    k.Process32FirstW.argtypes = k.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(Eintrag)]
+    return ctypes, k, Zustand, Eintrag
+
+
+def drosselung_aus(pid=None):
+    """Nimmt den Prozess pid (None = sich selbst) von der Energiedrosselung aus. True bei Erfolg."""
+    if os.name != 'nt':
+        return False
+    try:
+        ctypes, k, Zustand, _ = _drossel_api()
+        z = Zustand(1, 0x1 | 0x4, 0)   # EXECUTION_SPEED | IGNORE_TIMER_RESOLUTION, beides aus
+        h = k.GetCurrentProcess() if pid is None else k.OpenProcess(0x0200 | 0x1000, False, pid)
+        if not h:
+            return False
+        try:
+            return bool(k.SetProcessInformation(h, 4, ctypes.byref(z), ctypes.sizeof(z)))   # 4 = ProcessPowerThrottling
+        finally:
+            if pid is not None:
+                k.CloseHandle(h)
+    except Exception:
+        return False
+
+
+def nachkommen(pid):
+    """PIDs aller Nachkommen von pid (Windows)."""
+    if os.name != 'nt':
+        return []
+    try:
+        ctypes, k, _, Eintrag = _drossel_api()
+        snap = k.CreateToolhelp32Snapshot(0x2, 0)
+        if not snap or snap == ctypes.c_void_p(-1).value:
+            return []
+        eltern = {}
+        try:
+            e = Eintrag(); e.dwSize = ctypes.sizeof(Eintrag)
+            ok = k.Process32FirstW(snap, ctypes.byref(e))
+            while ok:
+                eltern[e.th32ProcessID] = e.th32ParentProcessID
+                ok = k.Process32NextW(snap, ctypes.byref(e))
+        finally:
+            k.CloseHandle(snap)
+        gefunden, neu = set(), {pid}
+        while neu:
+            neu = {c for c, v in eltern.items() if v in neu and c not in gefunden and c != pid}
+            gefunden |= neu
+        return sorted(gefunden)
+    except Exception:
+        return []
+
+
+def baum_entdrosseln(p, ergebnis):
+    """Löser-Prozess p und seine Nachkommen entdrosseln (auch den vom venv-Starter gestarteten Interpreter)."""
+    erledigt = set()
+    for warte in (0, 0.5, 1.5, 3):
+        time.sleep(warte)
+        for pid in [p.pid] + nachkommen(p.pid):
+            if pid not in erledigt and drosselung_aus(pid):
+                erledigt.add(pid)
+        if p.poll() is not None:
+            break
+    ergebnis.append(len(erledigt))
 
 
 class Dienst:
@@ -155,6 +245,9 @@ class Dienst:
                                      stdin=subprocess.DEVNULL, creationflags=flags, preexec_fn=vor)
                 with self.sperre:
                     self.laufend[id_] = p
+                entdrosselt = []
+                if os.name == 'nt' and self.e.get('drosselung_aus', True):
+                    threading.Thread(target=baum_entdrosseln, args=(p, entdrosselt), daemon=True).start()
                 try:
                     p.wait(timeout=frist - 5)
                 except subprocess.TimeoutExpired:
@@ -165,8 +258,8 @@ class Dienst:
                 raise RuntimeError(f'cpsat.py Rückgabe {p.returncode}, {len(zeilen)} Zeilen: {rest}')
             ergebnis = json.loads(zeilen[0])
             code, a = self.frage('abgeben', {'ergebnis': ergebnis}, id=id_)
-            LOG.info('%s: %s in %.1f s (Löser %.1f s), abgegeben HTTP %s %s', id_, ergebnis.get('status'), time.monotonic() - t0,
-                     ergebnis.get('s', 0), code, '' if code == 200 else a)
+            LOG.info('%s: %s in %.1f s (Löser %.1f s, entdrosselt %s), abgegeben HTTP %s %s', id_, ergebnis.get('status'), time.monotonic() - t0,
+                     ergebnis.get('s', 0), entdrosselt[0] if entdrosselt else '-', code, '' if code == 200 else a)
         except Exception as f:
             LOG.warning('%s: Fehler nach %.1f s: %s', id_, time.monotonic() - t0, f)
             try:
@@ -180,6 +273,8 @@ class Dienst:
 
     # ------------------------------------------------------------------ Schleife
     def laufen(self, einmal=False):
+        if os.name == 'nt' and self.e.get('drosselung_aus', True):
+            LOG.info('Energiedrosselung für den Abholer abgeschaltet: %s', drosselung_aus())
         LOG.info('Rechengerät %s (%s) startet: %s Aufträge zugleich × %s Worker, %s', self.e['name'], VERSION,
                  self.e['auftraege_zugleich'], self.e['worker_je_auftrag'], self.e['url'])
         threading.Thread(target=self.puls_schleife, daemon=True).start()

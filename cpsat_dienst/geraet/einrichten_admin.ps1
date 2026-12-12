@@ -71,6 +71,9 @@ try {
         $c = Nativ $VPy @('-m', 'pip', 'install', 'ortools', '--quiet', '--disable-pip-version-check'); if ($c) { throw "pip ortools: Rückgabe $c" }
     }
     Nativ $VPy @('-c', 'import ortools; print(ortools.__version__)') | Out-Null
+    # Windows soll den Löser als Hintergrundprozess nicht drosseln (EcoQoS); geraet.py schaltet es zusätzlich selbst ab
+    foreach ($exe in @($Py, $VPy)) { Nativ 'powercfg' @('/powerthrottling', 'disable', '/path', $exe) | Out-Null }
+    Write-Host 'Energiedrosselung für Python abgeschaltet.'
 
     Schritt '3 Programm und Einstellungen'
     Copy-Item "$Mappe\programm\geraet.py", "$Mappe\programm\cpsat.py" "$Ziel\programm\" -Force
@@ -94,7 +97,7 @@ try {
             protokoll = "$Ziel\protokoll\geraet.log"
             auftraege_zugleich = [int]$Auftraege
             worker_je_auftrag = [int]$Worker
-            param = @()
+            param = @('linearization_level:0')   # Messung 12.12.: mit 7 Workern am schnellsten
             raster = 0.1
             rueckfall = 'raster=0.05,ueberstand=0.1'
         }
