@@ -1,0 +1,405 @@
+{
+ "themen": [
+  {
+   "id": "digitale-architektur",
+   "name": {
+    "de": "Digitale Architektur",
+    "en": "Digital architecture"
+   },
+   "farbe": "#4649e1"
+  },
+  {
+   "id": "liebe",
+   "name": {
+    "de": "Liebe und Beziehung",
+    "en": "Love and relationships"
+   },
+   "farbe": "#c2416b"
+  },
+  {
+   "id": "bindung",
+   "name": {
+    "de": "Bindung und offene Beziehungen",
+    "en": "Attachment and open relationships"
+   },
+   "farbe": "#1f8a70"
+  }
+ ],
+ "folgen": [
+  {
+   "id": "atlas-code-blueprint",
+   "typ": "audio",
+   "datei": "AtlasDigitalArch/Code_is_Architecture_s_New_Blueprint.m4a",
+   "thema": "digitale-architektur",
+   "sprache": "en",
+   "datum": "2025-11-17",
+   "titel": {
+    "de": "Code als neuer Bauplan der Architektur",
+    "en": "Code is Architecture's New Blueprint"
+   },
+   "beschreibung": {
+    "de": "Wie sich das Entwerfen umkehrt: Das 3D-Modell wird zur zentralen Quelle aller Pläne, CAD weicht BIM, und mit parametrischen und generativen Verfahren entwerfen Architektinnen und Architekten Regeln statt Linien. Am Ende bleibt die Frage, welches „letzte Prozent“ nur der Mensch beitragen kann.",
+    "en": "How design is being inverted: the 3D model becomes the single source of all drawings, CAD gives way to BIM, and with parametric and generative methods architects design rules rather than lines. What remains is the question of which “last percent” only humans can contribute."
+   },
+   "quellen": [
+    {
+     "autor": "Ludger Hovestadt, Urs Hirschberg, Oliver Fritz",
+     "hg": true,
+     "titel": "Atlas of Digital Architecture",
+     "verlag": "Birkhäuser",
+     "jahr": 2020
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "atlas-zweite-folge",
+   "typ": "audio",
+   "datei": "AtlasDigitalArch/ZOCODTO4V3Y5A.m4a",
+   "thema": "digitale-architektur",
+   "sprache": "en",
+   "datum": "2025-02-15",
+   "titel": {
+    "de": "Zweimal bauen: 3D-Modelle und die Rolle der Architektur",
+    "en": "Building twice: 3D models and the role of the architect"
+   },
+   "beschreibung": {
+    "de": "Ein früheres Gespräch über die ersten Kapitel des Atlas: 3D-Modellierung als Kern des Entwurfs, die Erfassung bestehender Gebäude mit Laserscans und Punktwolken, BIM und die Frage, wie sich die Rolle der Architektin und des Architekten verschiebt.",
+    "en": "An earlier conversation about the first chapters of the Atlas: 3D modelling as the core of design, capturing existing buildings with laser scans and point clouds, BIM, and how the role of the architect is shifting."
+   },
+   "quellen": [
+    {
+     "autor": "Ludger Hovestadt, Urs Hirschberg, Oliver Fritz",
+     "hg": true,
+     "titel": "Atlas of Digital Architecture",
+     "verlag": "Birkhäuser",
+     "jahr": 2020
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "atlas-darwinian-leap",
+   "typ": "video",
+   "datei": "AtlasDigitalArch/Design_s_Darwinian_Leap.mp4",
+   "thema": "digitale-architektur",
+   "sprache": "en",
+   "datum": "2025-11-17",
+   "titel": {
+    "de": "Der darwinsche Sprung im Entwerfen",
+    "en": "Design's Darwinian Leap"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Erklärvideo: Von Darwins Skizze eines Stammbaums zu generativen Entwurfsmethoden. Entwerfende gestalten nicht mehr die fertige Form, sondern den Prozess, aus dem Formen hervorgehen.",
+    "en": "A short explainer video: from Darwin's sketch of a tree of life to generative design methods. Designers no longer shape the final form but the process from which forms emerge."
+   },
+   "quellen": [
+    {
+     "autor": "Ludger Hovestadt, Urs Hirschberg, Oliver Fritz",
+     "hg": true,
+     "titel": "Atlas of Digital Architecture",
+     "verlag": "Birkhäuser",
+     "jahr": 2020
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "jung-projektion",
+   "typ": "audio",
+   "datei": "CG_Jung/Projektion_und_psychischer_Tod_der_Liebe_nach_Jung.m4a",
+   "thema": "liebe",
+   "sprache": "de",
+   "datum": "2025-12-19",
+   "titel": {
+    "de": "Projektion und psychischer Tod der Liebe nach Jung",
+    "en": "Projection and the psychic death of love according to Jung"
+   },
+   "beschreibung": {
+    "de": "Warum sich Liebe nach einer tiefen persönlichen Krise plötzlich fremd anfühlen kann: Projektion, Anima und Animus, das schmerzhafte Ende der Illusion und der Weg zu einer bewussteren Liebe, die den anderen als Geheimnis anerkennt.",
+    "en": "Why love can suddenly feel foreign after a deep personal crisis: projection, anima and animus, the painful end of the illusion, and the path to a more conscious love that accepts the other as a mystery."
+   },
+   "quellen": [
+    {
+     "autor": "Carl Gustav Jung",
+     "titel": "Analytische Psychologie: Projektion, Anima und Animus, Individuation (Texte über Jungs Werk; die Quellen des Notebooks sind nicht mehr vorhanden)",
+     "verlag": "",
+     "jahr": ""
+    }
+   ],
+   "infografiken": [
+    "CG_Jung/Carl_Jungs_Transformation_der_Liebe.png"
+   ]
+  },
+  {
+   "id": "fromm-handwerk",
+   "typ": "audio",
+   "datei": "Fromm/Liebe_ist_Handwerk_kein_Zufall.m4a",
+   "thema": "liebe",
+   "sprache": "de",
+   "datum": "2026-04-20",
+   "titel": {
+    "de": "Liebe ist Handwerk, kein Zufall",
+    "en": "Love is a craft, not chance"
+   },
+   "beschreibung": {
+    "de": "Erich Fromms Klassiker im Gespräch: Liebe ist kein Lotteriegewinn, sondern eine Kunst, die man üben muss. Es geht um den „Persönlichkeitsmarkt“, um Geben statt Haben und um Fürsorge, Verantwortung, Achtung und Erkenntnis als Elemente der Liebe.",
+    "en": "Erich Fromm's classic in conversation: love is not a lottery win but an art that has to be practised. Topics include the “personality market”, giving rather than having, and care, responsibility, respect and knowledge as elements of love."
+   },
+   "quellen": [
+    {
+     "autor": "Erich Fromm",
+     "titel": "Die Kunst des Liebens (The Art of Loving)",
+     "verlag": "Harper & Brothers",
+     "jahr": 1956
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "couples-communication",
+   "typ": "audio",
+   "datei": "coupleCommunication/F526B7STIA7XW.m4a",
+   "thema": "liebe",
+   "sprache": "en",
+   "datum": "2025-03-31",
+   "titel": {
+    "de": "Leitfaden für die Kommunikation in Paarbeziehungen",
+    "en": "The Couples Communication Guide"
+   },
+   "beschreibung": {
+    "de": "Ein Gespräch über Kommunikation in Paarbeziehungen: wie Herkunft und Rollenbilder prägen, wie wir miteinander reden, und was Abwehr, Schweigen, passive Aggression, Kritik und Verachtung in einer Beziehung anrichten.",
+    "en": "A conversation about communication in couples: how upbringing and gender roles shape the way we talk to each other, and what defensiveness, silence, passive aggression, criticism and contempt do to a relationship."
+   },
+   "quellen": [
+    {
+     "autor": "o. A.",
+     "titel": "The Couples Communication Guide",
+     "verlag": "",
+     "jahr": ""
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polysecure-workbook",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Workbook_Echte_Bindungssicherheit.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-14",
+   "titel": {
+    "de": "Workbook: echte Bindungssicherheit",
+    "en": "Workbook: real attachment security"
+   },
+   "beschreibung": {
+    "de": "Sicherheit in Beziehungen entsteht nicht durch Verträge und Ringe, sondern durch verlässliche emotionale Zuwendung. Das Gespräch stellt Konzepte und Übungen aus dem Polysecure Workbook vor, darunter das HEARTS-Modell.",
+    "en": "Security in relationships does not come from contracts and rings but from reliable emotional attunement. The conversation presents concepts and exercises from the Polysecure Workbook, including the HEARTS model."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern",
+     "titel": "The Polysecure Workbook",
+     "verlag": "Thornapple Press",
+     "jahr": 2022
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polywise-systemabsturz",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Systemabsturz_der_Identität_durch_offene_Beziehungen.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-13",
+   "titel": {
+    "de": "Systemabsturz der Identität durch offene Beziehungen",
+    "en": "Identity crash through open relationships"
+   },
+   "beschreibung": {
+    "de": "Wer eine Beziehung öffnet, ändert nicht nur Gewohnheiten, sondern erschüttert die eigenen Vorstellungen von Liebe, Sicherheit und Identität. Das Gespräch nach Polywise beschreibt diesen „Systemabsturz“ als Chance zur Selbsttransformation.",
+    "en": "Opening a relationship changes more than habits: it shakes one's ideas of love, security and identity. Drawing on Polywise, the conversation describes this “system crash” as an opportunity for self-transformation."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern, David Cooley",
+     "titel": "Polywise: A Deeper Dive into Navigating Open Relationships",
+     "verlag": "Thornapple Press",
+     "jahr": 2023
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polysecure-drei-buecher",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Drei_Bücher_zusammen_Sicher_lieben.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-12",
+   "titel": {
+    "de": "Drei Bücher zusammen: sicher lieben",
+    "en": "Three books together: loving securely"
+   },
+   "beschreibung": {
+    "de": "Alle drei Bücher von Jessica Fern zusammen: wie frühe Bindungserfahrungen als alte Baupläne in heutigen Beziehungen weiterwirken, und wie sich sichere Bindung auch in nicht-monogamen Beziehungen aufbauen lässt.",
+    "en": "All three books by Jessica Fern together: how early attachment experiences keep working as old blueprints in today's relationships, and how secure attachment can be built in non-monogamous relationships too."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern",
+     "titel": "Polysecure: Attachment, Trauma and Consensual Nonmonogamy",
+     "verlag": "Thorntree Press",
+     "jahr": 2020
+    },
+    {
+     "autor": "Jessica Fern, David Cooley",
+     "titel": "Polywise: A Deeper Dive into Navigating Open Relationships",
+     "verlag": "Thornapple Press",
+     "jahr": 2023
+    },
+    {
+     "autor": "Jessica Fern",
+     "titel": "The Polysecure Workbook",
+     "verlag": "Thornapple Press",
+     "jahr": 2022
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polywise-gerechtigkeit",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Polywise_Gerechtigkeits-Eifersucht_und_der_Paradigmen-Schock.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-12",
+   "titel": {
+    "de": "Gerechtigkeits-Eifersucht und der Paradigmen-Schock",
+    "en": "Fairness jealousy and the paradigm shock"
+   },
+   "beschreibung": {
+    "de": "Nicht jede Eifersucht ist Verlustangst: Oft ist es Wut über empfundene Ungerechtigkeit. Nach Polywise geht es um diese „Gerechtigkeits-Eifersucht“ und um den Schock, wenn sich mit dem Öffnen einer Beziehung das ganze Bild von Liebe verschiebt.",
+    "en": "Not all jealousy is fear of loss: often it is anger at perceived unfairness. Drawing on Polywise, the conversation explores this “fairness jealousy” and the shock when opening a relationship shifts one's whole picture of love."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern, David Cooley",
+     "titel": "Polywise: A Deeper Dive into Navigating Open Relationships",
+     "verlag": "Thornapple Press",
+     "jahr": 2023
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polysecure-eifersucht",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Polysecure_Eifersucht_ist_eine_Überlebensstrategie_deiner_Kindh.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-12",
+   "titel": {
+    "de": "Eifersucht ist eine Überlebensstrategie deiner Kindheit",
+    "en": "Jealousy is a survival strategy from your childhood"
+   },
+   "beschreibung": {
+    "de": "Eifersucht ist kein Liebesbeweis, sondern oft eine früh gelernte Überlebensstrategie. Das Gespräch nach Polysecure erklärt Bindungsstile, gesellschaftliche Prägung auf Exklusivität und warum manche mit mehreren Partnern mehr Sicherheit finden.",
+    "en": "Jealousy is not proof of love but often a survival strategy learned early on. Drawing on Polysecure, the conversation explains attachment styles, social conditioning towards exclusivity, and why some people find more security with several partners."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern",
+     "titel": "Polysecure: Attachment, Trauma and Consensual Nonmonogamy",
+     "verlag": "Thorntree Press",
+     "jahr": 2020
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polysecure-bindungstheorie",
+   "typ": "video",
+   "datei": "PolyWiseSecure/Polysecure__Bindungstheorie.mp4",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-11",
+   "titel": {
+    "de": "Polysecure: Bindungstheorie",
+    "en": "Polysecure: attachment theory"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Erklärvideo zur Bindungstheorie nach Polysecure: wie das Bindungssystem auf Bedrohung reagiert, welche Bindungsstile es gibt und warum sie auch für nicht-monogame Beziehungen gelten.",
+    "en": "A short explainer video on attachment theory after Polysecure: how the attachment system reacts to threat, which attachment styles exist, and why they also apply to non-monogamous relationships."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern",
+     "titel": "Polysecure: Attachment, Trauma and Consensual Nonmonogamy",
+     "verlag": "Thorntree Press",
+     "jahr": 2020
+    }
+   ],
+   "infografiken": [
+    "PolyWiseSecure/Bindung_und_konsensuelle_Nicht-Monogamie.png"
+   ]
+  },
+  {
+   "id": "polysecure-kindheit",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Warum_deine_Kindheit_deine_Liebe_steuert.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-11",
+   "titel": {
+    "de": "Warum deine Kindheit deine Liebe steuert",
+    "en": "Why your childhood steers your love"
+   },
+   "beschreibung": {
+    "de": "Warum wir in Konflikten manchmal auf die Vergangenheit reagieren statt auf den Menschen vor uns. Grundlagen der Bindungstheorie und Übungen aus dem Polysecure Workbook für eine sichere Bindung an sich selbst.",
+    "en": "Why in conflicts we sometimes react to the past rather than to the person in front of us. Basics of attachment theory and exercises from the Polysecure Workbook for a secure attachment to oneself."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern",
+     "titel": "The Polysecure Workbook",
+     "verlag": "Thornapple Press",
+     "jahr": 2022
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "polysecure-emotionale-sicherheit",
+   "typ": "audio",
+   "datei": "PolyWiseSecure/Emotionale_Sicherheit_statt_Mauern_der_Monogamie.m4a",
+   "thema": "bindung",
+   "sprache": "de",
+   "datum": "2026-04-11",
+   "titel": {
+    "de": "Emotionale Sicherheit statt Mauern der Monogamie",
+    "en": "Emotional safety instead of the walls of monogamy"
+   },
+   "beschreibung": {
+    "de": "Gemeinsames Konto, Mietvertrag, Ring: Was, wenn genau diese äußeren Sicherheiten echte emotionale Sicherheit verhindern? Praktische Hinweise für einvernehmlich nicht-monogame Beziehungen – und was Monogame daraus lernen können.",
+    "en": "Joint account, lease, ring: what if exactly these outward securities prevent real emotional safety? Practical advice for consensually non-monogamous relationships – and what monogamous couples can learn from it."
+   },
+   "quellen": [
+    {
+     "autor": "Jessica Fern",
+     "titel": "Polysecure: Attachment, Trauma and Consensual Nonmonogamy",
+     "verlag": "Thorntree Press",
+     "jahr": 2020
+    },
+    {
+     "autor": "Jessica Fern",
+     "titel": "The Polysecure Workbook",
+     "verlag": "Thornapple Press",
+     "jahr": 2022
+    }
+   ],
+   "infografiken": []
+  }
+ ]
+}

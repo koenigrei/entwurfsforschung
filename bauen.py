@@ -1231,7 +1231,7 @@ POD_EINLEITUNG = ("Gespräche über Bücher und Themen, die mich beschäftigen �
 
 
 def _zeit(s):
-    s = int(round(s)); return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+    s = int(s); return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
 
 
 def _quelle_text(q):
