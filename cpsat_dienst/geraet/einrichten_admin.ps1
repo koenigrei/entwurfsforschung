@@ -28,6 +28,7 @@ $AufgabeName = 'Rechendienst entwurfsforschung'
 $Py = 'C:\Program Files\Python312\python.exe'
 $OrTools = 'ortools==9.15.6755'   # wie auf dem Server (Host Europe)
 
+[Console]::OutputEncoding = [Text.Encoding]::UTF8   # Python schreibt mit -X utf8
 Start-Transcript -Path (Join-Path $Mappe 'einrichten_protokoll.txt') -Force | Out-Null
 function Schritt($t) { Write-Host ''; Write-Host "== $t" -ForegroundColor Cyan }
 function Nativ($exe, [string[]]$argumente) {
@@ -43,7 +44,13 @@ try {
     Schritt '1 Energieoptionen'
     powercfg /change standby-timeout-ac 0
     powercfg /change hibernate-timeout-ac 0
-    Write-Host 'Am Netz: kein Energiesparmodus, kein Ruhezustand.'
+    # Laptop: Deckel zu am Netz = nichts tun; unbeaufsichtigtes Wiedereinschlafen am Netz aus
+    $alt = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0 2>$null | Out-Null
+    powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP 7bc4a2f9-d8fc-4469-b07b-33eb785aaca0 0 2>$null | Out-Null
+    powercfg /setactive SCHEME_CURRENT 2>$null | Out-Null
+    $ErrorActionPreference = $alt
+    Write-Host 'Am Netz: kein Energiesparmodus, kein Ruhezustand, Deckel zu = nichts tun (gilt für den aktiven Energiesparplan).'
 
     Schritt '2 Python und OR-Tools'
     if (-not (Test-Path $Py)) {
@@ -108,12 +115,39 @@ try {
         Write-Host 'Nutzer rechner angelegt.'
     }
     try { Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $Nutzer -ErrorAction Stop } catch { }   # Gruppe Benutzer, keine Administratorrechte
+    # Recht „Als Batchauftrag anmelden“ nur für rechner. Register-ScheduledTask vergibt es nicht
+    # zuverlässig (heim1, Build 26300: Ereignis 4625, Status 0xC000015B, Aufgabe startete nie).
+    Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class LsaRecht {
+    [StructLayout(LayoutKind.Sequential)] public struct LSA_UNICODE_STRING { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+    [StructLayout(LayoutKind.Sequential)] public struct LSA_OBJECT_ATTRIBUTES { public int Length; public IntPtr RootDirectory; public IntPtr ObjectName; public uint Attributes; public IntPtr SecurityDescriptor; public IntPtr SecurityQualityOfService; }
+    [DllImport("advapi32.dll")] static extern uint LsaOpenPolicy(IntPtr SystemName, ref LSA_OBJECT_ATTRIBUTES ObjectAttributes, uint DesiredAccess, out IntPtr PolicyHandle);
+    [DllImport("advapi32.dll")] static extern uint LsaAddAccountRights(IntPtr PolicyHandle, byte[] AccountSid, LSA_UNICODE_STRING[] UserRights, uint CountOfRights);
+    [DllImport("advapi32.dll")] static extern uint LsaClose(IntPtr PolicyHandle);
+    [DllImport("advapi32.dll")] static extern int LsaNtStatusToWinError(uint Status);
+    public static int Hinzufuegen(byte[] sid, string recht) {
+        var oa = new LSA_OBJECT_ATTRIBUTES(); oa.Length = Marshal.SizeOf(typeof(LSA_OBJECT_ATTRIBUTES)); IntPtr h;
+        uint st = LsaOpenPolicy(IntPtr.Zero, ref oa, 0x00000810, out h);   // POLICY_LOOKUP_NAMES | POLICY_CREATE_ACCOUNT
+        if (st != 0) return LsaNtStatusToWinError(st);
+        var s = new LSA_UNICODE_STRING(); s.Buffer = Marshal.StringToHGlobalUni(recht);
+        s.Length = (ushort)(recht.Length * 2); s.MaximumLength = (ushort)((recht.Length + 1) * 2);
+        st = LsaAddAccountRights(h, sid, new[] { s }, 1); Marshal.FreeHGlobal(s.Buffer); LsaClose(h);
+        return LsaNtStatusToWinError(st);
+    }
+}
+'@
+    $sid = (New-Object Security.Principal.NTAccount($Nutzer)).Translate([Security.Principal.SecurityIdentifier])
+    $sb = New-Object byte[] $sid.BinaryLength; $sid.GetBinaryForm($sb, 0)
+    $r = [LsaRecht]::Hinzufuegen($sb, 'SeBatchLogonRight')
+    if ($r) { throw "Recht 'Als Batchauftrag anmelden' für ${Nutzer}: Fehler $r" }
+    Write-Host 'rechner darf sich als Batchauftrag anmelden (für die geplante Aufgabe).'
     $ul = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList'
     New-Item -Path $ul -Force | Out-Null
     New-ItemProperty -Path $ul -Name $Nutzer -Value 0 -PropertyType DWord -Force | Out-Null   # nicht auf dem Anmeldebildschirm
 
     Schritt '5 Schlüssel'
-    & $VPy -I "$Ziel\programm\geraet.py" --schluessel-erzeugen "$Ziel\geheim\schluessel.txt" --name $Name | Tee-Object -Variable aus | Out-Host
+    & $VPy -I -X utf8 "$Ziel\programm\geraet.py" --schluessel-erzeugen "$Ziel\geheim\schluessel.txt" --name $Name | Tee-Object -Variable aus | Out-Host
     $zeile = ($aus | Select-Object -Last 1)
     if ($zeile -notmatch "^$Name [0-9a-f]{64}$") { throw "Schlüsselzeile unerwartet: $zeile" }
     Set-Content -Path "$Ziel\protokoll\geraete_zeile.txt" -Value $zeile -Encoding ascii
@@ -127,11 +161,11 @@ try {
     Write-Host "rechner: Programm lesen, arbeit\ und protokoll\ schreiben, geheim\ lesen. $ich darf alles lesen außer geheim\."
 
     Schritt '7 Prüfung'
-    $c = Nativ $VPy @('-I', "$Ziel\programm\geraet.py", '--einstellungen', $EDatei, '--pruefen')
+    $c = Nativ $VPy @('-I', '-X', 'utf8', "$Ziel\programm\geraet.py", '--einstellungen', $EDatei, '--pruefen')
     Write-Host "(Ein FEHLER bei der Verbindung mit HTTP 403 ist richtig, solange der Schlüssel noch nicht auf dem Server eingetragen ist.)"
 
     Schritt '8 Geplante Aufgabe'
-    $aktion = New-ScheduledTaskAction -Execute $VPy -Argument "-I `"$Ziel\programm\geraet.py`" --einstellungen `"$EDatei`"" -WorkingDirectory $Ziel
+    $aktion = New-ScheduledTaskAction -Execute $VPy -Argument "-I -X utf8 `"$Ziel\programm\geraet.py`" --einstellungen `"$EDatei`"" -WorkingDirectory $Ziel
     $ausloeser = New-ScheduledTaskTrigger -AtStartup
     $ausloeser.Delay = 'PT1M'
     $einst = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
@@ -141,10 +175,19 @@ try {
         -RunLevel Limited -Description 'Holt Rechenaufträge (CP-SAT) bei entwurfsforschung.de ab; siehe C:\Rechendienst' -Force | Out-Null
     $pw = $null; $sec = $null
     Start-ScheduledTask -TaskName $AufgabeName
-    Start-Sleep -Seconds 8
+    $zustand = ''
+    for ($i = 0; $i -lt 15; $i++) {
+        Start-Sleep -Seconds 2
+        $zustand = "$((Get-ScheduledTask -TaskName $AufgabeName).State)"
+        if ($zustand -eq 'Running') { break }
+    }
     $info = Get-ScheduledTaskInfo -TaskName $AufgabeName
-    Write-Host "Aufgabe: $((Get-ScheduledTask -TaskName $AufgabeName).State), letzter Start $($info.LastRunTime), Ergebnis $($info.LastTaskResult)"
-    if (Test-Path "$Ziel\protokoll\geraet.log") { Get-Content "$Ziel\protokoll\geraet.log" -Tail 5 }
+    Write-Host "Aufgabe: $zustand, letzter Start $($info.LastRunTime), Ergebnis $($info.LastTaskResult)"
+    if (Test-Path "$Ziel\protokoll\geraet.log") { Get-Content "$Ziel\protokoll\geraet.log" -Tail 5 -Encoding UTF8 }
+    if ($zustand -ne 'Running') {
+        throw ("Die Aufgabe läuft nach 30 s nicht (Zustand $zustand, Ergebnis $($info.LastTaskResult)). " +
+               "Ereignisanzeige > Windows-Protokolle > Sicherheit: Ereignis 4625 mit Status 0xC000015B heißt, rechner fehlt das Recht 'Als Batchauftrag anmelden'.")
+    }
 
     Schritt 'Fertig'
     Write-Host 'Diese Zeile an Reinhards Claude-Sitzung geben (Prüfwert, nicht geheim):' -ForegroundColor Yellow
