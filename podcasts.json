@@ -27,6 +27,31 @@
  ],
  "folgen": [
   {
+   "id": "vorlesung-05",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/Parametrische_Architekturwerkzeuge_durch_Vibe_Coding.m4a",
+   "thema": "digitale-architektur",
+   "sprache": "de",
+   "datum": "2026-12-12",
+   "titel": {
+    "de": "Vorlesung 5 – Programming: KI verstehen, Entwurfsmaschine bauen",
+    "en": "Lecture 5 – Programming: understanding AI, building a design machine"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Gespräch zur fünften Vorlesung der Digitalen Planungsgrundlagen: Sprachmodelle sagen nur das nächste Wort voraus und verarbeiten bei jeder Anfrage den ganzen Verlauf neu – das kostet Energie. Klüger ist es, die KI per Vibe-Coding einmal ein Werkzeug schreiben zu lassen, eine kleine App mit Schiebereglern, die danach ohne KI hunderte Varianten rechnet. Wer die Parameter und Regeln festlegt, bleibt Autor des Entwurfs; am Beispiel von Zumthors Bruder-Klaus-Kapelle geht es um Haltung durch Weglassen.",
+    "en": "A short conversation on the fifth lecture of Digital Planning Fundamentals (in German): language models only predict the next word and reprocess the whole conversation with every request, which costs energy. The smarter route is to have the AI write a tool once by vibe coding, a small app with sliders that then computes hundreds of variants without any AI. Whoever sets the parameters and rules remains the author of the design; Zumthor's Bruder Klaus Chapel illustrates design stance through omission."
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 5: Programming – KI verstehen, Entwurfsmaschine bauen (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
+  },
+  {
    "id": "atlas-code-blueprint",
    "typ": "audio",
    "datei": "AtlasDigitalArch/Code_is_Architecture_s_New_Blueprint.m4a",
