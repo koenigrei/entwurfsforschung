@@ -20,7 +20,7 @@
   :root {
     --bg: #ffffff; --panel: #f6f8fa; --ink: #1f2328; --muted: #57606a; --line: #d0d7de; --accent: #4649e1;
     --red: #c0362c; --map: #ffffff; --base-line: #8c939c; --rail: #1f2328; --water: #d6e6f5; --waterline: #6f9fd3;
-    --green: #e6efdf; --net: #b4bac2; --missing: #e4e6e9; --pair-u: #1f2328;
+    --green: #e6efdf; --net: #b4bac2; --missing: #e4e6e9; --pair-u: #1f2328; --graph: #000000; --zugang: #5b6470;
     --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
     --top: var(--efz-hoehe, 52px);
@@ -28,7 +28,7 @@
   [data-theme="dark"] {
     --bg: #0d1117; --panel: #161b22; --ink: #e6edf3; --muted: #9da7b3; --line: #30363d; --accent: #8b8ef5;
     --red: #ff7b72; --map: #0d1117; --base-line: #6e7681; --rail: #c9d1d9; --water: #1c2f45; --waterline: #4f7fb3;
-    --green: #1d2b1f; --net: #3d444d; --missing: #2d333b; --pair-u: #e6edf3;
+    --green: #1d2b1f; --net: #3d444d; --missing: #2d333b; --pair-u: #e6edf3; --graph: #f0f3f6; --zugang: #8b949e;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; }
@@ -126,7 +126,10 @@
     <p class="hinweis" id="paar-zahl"></p>
 
     <h2><span lang="de">Ebenen</span><span lang="en">Layers</span></h2>
-    <label class="zeile"><input type="checkbox" id="ebene-netz"> <span lang="de">Fußnetz (G2opt, OSM 1.1.2022)</span><span lang="en">Walking network (G2opt, OSM 1 Jan 2022)</span></label>
+    <div class="hinweis" style="margin-top:4px"><span lang="de">Reduzierter Straßengraph (G2opt, OSM 1.1.2022)</span><span lang="en">Reduced street graph (G2opt, OSM 1 Jan 2022)</span></div>
+    <div class="knoepfe" id="netz-modus"></div>
+    <label class="zeile"><input type="checkbox" id="ebene-zugang"> <span class="strich" style="border-top:1px solid var(--zugang)"></span><span><span lang="de">Anschlüsse der Zellen an den Graphen (alle Netzstücke im Umkreis von 50 m, wie in der Rechnung)</span><span lang="en">Connections of the cells to the graph (all network pieces within 50 m, as in the computation)</span></span></label>
+    <p class="hinweis" id="zugang-hinweis" style="display:none;margin:2px 0 0 26px"><span lang="de">Erst beim Hineinzoomen sichtbar.</span><span lang="en">Visible when you zoom in.</span></p>
     <label class="zeile"><input type="checkbox" id="ebene-barrieren" checked> <span lang="de">Bahn, Hauptstraßen, Gewässer</span><span lang="en">Railways, main roads, water</span></label>
     <label class="zeile"><input type="checkbox" id="ebene-gruen" checked> <span lang="de">Grünflächen ab 1 ha</span><span lang="en">Green spaces from 1 ha</span></label>
     <label class="zeile"><input type="checkbox" id="ebene-beispiele" checked> <span lang="de">Ortsbeispiele A, B, C</span><span lang="en">Site examples A, B, C</span></label>
@@ -138,8 +141,8 @@
     <div class="kasten" id="auswahl"><span class="hinweis"><span lang="de">Zelle oder Linie anklicken.</span><span lang="en">Click a cell or a line.</span></span></div>
 
     <h2><span lang="de">Lesehilfe</span><span lang="en">How to read</span></h2>
-    <p class="hinweis" lang="de">Jede Zelle ist ein bewohntes Quadrat von 100 × 100 m des Zensus 2022 mit den veröffentlichten Werten. Eine Linie verbindet zwei Zellen, deren Mittelpunkte 150–300 m auseinanderliegen; sie zeigt das Paar, nicht den Weg. Der Umweg ist der kürzeste Weg in einem vereinfachten OpenStreetMap-Netz geteilt durch die Luftlinie, ein Näherungswert für den Fußweg; 2 heißt: doppelt so lang. Gezeigt werden nur Paare der Auswertung mit Umweg ab 1,5 oder großem Unterschied (Ausländeranteil ab 20 Prozentpunkten, Miete ab 2 €/m²); die vielen kurzen, ähnlichen Paare würden die Stadt verdecken. Die Karte ist Darstellung, kein Test. Ein Netzbruch mit Unterschied ist ein Hinweis zum Nachsehen vor Ort, kein Beleg und kein Auftrag.</p>
-    <p class="hinweis" lang="en">Each cell is an inhabited 100 × 100 m square of the 2022 census with its published values. A line connects two cells whose centres are 150–300 m apart; it shows the pair, not the route. The detour is the shortest path on a simplified OpenStreetMap network divided by the straight line, a proxy for the walk; 2 means twice as long. Only pairs of the analysis with a detour of at least 1.5 or a large difference (share of foreign nationals at least 20 percentage points, rent at least 2 €/m²) are included; the many short, similar pairs would cover the city. The map is a presentation, not a test. A break in the network with a difference is a hint for a visit on site, not evidence and not a mandate.</p>
+    <p class="hinweis" lang="de">Jede Zelle ist ein bewohntes Quadrat von 100 × 100 m des Zensus 2022 mit den veröffentlichten Werten. Eine Linie verbindet zwei Zellen, deren Mittelpunkte 150–300 m auseinanderliegen; sie zeigt das Paar, nicht den Weg. Der Umweg ist der kürzeste Weg in einem vereinfachten OpenStreetMap-Netz geteilt durch die Luftlinie, ein Näherungswert für den Fußweg; 2 heißt: doppelt so lang. Unter „Ebenen“ lässt sich dieses Netz, der reduzierte Straßengraph, schwarz im Vordergrund zeigen, dazu die Anschlüsse: Jede Zelle ist von ihrem Mittelpunkt aus an jedes Netzstück im Umkreis von 50 m angeschlossen; gerechnet wird über die Anschlüsse, die den Weg zwischen zwei Zellen am kürzesten machen. Zellen ohne Netzstück im Umkreis (rotes Kreuz) haben keinen Umweg. Gezeigt werden nur Paare der Auswertung mit Umweg ab 1,5 oder großem Unterschied (Ausländeranteil ab 20 Prozentpunkten, Miete ab 2 €/m²); die vielen kurzen, ähnlichen Paare würden die Stadt verdecken. Die Karte ist Darstellung, kein Test. Ein Netzbruch mit Unterschied ist ein Hinweis zum Nachsehen vor Ort, kein Beleg und kein Auftrag.</p>
+    <p class="hinweis" lang="en">Each cell is an inhabited 100 × 100 m square of the 2022 census with its published values. A line connects two cells whose centres are 150–300 m apart; it shows the pair, not the route. The detour is the shortest path on a simplified OpenStreetMap network divided by the straight line, a proxy for the walk; 2 means twice as long. Under “Layers” this network, the reduced street graph, can be shown in black on top, together with the connections: each cell is connected from its centre to every network piece within 50 m; the computation uses the connections that make the walk between two cells shortest. Cells without a network piece nearby (red cross) have no detour. Only pairs of the analysis with a detour of at least 1.5 or a large difference (share of foreign nationals at least 20 percentage points, rent at least 2 €/m²) are included; the many short, similar pairs would cover the city. The map is a presentation, not a test. A break in the network with a difference is a hint for a visit on site, not evidence and not a mandate.</p>
     <p class="hinweis"><span lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · CC BY 4.0</span><span lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · CC BY 4.0</span></p>
   </aside>
 
@@ -170,7 +173,9 @@ const T = {
         schwelle: "Schwelle", jeVerd: "je Verdopplung des Umwegs", urteil: "Urteil (alle Städte)", kein: "kein relevanter positiver Zusammenhang",
         ampel: { "kein relevanter positiver linearer Zusammenhang": "kein relevanter positiver linearer Zusammenhang" },
         bsp: { A: "A: großer Umweg, großer Unterschied", B: "B: großer Unterschied, kleiner Umweg", C: "C: großer Umweg, kleiner Unterschied" },
-        laden: "Daten werden geladen …", netzLaden: "Fußnetz wird geladen …", bisFuenf: "bis 5 %", ueber: "über", ew_kl: "Einwohner (Unsicherheit der Anteile)" },
+        laden: "Daten werden geladen …", netzLaden: "Straßengraph wird geladen …", zugangLaden: "Anschlüsse werden geladen …",
+        netz: { aus: "aus", hell: "dezent", vorn: "schwarz, vorn" }, ohneZugang: "kein Netzstück im Umkreis von 50 m (kein Umweg)",
+        anschl: (n) => `${n} Anschluss${n === 1 ? "" : "e"} an den Graphen`, bisFuenf: "bis 5 %", ueber: "über", ew_kl: "Einwohner (Unsicherheit der Anteile)" },
   en: { L: "Leipzig", M: "Munich", E: "Erfurt", J: "Jena", p: "Share of foreign nationals", miete: "Net rent", eig: "Home ownership",
         gross: "Building size", ew: "Inhabitants", keine: "none", z1: "Foreign nationals", z2: "Rent", fehlt: "not published",
         klein: "≤ 50 inhabitants (not in the test on foreign nationals)", pp: "percentage points", paare: (n, m) => `${n} lines visible (of ${m} pairs included)`,
@@ -180,7 +185,9 @@ const T = {
         schwelle: "threshold", jeVerd: "per doubling of the detour", urteil: "Verdict (all cities)", kein: "no relevant positive association",
         ampel: { "kein relevanter positiver linearer Zusammenhang": "no relevant positive linear association" },
         bsp: { A: "A: large detour, large difference", B: "B: large difference, small detour", C: "C: large detour, small difference" },
-        laden: "Loading data …", netzLaden: "Loading walking network …", bisFuenf: "up to 5 %", ueber: "over", ew_kl: "Inhabitants (uncertainty of shares)" },
+        laden: "Loading data …", netzLaden: "Loading street graph …", zugangLaden: "Loading connections …",
+        netz: { aus: "off", hell: "subtle", vorn: "black, on top" }, ohneZugang: "no network piece within 50 m (no detour)",
+        anschl: (n) => `${n} connection${n === 1 ? "" : "s"} to the graph`, bisFuenf: "up to 5 %", ueber: "over", ew_kl: "Inhabitants (uncertainty of shares)" },
 };
 const sp = () => (document.documentElement.lang === "en" ? "en" : "de");
 const t = (k) => T[sp()][k];
@@ -234,14 +241,14 @@ function klasse(def, v) {
 }
 
 // ---------------------------------------------------------------- Zustand
-const S = { stadt: "leipzig", faerbung: "p", ziel: "z1", uMin: 2, zMin: { z1: 20, z2: 2 }, daten: {}, netz: {},
+const S = { stadt: "leipzig", faerbung: "p", ziel: "z1", uMin: 2, zMin: { z1: 20, z2: 2 }, daten: {}, netz: {}, zugang: {}, netzModus: "aus",
             ansicht: null, auswahl: null };
 const KURZ = { leipzig: "L", muenchen: "M", erfurt: "E", jena: "J" };
 const cv = document.getElementById("karte"), ctx = cv.getContext("2d");
 let C = {};
 function farbenLesen() {
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ["map", "ink", "muted", "line", "accent", "red", "base-line", "rail", "water", "waterline", "green", "net", "missing", "pair-u"])
+  for (const k of ["map", "ink", "muted", "line", "accent", "red", "base-line", "rail", "water", "waterline", "green", "net", "missing", "pair-u", "graph", "zugang"])
     C[k] = cs.getPropertyValue("--" + k).trim();
 }
 
@@ -263,6 +270,13 @@ function baueKnoepfe() {
     b.setAttribute("aria-pressed", z === S.ziel); b.onclick = () => { S.ziel = z; zielRegler(); baueKnoepfe(); zeichne(); };
     zb.appendChild(b);
   }
+  const nm = document.getElementById("netz-modus"); nm.innerHTML = "";
+  for (const m of ["aus", "hell", "vorn"]) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t("netz")[m];
+    b.setAttribute("aria-pressed", m === S.netzModus);
+    b.onclick = async () => { S.netzModus = m; baueKnoepfe(); if (m !== "aus") await ladeNetz(S.stadt); zeichne(); };
+    nm.appendChild(b);
+  }
   zielRegler();
 }
 function zielRegler() {
@@ -276,7 +290,7 @@ document.getElementById("u-regler").addEventListener("input", (e) => { S.uMin = 
 document.getElementById("z-regler").addEventListener("input", (e) => { S.zMin[S.ziel] = +e.target.value; zielRegler(); zeichne(); });
 for (const id of ["zeige-u", "zeige-z", "zeige-b", "ebene-barrieren", "ebene-gruen", "ebene-beispiele"])
   document.getElementById(id).addEventListener("change", zeichne);
-document.getElementById("ebene-netz").addEventListener("change", async (e) => { if (e.target.checked) await ladeNetz(S.stadt); zeichne(); });
+document.getElementById("ebene-zugang").addEventListener("change", async (e) => { if (e.target.checked) await ladeZugang(S.stadt); zeichne(); auswahlZeigen(); });
 
 function legendeZellen() {
   const el = document.getElementById("legende-zellen"); el.innerHTML = "";
@@ -338,7 +352,8 @@ async function ladeStadt(s) {
     d.nx = Math.max(...z.x) + 1; d.ny = Math.max(...z.y) + 1;
     S.daten[s] = d;
   }
-  if (document.getElementById("ebene-netz").checked) await ladeNetz(s);
+  if (S.netzModus !== "aus") await ladeNetz(s);
+  if (document.getElementById("ebene-zugang").checked) await ladeZugang(s);
   lad.style.display = "none";
   S.ansicht = null; ergebnisZeigen(); zeichne();
 }
@@ -346,6 +361,15 @@ async function ladeNetz(s) {
   if (S.netz[s]) return;
   const lad = document.getElementById("laden"); lad.textContent = t("netzLaden"); lad.style.display = "block";
   S.netz[s] = await json(`data/${s}_netz.json`);
+  lad.style.display = "none";
+}
+async function ladeZugang(s) {
+  if (S.zugang[s]) return;
+  const lad = document.getElementById("laden"); lad.textContent = t("zugangLaden"); lad.style.display = "block";
+  const g = await json(`data/${s}_zugang.json`);
+  g.anzahl = new Uint16Array(S.daten[s].zellen.x.length);
+  for (const i of g.i) g.anzahl[i]++;
+  S.zugang[s] = g;
   lad.style.display = "none";
 }
 
@@ -393,6 +417,8 @@ function zeichneJetzt() {
   ctx.fillStyle = C.water; ctx.beginPath(); for (const c of gr.wasser) { pfad(c); ctx.closePath(); } ctx.fill();
   // Zellen
   const z = d.zellen, s = Math.max(1, 100 * S.ansicht.m);
+  const graphVorn = S.netzModus === "vorn" && S.netz[S.stadt];
+  ctx.globalAlpha = graphVorn ? 0.55 : 1;
   if (S.faerbung !== "keine") {
     const def = KL[S.faerbung]();
     const fl = def.farben.concat([C.missing]);
@@ -421,8 +447,10 @@ function zeichneJetzt() {
     for (let i = 0; i < z.x.length; i++) ctx.rect(px(z.x[i] * 100), py(z.y[i] * 100 + 100), s + 0.3, s + 0.3);
     ctx.fill();
   }
-  // Netz und Barrieren
-  if (document.getElementById("ebene-netz").checked && S.netz[S.stadt]) {
+  ctx.globalAlpha = 1;
+  // Netz (dezent, unter den Paaren) und Barrieren
+  if (S.netzModus === "hell" && S.netz[S.stadt]) {
+    zeichneZugang(d);
     ctx.strokeStyle = C.net; ctx.lineWidth = 0.6; ctx.beginPath(); for (const c of S.netz[S.stadt]) pfad(c); ctx.stroke();
   }
   if (document.getElementById("ebene-barrieren").checked) {
@@ -445,6 +473,11 @@ function zeichneJetzt() {
     ctx.stroke();
   }
   document.getElementById("paar-zahl").textContent = T[sp()].paare(ganz(vis.length), ganz(p.i.length));
+  // Straßengraph schwarz im Vordergrund, Anschlüsse darunter
+  if (graphVorn) zeichneGraph(d);
+  else if (S.netzModus === "aus") zeichneZugang(d);
+  const zh = document.getElementById("zugang-hinweis");
+  zh.style.display = document.getElementById("ebene-zugang").checked && S.ansicht.m < ZUGANG_AB ? "block" : "none";
   // Ortsbeispiele
   if (document.getElementById("ebene-beispiele").checked) {
     ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily;
@@ -461,6 +494,50 @@ function zeichneJetzt() {
     else { const k = S.auswahl.k, [x1, y1] = mitte(p.i[k]), [x2, y2] = mitte(p.j[k]); ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke(); }
   }
   massstab();
+}
+const ZUGANG_AB = 0.12;   // Maßstab (Pixel je Meter), ab dem Anschlüsse gezeichnet werden
+function zeichneZugang(d) {
+  const g = S.zugang[S.stadt];
+  if (!document.getElementById("ebene-zugang").checked || !g) return;
+  const z = d.zellen, m = S.ansicht.m;
+  if (m < ZUGANG_AB) return;   // in der Gesamtansicht verdecken die Anschlüsse die Stadt
+  ctx.strokeStyle = C.zugang; ctx.lineWidth = Math.max(0.5, Math.min(1.2, m * 3)); ctx.beginPath();
+  for (let k = 0; k < g.i.length; k++) {
+    const i = g.i[k]; ctx.moveTo(px(z.x[i] * 100 + 50), py(z.y[i] * 100 + 50)); ctx.lineTo(px(g.q[2 * k]), py(g.q[2 * k + 1]));
+  }
+  ctx.stroke();
+  const r = Math.max(1, Math.min(3, m * 8));
+  ctx.fillStyle = C.zugang; ctx.beginPath();
+  for (let i = 0; i < z.x.length; i++) if (g.anzahl[i]) { const x = px(z.x[i] * 100 + 50), y = py(z.y[i] * 100 + 50); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+  ctx.fill();
+  // Zellen ohne Zugang: Kreuz in der Mitte
+  ctx.strokeStyle = C.red; ctx.lineWidth = 1.2; ctx.beginPath(); const a = Math.max(2, Math.min(6, m * 15));
+  for (let i = 0; i < z.x.length; i++) if (!g.anzahl[i]) {
+    const x = px(z.x[i] * 100 + 50), y = py(z.y[i] * 100 + 50);
+    ctx.moveTo(x - a, y - a); ctx.lineTo(x + a, y + a); ctx.moveTo(x - a, y + a); ctx.lineTo(x + a, y - a);
+  }
+  ctx.stroke();
+  if (m >= 0.4) {   // Fußpunkte auf dem Graphen
+    ctx.fillStyle = C.graph; ctx.beginPath();
+    for (let k = 0; k < g.i.length; k++) { const x = px(g.q[2 * k]), y = py(g.q[2 * k + 1]); ctx.moveTo(x + 2, y); ctx.arc(x, y, 2, 0, 7); }
+    ctx.fill();
+  }
+}
+function zeichneGraph(d) {
+  zeichneZugang(d);
+  const m = S.ansicht.m, netz = S.netz[S.stadt];
+  // heller Saum, damit der Graph auch über roten Paarlinien und dunklen Zellen lesbar bleibt
+  const w = Math.max(1, Math.min(3, m * 7));
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.strokeStyle = C.map; ctx.lineWidth = w + 1.6; ctx.globalAlpha = 0.7; ctx.beginPath(); for (const c of netz) pfad(c); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.strokeStyle = C.graph; ctx.lineWidth = w; ctx.beginPath(); for (const c of netz) pfad(c); ctx.stroke();
+  if (m >= 0.15) {   // Knoten: Enden der Netzstücke
+    const r = Math.max(1.5, Math.min(3.5, m * 6));
+    ctx.fillStyle = C.graph; ctx.beginPath();
+    for (const c of netz) for (const k of [0, c.length - 2]) { const x = px(c[k]), y = py(c[k + 1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+    ctx.fill();
+  }
+  ctx.lineJoin = "miter"; ctx.lineCap = "butt";
 }
 function massstab() {
   const ziel = 120 / S.ansicht.m, stufen = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
@@ -522,7 +599,13 @@ function zellText(i) {
     ${t("p")}: <span class="zahl">${kl(z.p[i] == null ? null : zahl(z.p[i], 1) + " %", z.p_kl[i])}</span><br>
     ${t("miete")}: <span class="zahl">${kl(z.miete[i] == null ? null : zahl(z.miete[i], 2) + " €/m²", z.m_kl[i])}</span><br>
     ${t("eig")}: <span class="zahl">${kl(z.eig[i] == null ? null : zahl(z.eig[i], 1) + " %")}</span><br>
-    ${t("anteil7")}: <span class="zahl">${kl(z.gross[i] == null ? null : zahl(z.gross[i], 2))}</span>`;
+    ${t("anteil7")}: <span class="zahl">${kl(z.gross[i] == null ? null : zahl(z.gross[i], 2))}</span>` + zugangText(i);
+}
+function zugangText(i) {
+  const g = S.zugang[S.stadt];
+  if (!g || !document.getElementById("ebene-zugang").checked) return "";
+  const n = g.anzahl[i];
+  return `<br><span class="hinweis">${n ? t("anschl")(n) : t("ohneZugang")}</span>`;
 }
 function paarText(k) {
   const p = S.daten[S.stadt].paare;
