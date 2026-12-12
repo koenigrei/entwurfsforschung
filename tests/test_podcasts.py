@@ -147,8 +147,21 @@ def test_nav_einfuegen_vorlage():
     assert nav_einfuegen(n) is None
 
 
+def test_nav_einfuegen_css():
+    import kopf
+    from nav_podcasts import nav_einfuegen
+    v = ('<style>\n@media (min-width: 601px) and (max-width: 860px) { header { flex-wrap: wrap; } }\n</style></head>'
+         '<a href="publikationen/" data-nav="publikationen" data-t="nav_pub">Publikationen</a>')
+    n = nav_einfuegen(v)
+    assert "{ header { flex-wrap: wrap; } }\n" + kopf.NAV5_CSS_VORLAGE + "</style>" in n
+    k = nav_einfuegen('<head></head><nav class="ef-nav"><a href="publikationen/">Publikationen</a></nav>')
+    assert kopf.NAV5_CSS_KOPF in k and k.index(kopf.NAV5_CSS_KOPF) < k.index("</head>")
+    vorlage = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vorlage.html"), encoding="utf-8").read()
+    assert vorlage.count(kopf.NAV5_CSS_VORLAGE) == 1 and kopf.NAV5_CSS_KOPF in kopf.KOPF_CSS
+
+
 def test_nav_einfuegen_kopf():
     from nav_podcasts import nav_einfuegen
     n = nav_einfuegen('<nav class="ef-nav"><a href="../../publikationen/">Publications</a></nav>')
-    assert n == '<nav class="ef-nav"><a href="../../publikationen/">Publications</a><a href="../../podcasts/">Podcasts</a></nav>'
+    assert '<nav class="ef-nav"><a href="../../publikationen/">Publications</a><a href="../../podcasts/">Podcasts</a></nav>' in n
     assert nav_einfuegen("<p>ohne Navigation</p>") is None

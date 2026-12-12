@@ -68,10 +68,18 @@ def dauer(datei):
 def _peaks(a, n):
     if not a:
         return [0.0] * n
+    # Mittlere Lautstärke (RMS) je Abschnitt statt Spitzenwert: NotebookLM-Sprache ist stark komprimiert, Spitzen wären überall voll;
+    # normiert auf das 98. Perzentil, damit einzelne Ausreißer die Form nicht flachdrücken
     s = len(a) / n
-    w = [max((abs(x) for x in a[int(k * s): max(int((k + 1) * s), int(k * s) + 1)]), default=0) for k in range(n)]
-    m = max(w) or 1
-    return [round(x / m, 3) for x in w]
+    w = []
+    for k in range(n):
+        t = a[int(k * s): max(int((k + 1) * s), int(k * s) + 1)]
+        w.append((sum(x * x for x in t) / len(t)) ** .5)
+    o = sorted(w)
+    m = o[min(n - 1, int(n * .98))] or 1
+    w = [min(1.0, x / m) for x in w]
+    g = .8 * o[int(n * .05)] / m                     # Grundpegel abziehen, sonst wirkt Sprache als gleichmäßiger Block
+    return [round(max(.04, (x - g) / (1 - g)) if g < 1 else 1.0, 3) for x in w]
 
 
 def wellenform(datei, n=BALKEN):

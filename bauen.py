@@ -1275,6 +1275,10 @@ def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
         e = M[f["id"]]
         for n in [e["datei"]] + e["infografiken"] + e["png"]:
             q, z = os.path.join(medien, n), os.path.join(zm, n)
+            if os.path.exists(z):                          # erneuter Bau in bestehendes site/: Hardlink ist schon dieselbe Datei
+                if os.path.samefile(q, z):
+                    continue
+                os.remove(z)
             try:
                 os.link(q, z)
             except OSError:

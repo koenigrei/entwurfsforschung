@@ -84,7 +84,7 @@
 
   /* ---------- Dialog: Video und Infografik */
   function oeffne(inhalt) {
-    $(".inhalt", dlg).replaceChildren(...inhalt); $(".schliessen", dlg).setAttribute("aria-label", W[sp()].schliessen); dlg.showModal();
+    leeren(); $(".inhalt", dlg).replaceChildren(...inhalt); $(".schliessen", dlg).setAttribute("aria-label", W[sp()].schliessen); if (!dlg.open) dlg.showModal();
   }
   function video(f, pos) {
     if (!audio.paused) audio.pause();
@@ -97,9 +97,12 @@
     const a = document.createElement("a"); a.href = b.dataset.png; a.textContent = W[sp()].original; a.target = "_blank"; a.rel = "noopener";
     oeffne([i, a]);
   }));
-  $(".schliessen", dlg).addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener("close", () => { $$("video", dlg).forEach(v => { v.pause(); v.removeAttribute("src"); v.load(); }); $(".inhalt", dlg).replaceChildren(); });
+  // Aufräumen sofort beim Schließen: das Ereignis „close“ kommt verzögert und würde sonst ein gleich danach geöffnetes Fenster leeren
+  function leeren() { $$("video", dlg).forEach(v => { v.pause(); v.removeAttribute("src"); v.load(); }); $(".inhalt", dlg).replaceChildren(); }
+  function schliessen() { leeren(); if (dlg.open) dlg.close(); }
+  $(".schliessen", dlg).addEventListener("click", schliessen);
+  dlg.addEventListener("click", e => { if (e.target === dlg) schliessen(); });
+  dlg.addEventListener("close", () => { if (!dlg.open) leeren(); });        // Esc
 
   /* ---------- Filter und Suche (Wiedergabe läuft weiter) */
   let thema = "*";
@@ -121,6 +124,13 @@
     f.scrollIntoView({ block: "start" }); f.classList.remove("ziel"); void f.offsetWidth; f.classList.add("ziel");
   }
   window.addEventListener("hashchange", zumAnker);
+
+  /* ---------- Filterleiste dockt unter dem klebenden Kopf der Website an (Höhe je nach Breite 81–173 px) */
+  const kopf = $("header"), leiste = $(".pod-filter");
+  const hoehen = () => { const s = document.documentElement.style;
+    s.setProperty("--pod-oben", (kopf && getComputedStyle(kopf).position === "sticky" ? kopf.offsetHeight : 0) + "px");
+    s.setProperty("--pod-filter", leiste.offsetHeight + "px"); };
+  hoehen(); if (window.ResizeObserver) { const ro = new ResizeObserver(hoehen); kopf && ro.observe(kopf); ro.observe(leiste); }
 
   /* ---------- Sprache (vorlage.html setzt html[lang]) und Größe */
   new MutationObserver(() => { knopfText(); if (akt) $(".titel", L).textContent = titel(akt); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });

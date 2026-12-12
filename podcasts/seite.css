@@ -4,7 +4,7 @@
 .pod-kopf h1 { font-weight: 300; font-size: clamp(32px, 5vw, 56px); line-height: 1; text-transform: uppercase; margin: 0; }
 .pod-kopf p { margin: 0; max-width: 72ch; color: var(--ink-2); font-size: 16.5px; line-height: 1.55; }
 
-.pod-filter { position: sticky; top: 0; z-index: 5; background: var(--paper); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+.pod-filter { position: sticky; top: var(--pod-oben, 90px); z-index: 4; background: var(--paper); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
   padding: 12px var(--g); border-bottom: 1px solid var(--line); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; }
 .chip { font: 500 14px/1 var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer;
@@ -17,7 +17,7 @@
 .pod-filter .suche svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
 .pod-filter .suche input { border: 0; background: transparent; color: var(--ink); font: 15px var(--sans); outline: 0; width: 100%; }
 
-.folge { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; padding: 20px var(--g); border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+.folge { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; padding: 20px var(--g); border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--pod-oben, 90px) + var(--pod-filter, 60px) + 8px); }
 .folge[hidden] { display: none; }
 .folge.aktiv { background: var(--surface); }
 .folge.ziel { animation: ziel 2.4s ease-out; }
@@ -88,6 +88,8 @@
   .kopfzeile { flex-direction: column; gap: 4px; }
   .welle { grid-column: 1 / -1; }
   .pod-filter .suche { min-width: 0; flex: 1 1 100%; }
+  .pod-filter { position: static; }            /* Kopf ist auf dem Handy schon hoch; Filter scrollt mit */
+  .folge { scroll-margin-top: calc(var(--pod-oben, 120px) + 8px); }
   .spieler { flex-wrap: wrap; gap: 6px 10px; }
   .spieler .titel { flex: 1 1 0; max-width: none; }
   .spieler .lauf { order: 9; flex-basis: 100%; }

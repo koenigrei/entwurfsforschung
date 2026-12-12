@@ -9,6 +9,8 @@ Aufruf: py -3.14 nav_podcasts.py            (Trockenlauf: zählt nur)
 """
 import datetime, io, json, os, re, subprocess, sys, tarfile
 
+import kopf
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 SICHERUNG = r"C:\LocalOnlyData\Sicherungen\entwurfsforschung"
 
@@ -24,10 +26,21 @@ def nav_einfuegen(h):
         h = _VORLAGE.sub(lambda m: m.group(1) + f'\n    <a href="{m.group(2)}podcasts/" data-nav="podcasts" data-t="nav_pod">Podcasts</a>', h, count=1)
         h = h.replace('nav_pub: "Publikationen",', 'nav_pub: "Publikationen", nav_pod: "Podcasts",', 1)
         h = h.replace('nav_pub: "Publications",', 'nav_pub: "Publications", nav_pod: "Podcasts",', 1)
-        return h
+        return _css(h, r"@media \(min-width: 601px\) and \(max-width: 860px\) \{ header[^\n]*\n", kopf.NAV5_CSS_VORLAGE)
     if _KOPF.search(h):
-        return _KOPF.sub(lambda m: m.group(1) + f'<a href="{m.group(2)}podcasts/">Podcasts</a>', h, count=1)
+        h = _KOPF.sub(lambda m: m.group(1) + f'<a href="{m.group(2)}podcasts/">Podcasts</a>', h, count=1)
+        return _css(h, r"@media \(min-width: 601px\) and \(max-width: 860px\) \{ \.ef-kopf[^\n]*\n", kopf.NAV5_CSS_KOPF)
     return None
+
+
+def _css(h, nach, css):
+    """Kopfregeln für fünf Menüpunkte hinter die Regel „eigene Zeile unter 860 px“ setzen, sonst als eigener <style> vor </head>."""
+    if css in h:
+        return h
+    m = re.search(nach, h)
+    if m:
+        return h[:m.end()] + css + h[m.end():]
+    return h.replace("</head>", f"<style>\n{css}</style>\n</head>", 1)
 
 
 def _ssh(cfg, befehl, eingabe=None):
