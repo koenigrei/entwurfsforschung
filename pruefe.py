@@ -130,6 +130,7 @@ def pruefe(site=SITE, projekte=None):
     b += pruefe_wissensbasis(site, P)
     b += pruefe_doku_links(site)
     b += pruefe_geteilte_ordner(site, P)
+    b += pruefe_podcasts(site)
     imp = os.path.join(site, "impressum", "index.html")
     if os.path.exists(imp):
         t = open(imp, encoding="utf-8").read()
@@ -566,6 +567,31 @@ def pruefe_katalog(site=SITE, tests=True):
                 b.append("node fehlt – Tests des Katalogs nicht ausführbar"); break
             except subprocess.TimeoutExpired:
                 b.append(f"katalog/{os.path.basename(ordner)}: Tests brauchen länger als 10 min")
+    return b
+
+
+def pruefe_podcasts(site=SITE):
+    """Podcasts (12.12.2026): Menüpunkt auf der Startseite; falls gebaut: KI-Kennzeichnung DE/EN, jede Folge mit vorhandener Mediendatei,
+    nichts aus privat/ und keine Quelldateien oder Notebook-Links."""
+    b = []
+    if 'href="podcasts/"' not in open(os.path.join(site, "index.html"), encoding="utf-8").read():
+        b.append("index.html: Menüpunkt Podcasts fehlt")
+    p = os.path.join(site, "podcasts", "index.html")
+    if not os.path.exists(p):
+        return b
+    h = open(p, encoding="utf-8").read()
+    for muss in ("KI-generiertes Gespräch (Google NotebookLM) über:", "AI-generated conversation (Google NotebookLM) about:",
+                 "Die Gespräche sind mit KI erzeugt", "The conversations are AI-generated"):
+        if muss not in h:
+            b.append(f"podcasts: Kennzeichnung „{muss}“ fehlt")
+    for verboten in ("privat/", "z-lib", "notebook.google", ".pdf"):
+        if verboten in h.lower():
+            b.append(f"podcasts: „{verboten}“ im HTML")
+    for src in re.findall(r'(?:data-src|data-bild|data-png)="medien/([^"?]+)', h):
+        if not os.path.exists(os.path.join(site, "podcasts", "medien", src)):
+            b.append(f"podcasts: medien/{src} fehlt")
+    if not re.search(r'<article class="folge"', h):
+        b.append("podcasts: keine Folge auf der Seite")
     return b
 
 

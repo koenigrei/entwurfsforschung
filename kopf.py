@@ -82,9 +82,9 @@ KOPF_CSS = """
 """
 
 # Doku = Sammelseite der Dokumentationen lab/doku/ zwischen Archiv und Über (Wunsch Reinhard König 27.11.2026)
-# Publikationen = Sammelseite publikationen/ nach Doku (Wunsch Reinhard König 5.12.2026)
-NAV = {"de": (("", "Lab"), ("archiv/", "Archiv"), ("lab/doku/", "Doku"), ("publikationen/", "Publikationen")),   # ohne „Über“ (Wunsch Reinhard 28.11.2026)
-       "en": (("", "Lab"), ("archiv/", "Archive"), ("lab/doku/en.html", "Docs"), ("publikationen/", "Publications"))}
+# Publikationen = Sammelseite publikationen/ nach Doku (Wunsch Reinhard König 5.12.2026); Podcasts danach (12.12.2026)
+NAV = {"de": (("", "Lab"), ("archiv/", "Archiv"), ("lab/doku/", "Doku"), ("publikationen/", "Publikationen"), ("podcasts/", "Podcasts")),   # ohne „Über“ (Wunsch Reinhard 28.11.2026)
+       "en": (("", "Lab"), ("archiv/", "Archive"), ("lab/doku/en.html", "Docs"), ("publikationen/", "Publications"), ("podcasts/", "Podcasts"))}
 
 
 def ersetze_kopf(html, Q, zur_wurzel, en=False):

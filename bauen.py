@@ -672,6 +672,9 @@ def bauen(alt="/"):
     # ---------------------------------------------------------------- Publikationen (publikationen/, Wunsch Reinhard 5.12.2026)
     npub = publikationen(vorlage, alt, Q)
 
+    # ---------------------------------------------------------------- Podcasts (podcasts/, Wunsch Reinhard 12.12.2026)
+    npod = podcasts(vorlage, alt)
+
     # ---------------------------------------------------------------- Frühe Simulationen (simulationen/, 21.11.2026)
     nsim = simulationen(vorlage, alt)
 
@@ -699,7 +702,7 @@ def bauen(alt="/"):
         'AddType "text/plain; charset=utf-8" .py .md .cjs .sh .txt\n'
         'AddType "text/javascript; charset=utf-8" .mjs\n')
     n = sum(len(f) for _, _, f in os.walk(SITE))
-    print(f"site/ gebaut: {len(lab)} Projekte, {len(karten)} Archiveinträge, {npub} Publikationen, {nsim} Simulationen, {nkat} Katalog-Apps, {n} Dateien")
+    print(f"site/ gebaut: {len(lab)} Projekte, {len(karten)} Archiveinträge, {npub} Publikationen, {npod} Podcasts, {nsim} Simulationen, {nkat} Katalog-Apps, {n} Dateien")
 
 
 PUB_BAND_CSS = """<style>
@@ -1216,6 +1219,112 @@ def lab_abschnitt(B):
             f'<p class="nur-en">The DeCodingSpaces Lab of Bauhaus-Universität Weimar (Computational Planning Group, Chair for Informatics in Architecture and Urbanism) collects research projects, workshops and tools built with the DeCodingSpaces Toolbox for Grasshopper. Where they contain a model of their own, it runs here as a web app – in the same frame as the catalogue modules, with original, authors and licence situation in every app.</p>'
             f'<p><a href="{html.escape(I.get("url", "https://toolbox.decodingspaces.net/#lab"))}">{zwei("Original: DeCodingSpaces Lab", "Original: DeCodingSpaces Lab")}</a> · '
             f'{zwei("Lizenz: DeCodingSpaces Toolbox GNU GPL v3; die Lab-Seiten nennen keine eigene Lizenz – die Apps sind Neuumsetzungen ohne übernommenen Code", "Licence: DeCodingSpaces Toolbox GNU GPL v3; the Lab pages state no licence of their own – the apps are re-implementations without copied code")}</p></div></section>')
+
+
+# ---------------------------------------------------------------- Podcasts (podcasts/, Wunsch Reinhard König 12.12.2026)
+POD_KI = ("KI-generiertes Gespräch (Google NotebookLM) über:", "AI-generated conversation (Google NotebookLM) about:")
+POD_HINWEIS = ("Die Gespräche sind mit KI erzeugt und können Fehler enthalten.", "The conversations are AI-generated and may contain errors.")
+POD_EINLEITUNG = ("Gespräche über Bücher und Themen, die mich beschäftigen – von digitaler Architektur bis zu Liebe und Bindung. "
+                  "Erzeugt mit Google NotebookLM aus den genannten Quellen.",
+                  "Conversations about books and topics that occupy me – from digital architecture to love and attachment. "
+                  "Generated with Google NotebookLM from the sources listed.")
+
+
+def _zeit(s):
+    s = int(round(s)); return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def _quelle_text(q):
+    hg = " (Hg.)" if q.get("hg") else ""
+    rest = ", ".join(str(x) for x in (q.get("verlag"), q.get("jahr")) if x)
+    return f"{q['autor']}{hg}: {q['titel']}" + (f". {rest}" if rest else "")
+
+
+def _cover(fid, farbe):
+    """Cover als SVG aus Themenfarbe und id (kein fremdes Bildmaterial): Bögen wie Schallwellen, aus der id gestreut."""
+    import hashlib
+    z = hashlib.sha1(fid.encode()).digest()
+    boegen = "".join(f'<circle cx="{20 + z[k] % 60}" cy="{20 + z[k + 6] % 60}" r="{14 + z[k + 12] % 46}" fill="none" stroke="#fff" '
+                     f'stroke-opacity="{.18 + (z[k] % 5) / 14:.2f}" stroke-width="{1 + z[k + 3] % 3}"/>' for k in range(6))
+    return (f'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g-{fid}" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{farbe}"/><stop offset="1" stop-color="#0b0b12"/></linearGradient></defs>'
+            f'<rect width="100" height="100" fill="url(#g-{fid})"/>{boegen}</svg>')
+
+
+def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
+    """Rubrik podcasts/ (Wunsch Reinhard König 12.12.2026, Entwurf docs/superpowers/specs/2026-12-12-podcasts-design.md):
+    Gespräche aus Google NotebookLM als Liste wie SoundCloud (Cover, Wellenform, feste Abspielleiste), Themenfilter, Video und
+    Infografiken im Dialog. Daten podcasts.json, Medien aus podcasts_medien/ (podcasts_medien.py, gitignored). Fehlt der
+    Medienordner (z. B. in einem frischen Worktree), wird die Seite übersprungen – deploy.py fasst podcasts/ nicht an."""
+    import podcasts_medien as pm
+    pfad = pfad or os.path.join(HIER, "podcasts.json")
+    medien = medien or pm.ZIEL
+    quelle = quelle or pm.QUELLE
+    site = site or SITE
+    if not os.path.exists(os.path.join(medien, "medien.json")):
+        print("podcasts/ übersprungen: erst py -3.14 podcasts_medien.py (Medienordner fehlt)")
+        return 0
+    D = pm.lade(pfad, quelle) if os.path.isdir(quelle) else json.load(open(pfad, encoding="utf-8"))
+    M = json.load(open(os.path.join(medien, "medien.json"), encoding="utf-8"))
+    themen = {t["id"]: t for t in D["themen"]}
+    ziel = os.path.join(site, "podcasts"); zm = os.path.join(ziel, "medien")
+    os.makedirs(zm, exist_ok=True)
+    for f in D["folgen"]:
+        if f["id"] not in M:
+            sys.exit(f"podcasts.json {f['id']}: fehlt in medien.json – erst py -3.14 podcasts_medien.py")
+        e = M[f["id"]]
+        for n in [e["datei"]] + e["infografiken"] + e["png"]:
+            q, z = os.path.join(medien, n), os.path.join(zm, n)
+            try:
+                os.link(q, z)
+            except OSError:
+                shutil.copy2(q, z)
+    for n in ("spieler.js", "seite.css"):
+        shutil.copy(os.path.join(HIER, "podcasts", n), os.path.join(ziel, n))
+    folgen = sorted(D["folgen"], key=lambda f: f["datum"], reverse=True)
+    chips = (f'<button type="button" class="chip" data-filter="*" aria-pressed="true">{zwei("Alle", "All")} <small>{len(folgen)}</small></button>'
+             + "".join(f'<button type="button" class="chip" data-filter="{html.escape(t["id"])}" aria-pressed="false" style="--farbe:{t["farbe"]}">'
+                       f'<i></i>{zwei(t["name"]["de"], t["name"].get("en"))} <small>{sum(f["thema"] == t["id"] for f in folgen)}</small></button>'
+                       for t in D["themen"]))
+    zeilen = []
+    for f in folgen:
+        e, t = M[f["id"]], themen[f["thema"]]
+        v = lambda n: "medien/" + n + vq(os.path.join(zm, n))
+        tit, bes = f["titel"], f["beschreibung"]
+        quellen = "".join(f"<li>{html.escape(_quelle_text(q))}</li>" for q in f["quellen"])
+        ueber = "; ".join(html.escape(f"{q['autor']}, {q['titel']}") for q in f["quellen"])
+        grafik = "".join(f'<button type="button" class="infografik mono" data-bild="{v(b)}" data-png="{v(p)}">'
+                         f'<img src="{v(b)}" alt="" loading="lazy">{zwei("Infografik", "Infographic")}</button>'
+                         for b, p in zip(e["infografiken"], e["png"]))
+        such = " ".join([tit["de"], tit.get("en", ""), bes["de"], bes.get("en", ""), ueber, t["name"]["de"], t["name"].get("en", "")]).lower()
+        zeilen.append(
+            f'<article class="folge" id="{html.escape(f["id"])}" data-thema="{html.escape(f["thema"])}" data-typ="{f["typ"]}" '
+            f'data-src="{v(e["datei"])}" data-dauer="{e["dauer"]}" data-peaks="{json.dumps(e["peaks"])}" data-such="{html.escape(such)}" style="--farbe:{t["farbe"]}">'
+            f'<div class="cover">{_cover(f["id"], t["farbe"])}<button type="button" class="spiel" aria-label="Abspielen / Play"></button></div>'
+            f'<div class="koerper"><div class="kopfzeile"><div class="tt"><span class="thema mono">{zwei(t["name"]["de"], t["name"].get("en"))}</span>'
+            f'<h2>{zwei(tit["de"], tit.get("en") or tit["de"])}</h2></div>'
+            f'<span class="meta mono">{"Video · " if f["typ"] == "video" else ""}{f["sprache"].upper()} · {_zeit(e["dauer"])}</span></div>'
+            f'<canvas class="welle" height="56" aria-label="Wellenform – klicken zum Springen"></canvas>'
+            f'<p class="beschreibung">{zwei(bes["de"], bes.get("en") or bes["de"])}</p>'
+            f'<p class="ki mono">{zwei(POD_KI[0], POD_KI[1])} {ueber}</p>'
+            f'<div class="aktionen mono"><time datetime="{f["datum"]}">{f["datum"]}</time>'
+            f'<details class="quellen"><summary>{zwei("Quellen", "Sources")}</summary><ul>{quellen}</ul></details>'
+            f'{grafik}<a href="{v(e["datei"])}" download>{zwei("Herunterladen", "Download")}</a>'
+            f'<a class="anker" href="#{html.escape(f["id"])}">{zwei("Link", "Link")}</a></div></div></article>')
+    main = (f'<link rel="stylesheet" href="seite.css{vq(os.path.join(ziel, "seite.css"))}">'
+            f'<main id="podcasts"><section class="pod-kopf"><h1>Podcasts</h1><p>{zwei(*POD_EINLEITUNG)}</p></section>'
+            f'<div class="pod-filter"><div class="chips">{chips}</div><label class="suche"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">'
+            f'<circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input id="pod-suche" type="search" data-tp="suche" placeholder="Suche" aria-label="Suche"></label></div>'
+            f'<div class="pod-liste">{"".join(zeilen)}<p class="leer" hidden>{zwei("Nichts gefunden.", "Nothing found.")}</p></div>'
+            f'<p class="pod-hinweis mono">{zwei(*POD_HINWEIS)}</p></main>'
+            '<div id="spieler" class="spieler" hidden><button type="button" class="zurueck" aria-label="Vorige Folge"></button>'
+            '<button type="button" class="start" aria-label="Abspielen"></button><button type="button" class="vor" aria-label="Nächste Folge"></button>'
+            '<a class="titel" href="#"></a><span class="zeit mono">0:00</span><input class="lauf" type="range" min="0" max="1000" value="0" aria-label="Position">'
+            '<span class="gesamt mono">0:00</span><button type="button" class="tempo mono" aria-label="Tempo">1×</button></div>'
+            '<dialog id="pod-dialog"><button type="button" class="schliessen" aria-label="Schließen">×</button><div class="inhalt"></div></dialog>'
+            f'<script src="spieler.js{vq(os.path.join(ziel, "spieler.js"))}" defer></script>')
+    seite(vorlage, os.path.join(ziel, "index.html"), main, "../", "Podcasts · Entwurfsforschung", "podcasts", alt)
+    return len(folgen)
 
 
 if __name__ == "__main__":
