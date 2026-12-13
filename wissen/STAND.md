@@ -3,7 +3,7 @@
 
 # Stand Wissensmanagement
 
-Stand: 13.12.2026 (Stufe 1 live, Abnahme durch Reinhard offen)
+Stand: 13.12.2026 (Stufe 0 bestanden, Stufe 1 live; als Squash-Commit in main)
 
 ## Was es gibt
 
@@ -15,19 +15,16 @@ Stand: 13.12.2026 (Stufe 1 live, Abnahme durch Reinhard offen)
 
 ## Stand der Arbeit
 
-- Branch `wissen-stufe0-1` im Worktree `entwurfsforschung_wissen`, noch nicht gemergt, nicht gepusht.
+- 13.12.2026 als ein Squash-Commit in `main` zusammengeführt. Der alte Branch `wissen-stufe0-1` (Worktree `entwurfsforschung_wissen`) bleibt lokal liegen und wird nie gepusht, weil sein erster Commit einen persönlichen Pfad enthält.
 - 13.12.2026, Nachbesserung nach der Abschlussprüfung, live: Kopfdaten von Hand (KONZEPT §6.1, Obsidian) bleiben beim Speichern erhalten, unverstandene Kopfzeilen sperren das Schreiben (422); Schnellnotiz mit Entwurf im Browser und Rückfrage vor dem Verwerfen; Suche im Volltext; Filter nach Tag und Status; Papierkorb nimmt Bilder mit und gibt IDs nicht neu aus; `intern/wissen/.htaccess` mit `Require user reinhard`, `X-Frame-Options`, `Referrer-Policy`; `schluessel.py neu` ersetzt nur mit `--ersetzen`. Bericht: `.superpowers/sdd/PLAN_stufe0_1/final-fix-report.md` (nur im Worktree).
 - Live seit 13.12.2026 (Task 10). Offen: Abnahme im Browser und auf dem Handy (Kachel, Schnellnotiz, Knoten bearbeiten, Bild, Netz; Beispielknoten ggf. über den Papierkorb löschen).
-- Offen: die Probe von Reinhard nach `STUFE0_TEST.md` (Projektanweisungen: `projekt_anweisungen.md`).
 - Plan (Tasks 1–10 umgesetzt):  `_prozess/konzepte/2026-12-13_Wissensmanagement/PLAN_stufe0_1.md` im Repo Planungsgrundlagen.
 
-## Ergebnis der Probe
+## Ergebnis der Probe (13.12.2026): bestanden
 
-Noch offen. Hier eintragen (und im Konzept, Abschnitt 7, Stufe 0):
+1. Kopfzeilen-Anmeldung (Bearer) im Dialog: angeboten und eingerichtet.
+2. Aufrufe aus der Cloud kommen durch Cloudflare an: `konnektor.log` zeigt ab 20:39 Uhr Anfragen mit `ua` `Claude-User` von Anthropic-Adressen (160.79.106.x), `status 200` mit Schlüssel und dreimal `werkzeug wissen_ueberblick` (20:44, 20:45, 20:47). Rückmeldungen (notifications) bekommen 202. Zwei 401 von `python-httpx` (ebenfalls Anthropic-Adressen) sind vermutlich die Prüfung beim Eintragen, bevor der Schlüssel mitging.
+3. Handy: Nach Reinhards Angabe funktioniert das Projekt auch auf dem Handy, das Werkzeug wurde aufgerufen.
+4. Projekt-Adresse: liegt nur lokal in `%USERPROFILE%\.entwurfsforschung\wissen_projekt.json` (Feld `projekt_link`), nicht im Repo.
 
-1. Kopfzeilen-Anmeldung (Bearer) im Dialog angeboten: ?
-2. Aufrufe aus der Cloud kommen an (`konnektor.log`, `status 200`, `ua` von Anthropic): ?
-3. Projekt-Adresse öffnet die App auf dem Handy, Claude ruft das Werkzeug dort auf: ?
-4. Projekt-Adresse: (nicht ins öffentliche Repo, wenn sie nicht bewusst freigegeben wird)
-
-Entscheidung nach Konzept: Scheitert 1 oder 2, wird der Link-Rückfall der Hauptweg und der Konnektor dient nur Claude Code. Scheitert nur der Link, wird das Projekt in der App angeheftet. Ist der Link brauchbar, trägt Task 7 ihn in `einstellungen.js` ein.
+Folge nach Konzept: Der Konnektor ist der Hauptweg für das Diktat in der Claude-App. Stufe 2 baut ihn mit allen Werkzeugen aus. Der Knopf „Idee erzählen“ bekommt die Projekt-Adresse beim Bau aus der lokalen Datei, nicht aus `einstellungen.js` im Repo.
