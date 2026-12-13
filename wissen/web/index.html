@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Wissensmanagement · Intern</title>
+<link rel="stylesheet" href="/schrift/geist.css">
+<link rel="stylesheet" href="wissen.css">
+<!-- Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0 -->
+</head>
+<body>
+<nav class="leiste"><a href="../">← Intern</a></nav>
+<header class="kopf">
+  <div class="titelzeile">
+    <div>
+      <div class="label">Interner Bereich</div>
+      <h1>Wissensmanagement</h1>
+    </div>
+    <div class="aktionen">
+      <a id="idee-erzaehlen" class="knopf" target="_blank" rel="noopener" hidden>Idee erzählen</a>
+      <button id="schnell" type="button" class="knopf haupt">Schnell notieren</button>
+    </div>
+  </div>
+  <div class="werkzeuge">
+    <div class="umschalter" role="group" aria-label="Ansicht">
+      <a href="#liste" data-ansicht="liste">Liste</a>
+      <a href="#netz" data-ansicht="netz">Netz</a>
+    </div>
+    <input id="suche" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off">
+  </div>
+</header>
+<main>
+  <p id="fehler" class="meldung" role="alert" hidden></p>
+  <section id="liste" aria-label="Liste" hidden></section>
+  <section id="netz" aria-label="Netz" hidden></section>
+  <section id="knoten" aria-label="Knoten" hidden></section>
+</main>
+<footer class="fuss">Reinhard König in Zusammenarbeit mit Claude</footer>
+<script src="vendor/layout-base.js"></script>
+<script src="vendor/cose-base.js"></script>
+<script src="vendor/cytoscape.min.js"></script>
+<script src="vendor/cytoscape-fcose.js"></script>
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script type="module" src="js/haupt.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Options -Indexes
+CGIPassAuth On
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+<FilesMatch "^(?!mcp\.php$)">
+  Require all denied
+</FilesMatch>

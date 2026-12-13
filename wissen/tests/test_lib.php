@@ -1,0 +1,255 @@
+<?php
+// Test für gemeinsam/wissen_lib.php: php wissen/tests/test_lib.php
+// Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
+require __DIR__ . '/hilfe.php';
+require __DIR__ . '/../gemeinsam/wissen_lib.php';
+
+pruefe(wissen_slug('Isovist-Felder als Entwurfssignal', []) === 'isovist_felder_als_entwurfssignal', 'slug einfach');
+pruefe(wissen_slug('Ökologie & Stadt', []) === 'oekologie_stadt', 'slug umlaute');
+pruefe(wissen_slug('Straße', []) === 'strasse', 'slug ß');
+pruefe(wissen_slug('ÄÖÜ Test', []) === 'aeoeue_test', 'slug grossbuchstaben');
+pruefe(wissen_slug('Café Éclair', []) === 'cafe_eclair', 'slug akzente');
+pruefe(wissen_slug('!!!', []) === 'knoten', 'slug leer');
+pruefe(wissen_slug('Idee', ['idee', 'idee_2']) === 'idee_3', 'slug eindeutig');
+pruefe(strlen(wissen_slug(str_repeat('lang ', 40), [])) <= 80, 'slug max 80');
+pruefe(wissen_wikilinks("a [[x_1]] b [[y|Y]] [[x_1]] [[Ungültig!]]") === ['x_1', 'y'], 'wikilinks');
+$kopf = ['id' => 'a', 'titel' => 'Ä: "zitiert"', 'typ' => 'idee', 'status' => 'keim', 'tags' => ['t1'],
+         'erstellt' => '2026-12-13T09:12', 'geaendert' => '2026-12-13T09:12', 'herkunft' => 'web', 'bearbeitet' => false,
+         'verweise' => [], 'verbindungen' => [['ziel' => 'b', 'von' => 'claude', 'begruendung' => 'weil', 'datum' => '2026-12-13']],
+         'eigenes' => 'bleibt'];
+$text = wissen_fm_schreiben($kopf, "Text\n---\nnoch Text\n");
+$l = wissen_fm_lesen($text);
+pruefe($l['kopf'] == $kopf, 'frontmatter rundreise inkl. unbekannter schluessel');
+pruefe($l['rumpf'] === "Text\n---\nnoch Text\n", '--- im rumpf bleibt rumpf');
+pruefe(strpos($text, "---\nid: a\ntitel: \"Ä: \\\"zitiert\\\"\"\n") === 0, 'schreibformat');
+$o = wissen_fm_lesen("---\ntitel: Frei\ntags:\n  - a\n  - b\n---\nR");
+pruefe($o['kopf']['tags'] === ['a', 'b'] && $o['kopf']['titel'] === 'Frei', 'obsidian-blockliste');
+pruefe(wissen_fm_lesen("ohne kopf")['kopf'] === [], 'ohne frontmatter');
+$warf = false;
+try { wissen_fm_schreiben(['id' => 'a', 'titel' => "\xC3\x28"], ''); } catch (Exception $e) { $warf = true; }
+pruefe($warf, 'ungültiges UTF-8 beim Schreiben wirft');
+// ---- Task 2: Ablage ----
+$ordner = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wissen_test_' . bin2hex(random_bytes(4));
+putenv('WISSEN_ORDNER=' . $ordner);   // Ordner existiert noch nicht: erster Aufruf legt ihn an
+function aufraeumen($d) {
+    if (!is_dir($d)) return;
+    foreach (scandir($d) as $n) { if ($n === '.' || $n === '..') continue; $p = $d . '/' . $n; is_dir($p) ? aufraeumen($p) : @unlink($p); }
+    @rmdir($d);
+}
+pruefe(wissen_index() === [], 'leere sammlung: index leer');
+pruefe(is_dir($ordner . '/knoten') && is_dir($ordner . '/medien') && is_dir($ordner . '/papierkorb'), 'ordner angelegt');
+$a = wissen_knoten_anlegen(['titel' => 'Erste Idee', 'rumpf' => 'Siehe [[zweite]]', 'gespraech' => 'Diktat …'], 'web');
+pruefe($a['id'] === 'erste_idee' && strlen($a['stand']) === 16, 'anlegen');
+$k = wissen_knoten_lesen('erste_idee');
+pruefe($k['kopf']['typ'] === 'idee' && $k['kopf']['status'] === 'keim' && $k['kopf']['herkunft'] === 'web', 'standardwerte');
+pruefe($k['stand'] === $a['stand'], 'stand aus anlegen = stand beim lesen');
+pruefe(count(wissen_tabs('erste_idee', 'gespraech')) === 1, 'gespraech als tab abgelegt');
+$neu = wissen_knoten_speichern('erste_idee', ['status' => 'in_arbeit', 'id' => 'boese'], 'Neuer Text', $a['stand'], 'web');
+pruefe(wissen_knoten_lesen('erste_idee')['kopf']['id'] === 'erste_idee', 'id unveraenderlich');
+pruefe(wissen_knoten_lesen('erste_idee')['kopf']['status'] === 'in_arbeit' && wissen_knoten_lesen('erste_idee')['rumpf'] === 'Neuer Text', 'speichern wirkt (rename ueber vorhandene datei)');
+try { wissen_knoten_speichern('erste_idee', [], 'x', $a['stand'], 'web'); pruefe(false, 'konflikt'); }
+catch (WissenFehler $e) { pruefe($e->http === 409 && $e->daten['stand'] === $neu, 'konflikt 409 mit aktuellem stand'); }
+wissen_verbindung_setzen('erste_idee', 'zweite', 'claude', 'weil', 'konnektor');
+$i = wissen_index();
+pruefe($i[0]['verbindungen'] === ['zweite'], 'index: verbindungen aus liste und wikilinks eindeutig');
+$f = $ordner . '/knoten/erste_idee.md';
+file_put_contents($f, str_replace('Neuer Text', 'Hand', file_get_contents($f)));
+touch($f, time() + 5); clearstatcache();   // erst schreiben, dann Zeitstempel in die Zukunft, sonst gleiche Sekunde wie index.json
+pruefe(strpos(wissen_index()[0]['kurz'], 'Hand') !== false, 'index nach bearbeitung von hand neu gebaut');
+$lang = str_repeat('ä', 150000);
+$b = wissen_knoten_anlegen(['titel' => 'Lang', 'rumpf' => $lang], 'web');
+pruefe(wissen_knoten_lesen('lang')['rumpf'] === $lang, '150000 zeichen gespeichert');
+pruefe(count(wissen_suche('hand', null, null)) === 1, 'suche');
+wissen_papierkorb('lang', 'web');
+pruefe(count(wissen_index()) === 1 && count(glob($ordner . '/papierkorb/*')) >= 1, 'papierkorb');
+try { wissen_knoten_lesen('../x'); pruefe(false, 'id-pruefung'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'ungueltige id 400'); }
+pruefe(count(file($ordner . '/protokoll.jsonl')) >= 4, 'protokoll');
+
+// Zusätzliche Fälle
+try { wissen_knoten_lesen('gibt_es_nicht'); pruefe(false, '404'); } catch (WissenFehler $e) { pruefe($e->http === 404, 'fehlender knoten 404'); }
+try { wissen_knoten_anlegen(['titel' => ''], 'web'); pruefe(false, 'titel pflicht'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'leerer titel 400'); }
+try { wissen_knoten_anlegen(['titel' => 'X', 'typ' => 'unsinn'], 'web'); pruefe(false, 'typ'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'ungueltiger typ 400'); }
+try { wissen_knoten_anlegen(['titel' => 'X', 'rumpf' => str_repeat('a', 200001)], 'web'); pruefe(false, 'zu lang'); } catch (WissenFehler $e) { pruefe($e->http === 413, 'rumpf zu lang 413'); }
+$d = wissen_knoten_anlegen(['titel' => 'Erste Idee', 'herkunft' => 'diktat', 'bearbeitet' => false], 'konnektor');
+pruefe($d['id'] === 'erste_idee_2' && wissen_knoten_lesen('erste_idee_2')['kopf']['herkunft'] === 'diktat' && wissen_knoten_lesen('erste_idee_2')['kopf']['bearbeitet'] === false, 'doppelter titel _2, herkunft, bearbeitet');
+$e2 = wissen_knoten_anlegen(['titel' => 'Quelle X'], 'claude');
+pruefe(wissen_knoten_lesen($e2['id'])['kopf']['herkunft'] === 'claude', 'herkunft standard = quelle');
+$e3 = wissen_knoten_anlegen(['titel' => 'Quelle Y'], 'konnektor');
+pruefe(wissen_knoten_lesen($e3['id'])['kopf']['herkunft'] === 'web', 'herkunft unbekannte quelle -> web');
+$st = wissen_knoten_lesen('erste_idee')['stand'];
+$st2 = wissen_verbindung_loesen('erste_idee', 'zweite', $st, 'web');
+pruefe(wissen_knoten_lesen('erste_idee')['kopf']['verbindungen'] === [] && $st2 !== $st, 'verbindung geloest');
+try { wissen_verbindung_loesen('erste_idee', 'zweite', $st, 'web'); pruefe(false, 'loesen konflikt'); } catch (WissenFehler $e) { pruefe($e->http === 409, 'loesen mit altem stand 409'); }
+try { wissen_verbindung_setzen('erste_idee', '../x', 'claude', 'w', 'web'); pruefe(false, 'ziel id'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'verbindung: ungueltiges ziel 400'); }
+// Null und falsche Typen beim Speichern
+$vor = file_get_contents($ordner . '/knoten/erste_idee_2.md');
+$stv = wissen_knoten_lesen('erste_idee_2')['stand'];
+foreach ([['titel' => null], ['typ' => null], ['status' => null], ['tags' => 'kein array'], ['bearbeitet' => 'ja']] as $bad) {
+    try { wissen_knoten_speichern('erste_idee_2', $bad, null, $stv, 'web'); pruefe(false, 'ungueltig ' . key($bad)); }
+    catch (WissenFehler $e) { pruefe($e->http === 400 && file_get_contents($ordner . '/knoten/erste_idee_2.md') === $vor, 'speichern ' . key($bad) . ' ungueltig: 400, Datei unveraendert'); }
+}
+try { wissen_knoten_anlegen(['titel' => 'N', 'tags' => 'x'], 'web'); pruefe(false, 'anlegen tags'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'anlegen: tags kein array 400'); }
+// Tabs
+wissen_tab_ablegen('erste_idee', 'claude', 'Überblick Stand', 'Text 1', 'claude');
+$t2 = wissen_tab_ablegen('erste_idee', 'claude', 'Überblick Stand', 'Text 2', 'claude');
+$tabs = wissen_tabs('erste_idee', 'claude');
+pruefe(count($tabs) === 2 && $tabs[0]['titel'] === 'Überblick Stand' && preg_match('/^\d{4}-\d\d-\d\d_ueberblick_stand(_2)?\.md$/', $tabs[0]['datei']) && $t2 !== '', 'claude-tabs, kollision _2');
+pruefe(in_array('Text 1', array_column($tabs, 'text')) && in_array('Text 2', array_column($tabs, 'text')), 'tab-text');
+pruefe(wissen_tabs('erste_idee', 'gespraech') !== [] && wissen_tabs('zweite_ohne', 'claude') === [], 'tabs leer fuer fehlenden knoten');
+// Suche
+$s = wissen_suche('erste', 'idee', null);
+pruefe(count($s) >= 2 && isset($s[0]['treffer']), 'suche titel, treffer vorhanden');
+wissen_knoten_speichern($e2['id'], ['tags' => ['alpha']], 'Hand ist hier ein langer Satz', wissen_knoten_lesen($e2['id'])['stand'], 'web');
+pruefe(count(wissen_suche('', null, 'alpha')) === 1 && count(wissen_suche('', 'konzept', null)) === 0, 'suche filter tag/typ');
+$s = wissen_suche('HAND', null, null);
+pruefe(count($s) === 2 && strpos(implode('|', array_column($s, 'treffer')), 'ist hier') !== false, 'suche ohne grossschreibung, ausschnitt');
+// Ansichten
+pruefe(wissen_ansichten() === [], 'ansichten leer');
+wissen_ansicht_frei_mergen(['a' => [1, 2.5]]);
+wissen_ansicht_frei_mergen(['b' => [3, 4], 'a' => [9, 9]]);
+$an = wissen_ansichten();
+pruefe($an['frei']['positionen'] == ['a' => [9, 9], 'b' => [3, 4]], 'ansicht frei: merge, neue Werte gewinnen');
+foreach ([['X!' => [1, 2]], ['a' => [1]], ['a' => ['x', 2]], ['a' => [1, 2, 3]], ['a' => 'xy']] as $bad) {
+    try { wissen_ansicht_frei_mergen($bad); pruefe(false, 'ansicht ungueltig'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'ansicht ungueltig: 400'); }
+}
+$viele = []; for ($i = 0; $i < 5001; $i++) $viele['k' . $i] = [0, 0];
+try { wissen_ansicht_frei_mergen($viele); pruefe(false, 'ansicht zu viele'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'ansicht: mehr als 5000 abgelehnt'); }
+// Ziffern-IDs
+wissen_ansicht_frei_mergen(['2026' => [1, 2]]);
+wissen_ansicht_frei_mergen(['andere' => [3, 4]]);
+wissen_ansicht_frei_mergen(['2026' => [7, 8]]);
+$pos = wissen_ansichten()['frei']['positionen'];
+pruefe(count($pos) === 4 && $pos[2026] === [7, 8] && $pos['andere'] === [3, 4] && $pos['a'] === [9, 9] && $pos['b'] === [3, 4], 'ansicht: Ziffern-ID bleibt unter richtigem Schluessel, neuer Wert gewinnt');
+$roh = file_get_contents($ordner . '/ansichten.json');
+$dj = json_decode($roh, false);
+pruefe(is_object($dj->frei->positionen) && $dj->frei->positionen->{'2026'} === [7, 8] && strpos($roh, '"2026":[7,8]') !== false, 'ansichten.json: positionen Objekt mit Schluessel "2026"');
+$z1 = wissen_knoten_anlegen(['titel' => '2026'], 'web');
+$z2 = wissen_knoten_anlegen(['titel' => '2026'], 'web');
+pruefe($z1['id'] === '2026' && $z2['id'] === '2026_2', 'slug: Ziffern-Titel 2026 und 2026_2');
+// Medien
+$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+$tmpb = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wissen_bild_' . bin2hex(random_bytes(4));
+file_put_contents($tmpb, $png);
+$m1 = wissen_medium_ablegen('erste_idee', 'Mein Bild.JPEG', $tmpb);
+$m2 = wissen_medium_ablegen('erste_idee', 'Mein Bild.png', $tmpb);
+pruefe($m1 === 'medien/erste_idee/mein_bild.png' && $m2 === 'medien/erste_idee/mein_bild_2.png', 'medium: Endung nach Inhalt, Slug, _2');
+pruefe(is_file(wissen_medium_pfad('erste_idee', 'mein_bild.png')), 'medium_pfad findet Datei');
+file_put_contents($tmpb, "<?php echo 1;");
+try { wissen_medium_ablegen('erste_idee', 'x.png', $tmpb); pruefe(false, 'medium php'); } catch (WissenFehler $e) { pruefe($e->http === 400, 'medium: kein Bild 400'); }
+file_put_contents($tmpb, $png . str_repeat("\0", WISSEN_MEDIUM_MAX));
+try { wissen_medium_ablegen('erste_idee', 'x.png', $tmpb); pruefe(false, 'medium gross'); } catch (WissenFehler $e) { pruefe($e->http === 413, 'medium: über 5 MB 413'); }
+unlink($tmpb);
+try { wissen_medium_ablegen('gibt_es_nicht', 'x.png', $tmpb); pruefe(false, 'medium'); } catch (WissenFehler $e) { pruefe(true, 'medium: fehlende Datei/Knoten abgelehnt'); }
+foreach (['../x.png', 'a.php', 'A.png', 'a/b.png', 'a.png/'] as $bad) {
+    try { wissen_medium_pfad('erste_idee', $bad); pruefe(false, 'pfad ' . $bad); } catch (WissenFehler $e) { pruefe($e->http === 400, 'medium_pfad lehnt ' . $bad . ' ab'); }
+}
+try { wissen_medium_pfad('erste_idee', 'nix.png'); pruefe(false, 'pfad 404'); } catch (WissenFehler $e) { pruefe($e->http === 404, 'medium_pfad fehlend 404'); }
+// Papierkorb
+try { wissen_papierkorb('lang', 'web'); pruefe(false, 'papierkorb 404'); } catch (WissenFehler $e) { pruefe($e->http === 404, 'papierkorb fehlender knoten 404'); }
+wissen_papierkorb('erste_idee', 'web');
+pruefe(!is_dir($ordner . '/knoten/erste_idee') && !file_exists($ordner . '/knoten/erste_idee.md') && count(glob($ordner . '/papierkorb/*erste_idee')) === 1, 'papierkorb nimmt ordner mit');
+$korb = glob($ordner . '/papierkorb/*erste_idee')[0];
+pruefe(!is_dir($ordner . '/medien/erste_idee') && is_file($korb . '/medien/mein_bild.png') && is_file($korb . '/medien/mein_bild_2.png'), 'papierkorb nimmt bilder mit (medien/<id>/)');
+$r = wissen_knoten_anlegen(['titel' => 'Erste Idee'], 'web');
+pruefe($r['id'] === 'erste_idee_3', 'id im papierkorb wird nicht neu vergeben (erste_idee, erste_idee_2 belegt)');
+$r = wissen_knoten_anlegen(['titel' => 'Lang'], 'web');
+pruefe($r['id'] === 'lang_2', 'papierkorb ohne ordner: id bleibt vergeben');
+wissen_papierkorb('lang_2', 'web');
+pruefe(wissen_slug('Lang', wissen_ids_vergeben()) === 'lang_3' && in_array('lang', wissen_ids_vergeben(), true), 'papierkorb-name mit _2: beide lesarten vergeben');
+
+// ---- Von Hand geschriebene Kopfdaten (KONZEPT §6.1, wie in Obsidian oder im Editor) ----
+$hand = "---\n"
+    . "id: isovist_felder_entwurfssignal\n"
+    . "titel: Isovist-Felder als Entwurfssignal\n"
+    . "typ: idee            # idee | konzept | quelle | technik | algorithmus | arbeitspapier | antrag\n"
+    . "status: keim         # keim | in_arbeit | umgesetzt | ruht\n"
+    . "tags: [isovist, space-syntax]\n"
+    . "erstellt: 2026-12-13T09:12\n"
+    . "geaendert: 2026-12-13T09:12\n"
+    . "herkunft: diktat     # diktat | web | claude\n"
+    . "bearbeitet: true     # false = Schnellnotiz, die Claude noch zusammenfassen und verbinden soll\n"
+    . "verweise:            # Bezüge zu vorhandener Arbeit: DOI, wp-ID, Repo-Pfad, URL\n"
+    . "  - wp-graph-weimar\n"
+    . "verbindungen:        # gesetzte Verbindungen mit Begründung\n"
+    . "  - ziel: space_syntax_grundlagen\n"
+    . "    von: claude      # claude | reinhard\n"
+    . "    begruendung: Beide nutzen Sichtfelder als Maß für Raumwahrnehmung.\n"
+    . "    datum: 2026-12-13\n"
+    . "---\n"
+    . "Text …  [[kremlas]] im Text ist ebenfalls eine Verbindung (von Reinhard).\n";
+$handKopf = ['id' => 'isovist_felder_entwurfssignal', 'titel' => 'Isovist-Felder als Entwurfssignal', 'typ' => 'idee', 'status' => 'keim',
+    'tags' => ['isovist', 'space-syntax'], 'erstellt' => '2026-12-13T09:12', 'geaendert' => '2026-12-13T09:12', 'herkunft' => 'diktat',
+    'bearbeitet' => true, 'verweise' => ['wp-graph-weimar'],
+    'verbindungen' => [['ziel' => 'space_syntax_grundlagen', 'von' => 'claude', 'begruendung' => 'Beide nutzen Sichtfelder als Maß für Raumwahrnehmung.', 'datum' => '2026-12-13']]];
+$l = wissen_fm_lesen($hand);
+pruefe($l['kopf'] === $handKopf && $l['unklar'] === [], 'hand §6.1: alle felder gelesen (kommentare, flussliste, blockliste, abbildungen)');
+pruefe($l['rumpf'] === "Text …  [[kremlas]] im Text ist ebenfalls eine Verbindung (von Reinhard).\n", 'hand §6.1: rumpf');
+$l2 = wissen_fm_lesen(wissen_fm_schreiben($l['kopf'], $l['rumpf']));
+pruefe($l2['kopf'] === $handKopf && $l2['rumpf'] === $l['rumpf'] && $l2['unklar'] === [], 'hand §6.1: schreiben und wieder lesen');
+// durch die Bibliothek speichern (nur Rumpf, dann nur Status) und wieder lesen
+$hp = $ordner . '/knoten/isovist_felder_entwurfssignal.md';
+file_put_contents($hp, $hand);
+$hk = wissen_knoten_lesen('isovist_felder_entwurfssignal');
+pruefe($hk['kopf'] === $handKopf && $hk['unklar'] === [], 'hand §6.1: knoten lesen');
+$st = wissen_knoten_speichern('isovist_felder_entwurfssignal', [], null, $hk['stand'], 'web');
+$st = wissen_knoten_speichern('isovist_felder_entwurfssignal', ['status' => 'in_arbeit'], $hk['rumpf'] . "Mehr.\n", $st, 'web');
+$hk2 = wissen_knoten_lesen('isovist_felder_entwurfssignal');
+$soll = $handKopf;
+$soll['status'] = 'in_arbeit';
+$soll['geaendert'] = $hk2['kopf']['geaendert'];
+pruefe($hk2['kopf'] === $soll && $hk2['unklar'] === [], 'hand §6.1: nach dem speichern alles erhalten (tags, verweise, von, begruendung, datum)');
+pruefe($hk2['rumpf'] === $hk['rumpf'] . "Mehr.\n", 'hand §6.1: rumpf nach dem speichern');
+$ie = array_values(array_filter(wissen_index(), function ($e) { return $e['id'] === 'isovist_felder_entwurfssignal'; }))[0];
+pruefe($ie['verbindungen'] === ['space_syntax_grundlagen', 'kremlas'] && $ie['tags'] === ['isovist', 'space-syntax'], 'hand §6.1: index zählt die verbindung aus der abbildung');
+wissen_verbindung_setzen('isovist_felder_entwurfssignal', 'kremlas', 'reinhard', 'neu', 'web');
+$v = wissen_knoten_lesen('isovist_felder_entwurfssignal')['kopf']['verbindungen'];
+pruefe(count($v) === 2 && $v[0] === $handKopf['verbindungen'][0] && $v[1]['ziel'] === 'kremlas', 'hand §6.1: verbindung_setzen behält die handgeschriebene');
+// Einzelfälle
+$b = wissen_fm_lesen("\xEF\xBB\xBF---\ntitel: Mit BOM\ntags: [a]\n---\nRumpf");
+pruefe($b['kopf'] === ['titel' => 'Mit BOM', 'tags' => ['a']] && $b['rumpf'] === 'Rumpf', 'BOM vor dem kopf');
+$b = wissen_fm_lesen("--- \ntitel: Leer danach\n---  \t\r\nRumpf");
+pruefe($b['kopf'] === ['titel' => 'Leer danach'] && $b['rumpf'] === 'Rumpf', 'leerzeichen nach --- (oben und unten)');
+$b = wissen_fm_lesen("---\ntyp: konzept # Typ\nbearbeitet: false # noch offen\n# ganze Zeile\nnotiz: \"a # b\" # c\nwort: x#y\nleer: # nur Kommentar\n---\n");
+pruefe($b['kopf'] === ['typ' => 'konzept', 'bearbeitet' => false, 'notiz' => 'a # b', 'wort' => 'x#y', 'leer' => ''] && $b['unklar'] === [], 'kommentare nach werten');
+$b = wissen_fm_lesen("---\ntags: [a, b]\nverweise: [ \"x, y\", 'z''s' ]\nleer: []\nzahl: 3\nversion: 1.10\nja: True\nnichts: ~\n---\n");
+pruefe($b['kopf'] === ['tags' => ['a', 'b'], 'verweise' => ['x, y', "z's"], 'leer' => [], 'zahl' => 3, 'version' => '1.10', 'ja' => true, 'nichts' => null], 'flussliste [a, b], quoting, zahlen, 1.10 bleibt text');
+$b = wissen_fm_lesen("---\ntags:\n- ohne\n- einzug\nverweise:\n  - 'Siehe: Hillier'\n  - Hillier: 1984\n---\n");
+pruefe($b['kopf'] === ['tags' => ['ohne', 'einzug'], 'verweise' => ['Siehe: Hillier', 'Hillier: 1984']] && $b['unklar'] === [], 'blocklisten ohne einzug; verweise bleiben text');
+$roh = ['eigenes' => 'a #b', 'k' => 'a: b', 'n' => '1.10', 'w' => 'True', 'z' => '~', 'q' => "'x'", 'id' => '2026', 'd' => '2026-12-13T09:12'];
+$b = wissen_fm_lesen(wissen_fm_schreiben($roh, ''));
+pruefe($b['kopf'] === ['id' => '2026'] + $roh, 'schreiben: heikle texte kommen unverändert zurück');
+pruefe(strpos(wissen_fm_schreiben(['typ' => 'idee', 'd' => '2026-12-13'], ''), "typ: idee\nd: 2026-12-13\n") !== false, 'schreiben: einfache texte ohne anführungszeichen');
+// Unverstandene Zeilen: lesen geht, schreiben wird verweigert, datei bleibt unverändert
+$b = wissen_fm_lesen("---\ntitel: T\nbeschreibung: |\n  mehrzeilig\nmeta:\n  tief: 1\n---\nR");
+pruefe($b['kopf']['titel'] === 'T' && count($b['unklar']) === 3, 'unverstandene zeilen werden gemeldet');
+pruefe(wissen_fm_lesen("---\ntitel: offen\nR")['unklar'] !== [], 'kopf ohne schließendes ---: gemeldet');
+$up = $ordner . '/knoten/unklar.md';
+$unklarText = "---\ntitel: Unklar\nbeschreibung: >\n  gefaltet\n---\nRumpf\n";
+file_put_contents($up, $unklarText);
+$uk = wissen_knoten_lesen('unklar');
+pruefe($uk['unklar'] !== [], 'knoten lesen meldet unklare zeilen');
+foreach ([
+    'speichern' => function () use ($uk) { wissen_knoten_speichern('unklar', ['status' => 'ruht'], 'Neu', $uk['stand'], 'web'); },
+    'verbindung_setzen' => function () { wissen_verbindung_setzen('unklar', 'x', 'claude', 'w', 'web'); },
+    'verbindung_loesen' => function () use ($uk) { wissen_verbindung_loesen('unklar', 'x', $uk['stand'], 'web'); },
+] as $was => $f) {
+    try { $f(); pruefe(false, 'unklar: ' . $was); }
+    catch (WissenFehler $e) { pruefe($e->http === 422 && strpos($e->getMessage(), 'von Hand bearbeitet') !== false && strpos($e->getMessage(), 'beschreibung: >') !== false && file_get_contents($up) === $unklarText, 'unklar: ' . $was . ' verweigert (422), datei unverändert'); }
+}
+// Index nach Änderungen außerhalb der App (Löschen, Umbenennen)
+$n = count(wissen_index());
+unlink($up);
+pruefe(count(wissen_index()) === $n - 1, 'index: draußen gelöschte datei verschwindet (anzahl)');
+$alt = $ordner . '/knoten/isovist_felder_entwurfssignal.md';
+$t0 = filemtime($alt);
+rename($alt, $ordner . '/knoten/isovist_umbenannt.md');
+touch($ordner . '/knoten/isovist_umbenannt.md', $t0);
+@touch($ordner . '/knoten', time() + 5); clearstatcache();
+if (filemtime($ordner . '/knoten') <= filemtime($ordner . '/index.json')) { sleep(2); touch($ordner . '/knoten/x.tmp'); unlink($ordner . '/knoten/x.tmp'); clearstatcache(); }
+$ids = array_column(wissen_index(), 'id');
+pruefe(in_array('isovist_umbenannt', $ids, true) && !in_array('isovist_felder_entwurfssignal', $ids, true), 'index: draußen umbenannte datei (alter zeitstempel) über ordner-mtime erkannt');
+$zeile = json_decode(file($ordner . '/protokoll.jsonl')[0], true);
+pruefe(isset($zeile['zeit'], $zeile['quelle'], $zeile['aktion'], $zeile['id']), 'protokollzeile felder');
+aufraeumen($ordner);
+pruefe(!is_dir($ordner), 'testordner entfernt');
+ende();
