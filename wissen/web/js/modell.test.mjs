@@ -24,6 +24,14 @@ test('elementeAusIndex: doppelte Verbindung ergibt eine Kante', () => {
   assert.equal(el.filter((e) => e.data.source).length, 1);
 });
 
+test('elementeAusIndex: nur Kanten in von_claude tragen von claude', () => {
+  const el = elementeAusIndex([k('a', { verbindungen: ['b', 'c'], von_claude: ['c'] }), k('b'), k('c'), k('d', { verbindungen: ['a'] })]);
+  const kante = (q, z) => el.find((e) => e.data.source === q && e.data.target === z);
+  assert.equal(kante('a', 'c').data.von, 'claude');
+  assert.equal(kante('a', 'b').data.von, undefined);
+  assert.equal(kante('d', 'a').data.von, undefined);
+});
+
 test('elementeAusIndex: leere und kaputte Eingabe', () => {
   assert.deepEqual(elementeAusIndex([]), []);
   assert.deepEqual(elementeAusIndex(null), []);

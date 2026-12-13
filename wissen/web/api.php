@@ -118,7 +118,7 @@ function api_speichern(array $d) {
     $stand = api_text($d, 'stand', 'stand');
     $kopf = isset($d['kopf']) ? $d['kopf'] : [];
     if (!is_array($kopf)) throw new WissenFehler(400, 'kopf muss ein Objekt sein');
-    $kopf = array_intersect_key($kopf, array_flip(['titel', 'typ', 'status', 'tags', 'verweise']));
+    $kopf = array_intersect_key($kopf, array_flip(['titel', 'typ', 'status', 'tags', 'verweise', 'bearbeitet']));
     $rumpf = array_key_exists('rumpf', $d) ? $d['rumpf'] : null;
     if ($rumpf !== null && !is_string($rumpf)) throw new WissenFehler(400, 'Text muss Text sein');
     return ['stand' => wissen_knoten_speichern($id, $kopf, $rumpf, $stand, 'web')];

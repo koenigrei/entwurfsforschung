@@ -252,4 +252,141 @@ $zeile = json_decode(file($ordner . '/protokoll.jsonl')[0], true);
 pruefe(isset($zeile['zeit'], $zeile['quelle'], $zeile['aktion'], $zeile['id']), 'protokollzeile felder');
 aufraeumen($ordner);
 pruefe(!is_dir($ordner), 'testordner entfernt');
+// ---- Stufe 2, Task 1: ergänzen, Eingang abschließen, Nachbarn, Doppelschutz ----
+function neuer_ordner() {
+    $o = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wissen_test_' . bin2hex(random_bytes(4));
+    putenv('WISSEN_ORDNER=' . $o);
+    return $o;
+}
+function wirft($f, $code) {
+    try { $f(); } catch (WissenFehler $e) { return $e->http === $code; }
+    return false;
+}
+// ergaenzen_haengt_an
+$o2 = neuer_ordner();
+$a = wissen_knoten_anlegen(['titel' => 'Basis', 'rumpf' => 'Alt', 'tags' => ['x']], 'web');
+$vor = wissen_knoten_lesen('basis');
+$st = wissen_knoten_ergaenzen('basis', "  Neu \n", 'konnektor');
+$nach = wissen_knoten_lesen('basis');
+pruefe($nach['rumpf'] === "Alt\n\n## Ergänzung aus dem Chat (" . wissen_jetzt('Y-m-d') . ")\n\nNeu\n", 'ergaenzen_haengt_an: rumpf');
+pruefe($st === $nach['stand'] && $st !== $vor['stand'], 'ergaenzen_haengt_an: stand neu');
+$kn = $nach['kopf']; $kv = $vor['kopf'];
+unset($kn['geaendert'], $kv['geaendert']);
+pruefe($kn == $kv, 'ergaenzen_haengt_an: kopf sonst unverändert');
+pruefe(strpos(file_get_contents($o2 . '/protokoll.jsonl'), '"ergaenzen"') !== false, 'ergaenzen_haengt_an: protokoll');
+pruefe(strpos(wissen_index()[0]['kurz'], 'Neu') !== false, 'ergaenzen_haengt_an: index fortgeschrieben');
+// ergaenzen_kopie_im_claude_tab: der angehängte Text liegt zusätzlich als Claude-Dokument vor
+$tabs = wissen_tabs('basis', 'claude');
+pruefe(count($tabs) === 1 && $tabs[0]['titel'] === 'Ergänzung aus dem Chat' && trim($tabs[0]['text']) === 'Neu', 'ergaenzen_kopie_im_claude_tab: Dokument „Ergänzung aus dem Chat“ mit dem Text');
+// leerer Rumpf: ohne führende Leerzeilen
+wissen_knoten_anlegen(['titel' => 'Leer', 'rumpf' => ''], 'web');
+wissen_knoten_ergaenzen('leer', 'Erstes', 'konnektor');
+pruefe(wissen_knoten_lesen('leer')['rumpf'] === "## Ergänzung aus dem Chat (" . wissen_jetzt('Y-m-d') . ")\n\nErstes\n", 'ergaenzen: leerer rumpf ohne leerzeilen');
+// 400 / 422 / 413
+pruefe(wirft(function () { wissen_knoten_ergaenzen('basis', "  \n ", 'konnektor'); }, 400), 'ergaenzen_leer_400');
+file_put_contents($o2 . '/knoten/unk.md', "---\ntitel: U\nbeschreibung: >\n  x\n---\nR\n");
+$unkText = file_get_contents($o2 . '/knoten/unk.md');
+pruefe(wirft(function () { wissen_knoten_ergaenzen('unk', 'Neu', 'konnektor'); }, 422) && file_get_contents($o2 . '/knoten/unk.md') === $unkText && wissen_tabs('unk', 'claude') === [], 'ergaenzen_unklar_422 (auch kein Claude-Dokument)');
+wissen_knoten_anlegen(['titel' => 'Gross', 'rumpf' => str_repeat('a', 199990)], 'web');
+$grossText = file_get_contents($o2 . '/knoten/gross.md');
+pruefe(wirft(function () { wissen_knoten_ergaenzen('gross', str_repeat('b', 20), 'konnektor'); }, 413) && file_get_contents($o2 . '/knoten/gross.md') === $grossText && wissen_tabs('gross', 'claude') === [], 'ergaenzen_zu_lang_413 (auch kein Claude-Dokument)');
+// ergaenzen_aendert_stand
+$alt = wissen_knoten_lesen('basis')['stand'];
+wissen_knoten_ergaenzen('basis', 'Noch mehr', 'konnektor');
+try { wissen_knoten_speichern('basis', [], 'x', $alt, 'web'); pruefe(false, 'ergaenzen_aendert_stand'); }
+catch (WissenFehler $e) { pruefe($e->http === 409 && strpos($e->daten['rumpf'], 'Noch mehr') !== false, 'ergaenzen_aendert_stand: 409 mit aktueller fassung'); }
+aufraeumen($o2);
+
+// eingang_abschliessen
+$o3 = neuer_ordner();
+wissen_knoten_anlegen(['titel' => 'Roh', 'rumpf' => 'roh diktiert', 'bearbeitet' => false, 'tags' => ['a'], 'verweise' => ['v1'], 'herkunft' => 'diktat',
+    'verbindungen' => [['ziel' => 'alt', 'von' => 'web', 'begruendung' => 'alt'], ['ziel' => 'bleibt', 'von' => 'web', 'begruendung' => 'b']]], 'web');
+$vor = wissen_knoten_lesen('roh');
+$st = wissen_eingang_abschliessen('roh', ['titel' => ' Sauber ', 'typ' => 'konzept', 'zusammenfassung' => " Kurzfassung \n", 'tags' => ['a', 'b'], 'verweise' => ['v1', 'v2'],
+    'verbindungen' => [['ziel' => 'alt', 'begruendung' => 'neu', 'von' => 'web'], ['ziel' => 'frisch', 'begruendung' => 'neu']]], $vor['stand'], 'konnektor');
+$k = wissen_knoten_lesen('roh');
+pruefe($st === $k['stand'] && $k['kopf']['bearbeitet'] === true, 'eingang_abschliessen_ok: bearbeitet');
+pruefe(strpos($k['rumpf'], "Kurzfassung\n\n") === 0 && substr($k['rumpf'], -strlen("## Ursprüngliche Notiz\n\nroh diktiert")) === "## Ursprüngliche Notiz\n\nroh diktiert", 'eingang_abschliessen_ok: rumpf');
+pruefe($k['kopf']['titel'] === 'Sauber' && $k['kopf']['typ'] === 'konzept' && $k['kopf']['id'] === 'roh', 'eingang_abschliessen_ok: titel typ id');
+pruefe($k['kopf']['tags'] === ['a', 'b'] && $k['kopf']['verweise'] === ['v1', 'v2'], 'eingang_abschliessen_ok: tags vereinigt');
+pruefe($k['kopf']['erstellt'] === $vor['kopf']['erstellt'] && $k['kopf']['herkunft'] === 'diktat', 'eingang_abschliessen_ok: erstellt/herkunft');
+$vb = $k['kopf']['verbindungen'];
+pruefe(count($vb) === 3 && $vb[0]['ziel'] === 'alt' && $vb[0]['von'] === 'web' && $vb[0]['begruendung'] === 'alt' && $vb[1]['ziel'] === 'bleibt'
+    && $vb[2]['ziel'] === 'frisch' && $vb[2]['von'] === 'claude' && $vb[2]['begruendung'] === 'neu', 'eingang_abschliessen_ok: fremde Verbindung bleibt, neue von claude');
+pruefe(wirft(function () use ($st) { wissen_eingang_abschliessen('roh', ['titel' => 'x', 'typ' => 'idee', 'zusammenfassung' => 'z'], $st, 'konnektor'); }, 409), 'eingang_abschliessen: zweites mal 409');
+// 409 byte-gleich bei bearbeitet:true
+$bt = file_get_contents($o3 . '/knoten/roh.md');
+pruefe(wirft(function () use ($st) { wissen_eingang_abschliessen('roh', ['titel' => 'x', 'typ' => 'idee', 'zusammenfassung' => 'z'], $st, 'konnektor'); }, 409) && file_get_contents($o3 . '/knoten/roh.md') === $bt, 'eingang_abschliessen_409: byte-gleich');
+$r2 = wissen_knoten_anlegen(['titel' => 'Roh2', 'rumpf' => 'r', 'bearbeitet' => false], 'web');
+foreach ([['typ' => 'idee', 'zusammenfassung' => 'z'], ['titel' => 'x', 'zusammenfassung' => 'z'], ['titel' => 'x', 'typ' => 'idee', 'zusammenfassung' => ' '], ['titel' => 'x', 'typ' => 'unsinn', 'zusammenfassung' => 'z']] as $i => $f) {
+    pruefe(wirft(function () use ($f, $r2) { wissen_eingang_abschliessen('roh2', $f, $r2['stand'], 'konnektor'); }, 400), 'eingang_abschliessen: pflichtfeld ' . $i);
+}
+foreach (['', '  ', null, 5] as $i => $falsch) {
+    pruefe(wirft(function () use ($falsch) { wissen_eingang_abschliessen('roh2', ['titel' => 'x', 'typ' => 'idee', 'zusammenfassung' => 'z'], $falsch, 'konnektor'); }, 400), 'eingang_abschliessen: stand fehlt ' . $i . ' -> 400');
+}
+// eingang_umgeschrieben_409: Reinhard ändert die Notiz in der Oberfläche (bearbeitet bleibt false), Claude hat den alten Stand
+$gelesen = wissen_knoten_lesen('roh2');
+$st2 = wissen_knoten_speichern('roh2', [], 'Reinhard schreibt alles neu', $gelesen['stand'], 'web');
+pruefe(wissen_knoten_lesen('roh2')['kopf']['bearbeitet'] === false, 'eingang_umgeschrieben: bearbeitet bleibt false');
+$bt2 = file_get_contents($o3 . '/knoten/roh2.md');
+try {
+    wissen_eingang_abschliessen('roh2', ['titel' => 'x', 'typ' => 'idee', 'zusammenfassung' => 'Zusammenfassung von alt'], $gelesen['stand'], 'konnektor');
+    pruefe(false, 'eingang_umgeschrieben_409');
+} catch (WissenFehler $e) {
+    pruefe($e->http === 409 && strpos($e->getMessage(), 'knoten_lesen') !== false && file_get_contents($o3 . '/knoten/roh2.md') === $bt2, 'eingang_umgeschrieben_409: Meldung nennt knoten_lesen, Datei byte-gleich');
+}
+wissen_eingang_abschliessen('roh2', ['titel' => 'Roh2 neu', 'typ' => 'idee', 'zusammenfassung' => 'Neu gefasst'], $st2, 'konnektor');
+pruefe(strpos(wissen_knoten_lesen('roh2')['rumpf'], "## Ursprüngliche Notiz\n\nReinhard schreibt alles neu") !== false, 'eingang_umgeschrieben: mit neuem stand abgeschlossen');
+// eingang_behaelt_fremde_verbindung
+$r3 = wissen_knoten_anlegen(['titel' => 'Roh3', 'rumpf' => 'r3', 'bearbeitet' => false, 'verbindungen' => [['ziel' => 'x', 'von' => 'reinhard', 'begruendung' => 'meine Meinung'], ['ziel' => 'y', 'von' => 'claude', 'begruendung' => 'alt']]], 'web');
+wissen_eingang_abschliessen('roh3', ['titel' => 'Roh3', 'typ' => 'idee', 'zusammenfassung' => 'z', 'verbindungen' => [['ziel' => 'x', 'begruendung' => 'claude sagt'], ['ziel' => 'y', 'begruendung' => 'neu']]], $r3['stand'], 'konnektor');
+$vb = wissen_knoten_lesen('roh3')['kopf']['verbindungen'];
+$byz = []; foreach ($vb as $e) $byz[$e['ziel']] = $e;
+pruefe(count($vb) === 2 && $byz['x']['von'] === 'reinhard' && $byz['x']['begruendung'] === 'meine Meinung' && $byz['y']['von'] === 'claude' && $byz['y']['begruendung'] === 'neu', 'eingang_behaelt_fremde_verbindung: Reinhards bleibt, claudes ersetzt');
+aufraeumen($o3);
+
+// nachbarn
+$o4 = neuer_ordner();
+wissen_knoten_anlegen(['titel' => 'A', 'rumpf' => 'siehe [[fehlt]]', 'verbindungen' => [['ziel' => 'b', 'von' => 'claude', 'begruendung' => 'x']]], 'web');
+wissen_knoten_anlegen(['titel' => 'B', 'rumpf' => ''], 'web');
+wissen_knoten_anlegen(['titel' => 'C', 'rumpf' => 'zu [[a]]'], 'web');
+$n = wissen_nachbarn('a');
+pruefe(count($n) === 3, 'nachbarn_beide_richtungen: anzahl');
+pruefe($n[0]['id'] === 'b' && $n[0]['richtung'] === 'aus' && $n[0]['von'] === 'claude' && $n[0]['begruendung'] === 'x' && $n[0]['titel'] === 'B' && $n[0]['fehlt'] === false, 'nachbarn: b aus claude');
+pruefe($n[1]['id'] === 'fehlt' && $n[1]['richtung'] === 'aus' && $n[1]['fehlt'] === true && $n[1]['titel'] === 'fehlt' && $n[1]['typ'] === '' && $n[1]['von'] === 'reinhard', 'nachbarn: fehlendes ziel');
+pruefe($n[2]['id'] === 'c' && $n[2]['richtung'] === 'ein' && $n[2]['von'] === 'reinhard' && $n[2]['fehlt'] === false, 'nachbarn: c ein reinhard');
+$nb = wissen_nachbarn('b');
+pruefe(count($nb) === 1 && $nb[0]['id'] === 'a' && $nb[0]['richtung'] === 'ein' && $nb[0]['von'] === 'claude' && $nb[0]['begruendung'] === 'x', 'nachbarn: eingehend liest von/begründung aus dem kopf des anderen');
+// fehlende
+pruefe(wissen_fehlende(['a', 'zz', 'a', 'yy', 'zz']) === ['zz', 'yy'], 'fehlende_ids');
+// juengst_angelegt: gleicher Titel, diktiert, höchstens 10 Minuten alt; ganzer Rumpf entscheidet über gleich
+$neu = wissen_knoten_anlegen(['titel' => 'Frisch Angelegt', 'rumpf' => 'Der Inhalt', 'herkunft' => 'diktat'], 'konnektor');
+pruefe(wissen_juengst_angelegt('  frisch ANGELEGT ', " Der Inhalt\n") === ['id' => $neu['id'], 'gleich' => true], 'juengst_angelegt: gleiche idee -> gleich');
+pruefe(wissen_juengst_angelegt('Frisch Angelegt', 'Anderer Inhalt') === ['id' => $neu['id'], 'gleich' => false], 'juengst_angelegt: anderer rumpf -> nicht gleich, mit id');
+pruefe(wissen_juengst_angelegt('Anderer Titel', 'Der Inhalt') === null, 'juengst_angelegt: anderer titel null');
+$lang = str_repeat('Satz mit Inhalt. ', 25);   // über 300 Zeichen: der Unterschied liegt hinter dem alten kurz-Vergleich
+$neuL = wissen_knoten_anlegen(['titel' => 'Lange Idee', 'rumpf' => $lang . 'Ende A', 'herkunft' => 'diktat'], 'konnektor');
+pruefe(wissen_juengst_angelegt('Lange Idee', $lang . 'Ende B') === ['id' => $neuL['id'], 'gleich' => false], 'juengst_angelegt: anderes ende hinter 300 zeichen -> nicht gleich');
+pruefe(wissen_juengst_angelegt('Lange Idee', $lang . '*Ende A*') === ['id' => $neuL['id'], 'gleich' => false], 'juengst_angelegt: nur markdown-zeichen anders -> nicht gleich');
+wissen_knoten_anlegen(['titel' => 'Schnell Notiert', 'rumpf' => 'Gleicher Text', 'herkunft' => 'web'], 'web');
+pruefe(wissen_juengst_angelegt('Schnell Notiert', 'Gleicher Text') === null, 'juengst_angelegt: schnellnotiz (herkunft web) zählt nicht');
+$p = $o4 . '/knoten/' . $neu['id'] . '.md';
+$d = new DateTime('now', new DateTimeZone('Europe/Berlin'));
+$d->modify('-11 minutes');
+file_put_contents($p, preg_replace('/^erstellt: .*$/m', 'erstellt: ' . $d->format('Y-m-d\TH:i'), file_get_contents($p)));
+touch($p, time() + 5); clearstatcache();
+pruefe(wissen_juengst_angelegt('Frisch Angelegt', 'Der Inhalt') === null, 'juengst_angelegt: 11 minuten alt null');
+pruefe(wissen_juengst_angelegt('Frisch Angelegt', 'Der Inhalt', 15) === ['id' => $neu['id'], 'gleich' => true], 'juengst_angelegt: minuten-parameter');
+// index_von_claude
+$ie = wissen_index_eintrag('x', ['verbindungen' => [['ziel' => 'p', 'von' => 'claude'], ['ziel' => 'q', 'von' => 'web'], ['ziel' => 'p', 'von' => 'claude'], ['ziel' => 'r', 'von' => 'claude']]], 'siehe [[s]]');
+pruefe($ie['von_claude'] === ['p', 'r'], 'index_von_claude');
+pruefe(wissen_index_eintrag('y', [], '')['von_claude'] === [], 'index_von_claude: leer');
+// fm_flussliste_raute_unklar
+$fr = wissen_fm_lesen("---\ntitel: T\ntags: [a #b]\n---\nR");
+pruefe($fr['unklar'] === ['tags: [a #b]'], 'fm_flussliste_raute_unklar: gemeldet');
+$fq = wissen_fm_lesen("---\ntitel: T\ntags: [a, \"b #c\"]  # Kommentar\n---\nR");
+pruefe($fq['unklar'] === [] && $fq['kopf']['tags'] === ['a', 'b #c'], 'fluss: raute in anführungszeichen und kommentar nach ] bleiben erlaubt');
+file_put_contents($o4 . '/knoten/fr.md', "---\ntitel: T\ntags: [a #b]\n---\nR\n");
+pruefe(wirft(function () { wissen_knoten_speichern('fr', ['status' => 'ruht'], null, wissen_knoten_lesen('fr')['stand'], 'web'); }, 422), 'fm_flussliste_raute_unklar: speichern 422');
+aufraeumen($o4);
 ende();

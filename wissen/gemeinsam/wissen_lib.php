@@ -106,6 +106,8 @@ function wissen_fm_fluss($t) {
     $aus = [];
     foreach ($teile as $teil) {
         if (trim($teil) === '') return [false, null];
+        $tt = trim($teil);   // ungequoteter Eintrag mit " #": Kommentar oder Inhalt? Nicht raten.
+        if ($tt[0] !== '"' && $tt[0] !== "'" && preg_match('/(^|[ \t])#/', $tt)) return [false, null];
         $w = wissen_fm_skalar($teil);
         if (!$w[0]) return $w;
         $aus[] = $w[1];
@@ -409,6 +411,15 @@ function wissen_ziele($kopf, $rumpf) {
     return $z;
 }
 
+// Ziele der Verbindungen mit von: claude (eindeutig, in Reihenfolge).
+function wissen_von_claude($kopf) {
+    $z = [];
+    if (isset($kopf['verbindungen']) && is_array($kopf['verbindungen'])) {
+        foreach ($kopf['verbindungen'] as $v) if (is_array($v) && isset($v['von'], $v['ziel']) && $v['von'] === 'claude' && is_string($v['ziel']) && !in_array($v['ziel'], $z, true)) $z[] = $v['ziel'];
+    }
+    return $z;
+}
+
 function wissen_index_eintrag($id, $kopf, $rumpf) {
     $str = function ($k, $std) use ($kopf) { return isset($kopf[$k]) && is_string($kopf[$k]) ? $kopf[$k] : $std; };
     return [
@@ -418,6 +429,7 @@ function wissen_index_eintrag($id, $kopf, $rumpf) {
         'status' => $str('status', 'keim'),
         'tags' => isset($kopf['tags']) && is_array($kopf['tags']) ? array_values($kopf['tags']) : [],
         'verbindungen' => wissen_ziele($kopf, $rumpf),
+        'von_claude' => wissen_von_claude($kopf),
         'erstellt' => $str('erstellt', ''),
         'geaendert' => $str('geaendert', ''),
         'bearbeitet' => isset($kopf['bearbeitet']) ? (bool)$kopf['bearbeitet'] : true,
@@ -604,6 +616,153 @@ function wissen_verbindung_loesen($id, $ziel, $stand, $quelle) {
         }
         $kopf['verbindungen'] = $liste;
         return wissen_kopf_ablegen($id, $kopf, $k['rumpf'], $quelle, 'loesen');
+    });
+}
+
+// ---- Stufe 2: Ergänzen, Eingang abschließen, Nachbarn, Doppelschutz ----
+
+// Hängt Text an den Rumpf (nie ändern, nie löschen). bearbeitet bleibt unverändert.
+// Der angehängte Text kommt zusätzlich als Dokument „Ergänzung aus dem Chat“ in den Claude-Tab: Verwirft Reinhard ihn
+// in der Konfliktansicht („Meine behalten“), bleibt er dort erhalten.
+function wissen_knoten_ergaenzen($id, $text, $quelle) {
+    wissen_id_pruefen($id);
+    $text = trim(wissen_text_pruefen($text, 'Text'));
+    if ($text === '') throw new WissenFehler(400, 'Der Text zum Ergänzen ist leer');
+    return wissen_gesperrt(function () use ($id, $text, $quelle) {
+        wissen_index();
+        $k = wissen_knoten_lesen($id);
+        wissen_kopf_sicher($k);
+        $alt = rtrim($k['rumpf']);
+        $neu = ($alt === '' ? '' : $alt . "\n\n") . '## Ergänzung aus dem Chat (' . wissen_jetzt('Y-m-d') . ")\n\n" . $text . "\n";
+        wissen_text_pruefen($neu, 'Text');
+        // Erst die Kopie, dann der Knoten: scheitert das Schreiben des Knotens, ist der Text trotzdem gesichert.
+        wissen_tab_ablegen($id, 'claude', 'Ergänzung aus dem Chat', $text . "\n", $quelle);
+        return wissen_kopf_ablegen($id, $k['kopf'], $neu, $quelle, 'ergaenzen');
+    });
+}
+
+// Schließt einen offenen Eingang (bearbeitet: false) ab; die Urnotiz bleibt unter "## Ursprüngliche Notiz" erhalten.
+// $stand: der Stand, aus dem die Zusammenfassung entstand. Hat Reinhard die Notiz seither geändert, 409.
+function wissen_eingang_abschliessen($id, array $felder, $stand, $quelle) {
+    wissen_id_pruefen($id);
+    if (!is_string($stand) || trim($stand) === '') throw new WissenFehler(400, 'stand fehlt');
+    foreach (['titel', 'typ', 'zusammenfassung'] as $f) {
+        if (!isset($felder[$f]) || !is_string($felder[$f]) || trim($felder[$f]) === '') throw new WissenFehler(400, $f . ' fehlt');
+    }
+    $titel = trim($felder['titel']);
+    $zus = trim(wissen_text_pruefen($felder['zusammenfassung'], 'Zusammenfassung'));
+    wissen_kopf_pruefen(['titel' => $titel, 'typ' => $felder['typ']] + array_intersect_key($felder, ['tags' => 1, 'verweise' => 1]));
+    $tags = wissen_liste_pruefen(isset($felder['tags']) ? $felder['tags'] : [], 'tags');
+    $verweise = wissen_liste_pruefen(isset($felder['verweise']) ? $felder['verweise'] : [], 'verweise');
+    $neueV = wissen_verbindungen_pruefen(isset($felder['verbindungen']) ? $felder['verbindungen'] : []);
+    foreach ($neueV as $i => $v) $neueV[$i]['von'] = 'claude';
+    return wissen_gesperrt(function () use ($id, $titel, $felder, $stand, $zus, $tags, $verweise, $neueV, $quelle) {
+        wissen_index();
+        $k = wissen_knoten_lesen($id);
+        wissen_kopf_sicher($k);
+        $kopf = $k['kopf'];
+        if (!array_key_exists('bearbeitet', $kopf) || $kopf['bearbeitet'] !== false) throw new WissenFehler(409, 'Der Knoten ist kein offener Eingang mehr');
+        // Text in der Oberfläche geändert (bearbeitet bleibt dabei false): die Zusammenfassung passt nicht mehr.
+        if ($k['stand'] !== trim($stand)) throw new WissenFehler(409, 'Die Notiz wurde inzwischen geändert. Mit knoten_lesen neu lesen.');
+        $rumpf = $zus . "\n\n## Ursprüngliche Notiz\n\n" . $k['rumpf'];
+        wissen_text_pruefen($rumpf, 'Text');
+        $kopf['titel'] = $titel;
+        $kopf['typ'] = $felder['typ'];
+        $kopf['bearbeitet'] = true;
+        foreach (['tags' => $tags, 'verweise' => $verweise] as $f => $neu) {
+            $alt = isset($kopf[$f]) && is_array($kopf[$f]) ? array_values($kopf[$f]) : [];
+            $kopf[$f] = array_values(array_unique(array_merge($alt, $neu)));
+        }
+        // Bestehende Verbindungen von anderen als claude bleiben unverändert (Claudes Eintrag entfällt); eigene Einträge von claude werden ersetzt.
+        $ziele = array_column($neueV, 'ziel');
+        $liste = [];
+        $fremd = [];
+        foreach (isset($kopf['verbindungen']) && is_array($kopf['verbindungen']) ? $kopf['verbindungen'] : [] as $e) {
+            $trifft = is_array($e) && isset($e['ziel']) && in_array($e['ziel'], $ziele, true);
+            if ($trifft && !(isset($e['von']) && $e['von'] === 'claude')) $fremd[$e['ziel']] = true;
+            if (!$trifft || !(isset($e['von']) && $e['von'] === 'claude')) $liste[] = $e;
+        }
+        $neueV = array_values(array_filter($neueV, function ($v) use ($fremd) { return !isset($fremd[$v['ziel']]); }));
+        $kopf['verbindungen'] = array_merge($liste, $neueV);
+        return wissen_kopf_ablegen($id, $kopf, $rumpf, $quelle, 'eingang');
+    });
+}
+
+// Ausgehende (Kopf, dann Wikilinks) und eingehende Verbindungen eines Knotens.
+function wissen_nachbarn($id) {
+    wissen_id_pruefen($id);
+    return wissen_gesperrt(function () use ($id) {
+        $index = [];
+        foreach (wissen_index() as $e) $index[$e['id']] = $e;
+        $k = wissen_knoten_lesen($id);
+        $aus = [];
+        $eintrag = function ($zid, $richtung, $von, $begr) use ($index) {
+            $da = isset($index[$zid]);
+            return ['id' => $zid, 'titel' => $da ? $index[$zid]['titel'] : $zid, 'typ' => $da ? $index[$zid]['typ'] : '',
+                'richtung' => $richtung, 'von' => $von, 'begruendung' => $begr, 'fehlt' => !$da];
+        };
+        $gesehen = [];
+        foreach (isset($k['kopf']['verbindungen']) && is_array($k['kopf']['verbindungen']) ? $k['kopf']['verbindungen'] : [] as $v) {
+            if (!is_array($v) || !isset($v['ziel']) || !is_string($v['ziel']) || isset($gesehen[$v['ziel']])) continue;
+            $gesehen[$v['ziel']] = true;
+            $aus[] = $eintrag($v['ziel'], 'aus', isset($v['von']) && is_string($v['von']) ? $v['von'] : '', isset($v['begruendung']) && is_string($v['begruendung']) ? $v['begruendung'] : '');
+        }
+        foreach (wissen_wikilinks($k['rumpf']) as $w) {
+            if (isset($gesehen[$w])) continue;
+            $gesehen[$w] = true;
+            $aus[] = $eintrag($w, 'aus', 'reinhard', '');
+        }
+        $ein = [];
+        foreach ($index as $oid => $e) {
+            if ($oid === $id || !in_array($id, $e['verbindungen'], true)) continue;
+            $von = 'reinhard';
+            $begr = '';
+            $o = wissen_knoten_lesen($oid);
+            foreach (isset($o['kopf']['verbindungen']) && is_array($o['kopf']['verbindungen']) ? $o['kopf']['verbindungen'] : [] as $v) {
+                if (is_array($v) && isset($v['ziel']) && $v['ziel'] === $id) {
+                    $von = isset($v['von']) && is_string($v['von']) ? $v['von'] : '';
+                    $begr = isset($v['begruendung']) && is_string($v['begruendung']) ? $v['begruendung'] : '';
+                    break;
+                }
+            }
+            $ein[] = $eintrag($oid, 'ein', $von, $begr);
+        }
+        return array_merge($aus, $ein);
+    });
+}
+
+// Die IDs aus $ids, zu denen es keinen Knoten gibt (Eingabereihenfolge, eindeutig).
+function wissen_fehlende(array $ids) {
+    $da = array_flip(wissen_ids());
+    $aus = [];
+    foreach ($ids as $i) if (is_string($i) && !isset($da[$i]) && !in_array($i, $aus, true)) $aus[] = $i;
+    return $aus;
+}
+
+// Schutz vor doppeltem Anlegen (unter der Sperre aufrufen): sucht diktierte Knoten (herkunft: diktat) mit gleichem Titel
+// (ohne Groß- und Kleinschreibung), die höchstens $minuten alt sind, und vergleicht den ganzen Rumpf (ohne Leerraum am Rand).
+// Rückgabe: null (keiner), ['id' => …, 'gleich' => true] (gleicher Rumpf: derselbe Aufruf noch einmal)
+// oder ['id' => …, 'gleich' => false] (gleicher Titel, anderer Rumpf: eine Änderung, kein neuer Knoten).
+function wissen_juengst_angelegt($titel, $rumpf, $minuten = 10) {
+    return wissen_gesperrt(function () use ($titel, $rumpf, $minuten) {
+        $t = mb_strtolower(trim($titel));
+        $r = trim($rumpf);
+        $grenze = (new DateTime('now', new DateTimeZone('Europe/Berlin')))->modify('-' . (int)$minuten . ' minutes')->format('Y-m-d\TH:i');
+        $anders = null;
+        foreach (wissen_index() as $e) {
+            // Handbearbeiteter Index: fehlende oder falsche Felder überspringen.
+            if (!is_array($e) || !isset($e['id'], $e['titel'], $e['erstellt']) || !is_string($e['id']) || !is_string($e['titel']) || !is_string($e['erstellt'])) continue;
+            if (mb_strtolower(trim($e['titel'])) !== $t || $e['erstellt'] === '' || strcmp($e['erstellt'], $grenze) < 0) continue;
+            try {
+                $k = wissen_knoten_lesen($e['id']);
+            } catch (WissenFehler $f) {
+                continue;
+            }
+            if (!isset($k['kopf']['herkunft']) || $k['kopf']['herkunft'] !== 'diktat') continue;
+            if (trim($k['rumpf']) === $r) return ['id' => $e['id'], 'gleich' => true];
+            if ($anders === null) $anders = ['id' => $e['id'], 'gleich' => false];
+        }
+        return $anders;
     });
 }
 

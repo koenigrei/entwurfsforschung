@@ -13,7 +13,20 @@ Knoten als Markdown-Dateien mit Frontmatter in `~/wissen/` auf dem Webspace. Die
   - Der Papierkorb nimmt Datei, Tabs und Bilder mit (`papierkorb/<Zeit>_<id>.md` und `papierkorb/<Zeit>_<id>/{claude,gespraech,medien}`); IDs im Papierkorb werden nicht neu vergeben.
 
 **Konnektor (MCP für Claude)**
-- `konnektor/mcp.php` – wird zu `dienst/wissen/mcp.php`. Zustandsloses JSON-RPC (MCP), Bearer-Schlüssel gegen den SHA-256 in `~/wissen/konnektor_schluessel.txt`, Herkunftsprüfung, Ratenbegrenzung, Protokoll `konnektor.log`. Werkzeug in Stufe 0/1: `wissen_ueberblick`.
+- `konnektor/mcp.php` – wird zu `dienst/wissen/mcp.php`. Zustandsloses JSON-RPC (MCP), Bearer-Schlüssel gegen den SHA-256 in `~/wissen/konnektor_schluessel.txt`, Herkunftsprüfung, Ratenbegrenzung, Protokoll `konnektor.log`. Seit Stufe 2 acht Werkzeuge (Tabelle unten).
+
+  | Werkzeug | Art | Argumente (Pflicht **fett**) | Zweck |
+  |---|---|---|---|
+  | `wissen_ueberblick` | lesend | `typ`, `tag`, `nur_eingang` | Alle Knoten mit ID, Titel, Typ, Status, Tags, Verbindungen; Eingangsknoten mit `eingang: true` |
+  | `wissen_suchen` | lesend | **`q`**, `typ`, `tag`, `max` | Volltextsuche, je Treffer ein Ausschnitt (≤ 300 Zeichen) |
+  | `knoten_lesen` | lesend | **`id`**, `mit_tabs`, `mit_nachbarn` | Ganzer Knoten mit `stand`, Nachbarn in beide Richtungen, auf Wunsch Claude-Dokumente und Gespräch |
+  | `knoten_anlegen` | schreibend | **`titel`**, **`typ`**, **`text`**, `tags`, `verweise`, `verbindungen`, `gespraech`, `status` | Neuer Knoten mit `herkunft: diktat`, `bearbeitet: true`; `gespraech` wird Gesprächstab. Derselbe Aufruf noch einmal (gleicher Titel, ganzer Text gleich, diktiert, höchstens 10 Minuten alt) liefert `doppelt: true`; gleicher Titel mit anderem Text wird abgelehnt: „Ein Knoten mit diesem Titel wurde gerade angelegt (<id>). Änderungen mit knoten_ergaenzen nachtragen.“ |
+  | `knoten_ergaenzen` | schreibend | **`id`**, **`text`** | Hängt `## Ergänzung aus dem Chat (Datum)` an, Reinhards Text bleibt; Kopie als Dokument „Ergänzung aus dem Chat“ im Tab „Claude“ |
+  | `verbindung_setzen` | schreibend | **`id`**, **`ziel`**, **`begruendung`** | Verbindung mit `von: claude`; hat Reinhard sie schon gesetzt, bleibt sie und die Antwort hat `vorhanden: true` |
+  | `claude_dokument_ablegen` | schreibend | **`id`**, **`titel`**, **`text`** | Dokument im Tab „Claude“ |
+  | `eingang_abschliessen` | schreibend | **`id`**, **`titel`**, **`typ`**, **`zusammenfassung`**, **`stand`** (aus `knoten_lesen`), `tags`, `verweise`, `verbindungen` | Nur bei `bearbeitet: false` und unverändertem `stand`; Urnotiz bleibt unter `## Ursprüngliche Notiz`, sonst 409 („Die Notiz wurde inzwischen geändert. Mit knoten_lesen neu lesen.“) |
+
+  `verbindungen` ist eine Liste aus `{ziel, begruendung}`. Ziele müssen vorhandene Knoten sein; fehlt eines oder hat eine ID eine ungültige Form, wird nichts geschrieben und eine Meldung nennt alle betroffenen IDs (auch `id` selbst) und verweist auf `wissen_ueberblick`. `knoten_anlegen`, `knoten_ergaenzen` und `eingang_abschliessen` liefern `unbekannte_wikilinks`: Ziele von `[[…]]` im Text, die es nicht gibt (der Text bleibt unverändert). Unbekannte Argumente lehnt jedes Werkzeug ab, ein Argument `von` gibt es nicht. Löschen kann der Konnektor nichts. Antworten schreibender Werkzeuge enthalten den Link `https://entwurfsforschung.de/intern/wissen/#k=<id>`.
 - `konnektor/htaccess` – wird zu `dienst/wissen/.htaccess`: nur `mcp.php` erreichbar, `Authorization` wird an PHP weitergereicht.
 
 **Oberfläche (intern/wissen/)**
@@ -36,7 +49,7 @@ Knoten als Markdown-Dateien mit Frontmatter in `~/wissen/` auf dem Webspace. Die
 
 **Inhalte und Begleittexte**
 - `beispiele/` – drei erfundene Beispielknoten (nur mit `--beispiele` und nur in ein leeres `knoten/`).
-- `projekt_anweisungen.md` (Claude-Projekt), `STUFE0_TEST.md` (Probe Stufe 0), `STAND.md` (Wiedereinstieg).
+- `projekt_anweisungen.md` (Claude-Projekt, Fassung Stufe 2: Diktat mit Rückfragen, Entwurf, Anlegen nach Ja, Rückfall `#neu=`), `STUFE0_TEST.md` (Probe Stufe 0), `STUFE2_TEST.md` (Abnahme Diktat am Handy), `STAND.md` (Wiedereinstieg).
 
 **Tests**
 - `tests/hilfe.php` – Testhilfe: `pruefe`, `ende`, `server_starten`, `frage`.
@@ -44,7 +57,7 @@ Knoten als Markdown-Dateien mit Frontmatter in `~/wissen/` auf dem Webspace. Die
 - `tests/test_api.php` – `web/api.php` über `php -S` (Nutzerprüfung, Lesen, Schreiben, 409, 422, Uploads, Kopfzeilen).
 - `tests/test_mcp.php` – `konnektor/mcp.php` über `php -S` (Reihenfolge der Prüfungen, Schlüssel, Ratenbegrenzung, Werkzeug).
 - `web/js/modell.test.mjs` – reine Modellfunktionen (`node --test`).
-- `../tests/test_wissen_bau.py` – Bau, Hochladen mit gefälschter SSH-Verbindung, `.htaccess`, `schluessel.py` (ohne Netz).
+- `../tests/test_wissen_bau.py` – Bau, Hochladen mit gefälschter SSH-Verbindung, `.htaccess`, `schluessel.py` (ohne Netz), Projekt-Adresse im Bau, Projektanweisungen (nennen alle Werkzeuge aus `mcp.php` und den Rückfall `#neu=`).
 - `../tests/test_wissen_e2e.py` – Ende-zu-Ende mit Playwright gegen `php -S` (Liste, Suche, Filter, Schnellnotiz, Netz, Knotenseite, von Hand bearbeitete Köpfe).
 
 ## Tests ausführen
@@ -74,3 +87,10 @@ Baut `intern/wissen` und `dienst/wissen` (`bauen()`), lädt beides in genau eine
 - `web/user.ini` wird als `.user.ini` ausgeliefert (`upload_max_filesize=6M`, `post_max_size=8M`), damit Bilder bis 5 MB gehen.
 - `web/index.html` trägt eine Content-Security-Policy (`img-src 'self' data: blob:`): Externe Bilder in Markdown laden nicht.
 - Tests: `node --test "wissen/web/js/*.test.mjs"`, `python -m pytest tests/test_wissen_bau.py tests/test_wissen_e2e.py -q` (E2E braucht Playwright und PHP; `wait_for_function` mit Pfeilfunktion schreiben, weil die CSP `eval` verbietet).
+
+## Claude Code
+Claude Code bindet den Konnektor über `headersHelper` an. Der Schlüssel steht weder in der Befehlszeile noch in `~/.claude.json`: `werkzeuge/kopfzeilen.py` liest `konnektor_schluessel` aus `~/.entwurfsforschung/wissen.json` (oder aus der Datei in `WISSEN_SCHLUESSEL_DATEI`) und gibt `{"Authorization":"Bearer …"}` aus. Bei Fehlern endet es mit Code 1, ohne Dateiinhalt auszugeben.
+
+Registrieren (Claude Code ≥ 2.1.327, Konfiguration über stdin, nur URL und Helferbefehl):
+`{"type":"http","url":"https://entwurfsforschung.de/dienst/wissen/mcp.php","headersHelper":"python <Pfad>/wissen/werkzeuge/kopfzeilen.py"}` → `claude mcp add-json wissen - --scope user`.
+Prüfen: `claude mcp get wissen` (keine Kopfzeile mit Schlüssel) und in einer neuen Sitzung `/mcp` (8 Werkzeuge). Die Skill `wissensmanagement` (privates Skills-Repo) erklärt künftigen Sitzungen den Ablauf. Test: `python -m pytest -q tests/test_wissen_kopfzeilen.py`.

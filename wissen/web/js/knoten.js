@@ -127,6 +127,7 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
   // ---- Notiz ----
   const text = el('textarea', { class: 'editor', 'aria-label': 'Text der Notiz', spellcheck: 'true', placeholder: 'Text in Markdown. Mit [[id]] verbindest du Knoten.' });
   text.value = s.rumpf;
+  if (unklar.length) text.readOnly = true;   // Speichern wäre ohnehin verweigert; so geht keine Eingabe verloren
   const vorschau = el('div', { class: 'vorschau-text', hidden: true });
   const dateiwahl = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, 'aria-label': 'Bilddatei wählen' });
   const vorschauKnopf = el('button', { type: 'button', class: 'knopf', 'aria-pressed': 'false' }, 'Vorschau');
@@ -242,6 +243,7 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
   const stand = el('span', { class: 'hinweis', role: 'status' });
   const meldung = el('p', { class: 'meldung', role: 'alert' });
   const speichernKnopf = el('button', { type: 'button', class: 'knopf haupt', onclick: () => speichern() }, 'Speichern');
+  if (unklar.length) speichernKnopf.disabled = true;
   const konfliktBox = el('div', {});
   const warnBox = el('div', {});
 
@@ -270,12 +272,12 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
       titelVon[id] = f.titel;
       verbindungenRendern();
       if (opt.neuLaden) opt.neuLaden();
-      speichernKnopf.disabled = false;
+      speichernKnopf.disabled = unklar.length > 0;
       return true;
     } catch (e) {
       if (e && e.konflikt && e.aktuell) { konfliktZeigen(e.aktuell); return false; }
       meldung.textContent = 'Speichern fehlgeschlagen: ' + ((e && e.message) || 'unbekannter Fehler');
-      speichernKnopf.disabled = false;
+      speichernKnopf.disabled = unklar.length > 0;
       return false;
     }
   }
@@ -296,8 +298,30 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
       el('div', { class: 'knoepfe' },
         el('button', { type: 'button', class: 'knopf haupt', onclick: () => speichern(aktuell.stand) }, 'Meine behalten'),
         el('button', { type: 'button', class: 'knopf', onclick: async () => { basis = JSON.stringify(formular()); await knotenZeigen(container, id, s.tab, opt); } }, 'Server übernehmen'))));
-    speichernKnopf.disabled = false;
+    speichernKnopf.disabled = unklar.length > 0;
     konfliktBox.scrollIntoView({ block: 'nearest' });
+  }
+
+  // ---- Eingang: Notiz wartet auf Claude; Reinhard kann sie von Hand abhaken ----
+  const eingangBox = el('div', {});
+  if (kopf0.bearbeitet === false) {
+    const eingangMeldung = el('p', { class: 'meldung', role: 'alert' });
+    const abhaken = el('button', { type: 'button', class: 'knopf', onclick: async () => {
+      eingangMeldung.textContent = '';
+      abhaken.disabled = true;
+      try {
+        const r = await api.speichern(id, { bearbeitet: true }, s.rumpf, s.stand);
+        s.stand = r.stand;
+        eingangBox.replaceChildren();
+        if (opt.neuLaden) opt.neuLaden();
+      } catch (e) {
+        abhaken.disabled = false;
+        if (e && e.konflikt && e.aktuell) konfliktZeigen(e.aktuell);
+        else eingangMeldung.textContent = 'Markieren fehlgeschlagen: ' + ((e && e.message) || 'unbekannter Fehler');
+      }
+    } }, 'Als bearbeitet markieren');
+    eingangBox.append(el('div', { class: 'bestaetigung eingang', role: 'status' },
+      el('p', { text: 'Eingang: Diese Notiz wartet darauf, dass Claude sie zusammenfasst und verbindet.' }), abhaken, eingangMeldung));
   }
 
   // ---- Papierkorb ----
@@ -328,7 +352,7 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
   }
 
   // ---- Zusammenbau ----
-  container.replaceChildren(rueck, warnBox, ...[unklarBox].filter(Boolean), kopfBox, tabLeiste, konfliktBox, ...TABS.map((t) => panels[t]),
+  container.replaceChildren(rueck, warnBox, ...[unklarBox].filter(Boolean), kopfBox, eingangBox, tabLeiste, konfliktBox, ...TABS.map((t) => panels[t]),
     el('div', { class: 'leiste-unten' }, speichernKnopf, stand,
       el('button', { type: 'button', class: 'knopf gefahr', onclick: papierkorbFragen }, 'In den Papierkorb')),
     meldung, papierBox, verbBox);

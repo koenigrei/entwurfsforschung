@@ -48,8 +48,17 @@ class Umgebung:
         return sorted(n[:-3] for n in os.listdir(pfad) if n.endswith(".md")) if os.path.isdir(pfad) else []
 
 
-@pytest.fixture()
-def umgebung(tmp_path):
+@pytest.fixture(autouse=True)
+def _ohne_echte_projekt_adresse(monkeypatch, tmp_path):
+    """Tests lesen nie die echte Projekt-Adresse des Rechners."""
+    monkeypatch.setenv("WISSEN_PROJEKT_DATEI", str(tmp_path / "keine_projekt_datei.json"))
+
+
+def _umgebung_bauen(tmp_path, projekt_link=None):
+    if projekt_link is not None:
+        d = tmp_path / "projekt.json"
+        d.write_text(json.dumps({"projekt_link": projekt_link}), encoding="utf-8")
+        os.environ["WISSEN_PROJEKT_DATEI"] = str(d)
     bau = h.bauen(tmp_path / "bau")
     docroot = tmp_path / "docroot"
     shutil.copytree(bau["intern/wissen"], docroot / "intern" / "wissen")
@@ -73,6 +82,21 @@ def umgebung(tmp_path):
     finally:
         proc.terminate()
         proc.wait(timeout=10)
+
+
+@pytest.fixture()
+def umgebung(tmp_path):
+    yield from _umgebung_bauen(tmp_path)
+
+
+PROJEKT = "https://claude.ai/project/test-projekt_1"
+
+
+@pytest.fixture()
+def umgebung_mit_link(tmp_path):
+    # Die autouse-Vorrichtung hat WISSEN_PROJEKT_DATEI per monkeypatch gesetzt; monkeypatch stellt sie am Ende wieder her,
+    # auch wenn _umgebung_bauen sie auf die Testdatei umstellt.
+    yield from _umgebung_bauen(tmp_path, PROJEKT)
 
 
 @pytest.fixture(scope="module")
@@ -701,8 +725,99 @@ def test_hand_kopf_unbekannter_typ_und_unklare_zeile(umgebung, seite):
         f.write(unklar)
     seite.reload()
     seite.get_by_text("enthalten Zeilen, die die App nicht versteht").wait_for()
-    seite.get_by_label("Text der Notiz").fill("Text drei")
+    assert seite.get_by_label("Text der Notiz").get_attribute("readonly") is not None   # Editor gesperrt
     seite.keyboard.press("Control+s")
     seite.locator("#knoten .meldung", has_text="von Hand bearbeitet").wait_for()
     with open(pfad, encoding="utf-8", newline="") as f:
         assert f.read() == unklar
+
+
+# ---- Stufe 2, Task 3: Idee erzählen, Eingang abhaken, Entwurf, Konflikt ----
+
+def test_idee_erzaehlen_sichtbar(umgebung_mit_link, seite):
+    seite.goto(umgebung_mit_link.seite + "#liste")
+    a = seite.locator("#idee-erzaehlen")
+    a.wait_for(state="visible")
+    assert a.get_attribute("href") == PROJEKT
+    assert seite.fehler == []
+
+
+def test_idee_erzaehlen_ohne_link_versteckt(umgebung, seite):
+    seite.goto(umgebung.seite + "#liste")
+    seite.get_by_text("Noch keine Knoten").wait_for()
+    assert seite.locator("#idee-erzaehlen").is_hidden()
+
+
+def eingang_php(umgebung, titel="Offene Notiz", rumpf="Rohtext"):
+    return php_lib(umgebung, 'echo wissen_knoten_anlegen(["titel" => getenv("T"), "typ" => "idee", "rumpf" => getenv("R"), "bearbeitet" => false], "web")["id"];',
+                   T=titel, R=rumpf)
+
+
+def test_eingang_abhaken(umgebung, seite):
+    id = eingang_php(umgebung)
+    seite.goto(umgebung.seite + "#k=" + id)
+    hinweis = seite.get_by_text("Eingang: Diese Notiz wartet darauf, dass Claude sie zusammenfasst und verbindet.")
+    hinweis.wait_for()
+    assert "bearbeitet: false" in umgebung.knoten_datei(id)
+    seite.get_by_role("button", name="Als bearbeitet markieren").click()
+    hinweis.wait_for(state="detached")
+    assert "bearbeitet: true" in umgebung.knoten_datei(id)
+    assert "Rohtext" in umgebung.knoten_datei(id)
+    assert seite.fehler == []
+
+
+def test_eingang_bearbeiten_aendert_bearbeitet_nicht(umgebung, seite):
+    id = eingang_php(umgebung)
+    seite.goto(umgebung.seite + "#k=" + id)
+    seite.get_by_label("Text der Notiz").fill("Neuer Text")
+    seite.keyboard.press("Control+s")
+    seite.get_by_text("Gespeichert", exact=True).wait_for()
+    assert "bearbeitet: false" in umgebung.knoten_datei(id)
+    assert seite.get_by_text("Eingang: Diese Notiz wartet").count() == 1
+
+
+def test_bearbeiteter_knoten_ohne_eingangshinweis(umgebung, seite):
+    id = knoten_php(umgebung, "Fertig", "x")
+    seite.goto(umgebung.seite + "#k=" + id)
+    seite.get_by_label("Text der Notiz").wait_for()
+    assert seite.get_by_text("Eingang: Diese Notiz wartet").count() == 0
+
+
+def test_unklar_editor_gesperrt(umgebung, seite):
+    knoten_php(umgebung, "Platzhalter", "x")
+    with open(os.path.join(umgebung.ordner, "knoten", "eigen.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("---\ntitel: Eigen\nnotiz: |\n  Blocktext\n---\nText\n")
+    seite.goto(umgebung.seite + "#k=eigen")
+    seite.get_by_text("enthalten Zeilen, die die App nicht versteht").wait_for()
+    feld = seite.get_by_label("Text der Notiz")
+    assert feld.get_attribute("readonly") is not None
+    assert seite.get_by_role("button", name="Speichern").is_disabled()
+
+
+def test_schnellnotiz_session_entwurf(umgebung, seite):
+    seite.goto(umgebung.seite + "#liste")
+    seite.get_by_text("Noch keine Knoten").wait_for()
+    seite.evaluate("() => localStorage.setItem('wissen.schnellnotiz.entwurf', 'Alter Entwurf')")
+    seite.get_by_role("button", name="Schnell notieren").click()
+    feld = seite.get_by_role("dialog").get_by_role("textbox")
+    assert feld.input_value() == "Alter Entwurf"
+    assert seite.evaluate("() => localStorage.getItem('wissen.schnellnotiz.entwurf')") is None
+    feld.fill("Neuer Entwurf")
+    assert seite.evaluate("() => sessionStorage.getItem('wissen.schnellnotiz.entwurf')") == "Neuer Entwurf"
+    assert seite.evaluate("() => localStorage.getItem('wissen.schnellnotiz.entwurf')") is None
+    assert seite.fehler == []
+
+
+def test_konflikt_nach_ergaenzung(umgebung, seite):
+    id = knoten_php(umgebung, "Streit drei", "Ursprung")
+    seite.goto(umgebung.seite + "#k=" + id)
+    feld = seite.get_by_label("Text der Notiz")
+    feld.wait_for()
+    php_lib(umgebung, 'wissen_knoten_ergaenzen(getenv("ID"), "Claudes Ergänzung", "mcp");', ID=id)
+    feld.fill("Meine Fassung hier")
+    seite.keyboard.press("Control+s")
+    k = seite.locator(".konflikt")
+    k.wait_for()
+    assert "Meine Fassung hier" in k.locator(".spalte").nth(0).inner_text()
+    assert "Claudes Ergänzung" in k.locator(".spalte").nth(1).inner_text()
+    assert "Claudes Ergänzung" in umgebung.knoten_datei(id)

@@ -99,7 +99,8 @@ try {
     $r = rpc('initialize', ['protocolVersion' => '2025-06-18', 'capabilities' => new stdClass, 'clientInfo' => ['name' => 't', 'version' => '1']]);
     pruefe($r[0] === 200 && $r[1]['result']['protocolVersion'] === '2025-06-18', 'e: protocolVersion gespiegelt');
     pruefe(array_key_exists('tools', $r[1]['result']['capabilities']) && strpos($r[2], '"tools":{}') !== false, 'e: capabilities.tools ist ein Objekt');
-    pruefe($r[1]['result']['serverInfo'] === ['name' => 'wissen', 'version' => '0.1'] && strpos($r[1]['result']['instructions'], 'Wissensmanagement von Reinhard König') === 0, 'e: serverInfo und instructions');
+    pruefe($r[1]['result']['serverInfo'] === ['name' => 'wissen', 'version' => '0.2'] && strpos($r[1]['result']['instructions'], 'Wissensmanagement von Reinhard König') === 0
+        && strpos($r[1]['result']['instructions'], 'Neue Knoten erst nach Reinhards Zustimmung anlegen. Reinhards Text wird nie verändert, nur ergänzt.') !== false, 'e: serverInfo 0.2 und instructions');
     $r = rpc('initialize', ['protocolVersion' => '2024-01-01']);
     pruefe($r[1]['result']['protocolVersion'] === '2025-06-18', 'e: unbekannte Version -> 2025-06-18');
     $r = rpc('initialize', ['protocolVersion' => '2025-11-25']);
@@ -195,6 +196,253 @@ try {
     pruefe($r[0] === 200 && is_array($r[1]) && $r[1]['result']['structuredContent']['anzahl'] === 2
         && !preg_match('/Warning|Notice|Fatal|Deprecated|\.php/i', $r[2]), 'index kaputt: saubere JSON-Antwort ohne PHP-Meldung');
     @unlink($daten . '/index.json');
+
+    // ---- Stufe 2: acht Werkzeuge ----
+    $wz = function ($name, $args) { return rpc('tools/call', ['name' => $name, 'arguments' => $args === [] ? new stdClass : $args]); };
+    $ok = function ($r) { return $r[0] === 200 && isset($r[1]['result']['structuredContent']) && empty($r[1]['result']['isError']); };
+    $fehler = function ($r) { return $r[0] === 200 && !empty($r[1]['result']['isError']); };
+    $dateien = function () use ($daten) { return array_map('basename', glob($daten . '/knoten/*.md') ?: []); };
+
+    // tools_list_acht
+    $r = rpc('tools/list');
+    $liste = $r[1]['result']['tools'];
+    $namen = array_map(function ($t) { return $t['name']; }, $liste);
+    sort($namen);
+    pruefe($namen === ['claude_dokument_ablegen', 'eingang_abschliessen', 'knoten_anlegen', 'knoten_ergaenzen', 'knoten_lesen', 'verbindung_setzen', 'wissen_suchen', 'wissen_ueberblick'], 'tools_list_acht: genau 8 Namen');
+    $schemaOk = true; $annOk = true; $titelOk = true;
+    foreach ($liste as $t) {
+        if (!isset($t['inputSchema']['additionalProperties']) || $t['inputSchema']['additionalProperties'] !== false) $schemaOk = false;
+        if (!isset($t['title']) || $t['title'] === '' || !isset($t['description'])) $titelOk = false;
+        $lesend = in_array($t['name'], ['wissen_ueberblick', 'wissen_suchen', 'knoten_lesen'], true);
+        $a = isset($t['annotations']) ? $t['annotations'] : [];
+        if (!isset($a['readOnlyHint']) || $a['readOnlyHint'] !== $lesend || !isset($a['openWorldHint']) || $a['openWorldHint'] !== false) $annOk = false;
+        if (!$lesend && (!isset($a['destructiveHint']) || $a['destructiveHint'] !== false || !isset($a['idempotentHint']) || $a['idempotentHint'] !== false)) $annOk = false;
+        foreach (isset($t['inputSchema']['properties']['typ']) ? [$t['inputSchema']['properties']['typ']] : [] as $p) if ($p['enum'] !== WISSEN_TYPEN) $schemaOk = false;
+    }
+    pruefe($schemaOk, 'tools_list_acht: jedes Schema additionalProperties false, typ mit enum');
+    pruefe($annOk, 'tools_list_acht: readOnlyHint true bei lesen, false bei schreibend, openWorldHint false');
+    pruefe($titelOk, 'tools_list_acht: title und description vorhanden');
+    $verb = null;
+    foreach ($liste as $t) if ($t['name'] === 'knoten_anlegen') $verb = $t['inputSchema']['properties']['verbindungen']['items'];
+    pruefe($verb !== null && $verb['additionalProperties'] === false && $verb['required'] === ['ziel', 'begruendung'], 'tools_list_acht: verbindungen-Eintrag ziel+begruendung Pflicht, nichts sonst');
+    $ein = null;
+    foreach ($liste as $t) if ($t['name'] === 'eingang_abschliessen') $ein = $t['inputSchema'];
+    pruefe($ein !== null && in_array('stand', $ein['required'], true) && $ein['properties']['stand']['type'] === 'string', 'tools_list_acht: eingang_abschliessen verlangt stand');
+
+    // kein_loeschen
+    $alle = strtolower(implode(' ', $namen));
+    pruefe(strpos($alle, 'loesch') === false && strpos($alle, 'papierkorb') === false && strpos($alle, 'entfern') === false, 'kein_loeschen: kein Werkzeug zum Löschen');
+
+    // anlegen_ok
+    $vorher = count($dateien());
+    $anlegenOk = ['titel' => 'Diktierte Idee', 'typ' => 'konzept', 'text' => 'Kurze Zusammenfassung der Idee.', 'tags' => ['t1'],
+        'verbindungen' => [['ziel' => 'erste_idee', 'begruendung' => 'Baut darauf auf']], 'gespraech' => 'Reinhard: Hallo\nClaude: Hallo'];
+    $r = $wz('knoten_anlegen', $anlegenOk);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['id'] === 'diktierte_idee' && $s['doppelt'] === false && substr($s['link'], -strlen('#k=diktierte_idee')) === '#k=diktierte_idee'
+        && strpos($s['link'], 'https://entwurfsforschung.de/intern/wissen/#k=') === 0 && $s['unbekannte_wikilinks'] === [], 'anlegen_ok: id, link, doppelt false, unbekannte_wikilinks leer');
+    $d = is_file($daten . '/knoten/diktierte_idee.md') ? file_get_contents($daten . '/knoten/diktierte_idee.md') : '';
+    pruefe(preg_match('/^herkunft: diktat$/m', $d) === 1 && preg_match('/^bearbeitet: true$/m', $d) === 1 && strpos($d, 'claude') !== false, 'anlegen_ok: herkunft diktat, bearbeitet true, Verbindung von claude');
+    $k = wissen_knoten_lesen('diktierte_idee');
+    pruefe($k['kopf']['verbindungen'][0]['ziel'] === 'erste_idee' && $k['kopf']['verbindungen'][0]['von'] === 'claude', 'anlegen_ok: Verbindung ziel erste_idee von claude');
+    pruefe(count(glob($daten . '/knoten/diktierte_idee/gespraech/*.md')) === 1, 'anlegen_ok: Gesprächstab existiert');
+
+    // anlegen_doppelt: der ganze Aufruf aus anlegen_ok noch einmal
+    $r = $wz('knoten_anlegen', $anlegenOk);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['doppelt'] === true && $s['id'] === 'diktierte_idee' && count($dateien()) === $vorher + 1
+        && count(glob($daten . '/knoten/diktierte_idee/gespraech/*.md')) === 1, 'anlegen_doppelt: doppelt true, gleiche ID, eine Datei, ein Gesprächstab');
+    // anlegen_geaendert: gleicher Titel, anderes Ende (hinter 300 Zeichen) kurz danach -> Fehler mit ID, nichts geschrieben
+    $lang = str_repeat('Lange Zusammenfassung. ', 20);
+    $r = $wz('knoten_anlegen', ['titel' => 'Lange Diktat Idee', 'typ' => 'idee', 'text' => $lang . 'Ende A']);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['id'] === 'lange_diktat_idee', 'anlegen_geaendert: erster Aufruf legt an');
+    $n0 = count($dateien());
+    $bytes = file_get_contents($daten . '/knoten/lange_diktat_idee.md');
+    $r = $wz('knoten_anlegen', ['titel' => 'lange diktat idee', 'typ' => 'idee', 'text' => $lang . 'Ende B, korrigiert']);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'gerade angelegt (lange_diktat_idee)') !== false && strpos($t, 'knoten_ergaenzen') !== false
+        && count($dateien()) === $n0 && file_get_contents($daten . '/knoten/lange_diktat_idee.md') === $bytes, 'anlegen_geaendert: isError nennt ID und knoten_ergaenzen, ein Knoten, Datei byte-gleich');
+    // anlegen_schnellnotiz_kein_doppel: eine Schnellnotiz (herkunft web) mit gleichem Titel und Text ist kein Doppel
+    wissen_knoten_anlegen(['titel' => 'Aus dem Web', 'typ' => 'idee', 'rumpf' => 'Gleicher Text', 'herkunft' => 'web'], 'web');
+    $r = $wz('knoten_anlegen', ['titel' => 'Aus dem Web', 'typ' => 'idee', 'text' => 'Gleicher Text']);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['doppelt'] === false && $s['id'] === 'aus_dem_web_2', 'anlegen_schnellnotiz_kein_doppel: neuer Knoten aus_dem_web_2');
+    // anlegen_unbekannte_wikilinks: [[…]] im Text bleibt stehen, fehlende Ziele werden gemeldet
+    $r = $wz('knoten_anlegen', ['titel' => 'Mit Wikilinks', 'typ' => 'idee', 'text' => 'Siehe [[erste_idee]] und [[geraten_x]] und [[geraten_x|nochmal]].']);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['unbekannte_wikilinks'] === ['geraten_x'] && strpos(wissen_knoten_lesen('mit_wikilinks')['rumpf'], '[[geraten_x]]') !== false, 'anlegen_unbekannte_wikilinks: geraten_x gemeldet, Text unverändert');
+
+    // anlegen_unbekanntes_ziel
+    $n0 = count($dateien());
+    $r = $wz('knoten_anlegen', ['titel' => 'Mit Phantomen', 'typ' => 'idee', 'text' => 'x',
+        'verbindungen' => [['ziel' => 'gibt_es_nicht', 'begruendung' => 'a'], ['ziel' => 'auch_nicht', 'begruendung' => 'b'], ['ziel' => 'erste_idee', 'begruendung' => 'c']]]);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'gibt_es_nicht') !== false && strpos($t, 'auch_nicht') !== false && strpos($t, 'erste_idee') === false && strpos($t, 'wissen_ueberblick') !== false
+        && count($dateien()) === $n0 && !is_file($daten . '/knoten/mit_phantomen.md'), 'anlegen_unbekanntes_ziel: isError nennt beide IDs, keine Datei');
+    // ungueltige_ids: falsche Form und fehlende IDs zusammen in einer Meldung, nichts geschrieben
+    $r = $wz('knoten_anlegen', ['titel' => 'Mit Formfehlern', 'typ' => 'idee', 'text' => 'x',
+        'verbindungen' => [['ziel' => 'Wp-2026-01', 'begruendung' => 'a'], ['ziel' => 'gibt_es_nicht', 'begruendung' => 'b'], ['ziel' => 'erste_idee', 'begruendung' => 'c']]]);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'Wp-2026-01') !== false && strpos($t, 'gibt_es_nicht') !== false && strpos($t, 'wissen_ueberblick') !== false
+        && strpos($t, 'erste_idee') === false && count($dateien()) === $n0 && !is_file($daten . '/knoten/mit_formfehlern.md'), 'ungueltige_ids: anlegen nennt Formfehler und fehlende ID, keine Datei');
+    $bytes = file_get_contents($daten . '/knoten/erste_idee.md');
+    $r = $wz('verbindung_setzen', ['id' => 'erste_idee', 'ziel' => 'Dritte Quelle', 'begruendung' => 'b']);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'Dritte Quelle') !== false && strpos($t, 'wissen_ueberblick') !== false && file_get_contents($daten . '/knoten/erste_idee.md') === $bytes, 'ungueltige_ids: verbindung_setzen nennt Ziel, Datei byte-gleich');
+    $r = $wz('verbindung_setzen', ['id' => 'Erste-Idee', 'ziel' => 'phantom_z', 'begruendung' => 'b']);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'Erste-Idee') !== false && strpos($t, 'phantom_z') !== false, 'ungueltige_ids: verbindung_setzen nennt ungültigen Knoten und fehlendes Ziel zusammen');
+    foreach (['knoten_lesen' => ['id' => 'Erste-Idee'], 'knoten_ergaenzen' => ['id' => 'Erste-Idee', 'text' => 'x'], 'claude_dokument_ablegen' => ['id' => 'Erste-Idee', 'titel' => 't', 'text' => 'x']] as $wname => $a) {
+        $r = $wz($wname, $a);
+        $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+        pruefe($fehler($r) && strpos($t, 'Erste-Idee') !== false && strpos($t, 'wissen_ueberblick') !== false, 'ungueltige_ids: ' . $wname . ' nennt die ID und wissen_ueberblick');
+    }
+    pruefe(file_get_contents($daten . '/knoten/erste_idee.md') === $bytes, 'ungueltige_ids: erste_idee unverändert');
+
+    // anlegen_von_abgelehnt
+    $r = $wz('knoten_anlegen', ['titel' => 'Fremdes Von', 'typ' => 'idee', 'text' => 'x', 'verbindungen' => [['ziel' => 'erste_idee', 'begruendung' => 'b', 'von' => 'reinhard']]]);
+    pruefe($fehler($r) && !is_file($daten . '/knoten/fremdes_von.md'), 'anlegen_von_abgelehnt: zusätzlicher Schlüssel von -> isError');
+    $r = $wz('knoten_anlegen', ['titel' => 'Ohne Grund', 'typ' => 'idee', 'text' => 'x', 'verbindungen' => [['ziel' => 'erste_idee']]]);
+    pruefe($fehler($r) && !is_file($daten . '/knoten/ohne_grund.md'), 'anlegen_von_abgelehnt: begruendung fehlt -> isError');
+    $r = $wz('knoten_anlegen', ['titel' => 'Von oben', 'typ' => 'idee', 'text' => 'x', 'von' => 'reinhard']);
+    pruefe($fehler($r), 'anlegen_von_abgelehnt: Argument von auf oberster Ebene -> isError');
+    $r = $wz('knoten_anlegen', ['titel' => 'Ohne Text', 'typ' => 'idee']);
+    pruefe($fehler($r), 'anlegen: fehlendes Pflichtargument text -> isError');
+    $r = $wz('knoten_anlegen', ['titel' => 'Falscher Typ', 'typ' => 'unsinn', 'text' => 'x']);
+    pruefe($fehler($r), 'anlegen: ungültiger typ -> isError');
+
+    // anlegen_markdown_fallen
+    $falle = "Vorspann\n---\nSiehe [[x]]\n# H\nNachspann";
+    $lang = str_repeat('abcdefghi ', 15000);   // 150.000 Zeichen
+    $r = $wz('knoten_anlegen', ['titel' => 'Markdown Falle', 'typ' => 'idee', 'text' => $falle, 'gespraech' => $lang]);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['id'] === 'markdown_falle', 'anlegen_markdown_fallen: 150.000 Zeichen Gespräch angelegt');
+    $r = $wz('knoten_lesen', ['id' => 'markdown_falle', 'mit_tabs' => true]);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['text'] === $falle && count($s['gespraech']) === 1 && $s['gespraech'][0]['text'] === $lang && !isset($s['gespraech'][0]['datei']), 'anlegen_markdown_fallen: Text und Gespräch unverändert zurück');
+    $n0 = count($dateien());
+    $r = $wz('knoten_anlegen', ['titel' => 'Zu langes Gespraech', 'typ' => 'idee', 'text' => 'x', 'gespraech' => str_repeat('a', 200001)]);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && stripos($t, 'zu lang') !== false && count($dateien()) === $n0, 'anlegen_markdown_fallen: 200.001 Zeichen -> isError, nichts angelegt');
+
+    // ergaenzen_ok
+    $vor = wissen_knoten_lesen('erste_idee');
+    $r = $wz('knoten_ergaenzen', ['id' => 'erste_idee', 'text' => 'Noch ein Gedanke.']);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    $nach = wissen_knoten_lesen('erste_idee');
+    pruefe($ok($r) && $s['id'] === 'erste_idee' && substr($s['link'], -strlen('#k=erste_idee')) === '#k=erste_idee'
+        && strpos($nach['rumpf'], $vor['rumpf']) === 0 && strpos($nach['rumpf'], 'Noch ein Gedanke.') !== false, 'ergaenzen_ok: Text angehängt, Original unverändert davor');
+    $tabs = wissen_tabs('erste_idee', 'claude');
+    pruefe($ok($r) && count($tabs) === 1 && $tabs[0]['titel'] === 'Ergänzung aus dem Chat' && trim($tabs[0]['text']) === 'Noch ein Gedanke.', 'ergaenzen_ok: Kopie als Claude-Dokument „Ergänzung aus dem Chat“');
+    pruefe($ok($r) && $s['unbekannte_wikilinks'] === [], 'ergaenzen_ok: unbekannte_wikilinks leer');
+    $r = $wz('knoten_ergaenzen', ['id' => 'erste_idee', 'text' => 'Dazu [[geraten_y]].']);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['unbekannte_wikilinks'] === ['geraten_y'], 'ergaenzen: unbekannte_wikilinks nennt geraten_y');
+    $r = $wz('knoten_ergaenzen', ['id' => 'gibt_es_nicht', 'text' => 'x']);
+    pruefe($fehler($r), 'ergaenzen: unbekannter Knoten -> isError');
+
+    // verbindung_setzen
+    $r = $wz('verbindung_setzen', ['id' => 'erste_idee', 'ziel' => 'dritte_quelle', 'begruendung' => 'Passt dazu']);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    $v = null; foreach (wissen_knoten_lesen('erste_idee')['kopf']['verbindungen'] as $e) if ($e['ziel'] === 'dritte_quelle') $v = $e;
+    pruefe($ok($r) && $s['id'] === 'erste_idee' && $s['ziel'] === 'dritte_quelle' && isset($s['link']) && $v !== null && $v['von'] === 'claude', 'verbindung_setzen_ok: von claude');
+    pruefe($s['vorhanden'] === false, 'verbindung_setzen_ok: vorhanden false');
+    // verbindung_setzen_reinhard_bleibt
+    wissen_verbindung_setzen('zweite_quelle', 'dritte_quelle', 'web', 'Reinhards Grund', 'test');
+    $bytes = file_get_contents($daten . '/knoten/zweite_quelle.md');
+    $r = $wz('verbindung_setzen', ['id' => 'zweite_quelle', 'ziel' => 'dritte_quelle', 'begruendung' => 'Claudes Grund']);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['vorhanden'] === true && file_get_contents($daten . '/knoten/zweite_quelle.md') === $bytes, 'verbindung_setzen_reinhard_bleibt: vorhanden true, Datei byte-gleich');
+    $r = $wz('verbindung_setzen', ['id' => 'erste_idee', 'ziel' => 'erste_idee', 'begruendung' => 'selbst']);
+    pruefe($fehler($r), 'verbindung_setzen_selbst_400: id gleich ziel -> isError');
+    $r = $wz('verbindung_setzen', ['id' => 'erste_idee', 'ziel' => 'phantom_x', 'begruendung' => 'b']);
+    pruefe($fehler($r) && strpos($r[1]['result']['content'][0]['text'], 'phantom_x') !== false, 'verbindung_setzen: unbekanntes Ziel -> isError mit ID');
+    $r = $wz('verbindung_setzen', ['id' => 'erste_idee', 'ziel' => 'dritte_quelle', 'begruendung' => 'b', 'von' => 'reinhard']);
+    pruefe($fehler($r), 'verbindung_setzen: Argument von abgelehnt');
+
+    // dokument_ablegen_ok
+    $r = $wz('claude_dokument_ablegen', ['id' => 'erste_idee', 'titel' => 'Recherche zur Idee', 'text' => "## Befund\n---\nText"]);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && is_file($daten . '/knoten/erste_idee/claude/' . $s['datei']) && substr($s['link'], -strlen('#k=erste_idee&tab=claude')) === '#k=erste_idee&tab=claude', 'dokument_ablegen_ok: Datei unter knoten/<id>/claude/, Link mit tab=claude');
+    $r = $wz('knoten_lesen', ['id' => 'erste_idee', 'mit_tabs' => true]);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    $doc = null; if ($ok($r)) foreach ($s['claude'] as $c) if ($c['titel'] === 'Recherche zur Idee') $doc = $c;
+    pruefe($ok($r) && count($s['claude']) === 3 && $doc !== null && $doc['text'] === "## Befund\n---\nText" && isset($doc['datum']) && !isset($doc['datei']), 'knoten_lesen: claude-Tab ohne datei (Dokument und zwei Ergänzungen)');
+
+    // lesen_nachbarn
+    $r = $wz('knoten_lesen', ['id' => 'erste_idee']);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    $rich = []; if ($ok($r)) foreach ($s['nachbarn'] as $nb) $rich[$nb['id']] = $nb['richtung'];
+    pruefe($ok($r) && !isset($s['claude']) && !isset($s['gespraech']) && $rich['zweite_quelle'] === 'aus' && $rich['dritte_quelle'] === 'aus' && $rich['diktierte_idee'] === 'ein'
+        && array_keys($s['kopf']) === ['titel', 'typ', 'status', 'tags', 'verweise', 'erstellt', 'geaendert', 'herkunft', 'bearbeitet'] && $s['id'] === 'erste_idee', 'lesen_nachbarn: Nachbarn mit Richtung, kein Tab ohne mit_tabs');
+    pruefe($ok($r) && $s['stand'] === wissen_knoten_lesen('erste_idee')['stand'], 'knoten_lesen: liefert stand');
+    $r = $wz('knoten_lesen', ['id' => 'erste_idee', 'mit_nachbarn' => false]);
+    pruefe($ok($r) && !isset($r[1]['result']['structuredContent']['nachbarn']), 'lesen: mit_nachbarn false lässt Nachbarn weg');
+    $r = $wz('knoten_lesen', ['id' => 'erste_idee', 'mit_tabs' => 'ja']);
+    pruefe($fehler($r), 'lesen: mit_tabs muss bool sein');
+
+    // eingang_ok / eingang_schon_bearbeitet
+    wissen_knoten_anlegen(['titel' => 'Offene Notiz', 'typ' => 'idee', 'rumpf' => 'Rohtext von Reinhard', 'bearbeitet' => false, 'herkunft' => 'web'], 'test');
+    wissen_knoten_anlegen(['titel' => 'Fertige Notiz', 'typ' => 'idee', 'rumpf' => 'Schon bearbeitet'], 'test');
+    $r = $wz('wissen_ueberblick', ['nur_eingang' => true]);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['anzahl'] === 1 && $s['knoten'][0]['id'] === 'offene_notiz' && $s['knoten'][0]['eingang'] === true, 'ueberblick_nur_eingang: nur Eingang, mit eingang true');
+    $r = $wz('wissen_ueberblick', []);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    $e1 = null; $e2 = null; foreach ($s['knoten'] as $e) { if ($e['id'] === 'offene_notiz') $e1 = $e; if ($e['id'] === 'fertige_notiz') $e2 = $e; }
+    pruefe($e1 !== null && $e1['eingang'] === true && $e2 !== null && !array_key_exists('eingang', $e2), 'ueberblick: eingang nur bei bearbeitet false');
+    $eingangArgs = ['id' => 'offene_notiz', 'titel' => 'Geordnete Notiz', 'typ' => 'konzept', 'zusammenfassung' => 'Die Zusammenfassung, siehe [[geraten_z]].', 'tags' => ['neu'],
+        'verbindungen' => [['ziel' => 'zweite_quelle', 'begruendung' => 'Quelle dazu']]];
+    $r = $wz('eingang_abschliessen', $eingangArgs);
+    pruefe($fehler($r) && wissen_knoten_lesen('offene_notiz')['kopf']['bearbeitet'] === false, 'eingang: ohne stand -> isError, nichts geschrieben');
+    // eingang_umgeschrieben: Claude liest, Reinhard schreibt die Notiz in der Oberfläche um, dann kommt der alte stand -> isError, Datei byte-gleich
+    $r = $wz('knoten_lesen', ['id' => 'offene_notiz']);
+    $gelesen = $ok($r) ? $r[1]['result']['structuredContent'] : ['stand' => ''];
+    $neuStand = wissen_knoten_speichern('offene_notiz', [], 'Rohtext von Reinhard, neu geschrieben', $gelesen['stand'], 'web');
+    $bytes = file_get_contents($daten . '/knoten/offene_notiz.md');
+    $r = $wz('eingang_abschliessen', $eingangArgs + ['stand' => $gelesen['stand']]);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'knoten_lesen') !== false && file_get_contents($daten . '/knoten/offene_notiz.md') === $bytes, 'eingang_umgeschrieben: isError mit Hinweis auf knoten_lesen, Datei byte-gleich');
+    $r = $wz('eingang_abschliessen', $eingangArgs + ['stand' => $neuStand]);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    $k = wissen_knoten_lesen('offene_notiz');
+    pruefe($ok($r) && $s['id'] === 'offene_notiz' && $k['kopf']['titel'] === 'Geordnete Notiz' && $k['kopf']['bearbeitet'] === true
+        && strpos($k['rumpf'], "## Ursprüngliche Notiz\n\nRohtext von Reinhard, neu geschrieben") !== false && $k['kopf']['verbindungen'][0]['von'] === 'claude', 'eingang_ok: abgeschlossen, Urnotiz (neue Fassung) erhalten');
+    pruefe($ok($r) && $s['unbekannte_wikilinks'] === ['geraten_z'], 'eingang_ok: unbekannte_wikilinks nennt geraten_z');
+    $fertigStand = wissen_knoten_lesen('fertige_notiz')['stand'];
+    $r = $wz('eingang_abschliessen', ['id' => 'fertige_notiz', 'titel' => 'Neu', 'typ' => 'idee', 'zusammenfassung' => 'z', 'stand' => $fertigStand]);
+    pruefe($fehler($r) && wissen_knoten_lesen('fertige_notiz')['rumpf'] === 'Schon bearbeitet' && wissen_knoten_lesen('fertige_notiz')['kopf']['titel'] === 'Fertige Notiz', 'eingang_schon_bearbeitet: isError, Text unverändert');
+    $r = $wz('eingang_abschliessen', ['id' => 'fertige_notiz', 'titel' => 'Neu', 'typ' => 'idee', 'zusammenfassung' => 'z', 'stand' => $fertigStand, 'verbindungen' => [['ziel' => 'phantom_y', 'begruendung' => 'b']]]);
+    pruefe($fehler($r) && strpos($r[1]['result']['content'][0]['text'], 'phantom_y') !== false, 'eingang: unbekanntes Ziel -> isError');
+    $r = $wz('eingang_abschliessen', ['id' => 'nicht_da', 'titel' => 'Neu', 'typ' => 'idee', 'zusammenfassung' => 'z', 'stand' => 'abc', 'verbindungen' => [['ziel' => 'Falsch!', 'begruendung' => 'b']]]);
+    $t = $fehler($r) ? $r[1]['result']['content'][0]['text'] : '';
+    pruefe($fehler($r) && strpos($t, 'nicht_da') !== false && strpos($t, 'Falsch!') !== false && strpos($t, 'wissen_ueberblick') !== false, 'eingang: fehlender Knoten und ungültiges Ziel in einer Meldung');
+
+    // suchen_max
+    $r = $wz('wissen_suchen', ['q' => 'quelle']);
+    $s = $ok($r) ? $r[1]['result']['structuredContent'] : [];
+    pruefe($ok($r) && $s['anzahl'] >= 2 && $s['anzahl'] === count($s['treffer']) && array_keys($s['treffer'][0]) === ['id', 'titel', 'typ', 'status', 'tags', 'treffer'], 'suchen: Felder id,titel,typ,status,tags,treffer');
+    $r = $wz('wissen_suchen', ['q' => 'quelle', 'max' => 1]);
+    pruefe($ok($r) && count($r[1]['result']['structuredContent']['treffer']) === 1 && $r[1]['result']['structuredContent']['anzahl'] === 1, 'suchen_max: max 1 liefert einen Treffer');
+    $r = $wz('wissen_suchen', ['q' => 'quelle', 'typ' => 'algorithmus']);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['anzahl'] === 0, 'suchen: typ-Filter');
+    foreach ([['q' => ''], ['q' => str_repeat('a', 201)], ['q' => 'x', 'max' => 0], ['q' => 'x', 'max' => 51], ['q' => 'x', 'max' => '5'], []] as $bad) {
+        $r = $wz('wissen_suchen', $bad);
+        pruefe($fehler($r), 'suchen: ungültig ' . json_encode($bad, JSON_UNESCAPED_UNICODE) . ' -> isError');
+    }
+    wissen_knoten_anlegen(['titel' => 'Langer Treffer', 'typ' => 'technik', 'rumpf' => 'zebra ' . str_repeat('wort ', 200)], 'test');
+    $r = $wz('wissen_suchen', ['q' => 'zebra']);
+    pruefe($ok($r) && mb_strlen($r[1]['result']['structuredContent']['treffer'][0]['treffer']) <= 300, 'suchen: treffer auf 300 Zeichen gekürzt');
+
+    // jsonrpc_falsch_400, client_antwort_202
+    $r = mcp(json_encode(['jsonrpc' => '1.0', 'id' => 1, 'method' => 'ping']), ['Authorization: Bearer ' . $TOKEN]);
+    pruefe($r[0] === 400 && $r[1]['error']['code'] === -32600, 'jsonrpc_falsch_400: jsonrpc 1.0');
+    $r = mcp(json_encode(['id' => 1, 'method' => 'ping']), ['Authorization: Bearer ' . $TOKEN]);
+    pruefe($r[0] === 400 && $r[1]['error']['code'] === -32600, 'jsonrpc_falsch_400: jsonrpc fehlt');
+    $r = mcp(json_encode(['jsonrpc' => 2.0, 'id' => 1, 'method' => 'ping']), ['Authorization: Bearer ' . $TOKEN]);
+    pruefe($r[0] === 400, 'jsonrpc_falsch_400: jsonrpc Zahl');
+    $r = mcp(json_encode(['jsonrpc' => '2.0', 'id' => 7, 'result' => new stdClass]), ['Authorization: Bearer ' . $TOKEN]);
+    pruefe($r[0] === 202 && $r[2] === '', 'client_antwort_202: Antwort mit result');
+    $r = mcp(json_encode(['jsonrpc' => '2.0', 'id' => 7, 'error' => ['code' => -1, 'message' => 'x']]), ['Authorization: Bearer ' . $TOKEN]);
+    pruefe($r[0] === 202 && $r[2] === '', 'client_antwort_202: Antwort mit error');
 
     // (l) Protokoll
     $zeilen = file($daten . '/konnektor.log', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);

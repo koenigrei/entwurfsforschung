@@ -3,6 +3,13 @@ import os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wissen", "werkzeuge"))
 import hochladen as h  # noqa: E402
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _ohne_echte_projekt_adresse(monkeypatch, tmp_path):
+    """Tests lesen nie die echte Projekt-Adresse des Rechners."""
+    monkeypatch.setenv("WISSEN_PROJEKT_DATEI", str(tmp_path / "keine_projekt_datei.json"))
 
 
 def test_bauen_legt_beide_ordner_an(tmp_path):
@@ -215,3 +222,85 @@ def test_web_htaccess_schuetzt_sich_selbst(tmp_path):
     assert "Require user reinhard" in t
     assert "Header always set X-Frame-Options DENY" in t and "Header always set Referrer-Policy no-referrer" in t
     assert "<IfModule mod_headers.c>" in t and "\\.user\\.ini" in t
+
+
+# ---- Projekt-Adresse (Stufe 2, Task 3) ----
+EINSTELLUNGEN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wissen", "web", "js", "einstellungen.js")
+
+
+def _projekt_datei(tmp_path, wert):
+    import json
+    d = tmp_path / "projekt.json"
+    d.write_text(json.dumps({"projekt_link": wert}), encoding="utf-8")
+    return d
+
+
+def test_projekt_link_eingebaut(tmp_path, monkeypatch):
+    link = "https://claude.ai/project/abc-123_X"
+    monkeypatch.setenv("WISSEN_PROJEKT_DATEI", str(_projekt_datei(tmp_path, link)))
+    assert h.projekt_link() == link
+    js = (h.bauen(tmp_path / "bau")["intern/wissen"] / "js" / "einstellungen.js").read_text(encoding="utf-8")
+    assert f"export const PROJEKT_LINK = '{link}';" in js
+    assert js.startswith("//")   # Kommentarzeile bleibt
+    assert "PROJEKT_LINK = '';" in open(EINSTELLUNGEN, encoding="utf-8").read()
+
+
+def test_projekt_link_ungueltig(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("WISSEN_PROJEKT_DATEI", str(_projekt_datei(tmp_path, "javascript:alert(1)")))
+    assert h.projekt_link() == ""
+    err = capsys.readouterr().err
+    assert err.strip() and "javascript" not in err and "alert" not in err
+    js = (h.bauen(tmp_path / "bau")["intern/wissen"] / "js" / "einstellungen.js").read_text(encoding="utf-8")
+    assert "PROJEKT_LINK = '';" in js
+
+
+def test_projekt_link_fehlt(tmp_path, monkeypatch):
+    monkeypatch.setenv("WISSEN_PROJEKT_DATEI", str(tmp_path / "gibt_es_nicht.json"))
+    assert h.projekt_link() == ""
+
+
+def test_projekt_link_variable_leer(tmp_path, monkeypatch, capsys):
+    # Gesetzt, aber leer: keine Datei, kein Rückfall auf den Benutzerordner (dort liegt hier eine gültige Datei).
+    heim = tmp_path / "heim"
+    (heim / ".entwurfsforschung").mkdir(parents=True)
+    (heim / ".entwurfsforschung" / "wissen_projekt.json").write_text('{"projekt_link": "https://claude.ai/project/aus_dem_heim"}', encoding="utf-8")
+    monkeypatch.setattr(os.path, "expanduser", lambda p: str(heim) if p == "~" else p)   # nie der echte Benutzerordner
+    monkeypatch.setenv("WISSEN_PROJEKT_DATEI", "")
+    assert h.projekt_link() == ""
+    err = capsys.readouterr().err
+    assert "WISSEN_PROJEKT_DATEI" in err and "aus_dem_heim" not in err
+    monkeypatch.delenv("WISSEN_PROJEKT_DATEI")   # Gegenprobe: ohne Variable gilt der (hier umgeleitete) Benutzerordner
+    assert h.projekt_link() == "https://claude.ai/project/aus_dem_heim"
+
+
+def test_repo_einstellungen_leer():
+    zeilen = open(EINSTELLUNGEN, encoding="utf-8").read().splitlines()
+    assert "export const PROJEKT_LINK = '';" in zeilen
+
+
+WISSEN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wissen")
+
+
+def _werkzeuge_aus_mcp():
+    import re
+    quelle = open(os.path.join(WISSEN, "konnektor", "mcp.php"), encoding="utf-8").read()
+    block = re.search(r"^\$WERKZEUGE = \[\n(.*?)^\];", quelle, re.S | re.M).group(1)
+    return re.findall(r"^    '([a-z_]+)' => \[", block, re.M)
+
+
+def _anweisungen_unter_trennlinie():
+    text = open(os.path.join(WISSEN, "projekt_anweisungen.md"), encoding="utf-8").read()
+    teile = text.split("\n---\n", 1)
+    assert len(teile) == 2, "Trennlinie fehlt"
+    return teile[1]
+
+
+def test_projekt_anweisungen():
+    namen = _werkzeuge_aus_mcp()
+    assert len(namen) == 8, namen
+    unten = _anweisungen_unter_trennlinie()
+    for n in namen:
+        assert f"`{n}`" in unten, n
+    assert "#neu=" in unten
+    assert " – " not in unten and " — " not in unten, "Gedankenstrich als Satzzeichen"
+    assert len(unten.split()) <= 950, len(unten.split())

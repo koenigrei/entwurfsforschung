@@ -25,6 +25,41 @@ def _ausliefern(name):
     return Path(n).suffix in ERLAUBT
 
 
+def projekt_link():
+    """Adresse des Claude-Projekts für den Knopf "Idee erzählen".
+    Datei: Umgebungsvariable WISSEN_PROJEKT_DATEI, sonst ~/.entwurfsforschung/wissen_projekt.json (Feld projekt_link).
+    Ist die Variable gesetzt, aber leer, heißt das "keine Datei" (nie Rückfall auf die Datei im Benutzerordner).
+    Gibt '' zurück (mit Warnung auf stderr, ohne den Wert), wenn die Datei fehlt oder der Wert nicht passt."""
+    pfad = os.environ.get("WISSEN_PROJEKT_DATEI")
+    if pfad is None:
+        pfad = os.path.join(os.path.expanduser("~"), ".entwurfsforschung", "wissen_projekt.json")
+    elif not pfad.strip():
+        print("Warnung: WISSEN_PROJEKT_DATEI ist leer; der Knopf 'Idee erzählen' bleibt ausgeblendet.", file=sys.stderr)
+        return ""
+    try:
+        with open(pfad, encoding="utf-8-sig") as f:
+            wert = json.load(f).get("projekt_link", "")
+    except (OSError, ValueError, AttributeError):
+        print("Warnung: Projekt-Adresse nicht lesbar; der Knopf 'Idee erzählen' bleibt ausgeblendet.", file=sys.stderr)
+        return ""
+    if not isinstance(wert, str) or not re.fullmatch(r"https://claude\.ai/[A-Za-z0-9/_-]+", wert):
+        print("Warnung: Projekt-Adresse hat nicht die Form https://claude.ai/...; der Knopf 'Idee erzählen' bleibt ausgeblendet.", file=sys.stderr)
+        return ""
+    return wert
+
+
+def _projekt_link_einbauen(intern):
+    """Setzt PROJEKT_LINK in der gebauten einstellungen.js (nur die Ausgabe, nie die Repo-Datei)."""
+    datei = Path(intern) / "js" / "einstellungen.js"
+    link = projekt_link()
+    if not link or not datei.is_file():
+        return
+    t = datei.read_text(encoding="utf-8")
+    neu = t.replace("export const PROJEKT_LINK = '';", f"export const PROJEKT_LINK = '{link}';", 1)
+    if neu != t:
+        datei.write_text(neu, encoding="utf-8", newline="")
+
+
 def bauen(ziel, web=None):
     """Erzeugt ziel/intern_wissen und ziel/dienst_wissen (ohne Daten); liefert die Ordner je Zielpfad.
     web: Quellordner der Oberfläche (Standard wissen/web)."""
@@ -47,6 +82,7 @@ def bauen(ziel, web=None):
             elif _ausliefern(p.name):
                 (intern / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(p, intern / rel)
+    _projekt_link_einbauen(intern)
     module_versionieren(intern)
     if not (intern / "index.html").is_file():
         (intern / "index.html").write_text(PLATZHALTER, encoding="utf-8")

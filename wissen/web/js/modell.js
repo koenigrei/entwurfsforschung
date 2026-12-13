@@ -27,12 +27,15 @@ export function elementeAusIndex(knoten) {
   const gesehen = new Set();
   const kanten = [];
   for (const k of alle) {
+    const vonClaude = new Set(liste(k.von_claude));
     for (const ziel of liste(k.verbindungen)) {
       if (!ids.has(ziel) || ziel === k.id) continue;
       const id = k.id + '>' + ziel;
       if (gesehen.has(id)) continue;
       gesehen.add(id);
-      kanten.push({ data: { id: 'e:' + id, source: k.id, target: ziel } });
+      const data = { id: 'e:' + id, source: k.id, target: ziel };
+      if (vonClaude.has(ziel)) data.von = 'claude';
+      kanten.push({ data });
     }
   }
   return knotenEl.concat(kanten);

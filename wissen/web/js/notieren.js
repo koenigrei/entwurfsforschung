@@ -1,5 +1,5 @@
 // Dialoge zum Notieren: Schnellnotiz und Vorschau für den Link-Rückfall (#neu=…, aus einem Diktat im Claude-Projekt).
-// Die Schnellnotiz hält ihren Text als Entwurf im Browser (localStorage), fragt vor dem Verwerfen auf der Seite nach
+// Die Schnellnotiz hält ihren Text als Entwurf im Browser (sessionStorage), fragt vor dem Verwerfen auf der Seite nach
 // (Abbrechen, Escape, Zurück-Geste) und sperrt „Speichern“, solange gespeichert wird.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import { TYPEN } from './modell.js';
@@ -27,11 +27,19 @@ export function titelAusText(text) {
 }
 
 const ENTWURF = 'wissen.schnellnotiz.entwurf';
+// Der Entwurf liegt in sessionStorage; ein alter Entwurf aus localStorage (früherer Stand) wird einmal übernommen und dort gelöscht.
 function entwurfLesen() {
-  try { return localStorage.getItem(ENTWURF) || ''; } catch (e) { return ''; }
+  let alt = '';
+  try { alt = localStorage.getItem(ENTWURF) || ''; if (alt) localStorage.removeItem(ENTWURF); } catch (e) { /* kein Speicher */ }
+  try {
+    const jetzt = sessionStorage.getItem(ENTWURF) || '';
+    if (jetzt) return jetzt;
+    if (alt) sessionStorage.setItem(ENTWURF, alt);
+  } catch (e) { /* kein Speicher */ }
+  return alt;
 }
 function entwurfSchreiben(text) {
-  try { if (text.trim()) localStorage.setItem(ENTWURF, text); else localStorage.removeItem(ENTWURF); } catch (e) { /* ohne Speicher: kein Entwurf */ }
+  try { if (text.trim()) sessionStorage.setItem(ENTWURF, text); else sessionStorage.removeItem(ENTWURF); } catch (e) { /* ohne Speicher: kein Entwurf */ }
 }
 
 export function schnellnotiz(beiAngelegt) {
@@ -60,6 +68,7 @@ export function schnellnotiz(beiAngelegt) {
     frage.hidden = true;
     laeuft = true;
     speichernKnopf.disabled = true;
+    feld.readOnly = true;
     try {
       const r = await api.anlegen({
         titel: titelAusText(text), typ: 'idee', rumpf: text, herkunft: 'web', bearbeitet: false,
@@ -72,6 +81,7 @@ export function schnellnotiz(beiAngelegt) {
       d.zeigeFehler('Speichern fehlgeschlagen: ' + (e.message || 'unbekannter Fehler') + '. Der Text bleibt als Entwurf erhalten.');
     } finally {
       laeuft = false;
+      feld.readOnly = false;
       speichernKnopf.disabled = false;
     }
   }
