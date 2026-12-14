@@ -538,6 +538,58 @@
     }
    ],
    "infografiken": []
+  },
+  {
+   "id": "vorlesung-04-lang",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V04_lang_Regeln_statt_Formen_in_der_Architektur.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-14",
+   "reihe": 41,
+   "titel": {
+    "de": "Vorlesung 4 – Programming (lang)",
+    "en": "Lecture 4 – Programming (long)"
+   },
+   "beschreibung": {
+    "de": "Die ausführliche Fassung zur vierten Vorlesung geht Folie für Folie durch: vom festen Maß zur Variablen, Parameter, Regeln und Constraints am Beispiel der Küche, die kombinatorische Explosion der Varianten, Gropius’ Zeilenabstand nach dem Sonnenwinkel, Formgrammatiken von Palladio bis Siza, Grasshopper und Code, parametrischer Städtebau, der Möglichkeitsraum mit genetischen Algorithmen und Pareto-Front und Übung 4 mit den Regelkarten. Leitfrage: Wer entscheidet, wenn der Rechner Varianten erzeugt?",
+    "en": "The long version on the fourth lecture goes through it slide by slide (in German): from fixed dimensions to variables; parameters, rules and constraints explained with a kitchen; the combinatorial explosion of variants; Gropius's row spacing derived from the sun angle; shape grammars from Palladio to Siza; Grasshopper and code; parametric urban design; the design space with genetic algorithms and the Pareto front; and exercise 4 with its rule cards. Guiding question: who decides when the computer generates the variants?"
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 4: Programming (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "vorlesung-05-lang",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V05_lang_Eigene_KI_Entwurfsmaschinen_ohne_Code_bauen.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-14",
+   "reihe": 51,
+   "titel": {
+    "de": "Vorlesung 5 – Programming: KI verstehen, Entwurfsmaschine bauen (lang)",
+    "en": "Lecture 5 – Programming: understanding AI, building a design machine (long)"
+   },
+   "beschreibung": {
+    "de": "Die ausführliche Fassung zur fünften Vorlesung geht Folie für Folie durch: was ein Sprachmodell tut (Tokens, Wahrscheinlichkeiten, Kontext), Modelle und Zugänge für Studierende, Energieverbrauch und Plattformabhängigkeit, zwei Wege zur Variante, Vibe Coding, „Darstellen heißt Weglassen“ mit Zumthors Bruder-Klaus-Kapelle, das Gartenatelier in drei Modulen, die Bausteine einer präzisen Beschreibung, das Tausch-Experiment, Übergabe-Notiz und Token-Budget und die Schritte der Übung 05. Leitfrage: Wer bleibt Autor des Entwurfs, wenn die KI das Werkzeug schreibt?",
+    "en": "The long version on the fifth lecture goes through it slide by slide (in German): what a language model does (tokens, probabilities, context), models and access for students, energy use and platform dependency, two routes to a variant, vibe coding, “representing means omitting” with Zumthor's Bruder Klaus Chapel, the garden studio in three modules, the building blocks of a precise description, the swap experiment, handover note and token budget, and the steps of exercise 05. Guiding question: who remains the author of the design when the AI writes the tool?"
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 5: Programming – KI verstehen, Entwurfsmaschine bauen (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
   }
  ]
 }
