@@ -9,6 +9,14 @@
    "farbe": "#4649e1"
   },
   {
+   "id": "vorlesungen",
+   "name": {
+    "de": "Vorlesung Digitale Planungsgrundlagen",
+    "en": "Lecture Digital Planning Fundamentals"
+   },
+   "farbe": "#d9770b"
+  },
+  {
    "id": "liebe",
    "name": {
     "de": "Liebe und Beziehung",
@@ -30,12 +38,12 @@
    "id": "vorlesung-05",
    "typ": "audio",
    "datei": "Planungsgrundlagen/Parametrische_Architekturwerkzeuge_durch_Vibe_Coding.m4a",
-   "thema": "digitale-architektur",
+   "thema": "vorlesungen",
    "sprache": "de",
    "datum": "2026-12-12",
    "titel": {
-    "de": "Vorlesung 5 – Programming: KI verstehen, Entwurfsmaschine bauen",
-    "en": "Lecture 5 – Programming: understanding AI, building a design machine"
+    "de": "Vorlesung 5 – Programming: KI verstehen, Entwurfsmaschine bauen (kurz)",
+    "en": "Lecture 5 – Programming: understanding AI, building a design machine (short)"
    },
    "beschreibung": {
     "de": "Ein kurzes Gespräch zur fünften Vorlesung der Digitalen Planungsgrundlagen: Sprachmodelle sagen nur das nächste Wort voraus und verarbeiten bei jeder Anfrage den ganzen Verlauf neu – das kostet Energie. Klüger ist es, die KI per Vibe-Coding einmal ein Werkzeug schreiben zu lassen, eine kleine App mit Schiebereglern, die danach ohne KI hunderte Varianten rechnet. Wer die Parameter und Regeln festlegt, bleibt Autor des Entwurfs; am Beispiel von Zumthors Bruder-Klaus-Kapelle geht es um Haltung durch Weglassen.",
@@ -49,7 +57,8 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "reihe": 50
   },
   {
    "id": "atlas-code-blueprint",
@@ -422,6 +431,110 @@
      "titel": "The Polysecure Workbook",
      "verlag": "Thornapple Press",
      "jahr": 2022
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "vorlesung-01-kurz",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V01_Vom_Architekten_zum_KI-Kurator.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-14",
+   "reihe": 10,
+   "titel": {
+    "de": "Vorlesung 1 – Drawing – Programming – Cultivating (kurz)",
+    "en": "Lecture 1 – Drawing – Programming – Cultivating (short)"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Gespräch zur ersten Vorlesung der Digitalen Planungsgrundlagen: KI erzeugt heute in Sekunden Dutzende Entwurfsvarianten, und gerade kognitiv anspruchsvolle Berufe wie die Architektur verändern sich dadurch stark. Die Vorlesung ordnet das in drei Ebenen: Drawing (ich kontrolliere die Geometrie), Programming (ich kontrolliere die Regeln) und Cultivating (ich setze die Bedingungen und beurteile, was entsteht). Gute Planende wechseln bewusst zwischen diesen Ebenen.",
+    "en": "A short conversation on the first lecture of Digital Planning Fundamentals (in German): AI now produces dozens of design variants in seconds, and cognitively demanding professions such as architecture are changing strongly as a result. The lecture sorts this into three levels: drawing (I control the geometry), programming (I control the rules) and cultivating (I set the conditions and judge what emerges). Good planners switch between these levels deliberately."
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 1: Drawing – Programming – Cultivating (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "vorlesung-01-lang",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V01_lang_Wer_kontrolliert_das_digitale_Entwerfen.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-14",
+   "reihe": 11,
+   "titel": {
+    "de": "Vorlesung 1 – Drawing – Programming – Cultivating (lang)",
+    "en": "Lecture 1 – Drawing – Programming – Cultivating (long)"
+   },
+   "beschreibung": {
+    "de": "Die ausführliche Fassung zur ersten Vorlesung geht Folie für Folie durch: woher die Professur InfAU kommt, warum das keine Software-Schulung ist, sechzig Jahre CAAD von Sketchpad bis zur generativen KI, Black Box und Glass Box nach Christopher Jones, die Daten zur Automatisierung von Planungsberufen und die drei Ebenen Drawing, Programming und Cultivating mit Procedural Cities und KREMLAS. Zum Schluss: Software, Hardware und warum das gegenseitige Bewerten der Übungen schon Cultivating übt.",
+    "en": "The long version on the first lecture goes through it slide by slide (in German): where the InfAU chair comes from, why this is not a software course, sixty years of CAAD from Sketchpad to generative AI, black box and glass box after Christopher Jones, the data on automation in the planning professions, and the three levels of drawing, programming and cultivating, illustrated with Procedural Cities and KREMLAS. Finally: software, hardware, and why peer review of the exercises is already a form of cultivating."
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 1: Drawing – Programming – Cultivating (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "vorlesung-02-kurz",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V02_Grenzen_der_Geometriekontrolle_im_CAD.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-14",
+   "reihe": 20,
+   "titel": {
+    "de": "Vorlesung 2 – Drawing (kurz)",
+    "en": "Lecture 2 – Drawing (short)"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Gespräch zur zweiten Vorlesung: Vom Reißbrett bis zu Rhino gilt, dass jede Linie eine bewusste Entscheidung ist – nur ist Geometrie heute Zahl, also Koordinaten, die auch Maschinen steuern. Transformationen wie Drehen oder Kopieren sind dabei echte Entwurfswerkzeuge, etwa beim Fisher House von Louis Kahn. Die Grenze: Eine Linie weiß nicht, dass sie eine Wand ist, und jede Änderung muss man selbst nachzeichnen.",
+    "en": "A short conversation on the second lecture (in German): from the drawing board to Rhino, every line is a conscious decision – but today geometry is number, coordinates that can also drive machines. Transformations such as rotating or copying are real design tools, as in Louis Kahn's Fisher House. The limit: a line does not know that it is a wall, and every change has to be redrawn by hand."
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 2: Drawing (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
+  },
+  {
+   "id": "vorlesung-04-kurz",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V04_Warum_Architekten_heute_Rezepte_schreiben.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-14",
+   "reihe": 40,
+   "titel": {
+    "de": "Vorlesung 4 – Programming (kurz)",
+    "en": "Lecture 4 – Programming (short)"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Gespräch zur vierten Vorlesung: Wer programmiert, zeichnet keinen Kuchen, sondern schreibt ein Rezept – Variablen, Regeln und Bedingungen spannen einen Möglichkeitsraum auf. Regeln haben Geschichte, von Palladios Villen über Gropius’ Zeilenbau nach dem Sonnenwinkel bis zu Sizas Malagueira. Die eigentliche Entwurfsentscheidung ist die Wahl der Regel; in Übung 4 baut man dafür ein eigenes Regelwerk in Grasshopper.",
+    "en": "A short conversation on the fourth lecture (in German): whoever programs does not draw a cake but writes a recipe – variables, rules and conditions span a space of possibilities. Rules have a history, from Palladio's villas through Gropius's row housing set by the sun angle to Siza's Malagueira. The actual design decision is the choice of rule; in exercise 4 students build their own rule set in Grasshopper."
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 4: Programming (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
     }
    ],
    "infografiken": []

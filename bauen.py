@@ -1287,7 +1287,8 @@ def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
         shutil.copy(os.path.join(HIER, "podcasts", n), os.path.join(ziel, n))
     # Reihenfolge (Reinhard 12.12.2026): nach Thema in der Reihenfolge von podcasts.json – digitale Architektur oben, Beziehungsthemen unten –, im Thema neueste zuerst
     rang = {t["id"]: i for i, t in enumerate(D["themen"])}
-    folgen = sorted(sorted(D["folgen"], key=lambda f: f["datum"], reverse=True), key=lambda f: rang[f["thema"]])
+    # Vorlesungsfolgen (Thema vorlesungen, Reinhard 14.12.2026) tragen "reihe": aufsteigend nach Vorlesung, kurz vor lang
+    folgen = sorted(sorted(D["folgen"], key=lambda f: f["datum"], reverse=True), key=lambda f: (rang[f["thema"]], f.get("reihe", 0)))
     chips = (f'<button type="button" class="chip" data-filter="*" aria-pressed="true">{zwei("Alle", "All")} <small>{len(folgen)}</small></button>'
              + "".join(f'<button type="button" class="chip" data-filter="{html.escape(t["id"])}" aria-pressed="false" style="--farbe:{t["farbe"]}">'
                        f'<i></i>{zwei(t["name"]["de"], t["name"].get("en"))} <small>{sum(f["thema"] == t["id"] for f in folgen)}</small></button>'
