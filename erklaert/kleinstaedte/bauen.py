@@ -3,7 +3,7 @@
 Einfache Sprache, viele Schaubilder: Auswahl und Daten, Wahlen seit 2013 (Gebietsreformen, Briefwahl), Wegenetz und
 Zentralität, Läden und Zentralität, Erreichbarkeit und Lebensqualität, Wahl und Raum, Wandel der Gemeinden 2013–2025,
 Nachbau der Stadtkerne, Grenzen, Folgen für die Planung. Alle Zahlen stammen aus der Dokumentation
-(entwurfsforschung.de/lab/doku/#kleinstaedte, Stand 3.12.2026); die Schaubilder sind schematisch.
+(entwurfsforschung.de/lab/doku/#kleinstaedte, Stand 15.12.2026); die Schaubilder sind schematisch.
 
 Aufruf: py -3 erklaert/kleinstaedte/bauen.py  →  erklaert/kleinstaedte/index.html und meta.json
 
@@ -406,17 +406,19 @@ def bild_choice_integration():
 
 
 # ------------------------------------------------------------------ 5 Läden und Zentralität
-RBARS = [("Walk Score*", "Walk Score*", 0.84), ("ÖV-Güteklasse", "Public transport class", 0.51),
-         ("Einwohner je Hektar", "Inhabitants per hectare", 0.48), ("Geschosse (Mittel)", "Storeys (mean)", 0.46),
-         ("Bodenrichtwert", "Standard land value", 0.38), ("Wohngebäude (Anzahl)", "Residential buildings (number)", 0.35),
-         ("Öffentliche Gebäude (Anzahl)", "Public buildings (number)", 0.20), ("Handelsgebäude (Anzahl)", "Retail buildings (number)", 0.11),
-         ("Läden und Gastronomie (OSM)", "Shops and food outlets (OSM)", 0.08),
-         ("Läden und Gastronomie (Overture)", "Shops and food outlets (Overture)", 0.07),
-         ("Eigentümerquote", "Owner-occupier rate", -0.32)]
+# Netz GN (seit 15.12.2026): je Kennwert der stärkste von 16 Maßen, Mittel über 55 Städte, aus
+# Planungsgrundlagen/Apps/kleinstaedte/daten/segmentkorrelation_mittel_gn.json (doku_bauen.sk_staerkste); alle elf sind Closeness.
+RBARS = [("Walk Score*", "Walk Score*", 0.79), ("Einwohner je Hektar", "Inhabitants per hectare", 0.61),
+         ("Wohngebäude (Anzahl)", "Residential buildings (number)", 0.59), ("Geschosse (Mittel)", "Storeys (mean)", 0.58),
+         ("ÖV-Güteklasse", "Public transport class", 0.50), ("Bodenrichtwert", "Standard land value", 0.40),
+         ("Öffentliche Gebäude (Anzahl)", "Public buildings (number)", 0.35), ("Handelsgebäude (Anzahl)", "Retail buildings (number)", 0.18),
+         ("Läden und Gastronomie (OSM)", "Shops and food outlets (OSM)", 0.14),
+         ("Läden und Gastronomie (Overture)", "Shops and food outlets (Overture)", 0.14),
+         ("Eigentümerquote", "Owner-occupier rate", -0.42)]
 
 
 def bild_rbars():
-    x0, sk, zh, oben = 430, 380, 26, 58
+    x0, sk, zh, oben = 460, 340, 26, 58
     s = T("Zusammenhang mit der Zentralität, je Straßensegment", "Association with centrality, per street segment", 10, 22, "kt", "start")
     s += T("r, Mittel über die 55 Städte mit mindestens 5 Handelsgebäuden", "r, mean over the 55 towns with at least 5 retail buildings", 10, 40, "kl", "start")
     unten = oben + len(RBARS) * zh
@@ -897,16 +899,16 @@ INHALT = "".join([
                 "of space syntax, a method that describes how a street sits within the whole network.")
               + diag_cap(bild_choice_integration(), "0 0 800 270", "Choice und Integration", 800,
                          "Zwei Blicke auf dasselbe Netz", "Two views of the same network",
-                         "Schematisch, an einem kleinen Gitter gerechnet. In den Städten rechnen wir beide Maße mit Radien von 400 bis 2.000 Metern und ohne Grenze, "
-                         "nach Richtungswechseln (winkelbasiert) und nach Metern (metrisch).",
-                         "Schematic, computed on a small grid. In the towns we compute both measures with radii from 400 to 2,000 metres and without a limit, "
-                         "by changes of direction (angular) and by metres (metric).")
+                         "Schematisch, an einem kleinen Gitter gerechnet. In den Städten rechnen wir beide Maße auf dem Fußwegegraphen GN mit Radien von 400 bis 1.200 Metern, "
+                         "nach Richtungswechseln (winkelbasiert) und nach Metern (metrisch). Statt der Integration zeigt die App dort die Closeness, eine verwandte Form, die auch für gewichtete Netze passt.",
+                         "Schematic, computed on a small grid. In the towns we compute both measures on the pedestrian graph GN with radii from 400 to 1,200 metres, "
+                         "by changes of direction (angular) and by metres (metric). Instead of integration the app shows closeness there, a related form that also suits weighted networks.")
               + f'<h3 class="unter">{L("Erst aufräumen, dann rechnen", "Clean up first, then compute")}</h3>'
               + P("Die Rohdaten von OpenStreetMap bilden jede Fahrbahn, jeden Gehweg und jede Parkplatzgasse einzeln ab. Zwei Fahrbahnen einer Straße zählen dann doppelt, "
-                  "ein Kreisverkehr besteht aus Dutzenden Knoten. Seit dem 28.11.2026 rechnen wir deshalb auf einem bereinigten Netz. Im Median, also beim mittleren Wert, wenn man die Städte der Größe nach ordnet, schrumpft ein Stadtnetz "
+                  "ein Kreisverkehr besteht aus Dutzenden Knoten. Am 28.11.2026 haben wir deshalb ein bereinigtes Netz gebaut. Im Median, also beim mittleren Wert, wenn man die Städte der Größe nach ordnet, schrumpft ein Stadtnetz "
                   "dadurch von etwa 8.300 auf 3.300 Segmente; rund 40 % bleiben übrig.",
                   "The raw OpenStreetMap data map every carriageway, every pavement and every parking aisle separately. The two carriageways of one street then count twice, "
-                  "and a roundabout consists of dozens of nodes. Since 28 Nov 2026 we therefore compute on a cleaned network. In the median, that is, the middle value when the towns are put in order, a town network shrinks "
+                  "and a roundabout consists of dozens of nodes. On 28 Nov 2026 we therefore built a cleaned network. In the median, that is, the middle value when the towns are put in order, a town network shrinks "
                   "from about 8,300 to 3,300 segments; around 40 % remain.")
               + '<div class="paar3">'
               + tafel(svg(bild_netz_fahrbahn(), "0 0 260 112", "Fahrbahnen"), "Zwei Fahrbahnen werden eine Linie", "Two carriageways become one line",
@@ -921,6 +923,17 @@ INHALT = "".join([
                       "r misst den Zusammenhang zweier Größen zwischen −1 und +1; 0 heißt: Dieses Maß findet keinen Zusammenhang; andere Formen eines Zusammenhangs schließt das nicht aus. Wer Zentralität vergleicht, muss sagen, auf welchem Netz sie gerechnet ist.",
                       "An example: on the raw network, Choice was associated with turnout (r = +0.48); on the cleaned network hardly at all (+0.15). "
                       "r measures the association of two quantities between −1 and +1; 0 means that this measure finds no association; it does not rule out other forms of association. Anyone comparing centrality must say which network it was computed on.")
+              + f'<h3 class="unter">{L("Seit dem 12.12.2026: alle Fußwege", "Since 12 Dec 2026: all footpaths")}</h3>'
+              + P("Das bereinigte Netz ließ nach seiner Regel aber auch Feldwege, Zufahrten und Gehsteige weg. Ein Test zeigte, was dadurch fehlte: Im Median waren "
+                  "53 % der Punktpaare, die in OpenStreetMap zu Fuß verbunden sind, im Netz gar nicht oder nur über Umwege verbunden. Seit dem 12.12.2026 rechnen die App "
+                  "und Artikel B deshalb auf dem neutralen Fußwegegraphen GN. Er enthält alle Wege, die man zu Fuß gehen kann. Damit eine Straße, die in vielen Stücken "
+                  "gezeichnet ist, nicht mehrfach zählt, bekommt jedes Stück ein Gewicht. Die Regeln standen vorab fest. Auf GN fehlen im Median nur 0,22 % der Verbindungen. "
+                  "Für die Studie zu Wahl und Raum und für den Nachbau bleibt das bereinigte Netz die Grundlage.",
+                  "By its rule, however, the cleaned network also dropped field tracks, driveways and pavements. A test showed what was missing as a result: in the median, "
+                  "53 % of the point pairs that are connected on foot in OpenStreetMap were not connected in the network at all or only by detours. Since 12 Dec 2026 the app "
+                  "and article B therefore compute on the neutral pedestrian graph GN. It contains every path one can walk. So that a street drawn in many pieces does not count "
+                  "several times, every piece gets a weight. The rules were fixed in advance. On GN only 0.22 % of the connections are missing in the median. "
+                  "For the study of voting and space and for the rebuilding, the cleaned network remains the basis.")
               + '<div class="zwei oben"><div>'
               + f'<h3 class="unter">{L("Liegen Läden an zentralen Straßen?", "Are shops on central streets?")}</h3>'
               + P("Schneider und Kollegen fanden in ihren drei Städten: Je mehr Durchgang eine Straße hat, desto mehr gewerblich genutzte Gebäude stehen dort. "
@@ -934,43 +947,54 @@ INHALT = "".join([
               + "</div><div>"
               + f'<h3 class="unter">{L("Die vorab festgelegte Prüfung", "The pre-registered test")}</h3>'
               + P("„Vorab festgelegt“ heißt: Hypothesen, Maße und Schwellen standen fest und wurden veröffentlicht, bevor wir gerechnet haben. So kann man hinterher nicht "
-                  "die passendste Auswertung aussuchen. Getestet wurden 54 Zusammenhänge, im Kern (1.000 Meter um die Mitte) und im ganzen Ausschnitt (±2 km).",
+                  "die passendste Auswertung aussuchen. Getestet wurden 54 Zusammenhänge, im Kern (1.000 Meter um die Mitte) und im ganzen Ausschnitt (±2 km). "
+                  "Version 1.0 des Artikels rechnete auf dem zu engen Netz. Version 2.0 wiederholt dieselben Tests unverändert auf GN: 40 sind gestützt, 4 zeigen in die Gegenrichtung.",
                   "“Pre-registered” means: hypotheses, measures and thresholds were fixed and published before we computed anything. That way one cannot pick the most "
-                  "convenient analysis afterwards. We tested 54 associations, in the core (1,000 metres around the centre) and in the whole frame (±2 km).")
+                  "convenient analysis afterwards. We tested 54 associations, in the core (1,000 metres around the centre) and in the whole frame (±2 km). "
+                  "Version 1.0 of the article computed on the too narrow network. Version 2.0 repeats the same tests unchanged on GN: 40 are supported, 4 point the other way.")
               + "</div></div>"
               + '<div class="grid">'
               + karte("H1 Handel", "H1 Retail",
-                      "Bei den Läden stützen alle vier Tests im Kern die Erwartung, insgesamt sieben von acht. Keiner zeigt in die Gegenrichtung, auch nicht mit den Läden aus Overture Maps statt OpenStreetMap. H1 scheitert trotzdem an einem Test für Wohn- und Geschäftshäuser, der in die Gegenrichtung zeigt.",
-                      "For shops, all four tests in the core support the expectation, seven of eight overall. None points the other way, including with shops from Overture Maps instead of OpenStreetMap. H1 still fails, because of one test for mixed residential and commercial buildings that points the other way.",
-                      H_ICO["laden"], f'<div class="chips">{chip("Läden im Kern: gestützt", "shops in the core: supported", "pos")}{chip("H1 als Ganzes: nicht gestützt", "H1 as a whole: not supported")}</div>')
+                      "Alle 8 Tests für Läden sind gestützt, im Kern und im ganzen Ausschnitt, auch mit den Läden aus Overture Maps statt OpenStreetMap. Keiner zeigt in die Gegenrichtung. In Version 1.0 scheiterte H1 noch an einem Test für Wohn- und Geschäftshäuser.",
+                      "All 8 shop tests are supported, in the core and in the whole frame, including with shops from Overture Maps instead of OpenStreetMap. None points the other way. In version 1.0, H1 still failed because of one test for mixed residential and commercial buildings.",
+                      H_ICO["laden"], f'<div class="chips">{chip("gestützt", "supported", "pos")}</div>')
               + karte("H2 Öffentliche Nutzungen", "H2 Public uses",
-                      "Öffentliche Gebäude, Rathaus, Kirche und Kultur liegen eher an zentralen Segmenten. Gescheitert an 4 Tests mit der Integration im ganzen Ausschnitt.",
-                      "Public buildings, town hall, church and culture lie on more central segments. Failed because of 4 tests with integration in the whole frame.",
-                      H_ICO["oeff"], f'<div class="chips">{chip("nicht gestützt", "not supported")}</div>')
+                      "Öffentliche Gebäude, Rathaus, Kirche und Kultur liegen eher an zentralen Segmenten. Gestützt, aber schmaler als bei den Läden: Im Kern trägt die Hälfte der entscheidenden Tests. In Version 1.0 nicht gestützt.",
+                      "Public buildings, town hall, church and culture lie on more central segments. Supported, but more narrowly than for shops: in the core half of the decisive tests hold. Not supported in version 1.0.",
+                      H_ICO["oeff"], f'<div class="chips">{chip("gestützt", "supported", "pos")}</div>')
               + karte("H3 Dichte", "H3 Density",
-                      "Die Geschosszahl steigt mit der Zentralität. Gestützt, aber mit kleinen Korrelationen.",
-                      "The number of storeys rises with centrality. Supported, but with small correlations.",
+                      "Die Geschosszahl steigt mit der Zentralität. Gestützt, wie schon in Version 1.0; die Gebäude sind dort aber nur etwas höher.",
+                      "The number of storeys rises with centrality. Supported, as in version 1.0; but the buildings there are only slightly taller.",
                       H_ICO["geschoss"], f'<div class="chips">{chip("gestützt", "supported", "pos")}</div>')
               + karte("H4 Maßstab", "H4 Scale",
-                      "Der Zusammenhang ist im Kern stärker als im ganzen Ausschnitt. In 4 Choice-Tests war er im ganzen Ausschnitt stärker.",
-                      "The association is stronger in the core than in the whole frame. In 4 Choice tests it was stronger in the whole frame.",
+                      "Erwartet war: Der Zusammenhang ist im Kern stärker als im ganzen Ausschnitt. In 4 Choice-Tests war er aber im ganzen Ausschnitt stärker.",
+                      "The expectation: the association is stronger in the core than in the whole frame. In 4 Choice tests, however, it was stronger in the whole frame.",
                       H_ICO["massstab"], f'<div class="chips">{chip("nicht gestützt", "not supported")}</div>')
               + "</div>"
+              + lehre("Läden: fest. Handel und öffentliche Nutzungen: hängen an der Rechnung.", "Shops: firm. Retail and public uses: depend on the calculation.",
+                      "Vorab festgelegt war ein Fußweg von 800 m. Bei 400 m zeigen im ganzen Ausschnitt 6 von 10 Tests mit Integration in die Gegenrichtung, keiner davon für Läden. "
+                      "Mit 400 m oder mit einer leicht anderen Formel für die Integration wären H1 und H2 wahrscheinlich nicht gestützt worden. Ein zweiter Blick: Wie oft liegt ein Segment mit Laden zentraler als eines ohne? "
+                      "Diese Trefferquote liegt bei 0,75 für die Maße, die erfassen, wie viel Wegenetz zu Fuß erreichbar ist; 0,5 wäre Zufall. "
+                      "Die Entfernung zur Mitte allein erreicht aber schon 0,71.",
+                      "A walk of 800 m was fixed in advance. At 400 m, 6 of 10 tests with integration in the whole frame point the other way, none of them for shops. "
+                      "With 400 m, or with a slightly different formula for integration, H1 and H2 would probably not have been supported. A second view: how often does a segment with a shop lie more centrally than one without? "
+                      "This hit rate is 0.75 for the measures that capture how much network can be reached on foot; 0.5 would be chance. "
+                      "Distance to the centre alone, however, already reaches 0.71.")
               + f'<h3 class="unter">{L("Was je Segment zusammenhängt (beschreibend)", "What goes together per segment (descriptive)")}</h3>'
               + P("Über den ganzen Ausschnitt zeigt eine einfache Rechnung, was zentral liegt: die dichteren, höheren und teureren Teile der Städte, mit besserem Nahverkehr "
-                  "und mehr Mietwohnungen. Handel und Läden hängen in dieser Rechnung kaum mit der Zentralität zusammen. Vermutlich vor allem, weil das Kataster wenig "
-                  "Handel führt und fast alle Segmente keinen haben: Im Median sieht nur etwa jedes zwölfte Segment ein Handelsgebäude. Auch mit den Orten aus Overture "
-                  "bleibt der Wert schwach; an der Erfassung in OpenStreetMap liegt es also nicht vor allem.",
+                  "und mehr Mietwohnungen. Für Handel und Läden bleibt die Korrelation r klein. Das liegt vor allem daran, dass fast alle Segmente keinen Laden haben: "
+                  "Im Median hat nur jedes dreißigste einen (3 %). Für so seltene Fälle ist r ein schwaches Maß; die Trefferquote oben zeigt den Zusammenhang deutlicher. "
+                  "Auch mit den Orten aus Overture bleibt r klein; an der Erfassung in OpenStreetMap liegt es also nicht vor allem.",
                   "Over the whole frame, a simple calculation shows what lies centrally: the denser, taller and more expensive parts of the towns, with better public "
-                  "transport and more rented flats. Retail and shops are hardly associated with centrality in this calculation. Probably mainly because the cadastre "
-                  "records little retail and almost all segments have none: in the median only about one segment in twelve sees a retail building. With the places from "
-                  "Overture, too, the value stays weak; so it is not mainly due to how OpenStreetMap records shops.")
+                  "transport and more rented flats. For retail and shops the correlation r stays small. This is mainly because almost all segments have no shop: "
+                  "in the median only one in thirty has one (3 %). For such rare cases r is a weak measure; the hit rate above shows the association more clearly. "
+                  "With the places from Overture, too, r stays small; so it is not mainly due to how OpenStreetMap records shops.")
               + diag_cap(rbars_inhalt, f"0 0 800 {rbars_h:.0f}", "Zusammenhänge je Segment", 800,
                          "Zentral liegen Dichte, Höhe und Wert, kaum der Handel", "Density, height and value lie centrally, retail hardly",
-                         "Je Kennwert der stärkste von 20 Maßen der Zentralität, nachträglich gewählt und darum nur beschreibend; meist ist es die metrische Integration. Zwei der 57 Städte haben weniger als fünf Handelsgebäude und fehlen. "
-                         "* Walk Score und metrische Integration messen beide Wege im Netz; der hohe Wert ist zum Teil methodisch.",
-                         "For each measure the strongest of 20 centrality measures, chosen afterwards and therefore descriptive only; mostly it is metric integration. Two of the 57 towns have fewer than five retail buildings and are left out. "
-                         "* Walk Score and metric integration both measure routes in the network; the high value is partly methodological.")),
+                         "Netz GN. Je Kennwert der stärkste von 16 Maßen der Zentralität, nachträglich gewählt und darum nur beschreibend; jedes Mal ist es die Closeness. Zwei der 57 Städte haben weniger als fünf Handelsgebäude und fehlen. "
+                         "* Walk Score und Closeness messen beide, was über das Wegenetz nahe liegt; der hohe Wert ist zum Teil methodisch.",
+                         "Network GN. For each measure the strongest of 16 centrality measures, chosen afterwards and therefore descriptive only; each time it is closeness. Two of the 57 towns have fewer than five retail buildings and are left out. "
+                         "* Walk Score and closeness both measure what lies near via the network; the high value is partly methodological.")),
     # 6 -------------------------------------------------------------- Erreichbarkeit
     abschnitt("erreichbar", "Kurze Wege im Ort, lange Wege hinaus", "Short walks in town, long trips out",
               P("Für jede bewohnte 100-Meter-Zelle messen wir den kürzesten Fußweg zur nächsten Einrichtung jeder Art: Lebensmittel, Bäcker, Schule, Kita, Arzt, Apotheke, "
@@ -1165,13 +1189,13 @@ INHALT = "".join([
                       "Im Median wohnen 79 % der Einwohner höchstens 800 m vom nächsten Lebensmittelladen. Zur nächsten Stadt ab 30.000 Einwohnern braucht man mit Bus und Bahn aber 73 Minuten, mit dem Auto etwa 28. Die Schwachstelle liegt in der Verbindung zwischen den Städten, weniger im Ort selbst.",
                       "In the median, 79% of the inhabitants live within 800 m of the nearest grocery shop. But reaching the nearest town of 30,000 or more takes 73 minutes by bus and train, about 28 by car. The weak spot lies in the connection between towns rather than within the town.",
                       ICO["fuss"])
-              + karte("Läden im Kern liegen eher an zentralen Straßen", "Shops in the core tend to lie on central streets",
-                      "Die vorab festgelegte Prüfung stützt das für die Kerne. Über den ganzen Ausschnitt sagt die Zentralität wenig über den Handel; dort zeigt sie vor allem, wo es dichter, höher und teurer ist. Zentralitätskarten sind so ein Hinweis für den Kern, keine Vorhersage für die ganze Stadt.",
-                      "The pre-registered test supports this for the cores. Over the whole frame, centrality says little about retail; there it mainly shows where it is denser, taller and more expensive. Centrality maps are thus a hint for the core, not a prediction for the whole town.",
+              + karte("Läden liegen eher an zentralen Straßen", "Shops tend to lie on central streets",
+                      "Die vorab festgelegte Prüfung stützt das im Kern und im ganzen Ausschnitt. Die Entfernung zur Mitte sagt aber fast ebenso viel (Trefferquote 0,71 gegen 0,75). Hinweis für die Praxis: Erreichbarkeit im Wegenetz und Nähe zur Mitte zusammen betrachten. Ob eines davon unabhängig vom anderen zählt, zeigt die Studie nicht.",
+                      "The pre-registered test supports this in the core and in the whole frame. Distance to the centre, however, says almost as much (hit rate 0.71 against 0.75). A hint for practice: consider reachability in the network and nearness to the centre together. Whether either counts independently of the other, the study does not show.",
                       ICO["laden"])
               + karte("Das Netz offenlegen", "Disclose the network",
-                      "Zentralitätswerte hängen davon ab, wie das Wegenetz aufbereitet ist. Wer sie in der Planung nutzt, sollte das Netz offenlegen und mit einer zweiten Aufbereitung gegenprüfen.",
-                      "Centrality values depend on how the street network is prepared. Anyone using them in planning should disclose the network and cross-check with a second preparation.",
+                      "Zentralitätswerte hängen davon ab, wie das Wegenetz aufbereitet ist. Auf einem zu engen Netz waren Handel und öffentliche Nutzungen nicht gestützt, auf dem Netz aller Fußwege schon. Wer Zentralität in der Planung nutzt, sollte das Netz offenlegen und mit einer zweiten Aufbereitung gegenprüfen.",
+                      "Centrality values depend on how the street network is prepared. On a too narrow network, retail and public uses were not supported; on the network of all footpaths they were. Anyone using centrality in planning should disclose the network and cross-check with a second preparation.",
                       ICO["netz"])
               + karte("Wahl und Raum: kein räumlicher Zusammenhang gesichert", "Voting and space: no spatial association established",
                       "Kein räumliches Merkmal hängt nach der Korrektur gesichert mit dem AfD-Anteil zusammen, und ein Modell aus sechs vorab gewählten Größen erklärt die Unterschiede zwischen den Städten kaum. Die Beteiligung hängt am stärksten mit der Arbeitslosigkeit zusammen. Mit 43 bis 45 Städten sind schwächere Zusammenhänge aber weder nachzuweisen noch auszuschließen.",
@@ -1194,9 +1218,9 @@ QUELLEN = [
     ('König, R. (2026): <i>Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025</i>. '
      'InfAU Working Paper No. 2026-01. Zenodo.', "https://doi.org/10.5281/zenodo.24949764"),
     ('König, R. (2026): <i>Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany</i>. '
-     'InfAU Working Paper No. 2026-02. Zenodo.', "https://doi.org/10.5281/zenodo.24949765"),
+     'InfAU Working Paper No. 2026-02, Version 2.0. Zenodo.', "https://doi.org/10.5281/zenodo.25245421"),
     (f'König, R. (2026): <i>Small towns of Thuringia. Source code and derived data of the settlement analysis</i> ({L("Software und Daten", "software and data")}). Zenodo.',
-     "https://doi.org/10.5281/zenodo.24762656"),
+     "https://doi.org/10.5281/zenodo.25245411"),
     ('Schneider, S., Abdulmawla, A. &amp; Donath, D. (2017): The Effect of the Street Network on Movement Patterns and Land Use in Small Cities: '
      'A Comparative Study of Three 10k Cities in Thuringia, Germany. <i>Proceedings of the 11th International Space Syntax Symposium</i>, Lisbon, 110.1–110.15.',
      "https://web.archive.org/web/20171207150739/http://11ssslisbon.pt/docs/proceedings/papers/110.pdf"),
