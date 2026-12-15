@@ -676,7 +676,7 @@
   {
    "id": "vorlesung-02-lang",
    "typ": "audio",
-   "datei": "Planungsgrundlagen/V02_lang_Warum_CAD-Linien_eigentlich_dumm_sind.m4a",
+   "datei": "Planungsgrundlagen/V02_lang_Vom_Reissbrett_zur_Vektorgeometrie_in_Rhino.m4a",
    "thema": "vorlesungen",
    "sprache": "de",
    "datum": "2026-12-15",
@@ -686,8 +686,8 @@
     "en": "Lecture 2 – Drawing (long)"
    },
    "beschreibung": {
-    "de": "Die ausführliche Fassung zur zweiten Vorlesung geht Folie für Folie durch: Zeichnen als Denken bei Foster und am Ausführungsplan, Sketchpad und CAD, warum eine CAD-Linie „dumm“ ist, Pixel oder Vektoren, Koordinaten in Rhino und ein Fräsroboter, Grundelemente und Kurven mit Kontrollpunkten, vom Profil zum Körper am Turning Torso, Eschers Wasserfall und die Grenzen der 2D-Zeichnung, Gehrys Bilbao, Transformationen als Entwurfsidee beim Fisher House, boolesche Operationen, Arrays und Truchet-Kacheln, Kopie oder Instanz. Leitfrage: Was kontrolliere ich, wenn ich eine Linie ziehe, und was nicht?",
-    "en": "The long version on the second lecture goes through it slide by slide (in German): drawing as thinking with Foster and the construction drawing; Sketchpad and CAD; why a CAD line is “dumb”; pixels or vectors; coordinates in Rhino and a milling robot; basic elements and curves with control points; from profile to solid with the Turning Torso; Escher’s Waterfall and the limits of the 2D drawing; Gehry’s Bilbao; transformations as a design idea in the Fisher House; Boolean operations, arrays and Truchet tiles; copy or instance. Guiding question: what do I control when I draw a line, and what not?"
+    "de": "Die ausführliche Fassung zur zweiten Vorlesung geht Folie für Folie durch: Zeichnen als Denken und der Ausführungsplan, Sketchpad und CAD, Pixel oder Vektoren, Koordinaten in Rhino und warum dieselben Zahlen einen Fräsroboter steuern, Grundelemente und Kurven mit Kontrollpunkten, vom Profil zum Körper am Turning Torso, die Grenzen der 2D-Zeichnung, Transformationen als Entwurfsidee beim Fisher House, Wiederholung und Truchet-Kacheln, Kopie oder Instanz. Leitfrage: Was kontrolliere ich, wenn ich eine Linie ziehe, und was nicht?",
+    "en": "The long version on the second lecture goes through it slide by slide (in German): drawing as thinking and the construction drawing; Sketchpad and CAD; pixels or vectors; coordinates in Rhino and why the same numbers drive a milling robot; basic elements and curves with control points; from profile to solid with the Turning Torso; the limits of the 2D drawing; transformations as a design idea in the Fisher House; repetition and Truchet tiles; copy or instance. Guiding question: what do I control when I draw a line, and what not?"
    },
    "quellen": [
     {
@@ -700,32 +700,48 @@
    "infografiken": [],
    "korrektur": [
     [
-     "Outro-Cant",
-     "AutoCAD"
+     "Norman Forst",
+     "Norman Foster"
     ],
     [
-     "Swiss Retour",
+     "Swithree-Turm",
      "Swiss Re (London)"
     ],
     [
-     "Haus Giesel in Sumikon",
-     "Haus Gisel in Zumikon"
+     "Haus Giesel",
+     "Haus Gisel, Zumikon"
+    ],
+    [
+     "Amon Graham und Sascha Ritter",
+     "Armand Graham und Sasha Ritter"
     ],
     [
      "Katia",
      "CATIA"
     ],
     [
-     "Norman Fischer Haus",
-     "Norman Fisher House"
+     "Louis Karnes Norman Fischer Haus",
+     "Louis Kahns Norman Fisher House"
     ],
     [
-     "Buhlsche Operation, George Buhl",
+     "Bullsche Operation, George Bull",
      "boolesche Operation, George Boole"
     ],
     [
-     "Trouchet-Kacheln, Sebastien Trouchet",
-     "Truchet-Kacheln, Sébastien Truchet"
+     "Aries",
+     "Arrays"
+    ],
+    [
+     "Trouché-Kacheln",
+     "Truchet-Kacheln"
+    ],
+    [
+     "Ivan Savlin",
+     "Ivan Sutherland"
+    ],
+    [
+     "Mi-Robot",
+     "Miro"
     ]
    ],
    "vorlesung": "v02"
