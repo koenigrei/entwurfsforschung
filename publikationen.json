@@ -176,8 +176,8 @@
    "id": "grundrissstudie",
    "angekuendigt": true,
    "titel": {
-    "de": "Findet ein Grundrissgenerator für echte Wohnungen einen gültigen Plan? Ein fairer Prüfstand aus 7.755 Schweizer Wohnungen für KREMLAS",
-    "en": "Can a floor plan generator find a valid plan for real flats? A fair test bed of 7,755 Swiss flats for KREMLAS"
+    "de": "On previously unused Swiss flats, a floor plan generator with an exact solver retains its pass rate under strict usability rules",
+    "en": "On previously unused Swiss flats, a floor plan generator with an exact solver retains its pass rate under strict usability rules"
    },
    "autoren": "R. König",
    "kategorie": {
@@ -185,12 +185,16 @@
     "en": "Working paper in preparation"
    },
    "jahr": 2026,
-   "datum": "2026-12-07",
+   "datum": "2026-12-14",
    "vorschau": {
-    "de": "7.755 echte Wohnungen mit bewiesener Lösung als Prüfstand: Wie oft findet KREMLAS einen gültigen Grundriss, und was hilft wirklich? Konzept und Zwischenstand zur Diskussion: von 74,5 auf 96,4 % gültige Pläne, jede Stufe vorab festgelegt und bestätigt.",
-    "en": "7,755 real flats with a proven solution as a test bed: how often does KREMLAS find a valid floor plan, and what really helps? Concept and interim results for discussion: from 74.5 to 96.4% valid plans, every step pre-registered and confirmed."
+    "de": "Wir haben KREMLAS an rund 1.000 Schweizer Wohnungen entwickelt und dann an 5.071 weiteren geprüft. Bei gleicher Mischung der Zimmerzahlen erhielten rund 72 von 100 weiteren Wohnungen einen Plan, der alle Regeln erfüllt, gegenüber rund 70 von 100 – vorab festgelegt, blind von einem Architekten gegengeprüft.",
+    "en": "We developed KREMLAS on about 1,000 Swiss flats and then tested it on 5,071 further ones. At the same mix of room counts, about 72 in 100 further flats received a plan that passes every rule, against about 70 in 100 – pre-registered, with a blinded architect's audit of the rules."
    },
-   "pdf": "Grundrisse/testfeld/kandidaten/arbeitspapier/deckblatt/grundrissstudie.pdf"
+   "pdf": "../lab-projects/wp-grundrissstudie/article/article.pdf",
+   "anzeige": {
+    "de": "Auch bei bisher ungenutzten Schweizer Wohnungen erfüllt ein Grundrissgenerator mit exaktem Löser strenge Nutzungsregeln etwa so oft wie zuvor",
+    "en": "On previously unused Swiss flats, a floor plan generator with an exact solver retains its pass rate under strict usability rules"
+   }
   },
   {
    "id": "comstar-segregation",
