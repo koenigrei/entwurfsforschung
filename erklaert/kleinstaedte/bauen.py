@@ -1214,7 +1214,7 @@ INHALT = "".join([
 
 QUELLEN = [
     (f'König, R. (2026): <i>Thüringer Kleinstädte. Dokumentation der Siedlungsanalyse</i> ({L("Bericht", "report")}). '
-     f'{L("In Zusammenarbeit mit Claude von Anthropic", "In collaboration with Claude by Anthropic")}. Zenodo.', "https://doi.org/10.5281/zenodo.24787587"),
+     f'{L("In Zusammenarbeit mit Claude von Anthropic", "In collaboration with Claude by Anthropic")}. Zenodo.', "https://doi.org/10.5281/zenodo.25249961"),
     ('König, R. (2026): <i>Did the AfD grow more in declining places? A pre-registered longitudinal study of Thuringia’s municipalities, 2013–2025</i>. '
      'InfAU Working Paper No. 2026-01. Zenodo.', "https://doi.org/10.5281/zenodo.24949764"),
     ('König, R. (2026): <i>Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany</i>. '
