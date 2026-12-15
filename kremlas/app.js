@@ -8,6 +8,9 @@
   const lauf = function () {
   // Seite (neu, 23.11.2026): "packung" (lab/kremlas/) oder "palladio" (lab/kremlas/palladio/, Vorbilder aus vorbilder_palladio.js)
   const SEITE = window.KREMLAS_SEITE || "packung", FA = Modell.FASSUNGEN;
+  // Haus mit zwei Geschossen (neu, 15.12.2026, Wunsch Reinhard): in der Fassungsauswahl der dichten Packung das Siza-Haus mit vier Zimmern
+  // als freie Variante (Nähe 0) – EG und OG nebeneinander, Treppe in beiden an derselben Stelle, Luftraum über dem Hof
+  if (SEITE === "packung" && FA.sz_t4 && !FA.haus2) FA.haus2 = Object.assign({}, FA.sz_t4, { naehe: 0 });
   const VORBILDER = Object.keys(FA).filter(f => f.startsWith(SEITE === "palladio" ? "pal_" : SEITE === "siza" ? "sz_" : SEITE === "sammlung" ? "ks_" : "§") && !FA[f].versteckt);   // Siza: Häuser (EG + OG), das OG läuft versteckt mit
   const START = VORBILDER.includes("pal_emo") ? "pal_emo" : VORBILDER[0];   // Villa Emo: schon ein einzelner Lauf wird gültig (Saat 1: 97 % Ähnlichkeit); Siza: Typ Ab, Erdgeschoss
   const S = SEITE !== "packung" && VORBILDER.length
@@ -464,7 +467,8 @@
                    { wert: "gang", name: { de: "Topologie: Gang", en: "Topology: corridor" } },
                    { wert: "grundriss6", name: { de: "Grundriss: 6 Räume", en: "Floor plan: 6 rooms" } },
                    { wert: "grundriss8", name: { de: "Grundriss: 8 Räume", en: "Floor plan: 8 rooms" } },
-                   { wert: "grundriss10", name: { de: "Grundriss: 10 Räume", en: "Floor plan: 10 rooms" } }] },
+                   { wert: "grundriss10", name: { de: "Grundriss: 10 Räume", en: "Floor plan: 10 rooms" } },
+                   ...(FA.haus2 ? [{ wert: "haus2", name: { de: "Haus: 2 Geschosse mit Treppe", en: "House: 2 storeys with stair" } }] : [])] },
       { id: "belegung", gruppe: G_F, name: { de: "Belegung des Umgebungsrechtecks", en: "Coverage of the bounding rectangle" }, min: 0.3, max: 1, schritt: 0.01, wert: S.belegung, format: proz, neustart: true },
       { id: "minSeite", gruppe: G_F, name: { de: "Kürzeste Seite (· √Fläche)", en: "Shortest side (· √area)" }, min: 0.3, max: 1, schritt: 0.05, wert: S.minSeite, format: v => v.toLocaleString(en() ? "en" : "de", { minimumFractionDigits: 2 }), neustart: true },
       { id: "grundrissTopo", gruppe: G_F, name: { de: "Nachbarschaften im Grundriss", en: "Adjacencies in the floor plan" }, art: "auswahl", wert: S.grundrissTopo, neustart: true,
@@ -618,12 +622,13 @@
   function status(t) { if (t != null) statusBasis = t; $("l-status").textContent = statusBasis + serverZeile(); }
 
   /* ---------- Exakter Löser auf dem Server (neu, 6.12.2026, Versuch der Grundrissstudie): OR-Tools CP-SAT auf entwurfsforschung.de
-     (dienst/cpsat/api.php). Findet die Suche bei einer Wohnung in den ersten 3 s keinen Grundriss, geht die Aufgabe (Umriss,
+     (dienst/cpsat/api.php). Findet die Suche bei einer Wohnung (seit 15.12.2026 auch bei einem Haus: beide Geschosse in einer
+     Aufgabe, Modell.hausAufgabe) in den ersten 3 s keinen Grundriss, geht die Aufgabe (Umriss,
      Raumprogramm, Nachbarschaften, Genstruktur; Modell.aufgabeVon) an den Dienst; die Suche läuft weiter. Seine Lösung wird wie in
      der Grundrissstudie geprüft (Modell.trefferAusLoesung, mit Wände verschieben) und erscheint als Karte „Server“. ---------- */
   const DIENST = "/dienst/cpsat/api.php", SERVER_NACH = 3000, SERVER_SOFORT = /[?&]server=sofort/.test(location.search);   // ?server=sofort: zum Testen immer gleich mitrechnen
   let server = null, serverNr = 0;
-  const serverMoeglich = z => !!($("l-server") && $("l-server").checked && z && z.programm && z.mindest && !haus(z) && /^https?:$/.test(location.protocol));
+  const serverMoeglich = z => !!($("l-server") && $("l-server").checked && z && z.programm && z.mindest && /^https?:$/.test(location.protocol));
   function serverZeile() {
     if (!server) return "";
     const s = server.t0 ? Math.round((performance.now() - server.t0) / 1000) : 0, Z = {
@@ -734,7 +739,7 @@
     else {
       const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
       const z = L.z; ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
-      zS = { feld: z.feld, fest: z.fest, programm: S.bw ? BW_F + "_h" : z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap };
+      zS = { feld: z.feld, fest: z.fest, programm: S.bw ? BW_F + "_h" : z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap, og: z.og || null };
     }
     const mitF = !!S.bw && !nach, nr = ++serverNr, wand = !!S.param.wand, sch = schluessel;
     server = { nr, zustand: "sende", t0: performance.now(), fassade: mitF, nachfrage: !!nach }; S.server = nr;
@@ -746,7 +751,8 @@
       server.zustand = zustand; server.sek = sek; if (!suche) $("l-stopp").disabled = true; status(); bwWeiter();
     };
     let aufgabe;
-    try { aufgabe = Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; } catch (e) { fertig("fehler"); return; }
+    // Haus (15.12.2026): beide Geschosse in einer Aufgabe, der Dienst hält Treppe und Luftraum deckungsgleich und legt das Podest vor die Treppe
+    try { aufgabe = zS.og ? Modell.hausAufgabe(zS, ind) : Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; } catch (e) { fertig("fehler"); return; }
     fetch(DIENST + "?aktion=start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aufgabe) })
       .then(r => r.json().then(d => ({ code: r.status, d })))
       .then(({ code, d }) => {
@@ -761,7 +767,8 @@
             if (e.status === "laeuft") { status(); setTimeout(frage, 3000); return; }
             const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
             if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
-            const T = Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? { funktion: true, fassadeM: BW.FASSADE_M } : null);
+            const T = zS.og ? Modell.hausAusLoesung(zS, ind, e.rechtecke, e.og_rechtecke, Zufall.zufall(7), 800)
+              : Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? { funktion: true, fassadeM: BW.FASSADE_M } : null);
             if (!T) return fertig("ungueltig", sek);
             T.sek = sek; T.fassade = mitF; if (S.bw) { T.kette = S.kette; bwPruefen(T); }
             if (suche && suche.server === nr) suche.S.treffer.push(T);

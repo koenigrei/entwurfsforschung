@@ -758,3 +758,23 @@ test("Impfung (Versuch 3): Fälle setzen Mittelpunkt und Seitenverhältnis der e
   assert.ok(d3 > 0, "dritter Elter zufällig");
   M.setzeFeld(null);
 });
+
+test("Haus über den Server (15.12.2026): hausAufgabe mit OG, Kopplung und Treppe; hausAusLoesung macht aus den Rechtecken beider Geschosse ein gültiges Haus", () => {
+  const p = haus("t4", { naehe: 0 }), z = M.erzeuge(p, zufall(1)), ind = M.kopie(z.eltern[0]), k = M.PX_M;
+  const a = M.hausAufgabe(z, ind);
+  assert.ok(a.og && Array.isArray(a.og.gene) && a.og.raeume.length === M.PROGRAMME[z.og.programm].raeume.length, "OG als zweite Aufgabe");
+  assert.equal(a.kopplung.length, 2, "Treppe und Hof/Luftraum gekoppelt");
+  assert.ok(a.kopplung.every(([e, o]) => ind.g.some(g => g.id === e) && ind.og.g.some(g => g.id === o)));
+  assert.equal(a.treppen.length, 1); assert.equal(a.og.treppen.length, 1);
+  assert.ok(["x0", "x1", "y0", "y1"].includes(a.treppen[0].kante) && a.treppen[0].b > 0 && a.treppen[0].h > 0, "Zugangskante und Maße der Treppe");
+  assert.doesNotThrow(() => JSON.parse(JSON.stringify(a)));
+  // „Lösung“ = Lagen des Vorbilds in beiden Geschossen (px): daraus muss ein gültiges Haus werden, die OG-Treppe liegt über der EG-Treppe
+  const lagen = (I, prog) => { const P = M.PROGRAMME[prog]; return I.g.map(g => { const ids = I.g.filter(q => q.r === g.r).map(q => q.id).sort((x, y) => x - y), t = P.vorbild[g.r][ids.indexOf(g.id)];
+    return { id: g.id, x1: t[0] * k, y1: t[1] * k, x2: t[2] * k, y2: t[3] * k }; }); };
+  const T = M.hausAusLoesung(z, ind, lagen(ind, z.programm), lagen(ind.og, z.og.programm), zufall(7), 200);
+  assert.ok(T && T.quelle === "cpsat" && T.wert.gueltig && T.og && T.og.wert.gueltig, "Haus gültig");
+  const stE = T.plan.find(q => q.tr), stO = T.og.plan.find(q => q.tr);
+  assert.ok(stE && stO && nah(stE.x1, stO.x1, 1e-6) && nah(stE.y1, stO.y1, 1e-6), "Treppe im OG an der Stelle des EG");
+  assert.equal(M.hausAusLoesung(z, ind, lagen(ind, z.programm), null, zufall(7), 200), null, "ohne OG-Rechtecke kein Haus");
+  M.setzeFeld(null); M.setzeFest(null);
+});

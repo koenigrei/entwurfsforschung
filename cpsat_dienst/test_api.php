@@ -1,6 +1,6 @@
 <?php
 // Test für api.php auf dem Server (braucht ~/cpsat_dienst mit venv und cpsat.py sowie eine Aufgabe):
-//   /opt/alt/php85/usr/bin/php test_api.php <aufgabe.jsonl>
+//   /opt/alt/php85/usr/bin/php test_api.php <aufgabe.jsonl> [<hausaufgabe.jsonl>]
 // Baut einen Docroot im Temp-Ordner, verlinkt venv und cpsat.py, startet den eingebauten Server (php -S) und prüft die Schnittstelle.
 // Ändert nichts außerhalb des Temp-Ordners.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026 · CC BY 4.0
@@ -57,6 +57,21 @@ if (!empty($aufgabe['umriss']) && !empty($aufgabe['fassade'])) {
     pruefe(strpos((string)@file_get_contents($basis . "/daten/auftraege/$id/aufgabe.jsonl"), 'fassade_m') === false, 'fassade_m nicht in der Aufgabe');
     do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
     pruefe($c === 200 && $d['status'] === 'fertig', 'mit Fassade fertig nach ' . round(microtime(true) - $t0) . ' s (' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
+}
+// Haus (15.12.2026): zweites Argument eine Hausaufgabe (KREMLAS hausAufgabe) mit treppen, og und kopplung
+if (isset($argv[2])) {
+    $haus = json_decode(trim(file($argv[2])[0]), true);
+    $k = $haus; $k['kopplung'] = [[999, 0]]; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($k)); pruefe($c === 400 && $d['feld'] === 'kopplung', "Kopplung mit fremdem Gen → 400 kopplung ($c)");
+    $k = $haus; $k['treppen'][0]['kante'] = 'z9'; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($k)); pruefe($c === 400 && $d['feld'] === 'treppe', "Treppe mit falscher Kante → 400 treppe ($c)");
+    $k = $haus; $k['og']['raeume'] = []; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($k)); pruefe($c === 400 && $d['feld'] === 'og.raeume', "OG ohne Räume → 400 og.raeume ($c)");
+    $t0 = microtime(true);
+    list($c, $d) = frage('POST', "$url?aktion=start", json_encode($haus)); $id = isset($d['id']) ? $d['id'] : '';
+    pruefe($c === 202, "Haus → 202 ($c, Budget " . (isset($d['budget_s']) ? $d['budget_s'] : '?') . ' s)');
+    $gespeichert = json_decode((string)@file_get_contents($basis . "/daten/auftraege/$id/aufgabe.jsonl"), true);
+    pruefe(isset($gespeichert['og'], $gespeichert['kopplung'], $gespeichert['treppen']), 'OG, Kopplung und Treppen in der gespeicherten Aufgabe');
+    do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
+    pruefe($c === 200 && $d['status'] === 'fertig', 'Haus fertig nach ' . round(microtime(true) - $t0) . ' s (' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
+    pruefe(isset($d['og_rechtecke']) && count($d['og_rechtecke']) === count($haus['og']['gene']), 'OG-Rechtecke zurück (' . (isset($d['og_rechtecke']) ? count($d['og_rechtecke']) : 0) . ')');
 }
 
 proc_terminate($server);

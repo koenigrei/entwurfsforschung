@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VERSION = '2026-12-12b'
+VERSION = '2026-12-15'
 LOG = logging.getLogger('geraet')
 
 VOREINSTELLUNGEN = {
@@ -42,6 +42,8 @@ VOREINSTELLUNGEN = {
     'worker_je_auftrag': 4,       # CP-SAT-Worker je Auftrag (Runde E3d: 4 Worker, Prüfteil 93,6 → 97,3 %)
     'param': [],                  # weitere CP-SAT-Parameter, z. B. ["linearization_level:0"] (so rechnet der Server mit 1 Worker)
     'raster': 0.1,                # wie der Server (Runde E3h)
+    'zeit_je_raum': 20,           # s je Raum ohne feste (Server 10); 15.12.2026: längeres Budget für große Aufgaben und Häuser
+    'zeit_max': 600,              # s höchstens je Auftrag (Server 300), begrenzt durch die Frist des Servers
     'rueckfall': 'raster=0.05,ueberstand=0.1',
     'niedrige_prioritaet': True,
     'drosselung_aus': True,      # Windows: Energiedrosselung (EcoQoS) für Abholer und Löser abschalten
@@ -215,9 +217,10 @@ class Dienst:
     def befehl(self, fassade_m, frist):
         e = self.e
         # Löserzeit innerhalb der Frist des Servers: 15 s Reserve für Start von Python/OR-Tools und Abgabe (Windows braucht ~5 s)
-        zeit_max = max(10, min(300, frist - 15))
+        zeit_max = max(10, min(float(e['zeit_max']), frist - 15))
         b = [sys.executable, '-I', e['cpsat'], 'aufgabe.jsonl', 'loesung.jsonl', '--worker', str(int(e['worker_je_auftrag'])),
-             '--raster', str(float(e['raster'])), '--zeit-max', str(zeit_max), '--zeit-min', str(min(30, zeit_max))]
+             '--raster', str(float(e['raster'])), '--zeit-max', str(zeit_max), '--zeit-min', str(min(30, zeit_max)),
+             '--zeit-je-raum', str(float(e['zeit_je_raum']))]
         if e['rueckfall']:
             b += ['--rueckfall', e['rueckfall']]
         for p_kv in e['param']:
@@ -235,7 +238,7 @@ class Dienst:
                 raise ValueError('id')
             ordner.mkdir(parents=True, exist_ok=True)
             (ordner / 'aufgabe.jsonl').write_text(json.dumps(auftrag['aufgabe']) + '\n', encoding='utf-8')
-            frist = max(10, min(330, int(auftrag.get('frist_s', 300))))
+            frist = max(10, min(630, int(auftrag.get('frist_s', 300))))
             flags = 0
             if os.name == 'nt':
                 flags = subprocess.CREATE_NO_WINDOW | (subprocess.BELOW_NORMAL_PRIORITY_CLASS if self.e['niedrige_prioritaet'] else 0)

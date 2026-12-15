@@ -1713,7 +1713,10 @@
       raeume: prog.raeume.map(q => ({ a: q[2], mb: q[3] || 0, fest: !!(q[4] && q[4].fest), fassade: !!(q[4] && q[4].fassade), aussen: !!(q[4] && q[4].aussen) })), paare: z.paare.map(q => q.slice()),
       umriss: UMRISS ? UMRISS.map(p => [p[0], p[1]]) : null, fassade: FASSADE.map(k => k.slice()),   // B3c (10.12.2026): für die Fassadenbedingung des Dienstes
       gene: ind.g.map(g => Object.assign({ id: g.id, r: g.r == null ? g.id : g.r, tr: !!g.tr }, g.bd != null ? { bd: !!g.bd } : {}, g.an != null ? { an: g.an } : {})),
-      plan: R.map(q => Object.assign({ id: q.id, r: q.r, x1: q.x1, y1: q.y1, x2: q.x2, y2: q.y2 }, q.zusatz ? { zusatz: true } : {})) };
+      plan: R.map(q => Object.assign({ id: q.id, r: q.r, x1: q.x1, y1: q.y1, x2: q.x2, y2: q.y2 }, q.zusatz ? { zusatz: true } : {})),
+      // Haus (15.12.2026): Treppe mit Zugangskante, Laufhälfte (U-Treppe) und Maßen des Vorbilds in m – der Dienst legt das Podest davor
+      treppen: ind.g.filter(g => g.tr && g.zg).map(g => { const v = prog.vorbild && prog.vorbild[g.r] && prog.vorbild[g.r][0];
+        return { id: g.id, kante: g.zg, halb: g.zh || null, b: v ? +(v[2] - v[0]).toFixed(4) : null, h: v ? +(v[3] - v[1]).toFixed(4) : null }; }) };
   }
   /** Lösung des Dienstes (Rechtecke je Gen, px) zurück ins Individuum, feste Räume fixieren, prüfen; ungültig und mit wand noch Wände
       verschieben (wie in der Grundrissstudie: CP-SAT 80,8 % gültig auf dem Entwicklungsteil). Ergebnis ein Treffer wie aus der Suche
@@ -1733,6 +1736,38 @@
     bewerte(e); e.fd = distanzen(e, z.paare, z.rlap); e.f3 = w.f3;
     return { saat: 0, t: z.t, ind: e, eltern: z.eltern.map(kopie), wert: w, plan: grundriss(e, 300, TEILE_PX), nachgebessert: false,
              programm: z.programm, paare: z.paare.map(q => q.slice()), og: null, quelle: "cpsat" };
+  }
+  /** Haus (neu, 15.12.2026): beide Geschosse als eine Aufgabe – das OG reist in „og“ mit, „kopplung“ [EG-Gen, OG-Gen] hält Treppe und
+      Luftraum über dem Hof deckungsgleich (wie ogFest); der Dienst löst beide in einem Modell, mit Podest vor jeder Treppe. z ist der
+      Zustand des EG mit z.og und z.eltern, ind ein Individuum mit seinem OG (ind.og). */
+  function hausAufgabe(z, ind) {
+    const a = aufgabeVon(z, ind), O = z.og, fest = ogFest(z, ind);
+    const stE = raumMit(z.programm, q => q[4] && q[4].treppe), hofE = raumMit(z.programm, q => q[1] === "Court");
+    const stO = raumMit(O.programm, q => q[4] && q[4].treppe), luftO = raumMit(O.programm, q => q[1] === "Open to sky");
+    const kopplung = [];
+    if (stE >= 0 && stO >= 0) kopplung.push([geneVon(z, stE)[0], geneVon(O, stO)[0]]);
+    if (hofE >= 0 && luftO >= 0) { const b = geneVon(O, luftO); geneVon(z, hofE).forEach((id, j) => { if (b[j] != null) kopplung.push([id, b[j]]); }); }
+    setzeFeld(O.feld); FEST = new Set(fest.map(f => f[0]));
+    const io = kopie(ind.og); fixiere(io, fest);
+    a.og = aufgabeVon({ feld: O.feld, fest, programm: O.programm, paare: O.paare }, io);
+    a.kopplung = kopplung;
+    setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
+    return a;
+  }
+  /** Lösung einer Hausaufgabe zurück: EG wie trefferAusLoesung (erst ohne, dann mit Wände verschieben), dann das OG mit Treppe und
+      Luftraum aus dem Plan dieses EG. Ergebnis ein Treffer mit og wie aus der Suche (quelle "cpsat") oder null. */
+  function hausAusLoesung(z, ind, rechtecke, ogRechtecke, zufall, versuche) {
+    const T = trefferAusLoesung(z, ind, rechtecke, zufall, false, versuche) || trefferAusLoesung(z, ind, rechtecke, zufall, true, versuche);
+    if (!T || !ogRechtecke) return null;
+    const O = z.og, fest = ogFest(z, T.ind);
+    setzeFeld(O.feld); FEST = new Set(fest.map(f => f[0]));
+    const io = kopie(ind.og); fixiere(io, fest);
+    const zO = { feld: O.feld, fest, programm: O.programm, paare: O.paare, eltern: O.eltern, t: z.t, rlap: O.rlap };
+    const TO = trefferAusLoesung(zO, io, ogRechtecke, zufall, false, versuche) || trefferAusLoesung(zO, io, ogRechtecke, zufall, true, versuche);
+    setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
+    if (!TO) return null;
+    T.og = { ind: TO.ind, wert: TO.wert, fest, eltern: O.eltern.map(kopie), plan: TO.plan, programm: O.programm, paare: O.paare.map(q => q.slice()), t: z.t };
+    return T;
   }
 
   /* ---------------------------------------------------------------- Maus (Form1.pictureBox1_Mouse*) */
@@ -1757,7 +1792,7 @@
            setzeBreite, setzeBreite50, pruefeRand, proportion, abstossen, entwickle, verschiebe, variiereGroesse, variiereGroesseVoll,
            inversion, kreuzung, nachbarn, ringAbstand, zusatzAbstand, zusatzUeberlappung, paarDistanz, distanzen, erfuellt,
            federVektor, federn, aussen, grundriss, tueren, planPruefung, nachbessern, planAbstand, waehleVerschiedene,
-           sucheNeu, sucheWeiter, zustandAusTreffer, ogPassend, setzeGrammatik: g => { GRAMMATIK = g || null; }, kanteSchieben, planAlsInd, wandSchieben, rechteck: g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) }), get FEST() { return FEST; }, kopple, treppeVon, flaecheAusgleichen, setzeAusgleich: v => { AUSGLEICH = !!v; }, setzeTaschen: v => { TASCHEN = !!v; }, setzeFest: f => { FEST = new Set((f || []).map(q => q[0])); }, lMoeglich, lRaeume, variiereAnteil, startPopulation, erzeuge, schritt, aendere, beste, ziehe, loslassen, aufgabeVon, trefferAusLoesung };
+           sucheNeu, sucheWeiter, zustandAusTreffer, ogPassend, setzeGrammatik: g => { GRAMMATIK = g || null; }, kanteSchieben, planAlsInd, wandSchieben, rechteck: g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) }), get FEST() { return FEST; }, kopple, treppeVon, flaecheAusgleichen, setzeAusgleich: v => { AUSGLEICH = !!v; }, setzeTaschen: v => { TASCHEN = !!v; }, setzeFest: f => { FEST = new Set((f || []).map(q => q[0])); }, lMoeglich, lRaeume, variiereAnteil, startPopulation, erzeuge, schritt, aendere, beste, ziehe, loslassen, aufgabeVon, trefferAusLoesung, hausAufgabe, hausAusLoesung };
   if (typeof globalThis !== "undefined" && globalThis.KREMLAS_VORBILDER) for (const D of Object.values(globalThis.KREMLAS_VORBILDER)) registriere(D);
   return M;
 });

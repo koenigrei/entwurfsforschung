@@ -28,8 +28,9 @@
 // GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler"|"abgebrochen", …}
 // GET/POST api.php?aktion=abbrechen&id=<id>                                  → {"status": "abgebrochen"|"fertig"|…} (7.12.2026: die App
 //      bricht ab, wenn sie die Lösung nicht mehr braucht, damit verwaiste Rechnungen den Kern nicht belegen)
-// Grenzen: höchstens 64 KB je Aufgabe, 24 Räume, 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung,
-// 300 gespeicherte Aufträge insgesamt.
+// Grenzen: höchstens 64 KB je Aufgabe, 24 Räume (je Geschoss), 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung
+// (bei einem Gerät 620 s), 300 gespeicherte Aufträge insgesamt.
+// Häuser (15.12.2026): Aufgabe mit treppen, og (zweite Aufgabe) und kopplung; status liefert dann auch og_rechtecke.
 //
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 6.12.2026, B3c 10.12.2026, Rechengeräte 12.12.2026 · CC BY 4.0
 // Bewusst ohne neuere Sprachmittel, damit es ab PHP 7.4 läuft.
@@ -39,6 +40,7 @@ const MAX_RAEUME = 24;
 const MAX_ZUGLEICH = 2;
 const MAX_JE_STUNDE = 20;
 const LAUFZEIT = 320;          // Sekunden, danach wird die Rechnung beendet (Budget von cpsat.py höchstens 300 s)
+const LAUFZEIT_GERAET = 620;   // Sekunden für Aufträge bei einem Gerät (15.12.2026: Lab-Server mit 16 Kernen, Budget 20 s je Raum, höchstens 600 s)
 const AUFBEWAHREN = 7200;      // Sekunden
 const MAX_AUFTRAEGE = 300;     // gespeicherte Aufträge insgesamt (Dateien auf dem Webspace begrenzt), sonst 503
 const ABHOL_FRIST = 4;         // Sekunden, die ein Auftrag auf ein lebendes Gerät wartet, bevor der Server ihn rechnet
@@ -78,7 +80,7 @@ function rechteck_ok($q, $max) {
 function liste_ok($l, $n) { if (!is_array($l) || count($l) > $n) return false; return $l === [] || array_keys($l) === range(0, count($l) - 1); }
 
 // Nur die Felder, die cpsat.py liest, jedes geprüft; alles andere fällt weg
-function aufgabe_pruefen($a) {
+function aufgabe_pruefen($a, $mit_og = true) {
     if (!is_array($a)) return 'kein Objekt';
     if (!isset($a['px_m']) || !zahl_ok($a['px_m'], 1, 2000)) return 'px_m';
     foreach (['breite', 'hoehe'] as $k) if (!isset($a[$k]) || !zahl_ok($a[$k], 10, 600)) return $k;
@@ -135,15 +137,49 @@ function aufgabe_pruefen($a) {
     }
     $fassade_m = 0.0;
     if (isset($a['fassade_m']) && $a['fassade_m'] !== null) { if (!zahl_ok($a['fassade_m'], 0, 3)) return 'fassade_m'; $fassade_m = (float)$a['fassade_m']; }
-    return ['px_m' => $a['px_m'], 'breite' => $a['breite'], 'hoehe' => $a['hoehe'], 'wand' => $a['wand'], 'tuer' => $a['tuer'],
+    // Häuser (15.12.2026): Treppen mit Zugangskante (Podest davor), das OG als zweite Aufgabe im selben Format und die Kopplung
+    // [EG-Gen, OG-Gen] von Treppe und Luftraum über dem Hof; cpsat.py löst beide Geschosse in einem Modell
+    $kanten = ['x0', 'x1', 'y0', 'y1'];
+    $treppen = [];
+    if (isset($a['treppen']) && $a['treppen'] !== null) {
+        if (!liste_ok($a['treppen'], 4)) return 'treppen';
+        foreach ($a['treppen'] as $t) {
+            if (!is_array($t) || !isset($t['id'], $t['kante']) || !is_int($t['id']) || !in_array($t['kante'], $kanten, true)) return 'treppe';
+            $ids = array_column($gene, 'id'); if (!in_array($t['id'], $ids, true)) return 'treppe';
+            $e = ['id' => $t['id'], 'kante' => $t['kante'], 'halb' => null, 'b' => null, 'h' => null];
+            if (isset($t['halb']) && $t['halb'] !== null) { if (!in_array($t['halb'], $kanten, true)) return 'treppe'; $e['halb'] = $t['halb']; }
+            foreach (['b', 'h'] as $k) if (isset($t[$k]) && $t[$k] !== null) { if (!zahl_ok($t[$k], 0, 50)) return 'treppe'; $e[$k] = $t[$k]; }
+            $treppen[] = $e;
+        }
+    }
+    $aus = ['px_m' => $a['px_m'], 'breite' => $a['breite'], 'hoehe' => $a['hoehe'], 'wand' => $a['wand'], 'tuer' => $a['tuer'],
             'eingang' => $eingang, 'hindernis' => $hindernis, 'schraeg' => !empty($a['schraeg']), 'fest' => $fest,
             'raeume' => $raeume, 'paare' => $paare, 'gene' => $gene, 'plan' => $plan, 'umriss' => $umriss, 'fassade' => $fassade, 'fassade_m' => $fassade_m];
+    if ($treppen) $aus['treppen'] = $treppen;
+    if ($mit_og && isset($a['og']) && $a['og'] !== null) {
+        $og = aufgabe_pruefen($a['og'], false);
+        if (!is_array($og)) return 'og.' . $og;
+        unset($og['fassade_m']);
+        if (!isset($a['kopplung']) || !liste_ok($a['kopplung'], 8)) return 'kopplung';
+        $kopplung = []; $eg_ids = array_column($gene, 'id'); $og_ids = array_column($og['gene'], 'id');
+        foreach ($a['kopplung'] as $k) {
+            if (!liste_ok($k, 2) || count($k) !== 2 || !is_int($k[0]) || !is_int($k[1]) || !in_array($k[0], $eg_ids, true) || !in_array($k[1], $og_ids, true)) return 'kopplung';
+            $kopplung[] = [$k[0], $k[1]];
+        }
+        $aus['og'] = $og; $aus['kopplung'] = $kopplung;
+    }
+    return $aus;
 }
 
-function budget($a) {
+// Budget wie cpsat.py: 10 s je Raum ohne feste (Haus: beide Geschosse), 30–300 s; beim Gerät 20 s je Raum, höchstens 600 s (15.12.2026)
+function budget($a, $geraet = false) {
     $n = 0; foreach ($a['raeume'] as $r) if (!$r['fest']) $n++;
-    return min(300, max(30, 10 * $n));
+    if (isset($a['og'])) foreach ($a['og']['raeume'] as $r) if (!$r['fest']) $n++;
+    return $geraet ? min(600, max(30, 20 * $n)) : min(300, max(30, 10 * $n));
 }
+
+// Laufzeitgrenze eines Auftrags: länger, solange ein Gerät ihn rechnet (geholt, nicht vom Server übernommen)
+function laufzeit($d) { return (is_file($d . '/geholt') && !is_file($d . '/lokal')) ? LAUFZEIT_GERAET : LAUFZEIT; }
 
 function aufraeumen($basis) {
     foreach (glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: [] as $d) {
@@ -173,7 +209,7 @@ function geraet_auftraege($basis) {
     foreach (glob($basis . '/auftraege/*', GLOB_ONLYDIR) ?: [] as $d) {
         if (!is_file($d . '/geraet') || is_file($d . '/lokal') || is_file($d . '/loesung.jsonl.fertig')) continue;
         $s = @filemtime($d . '/start');
-        if ($s && time() - $s < LAUFZEIT + 10) $n++;
+        if ($s && time() - $s < laufzeit($d) + 10) $n++;
     }
     return $n;
 }
@@ -247,17 +283,18 @@ function ergebnis_pruefen($e) {
     if (!isset($e['status']) || !is_string($e['status']) || !preg_match('/^[a-z_]{1,40}$/', $e['status'])) return 'status';
     if (!isset($e['s']) || !zahl_ok($e['s'], 0, 3600)) return 's';
     $aus = ['status' => $e['status'], 's' => $e['s']];
-    if (isset($e['rechtecke'])) {
-        if (!liste_ok($e['rechtecke'], 8 * MAX_RAEUME)) return 'rechtecke';
+    foreach (['rechtecke', 'og_rechtecke'] as $feld) {   // og_rechtecke: Haus (15.12.2026)
+        if (!isset($e[$feld])) continue;
+        if (!liste_ok($e[$feld], 8 * MAX_RAEUME)) return $feld;
         $r = [];
-        foreach ($e['rechtecke'] as $q) {
+        foreach ($e[$feld] as $q) {
             if (!rechteck_ok($q, 600.0) || !isset($q['id']) || !is_int($q['id'])) return 'rechteck';
             $x = ['id' => $q['id'], 'x1' => $q['x1'], 'y1' => $q['y1'], 'x2' => $q['x2'], 'y2' => $q['y2']];
             if (!empty($q['zusatz'])) $x['zusatz'] = true;
             if (isset($q['r']) && is_int($q['r'])) $x['r'] = $q['r'];
             $r[] = $x;
         }
-        $aus['rechtecke'] = $r;
+        $aus[$feld] = $r;
     }
     if (isset($e['absturz']) && is_string($e['absturz'])) $aus['absturz'] = substr($e['absturz'], 0, 40);
     if (isset($e['info']) && is_string($e['info'])) $aus['info'] = substr($e['info'], 0, 200);
@@ -362,7 +399,7 @@ if ($aktion === 'holen' || $aktion === 'puls' || $aktion === 'abgeben') {
             $a = json_decode((string)@file_get_contents($d . '/aufgabe.jsonl'), true);
             $opt = trim((string)@file_get_contents($d . '/optionen'));
             $fm = preg_match('/^--fassade (\d+\.\d{2})$/', $opt, $m) ? (float)$m[1] : 0.0;
-            antwort(200, ['auftrag' => ['id' => basename($d), 'aufgabe' => $a, 'fassade_m' => $fm, 'frist_s' => max(10, LAUFZEIT - 10 - (time() - $s))]]);
+            antwort(200, ['auftrag' => ['id' => basename($d), 'aufgabe' => $a, 'fassade_m' => $fm, 'frist_s' => max(10, LAUFZEIT_GERAET - 10 - (time() - $s))]]);
         }
         if ($pause || microtime(true) >= $ende) antwort(200, ['auftrag' => null, 'pause' => $pause]);
         usleep(250000);
@@ -376,7 +413,7 @@ if ($aktion === 'abbrechen') {
     $start = @filemtime($d . '/start');
     if (!$start) antwort(404, ['status' => 'unbekannt']);
     if (is_file($d . '/loesung.jsonl.fertig')) antwort(200, ['status' => is_file($d . '/abgebrochen') ? 'abgebrochen' : 'fertig']);
-    if (time() - startzeit($d) >= LAUFZEIT + 10) antwort(200, ['status' => 'fehler']);
+    if (time() - startzeit($d) >= laufzeit($d) + 10) antwort(200, ['status' => 'fehler']);
     beenden($d);   // nur Server-Rechnungen; ein Gerät erfährt es beim nächsten Puls
     touch($d . '/abgebrochen'); touch($d . '/loesung.jsonl.fertig');   // Platz sofort frei (laufend zählt ihn nicht mehr)
     antwort(200, ['status' => 'abgebrochen']);
@@ -396,9 +433,10 @@ if ($aktion === 'status') {
         if (!is_array($zeile)) antwort(200, ['status' => 'fehler']);
         $aus = ['status' => 'fertig', 'ergebnis' => isset($zeile['status']) ? (string)$zeile['status'] : '', 'sekunden' => isset($zeile['s']) ? $zeile['s'] : null, 'wo' => wo($d)];
         if (isset($zeile['rechtecke']) && is_array($zeile['rechtecke'])) $aus['rechtecke'] = $zeile['rechtecke'];
+        if (isset($zeile['og_rechtecke']) && is_array($zeile['og_rechtecke'])) $aus['og_rechtecke'] = $zeile['og_rechtecke'];   // Haus
         antwort(200, $aus);
     }
-    if (time() - startzeit($d) < LAUFZEIT + 10) antwort(200, ['status' => 'laeuft', 'sekunden' => time() - $start, 'wo' => wo($d)]);
+    if (time() - startzeit($d) < laufzeit($d) + 10) antwort(200, ['status' => 'laeuft', 'sekunden' => time() - $start, 'wo' => wo($d)]);
     antwort(200, ['status' => 'fehler']);
 }
 
@@ -409,7 +447,7 @@ if (strpos($typ, 'application/json') !== 0) antwort(415, ['fehler' => 'applicati
 if (is_file($basis . '/AUS')) antwort(503, ['fehler' => 'abgeschaltet']);
 $roh = file_get_contents('php://input', false, null, 0, MAX_KOERPER + 1);
 if ($roh === false || strlen($roh) > MAX_KOERPER) antwort(413, ['fehler' => 'zu gross']);
-$a = json_decode($roh, true, 6);
+$a = json_decode($roh, true, 8);   // Haus: OG eine Ebene tiefer
 $a = aufgabe_pruefen($a);
 if (!is_array($a)) antwort(400, ['fehler' => 'aufgabe', 'feld' => $a]);
 
@@ -432,4 +470,4 @@ if ($fassade_opt !== '') file_put_contents($d . '/optionen', $fassade_opt);   //
 touch($d . '/start');
 if ($zum_geraet) touch($d . '/geraet');
 else lokal_starten($basis, $d);
-antwort(202, ['id' => $id, 'budget_s' => budget($a), 'wo' => $zum_geraet ? 'wartet' : 'server']);
+antwort(202, ['id' => $id, 'budget_s' => budget($a, $zum_geraet), 'wo' => $zum_geraet ? 'wartet' : 'server']);
