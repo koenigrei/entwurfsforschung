@@ -514,6 +514,32 @@
    "infografiken": []
   },
   {
+   "id": "vorlesung-02-lang",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V02_lang_Vom_Reissbrett_zur_Vektorgeometrie_in_Rhino.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-15",
+   "reihe": 21,
+   "titel": {
+    "de": "Vorlesung 2 – Drawing (lang)",
+    "en": "Lecture 2 – Drawing (long)"
+   },
+   "beschreibung": {
+    "de": "Die ausführliche Fassung zur zweiten Vorlesung geht Folie für Folie durch: Zeichnen als Denken und der Ausführungsplan, Sketchpad und CAD, Pixel oder Vektoren, Koordinaten in Rhino und warum dieselben Zahlen einen Fräsroboter steuern, Grundelemente und Kurven mit Kontrollpunkten, vom Profil zum Körper am Turning Torso, die Grenzen der 2D-Zeichnung, Transformationen als Entwurfsidee beim Fisher House, Wiederholung und Truchet-Kacheln, Kopie oder Instanz. Leitfrage: Was kontrolliere ich, wenn ich eine Linie ziehe, und was nicht?",
+    "en": "The long version on the second lecture goes through it slide by slide (in German): drawing as thinking and the construction drawing; Sketchpad and CAD; pixels or vectors; coordinates in Rhino and why the same numbers drive a milling robot; basic elements and curves with control points; from profile to solid with the Turning Torso; the limits of the 2D drawing; transformations as a design idea in the Fisher House; repetition and Truchet tiles; copy or instance. Guiding question: what do I control when I draw a line, and what not?"
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 2: Drawing (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": []
+  },
+  {
    "id": "vorlesung-04-kurz",
    "typ": "audio",
    "datei": "Planungsgrundlagen/V04_Warum_Architekten_heute_Rezepte_schreiben.m4a",
