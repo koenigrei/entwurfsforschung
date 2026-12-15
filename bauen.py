@@ -1303,6 +1303,10 @@ def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
         grafik = "".join(f'<button type="button" class="infografik mono" data-bild="{v(b)}" data-png="{v(p)}">'
                          f'<img src="{v(b)}" alt="" loading="lazy">{zwei("Infografik", "Infographic")}</button>'
                          for b, p in zip(e["infografiken"], e["png"]))
+        # Korrektur (Reinhard 15.12.2026): im KI-Gespräch falsch oder undeutlich gesprochene Namen, richtig geschrieben
+        kl = " · ".join(f"<i>„{html.escape(h)}“</i> → {html.escape(r)}" for h, r in f.get("korrektur", []))
+        korr = (f'<p class="korrektur"><span class="nur-de"><b>Namen richtig geschrieben</b>Im Gespräch zu hören (teils falsch ausgesprochen) → richtig: {kl}</span>'
+                f'<span class="nur-en"><b>Names spelled correctly</b>Heard in the conversation (partly mispronounced) → correct: {kl}</span></p>') if kl else ""
         such = " ".join([tit["de"], tit.get("en", ""), bes["de"], bes.get("en", ""), ueber, t["name"]["de"], t["name"].get("en", "")]).lower()
         zeilen.append(
             f'<article class="folge" id="{html.escape(f["id"])}" data-thema="{html.escape(f["thema"])}" data-typ="{f["typ"]}" '
@@ -1313,6 +1317,7 @@ def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
             f'<span class="meta mono">{"Video · " if f["typ"] == "video" else ""}{f["sprache"].upper()} · {_zeit(e["dauer"])}</span></div>'
             f'<canvas class="welle" height="56" aria-label="Wellenform – klicken zum Springen"></canvas>'
             f'<p class="beschreibung">{zwei(bes["de"], bes.get("en") or bes["de"])}</p>'
+            f'{korr}'
             f'<p class="ki mono">{zwei(POD_KI[0], POD_KI[1])} {ueber}</p>'
             f'<div class="aktionen mono"><time datetime="{f["datum"]}">{f["datum"]}</time>'
             f'<details class="quellen"><summary>{zwei("Quellen", "Sources")}</summary><ul>{quellen}</ul></details>'

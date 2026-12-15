@@ -94,3 +94,7 @@
   .spieler .titel { flex: 1 1 0; max-width: none; }
   .spieler .lauf { order: 9; flex-basis: 100%; }
 }
+
+/* Korrekturkasten unter Vorlesungsfolgen (Reinhard 15.12.2026) */
+#podcasts .korrektur { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+#podcasts .korrektur b { display: block; font-weight: 500; color: var(--ink); }

@@ -459,7 +459,13 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "ClockPro, JetJPT oder Vino",
+     "Claude Pro, ChatGPT oder Rhino"
+    ]
+   ]
   },
   {
    "id": "vorlesung-01-lang",
@@ -485,7 +491,145 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Gramazio und Cola",
+     "Gramazio & Kohler"
+    ],
+    [
+     "Dali",
+     "DALL·E"
+    ],
+    [
+     "Forsters Großraumbüro",
+     "Foster + Partners"
+    ],
+    [
+     "Parrish und Müller",
+     "Parish & Müller"
+    ],
+    [
+     "König und Kloth",
+     "König in Zusammenarbeit mit Claude"
+    ],
+    [
+     "Heuriker-Moment",
+     "Heureka-Moment"
+    ],
+    [
+     "RRM-Chips",
+     "ARM-Chips"
+    ]
+   ]
+  },
+  {
+   "id": "vorlesung-03-kurz",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V03_Vom_dummen_Strich_zum_intelligenten_Objekt.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-15",
+   "reihe": 30,
+   "titel": {
+    "de": "Vorlesung 3 – Drawing und Data (kurz)",
+    "en": "Lecture 3 – Drawing and Data (short)"
+   },
+   "beschreibung": {
+    "de": "Ein kurzes Gespräch zur dritten Vorlesung: Für den Computer sind zwei parallele Striche noch keine Wand. Mit BIM wird aus Geometrie Geometrie plus Daten – die Wand kennt ihre Schichten, Grundriss und Schnitt kommen aus einem Modell, IFC macht den Austausch offen. Der Preis: Das System gibt Bauteilkategorien vor. Im GIS wird die Stadt zur Datenbank, und eine Karte wird zum Argument.",
+    "en": "A short conversation on the third lecture (in German): to the computer, two parallel lines are not yet a wall. With BIM, geometry becomes geometry plus data – the wall knows its layers, plan and section come from one model, and IFC opens up the exchange. The price: the system prescribes building element categories. In GIS the city becomes a database, and a map becomes an argument."
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 3: Drawing und Data (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Autokarte",
+     "AutoCAD"
+    ],
+    [
+     "Gieß",
+     "GIS"
+    ],
+    [
+     "Mirrorboards",
+     "Miro-Boards"
+    ],
+    [
+     "Belvedere Allee",
+     "Belvederer Allee"
+    ]
+   ]
+  },
+  {
+   "id": "vorlesung-03-lang",
+   "typ": "audio",
+   "datei": "Planungsgrundlagen/V03_lang_Vom_dummen_Strich_zum_intelligenten_Bauteil.m4a",
+   "thema": "vorlesungen",
+   "sprache": "de",
+   "datum": "2026-12-15",
+   "reihe": 31,
+   "titel": {
+    "de": "Vorlesung 3 – Drawing und Data (lang)",
+    "en": "Lecture 3 – Drawing and Data (long)"
+   },
+   "beschreibung": {
+    "de": "Die ausführliche Fassung zur dritten Vorlesung geht Folie für Folie durch: Sketchpad 1963 mit Master, Instanzen und Constraints, der Rückschritt zum CAD mit Layern, widersprüchliche Grundrisse und Schnitte, BIM mit Bauteilen, die ihre Schichten und einander kennen, ein Modell als Datenbank mit vielen Plänen, Open BIM und IFC, die Grenzen von BIM am Beispiel Iglu, GIS mit Attributtabellen, räumliche Analyse in Weimar und 57 Thüringer Kleinstädten, CityScope und Übung 3. Leitfrage: Was gewinnt man, wenn die Zeichnung Daten trägt – und was gibt man auf?",
+    "en": "The long version on the third lecture goes through it slide by slide (in German): Sketchpad in 1963 with masters, instances and constraints; the step back to CAD with layers; contradicting plans and sections; BIM with building elements that know their layers and each other; one model as a database for many drawings; Open BIM and IFC; the limits of BIM, using an igloo as the example; GIS with attribute tables; spatial analysis in Weimar and 57 small Thuringian towns; CityScope; and exercise 3. Guiding question: what do we gain when the drawing carries data – and what do we give up?"
+   },
+   "quellen": [
+    {
+     "autor": "Reinhard König",
+     "titel": "Digitale Planungsgrundlagen, Vorlesung 3: Drawing und Data (Folien und Notizen)",
+     "verlag": "Bauhaus-Universität Weimar, WS 2026/27",
+     "jahr": 2026
+    }
+   ],
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Auto-CAD",
+     "AutoCAD"
+    ],
+    [
+     "Autodesk Gravit",
+     "Autodesk Revit"
+    ],
+    [
+     "Building Smart",
+     "buildingSMART"
+    ],
+    [
+     "die GIS (für die Grundflächenzahl)",
+     "GRZ"
+    ],
+    [
+     "Grafentheorie",
+     "Graphentheorie"
+    ],
+    [
+     "Alkis",
+     "ALKIS"
+    ],
+    [
+     "Ligo-Stein",
+     "Lego-Stein"
+    ],
+    [
+     "Gehs, GISS",
+     "GIS"
+    ],
+    [
+     "Belvedere Allee 1B",
+     "Belvederer Allee 1b"
+    ]
+   ]
   },
   {
    "id": "vorlesung-02-kurz",
@@ -511,7 +655,17 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Norman Fischer Haus",
+     "Norman Fisher House (Louis Kahn)"
+    ],
+    [
+     "Trouché-Kacheln, Sébastien Trouché",
+     "Truchet-Kacheln, Sébastien Truchet"
+    ]
+   ]
   },
   {
    "id": "vorlesung-02-lang",
@@ -537,7 +691,53 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Norman Forst",
+     "Norman Foster"
+    ],
+    [
+     "Swithree-Turm",
+     "Swiss Re (London)"
+    ],
+    [
+     "Haus Giesel",
+     "Haus Gisel, Zumikon"
+    ],
+    [
+     "Amon Graham und Sascha Ritter",
+     "Armand Graham und Sasha Ritter"
+    ],
+    [
+     "Katia",
+     "CATIA"
+    ],
+    [
+     "Louis Karnes Norman Fischer Haus",
+     "Louis Kahns Norman Fisher House"
+    ],
+    [
+     "Bullsche Operation, George Bull",
+     "boolesche Operation, George Boole"
+    ],
+    [
+     "Aries",
+     "Arrays"
+    ],
+    [
+     "Trouché-Kacheln",
+     "Truchet-Kacheln"
+    ],
+    [
+     "Ivan Savlin",
+     "Ivan Sutherland"
+    ],
+    [
+     "Mi-Robot",
+     "Miro"
+    ]
+   ]
   },
   {
    "id": "vorlesung-04-kurz",
@@ -563,7 +763,21 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Alvaro Sisa",
+     "Álvaro Siza"
+    ],
+    [
+     "Malaguera",
+     "Malagueira"
+    ],
+    [
+     "Voroneuzellen",
+     "Voronoi-Zellen"
+    ]
+   ]
   },
   {
    "id": "vorlesung-04-lang",
@@ -589,7 +803,41 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "George Steeney und James Gibbs",
+     "George Stiny und James Gips"
+    ],
+    [
+     "Shape-Grammers",
+     "Shape Grammars"
+    ],
+    [
+     "Alvaro Sisa",
+     "Álvaro Siza"
+    ],
+    [
+     "Quinta da Malaguera",
+     "Quinta da Malagueira"
+    ],
+    [
+     "Digivoprojekt",
+     "DigiWo (Baublock-Generator)"
+    ],
+    [
+     "Bielig und Fukchina",
+     "Bielik und Fuchkina"
+    ],
+    [
+     "Beihär",
+     "Bauherr"
+    ],
+    [
+     "Morpheng",
+     "Morphen"
+    ]
+   ]
   },
   {
    "id": "vorlesung-05-lang",
@@ -615,7 +863,25 @@
      "jahr": 2026
     }
    ],
-   "infografiken": []
+   "infografiken": [],
+   "korrektur": [
+    [
+     "Andre Capati",
+     "Andrej Karpathy"
+    ],
+    [
+     "Quen",
+     "Qwen"
+    ],
+    [
+     "ARCHICUT",
+     "Archicad"
+    ],
+    [
+     "Stadt Millay",
+     "Milet"
+    ]
+   ]
   }
  ]
 }
