@@ -8,12 +8,12 @@
 <title>Worum es geht: Folgen Läden der Zentralität? · InfAU Working Paper 2026-02</title>
 <link rel="stylesheet" href="../../schrift/geist.css">
 <style>
-/* VOICE  ruhig und genau, für Planer und Nachbarfächer
-   IDEA   ein Straßennetz als Schaltplan: wo laufen die Wege zusammen, und stehen dort die Läden?
-   PICTURE zwei kleine Netzpläne (Integration / Choice) mit Kern und ganzem Ausschnitt; Balken der Ergebnisse
+/* VOICE  ruhig und genau, einfache Sprache, für Planer und Nachbarfächer
+   IDEA   ein Wegenetz als Schaltplan: wo laufen die Wege zusammen, und stehen dort die Läden? Und welches Maß zeigt das am besten?
+   PICTURE zwei kleine Netzpläne (Erreichbarkeitswert / Durchgangswert) mit Kern und ganzem Ausschnitt; Balken der Ladentests; Punkte des Maßvergleichs
    COLOUR Papier weiß / Nacht schwarz, Blau des KI Lab für Zentralität und „gestützt“, Zinnober für Läden und „Gegenrichtung“, Grau für Zufall
    TYPE   Geist 300/600 + Geist Mono für Kennungen */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--band:light-dark(#e9e9ee,#222228);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 html[lang=de] [lang=en]:not(html){display:none!important}
@@ -43,6 +43,7 @@ nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--
 nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
 nav.scroll a:hover{color:var(--ink)}
 .q{font-size:clamp(19px,2.2vw,24px);font-weight:300;line-height:1.35;max-width:46ch;margin:4px 0 18px}
+.etikett{display:inline-block;border:1px solid var(--muted);color:var(--muted);border-radius:999px;padding:1px 10px;font-size:13px;margin-bottom:10px}
 /* Kette */
 .chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:10px;margin-top:8px}
 .node{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
@@ -60,7 +61,7 @@ nav.scroll a:hover{color:var(--ink)}
 .netz p{font-size:15px;color:var(--ink2);margin:0 0 6px}
 .netz .fenster{fill:none;stroke:var(--grey);stroke-dasharray:2 4;stroke-width:1}
 .netz .kern{fill:var(--blueSoft);fill-opacity:.55;stroke:var(--blue);stroke-dasharray:5 4;stroke-width:1}
-.netz line{stroke-linecap:round}
+.netz line,.netz path{stroke-linecap:round;fill:none}
 .netz .nh,.netz .nx{stroke:var(--blue)}
 .netz .nm{stroke:var(--blue);stroke-opacity:.5}
 .netz .nl{stroke:var(--grey)}
@@ -97,22 +98,43 @@ figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:82ch}
 .pill{justify-self:start;border:1px solid currentColor;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap}
 .pill.ja{color:var(--blue);font-weight:600}
 .pill.nein{color:var(--muted)}
-.balken{margin-top:14px;display:grid;gap:12px}
-.zeile{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.balken{margin-top:14px;display:grid;gap:10px}
+.zeile{display:grid;grid-template-columns:minmax(0,15em) 3.2em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.zw{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .spur{position:relative;height:24px;background:var(--soft);border-radius:4px}
 .spur .v{position:absolute;left:0;top:5px;bottom:5px;border-radius:3px;background:var(--blue)}
+.spur .v.h{opacity:.55}
 .spur .v.z{background:var(--grey)}
 .spur .ci{position:absolute;top:11px;height:2px;background:var(--ink)}
 .spur .ci::before,.spur .ci::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--ink)}
 .spur .ci::before{left:0}.spur .ci::after{right:0}
-.spur .wert{position:absolute;top:2px;font-size:13px;font-weight:600;padding-left:6px;white-space:nowrap}
-.achse{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-left:calc(12em + 12px)}
-.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:26px}
+.achse{position:relative;height:18px;font-size:12px;color:var(--muted)}
+.achse>span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.achse>span:first-child{transform:none}
+.zwei{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:26px}
 .kasten{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kasten.blau{border-color:var(--blue);border-width:1.5px}
 .gross{font-size:clamp(28px,3.4vw,38px);font-weight:300;letter-spacing:-.02em;line-height:1.1}
-.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
 .zahlen div{border-top:2px solid var(--blue);padding-top:8px;font-size:14px;color:var(--ink2)}
-.zahlen div.r{border-top-color:var(--red)}
+/* Maßvergleich */
+.punkte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 30px;margin-top:18px}
+.panel h3{margin-bottom:0}
+.pz{display:grid;grid-template-columns:minmax(0,11.5em) 2.6em minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;line-height:1.2;min-height:38px}
+.pz .pl{color:var(--ink2)}
+.pz.gm .pl{color:var(--ink);font-weight:600}
+.ps{position:relative;align-self:stretch;min-height:38px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 28.571%)}
+.nband{position:absolute;top:0;bottom:0;background:var(--band)}
+.pci{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--blue);opacity:.6}
+.pt{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--blue)}
+.gc .pt{background:var(--bg);border:2px solid var(--blue)}
+.gi .pt{background:var(--grey)}.gi .pci{background:var(--grey)}
+.gm .pt{background:var(--ink);border-radius:1px;transform:rotate(45deg)}.gm .pci{background:var(--ink)}
+.legende i.dn,.legende i.dc,.legende i.di,.legende i.dm{width:11px;height:11px;border:0;border-radius:50%;background:var(--blue)}
+.legende i.dc{background:transparent;border:2px solid var(--blue)}
+.legende i.di{background:var(--grey)}
+.legende i.dm{background:var(--ink);border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
+.legende i.bd{width:16px;height:12px;border:0;border-radius:0;background:var(--band)}
 ul.plain{padding-left:18px;margin:6px 0}
 ul.plain li{margin:6px 0;color:var(--ink2);max-width:80ch}
 ul.plain li b{color:var(--ink)}
@@ -120,7 +142,7 @@ ul.plain li b{color:var(--ink)}
 footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
 footer p{max-width:90ch}
 @media(max-width:820px){.netze,.zwei{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);justify-self:center}}
-@media(max-width:620px){.urteil{grid-template-columns:minmax(0,1fr)}.zeile{grid-template-columns:minmax(0,1fr);gap:4px}.achse{margin-left:0}}
+@media(max-width:620px){.urteil{grid-template-columns:minmax(0,1fr)}.zeile{grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px}.zeile .spur,.zeile .achse{grid-column:1/-1}.achsz>span{display:none}.pz{grid-template-columns:minmax(0,10em) 2.4em minmax(0,1fr);font-size:13px;min-height:46px}.ps{min-height:46px}.panel .achse>span:nth-child(2){display:none}}
 </style>
 </head>
 <body>
@@ -130,15 +152,15 @@ footer p{max-width:90ch}
       <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
       <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
     </div>
-    <h1><span lang="de">Siedeln sich Läden in Kleinstädten an den zentralen Straßen an?</span><span lang="en">Do shops in small towns settle on the most central streets?</span></h1>
-    <p class="lead" lang="de">Eine vorab festgelegte Prüfung der „Bewegungsökonomie“ nach Hillier in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern: Liegen Läden dort, wo das Straßennetz die Wege bündelt?</p>
-    <p class="lead" lang="en">A pre-registered test of Hillier’s “movement economy” in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants: do shops lie where the street network channels movement?</p>
-    <p class="meta" lang="de">InfAU Working Paper Nr. 2026-02 · Version 1.0 · 7.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
-    <p class="meta" lang="en">InfAU Working Paper No. 2026-02 · Version 1.0 · 7 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <h1><span lang="de">Liegen Läden in Kleinstädten an den zentralen Straßen?</span><span lang="en">Do shops in small towns lie on the central streets?</span></h1>
+    <p class="lead" lang="de">Eine vorab festgelegte Prüfung in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern, dazu ein erkundender Vergleich von sieben Maßen für Zentralität.</p>
+    <p class="lead" lang="en">A pre-registered test in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants, plus an exploratory comparison of seven centrality measures.</p>
+    <p class="meta" lang="de">InfAU Working Paper Nr. 2026-02 · Version 2.0 · 15. Dezember 2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper No. 2026-02 · Version 2.0 · 15 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
     <div class="knoepfe">
       <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the article</span></a>
-      <a class="knopf" href="https://doi.org/10.5281/zenodo.24949765"><span lang="de">Auf Zenodo: PDF, Daten, Zitieren ↗</span><span lang="en">On Zenodo: PDF, data, citation ↗</span></a>
-      <a class="knopf" href="https://doi.org/10.5281/zenodo.24762656"><span lang="de">Code und Daten zum Nachrechnen ↗</span><span lang="en">Code and data to recompute ↗</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.24762661"><span lang="de">Auf Zenodo: PDF, Daten, Zitieren ↗</span><span lang="en">On Zenodo: PDF, data, citation ↗</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.25245411"><span lang="de">Code und Daten zum Nachrechnen ↗</span><span lang="en">Code and data to recompute ↗</span></a>
       <a class="knopf" href="https://gitlab.uni-weimar.de/infau/lab-projects/wp-laeden-zentralitaet"><span lang="de">Projekt auf GitLab (Professur) ↗</span><span lang="en">Project on GitLab (chair members) ↗</span></a>
     </div>
   </div>
@@ -148,6 +170,8 @@ footer p{max-width:90ch}
   <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
   <a href="#fragen"><span lang="de">Geprüft</span><span lang="en">Tested</span></a>
   <a href="#ergebnis"><span lang="de">Ergebnisse</span><span lang="en">Results</span></a>
+  <a href="#masse"><span lang="de">Welches Maß?</span><span lang="en">Which measure?</span></a>
+  <a href="#fest"><span lang="de">Wie fest?</span><span lang="en">How firm?</span></a>
   <a href="#lesart"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
   <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
   <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
@@ -158,12 +182,14 @@ footer p{max-width:90ch}
   <div class="wrap">
     <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
     <div lang="de">
-      <p>Space Syntax ist eine Familie von Verfahren, die aus dem Grundriss des Straßennetzes ablesen, welche Straßen leicht zu erreichen sind und durch welche viele Wege führen. Dahinter steht eine Kette von Annahmen: Die Gestalt des Netzes macht manche Straßen zugänglicher als andere, dort gehen mehr Menschen entlang, und Nutzungen, die von Laufkundschaft leben, siedeln sich dort an. Hillier und Kollegen nannten das erste Glied <b>natürliche Bewegung</b>, Hillier sprach später von Städten als <b>Bewegungsökonomien</b> (movement economies).</p>
-      <p>Für die Planung ist das eine nützliche Behauptung: Wenn sie stimmt, kann man an einem Netzplan erkennen, welche Straße eine Geschäftsstraße tragen kann. Belegt wurde der Zusammenhang aber vor allem in großen Städten, meist jeweils in einer einzigen. Kleinstädte sind anders: eine Hauptstraße, ein Markt, wenige Durchgangsstraßen, kurze Wege und Supermärkte am Stadtrand. Der einzige direkte Vorläufer, den wir kennen, untersuchte drei Thüringer Städte mit etwa 10.000 Einwohnern (Schneider, Abdulmawla und Donath 2017). Drei Städte sind eine schmale Grundlage.</p>
+      <p>Manche Straßen sind im Wegenetz leichter zu erreichen als andere. Durch manche führen mehr Wege als durch andere. Die Forschungsrichtung Space Syntax sagt: Dort gehen mehr Menschen entlang. Und dort siedeln sich Läden an, die von Laufkundschaft leben. Hillier und Kollegen nannten das erste Glied <b>natürliche Bewegung</b>. Hillier sprach später von Städten als <b>Bewegungsökonomien</b>.</p>
+      <p>Für die Planung wäre das nützlich. Dann zeigt schon ein Netzplan, welche Straße eine Geschäftsstraße tragen kann. Belegt ist der Zusammenhang aber vor allem in großen Städten, meist jeweils in einer einzigen. Kleinstädte sind anders: eine Hauptstraße, ein Markt, wenige Durchgangsstraßen, kurze Wege und Supermärkte am Stadtrand. Der einzige direkte Vorläufer, den wir kennen, untersuchte drei Thüringer Städte mit etwa 10.000 Einwohnern (Schneider, Abdulmawla und Donath 2017). Drei Städte sind eine schmale Grundlage.</p>
+      <p>Eine zweite Frage ist für die Praxis ebenso wichtig. Es gibt viele Maße für Zentralität. Welches zeigt in Kleinstädten die deutlichsten Zusammenhänge mit Läden, Nutzungen und Geschosszahl? Und zeigt es mehr als die einfache Nähe zur Stadtmitte?</p>
     </div>
     <div lang="en">
-      <p>Space syntax is a family of methods that read from the layout of the street network which streets are easy to reach and which carry many routes. Behind it lies a chain of claims: the configuration of the network makes some streets more accessible than others, more people pass along them, and uses that live from passing trade settle there. Hillier and colleagues called the first link <b>natural movement</b>; Hillier later spoke of cities as <b>movement economies</b>.</p>
-      <p>For planning this is a useful claim: if it holds, a network plan shows which street can carry a shopping street. The association has, however, been reported mostly in large cities, usually one city at a time. Small towns are a different setting: one main street, a market square, a few through roads, short distances and supermarkets at the edge of town. The only direct precedent we know studied three Thuringian towns of about 10,000 inhabitants (Schneider, Abdulmawla and Donath 2017). Three towns are a small basis.</p>
+      <p>Some streets are easier to reach in the network than others. More routes pass through some streets than through others. The research field of space syntax says: more people walk along these streets. And shops that live from passing trade settle there. Hillier and colleagues called the first link <b>natural movement</b>. Hillier later spoke of cities as <b>movement economies</b>.</p>
+      <p>For planning this would be useful. A network plan alone would then show which street can carry a shopping street. But the association has been reported mostly in large cities, usually one city at a time. Small towns are different: one main street, a market square, a few through roads, short distances and supermarkets at the edge of town. The only direct precedent we know studied three Thuringian towns of about 10,000 inhabitants (Schneider, Abdulmawla and Donath 2017). Three towns are a small basis.</p>
+      <p>A second question matters just as much for practice. There are many measures of centrality. Which one shows the clearest links with shops, land uses and storeys in small towns? And does it show more than simple nearness to the town centre?</p>
     </div>
   </div>
 </section>
@@ -173,68 +199,52 @@ footer p{max-width:90ch}
     <h2><span lang="de">Das Bild der Studie</span><span lang="en">The picture of the study</span></h2>
     <p class="q" lang="de">Die Theorie hat drei Glieder. Gemessen werden nur das erste und das letzte.</p>
     <p class="q" lang="en">The theory has three links. Only the first and the last are measured.</p>
-    <div class="chain" role="img" aria-label="Straßennetz, dann Bewegung (nicht gemessen), dann Läden; geprüft wird der Zusammenhang zwischen Netz und Läden / Street network, then movement (not measured), then shops; the study tests the association between network and shops">
-      <div class="node"><b lang="de">Lage im Straßennetz</b><b lang="en">Position in the street network</b><small lang="de">Zentralität eines Straßenstücks, berechnet aus dem Netz</small><small lang="en">centrality of a street segment, computed from the network</small></div>
+    <div class="chain" role="img" aria-label="Wegenetz, dann Bewegung (nicht gemessen), dann Nutzung; geprüft wird der Zusammenhang zwischen Netz und Nutzung / Walking network, then movement (not measured), then land use; the study tests the association between network and land use">
+      <div class="node"><b lang="de">Lage im Wegenetz</b><b lang="en">Position in the walking network</b><small lang="de">Zentralität eines Abschnitts, berechnet aus dem Netz</small><small lang="en">centrality of a segment, computed from the network</small></div>
       <span class="arr" aria-hidden="true">→</span>
       <div class="node leise"><b lang="de">Bewegung</b><b lang="en">Movement</b><small lang="de">mehr Menschen kommen vorbei; in dieser Studie nicht gemessen</small><small lang="en">more people pass by; not measured in this study</small></div>
       <span class="arr" aria-hidden="true">→</span>
-      <div class="node laden"><b lang="de">Nutzung</b><b lang="en">Land use</b><small lang="de">Läden, Gewerbe, öffentliche Bauten, Geschosse</small><small lang="en">shops, commerce, public buildings, storeys</small></div>
+      <div class="node laden"><b lang="de">Nutzung</b><b lang="en">Land use</b><small lang="de">Läden, Handel, öffentliche Gebäude, Geschosse</small><small lang="en">shops, commerce, public buildings, storeys</small></div>
     </div>
-    <p class="test" lang="de"><b>Geprüft:</b> Liegen Läden und andere Nutzungen häufiger an Straßenstücken mit hoher Zentralität, als der Zufall sie dorthin legen würde?</p>
-    <p class="test" lang="en"><b>Tested:</b> do shops and other uses lie at highly central street segments more often than chance would place them?</p>
+    <p class="test" lang="de"><b>Geprüft:</b> Liegen Läden und andere Nutzungen häufiger an zentralen Abschnitten, als der Zufall sie dorthin legen würde?</p>
+    <p class="test" lang="en"><b>Tested:</b> do shops and other uses lie at central segments more often than chance would place them?</p>
 
-    <h3 style="margin-top:30px" lang="de">Zwei Maße für „zentral“</h3>
-    <h3 style="margin-top:30px" lang="en">Two measures of “central”</h3>
-    <p lang="de">Das Netz wird an Kreuzungen und Knicken in kurze, gerade Stücke geteilt, die <b>Segmente</b>. Für jedes Segment wird im Umkreis von 800&nbsp;m Wegstrecke gerechnet, oft mit zehn Minuten Fußweg gleichgesetzt. „Angular“ heißt: Ein Weg gilt als umso länger, je stärker man unterwegs abbiegen muss. Das Schaubild ist schematisch, keine echte Stadt.</p>
-    <p lang="en">The network is split at intersections and bends into short straight pieces, the <b>segments</b>. For each segment the measures are computed within a radius of 800&nbsp;m along the network, often equated with a ten-minute walk. “Angular” means that a route counts as longer the more it turns along the way. The diagram is schematic, not a real town.</p>
+    <h3 style="margin-top:30px" lang="de">Zwei Werte für „zentral“</h3>
+    <h3 style="margin-top:30px" lang="en">Two values for “central”</h3>
+    <p lang="de">Das Wegenetz wird an Kreuzungen und Knicken in kurze, gerade Stücke geteilt. Wir nennen sie <b>Abschnitte</b>. Zum Netz gehören alle begehbaren Wege: Straßen, Gehwege, Pfade, Treppen, Feld- und Waldwege. Für jeden Abschnitt zählt nur das Netz bis 800&nbsp;m Fußweg. Das gilt oft als zehn Minuten zu Fuß. Das Schaubild ist schematisch, keine echte Stadt.</p>
+    <p lang="en">The network is split at junctions and bends into short straight pieces, the <b>segments</b>. The network includes all walkable ways: streets, pavements, paths, steps, field and forest tracks. For each segment, only the network within 800&nbsp;m on foot counts. This is often described as a ten-minute walk. The diagram is schematic, not a real town.</p>
     <div class="netze">
       <div class="netz">
-        <h3><span lang="de">Integration: Wie leicht ist es hier hinzukommen?</span><span lang="en">Integration: how easy is it to get here?</span></h3>
-        <svg viewBox="0 0 420 300" role="img" aria-label="Schematisches Straßennetz, eingefärbt nach Integration / Schematic street network coloured by integration">
+        <h3><span lang="de">Erreichbarkeitswert: Wie leicht kommt man hierher?</span><span lang="en">Integration: how easy is it to get here?</span></h3>
+        <svg viewBox="0 0 420 300" role="img" aria-label="Schematisches Wegenetz, eingefärbt nach Erreichbarkeitswert / Schematic walking network coloured by integration">
 <rect x="8" y="8" width="404" height="284" rx="6" class="fenster"/>
 <circle cx="210" cy="150" r="112" class="kern"/>
 <line x1="60" y1="150" x2="120" y2="150" class="nm" stroke-width="3.5"/>
-<line x1="120" y1="150" x2="160" y2="150" class="nh" stroke-width="6"/>
-<line x1="160" y1="150" x2="185" y2="150" class="nh" stroke-width="6"/>
-<line x1="185" y1="150" x2="196" y2="150" class="nh" stroke-width="6"/>
-<line x1="224" y1="150" x2="235" y2="150" class="nh" stroke-width="6"/>
-<line x1="235" y1="150" x2="260" y2="150" class="nh" stroke-width="6"/>
-<line x1="260" y1="150" x2="300" y2="150" class="nh" stroke-width="6"/>
+<line x1="120" y1="150" x2="196" y2="150" class="nh" stroke-width="6"/>
+<line x1="224" y1="150" x2="300" y2="150" class="nh" stroke-width="6"/>
 <line x1="300" y1="150" x2="362" y2="150" class="nm" stroke-width="3.5"/>
 <line x1="210" y1="58" x2="210" y2="105" class="nm" stroke-width="3.5"/>
 <line x1="210" y1="105" x2="210" y2="137" class="nh" stroke-width="6"/>
 <line x1="210" y1="163" x2="210" y2="195" class="nh" stroke-width="6"/>
-<line x1="210" y1="195" x2="210" y2="250" class="nm" stroke-width="3.5"/>
-<line x1="210" y1="250" x2="210" y2="272" class="nm" stroke-width="3.5"/>
-<line x1="160" y1="105" x2="185" y2="105" class="nh" stroke-width="6"/>
-<line x1="185" y1="105" x2="210" y2="105" class="nh" stroke-width="6"/>
-<line x1="210" y1="105" x2="235" y2="105" class="nh" stroke-width="6"/>
-<line x1="235" y1="105" x2="260" y2="105" class="nh" stroke-width="6"/>
-<line x1="160" y1="195" x2="185" y2="195" class="nh" stroke-width="6"/>
-<line x1="185" y1="195" x2="210" y2="195" class="nh" stroke-width="6"/>
-<line x1="210" y1="195" x2="235" y2="195" class="nh" stroke-width="6"/>
-<line x1="235" y1="195" x2="260" y2="195" class="nh" stroke-width="6"/>
-<line x1="160" y1="105" x2="160" y2="150" class="nh" stroke-width="6"/>
-<line x1="160" y1="150" x2="160" y2="195" class="nh" stroke-width="6"/>
-<line x1="260" y1="105" x2="260" y2="150" class="nh" stroke-width="6"/>
-<line x1="260" y1="150" x2="260" y2="195" class="nh" stroke-width="6"/>
-<line x1="185" y1="105" x2="185" y2="150" class="nh" stroke-width="6"/>
-<line x1="185" y1="150" x2="185" y2="195" class="nh" stroke-width="6"/>
-<line x1="235" y1="105" x2="235" y2="150" class="nh" stroke-width="6"/>
-<line x1="235" y1="150" x2="235" y2="195" class="nh" stroke-width="6"/>
-<line x1="300" y1="150" x2="300" y2="118" class="nm" stroke-width="3.5"/>
-<line x1="300" y1="118" x2="300" y2="88" class="nl" stroke-width="1.6"/>
+<line x1="210" y1="195" x2="210" y2="272" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="105" x2="260" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="195" x2="260" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="105" x2="160" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="260" y1="105" x2="260" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="185" y1="105" x2="185" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="235" y1="105" x2="235" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="300" y1="150" x2="300" y2="88" class="nl" stroke-width="1.6"/>
 <line x1="300" y1="88" x2="348" y2="88" class="nl" stroke-width="1.6"/>
 <line x1="300" y1="118" x2="338" y2="118" class="nl" stroke-width="1.6"/>
-<line x1="120" y1="150" x2="120" y2="184" class="nm" stroke-width="3.5"/>
-<line x1="120" y1="184" x2="120" y2="214" class="nm" stroke-width="3.5"/>
+<line x1="120" y1="150" x2="120" y2="214" class="nm" stroke-width="3.5"/>
 <line x1="120" y1="214" x2="78" y2="214" class="nl" stroke-width="1.6"/>
 <line x1="120" y1="184" x2="84" y2="184" class="nl" stroke-width="1.6"/>
-<line x1="160" y1="195" x2="132" y2="238" class="nm fw" stroke-width="3.5"/>
-<line x1="260" y1="105" x2="286" y2="68" class="nm fw" stroke-width="3.5"/>
+<line x1="160" y1="195" x2="132" y2="238" class="nl fw" stroke-width="1.6"/>
+<line x1="260" y1="105" x2="286" y2="68" class="nl fw" stroke-width="1.6"/>
 <line x1="235" y1="195" x2="250" y2="232" class="nl fw" stroke-width="1.6"/>
-<line x1="28" y1="272" x2="210" y2="272" class="nx" stroke-width="6"/>
-<line x1="210" y1="272" x2="392" y2="272" class="nx" stroke-width="6"/>
+<line x1="362" y1="150" x2="404" y2="40" class="nx fw" stroke-width="6"/>
+<line x1="60" y1="150" x2="18" y2="60" class="nx fw" stroke-width="6"/>
+<line x1="28" y1="272" x2="392" y2="272" class="nx" stroke-width="6"/>
 <rect x="196" y="137" width="28" height="26" rx="2" class="markt"/>
 <rect x="168" y="137" width="8" height="8" class="laden"/>
 <rect x="240" y="137" width="8" height="8" class="laden"/>
@@ -253,46 +263,30 @@ footer p{max-width:90ch}
 <text x="210" y="154" class="lab k" text-anchor="middle" lang="en">market</text>
 <text x="30" y="264" class="lab b" lang="de">gerade Randstraße</text>
 <text x="30" y="264" class="lab b" lang="en">straight edge road</text>
+<text x="24" y="46" class="lab b" lang="de">Feldweg</text>
+<text x="24" y="46" class="lab b" lang="en">field track</text>
         </svg>
-        <p lang="de">Wie wenig man von diesem Segment aus abbiegen muss, um alle anderen Segmente im Umkreis zu erreichen. Hoch zum Beispiel an Straßen, von denen aus man ohne viel Abbiegen viele andere erreicht. Hoch aber auch an einer langen, geraden Straße am Rand: Dort sind im Umkreis wenige Segmente, und die sind ohne viel Abbiegen erreichbar. Diese Eigenheit spielt bei den Ergebnissen eine Rolle.</p>
-        <p lang="en">How little one has to turn from this segment to reach all other segments within the radius. High, for example, on streets from which many others can be reached without much turning. But also high on a long straight road at the edge: few segments lie within reach there, and they can be reached without much turning. This property matters for the results.</p>
+        <p lang="de">In der Fachsprache heißt er <b>Integration</b>; die Studie nutzt die Form NAIN. Er misst, wie wenig man abbiegen muss, um die anderen Abschnitte im Umkreis zu erreichen. NAIN rechnet die Menge des erreichbaren Netzes heraus. Darum ist der Wert auch an langen, geraden Wegen am Rand hoch. Dort liegen wenige Abschnitte im Umkreis. Man erreicht sie aber mit wenig Abbiegen.</p>
+        <p lang="en">Its technical name is <b>integration</b>; the study uses the form NAIN. It measures how little one has to turn to reach the other segments within the radius. NAIN adjusts for the amount of reachable network. So the value is also high on long, straight ways at the edge. Few segments lie within reach there. But they can be reached with little turning.</p>
       </div>
       <div class="netz">
-        <h3><span lang="de">Choice: Wie viele Wege führen hier durch?</span><span lang="en">Choice: how many routes pass through here?</span></h3>
-        <svg viewBox="0 0 420 300" role="img" aria-label="Schematisches Straßennetz, eingefärbt nach Choice / Schematic street network coloured by choice">
+        <h3><span lang="de">Durchgangswert: Wie viele Wege führen hier durch?</span><span lang="en">Choice: how many routes pass through here?</span></h3>
+        <svg viewBox="0 0 420 300" role="img" aria-label="Schematisches Wegenetz, eingefärbt nach Durchgangswert / Schematic walking network coloured by choice">
 <rect x="8" y="8" width="404" height="284" rx="6" class="fenster"/>
 <circle cx="210" cy="150" r="112" class="kern"/>
-<line x1="60" y1="150" x2="120" y2="150" class="nh" stroke-width="6"/>
-<line x1="120" y1="150" x2="160" y2="150" class="nh" stroke-width="6"/>
-<line x1="160" y1="150" x2="185" y2="150" class="nh" stroke-width="6"/>
-<line x1="185" y1="150" x2="196" y2="150" class="nh" stroke-width="6"/>
-<line x1="224" y1="150" x2="235" y2="150" class="nh" stroke-width="6"/>
-<line x1="235" y1="150" x2="260" y2="150" class="nh" stroke-width="6"/>
-<line x1="260" y1="150" x2="300" y2="150" class="nh" stroke-width="6"/>
-<line x1="300" y1="150" x2="362" y2="150" class="nh" stroke-width="6"/>
+<line x1="60" y1="150" x2="196" y2="150" class="nh" stroke-width="6"/>
+<line x1="224" y1="150" x2="362" y2="150" class="nh" stroke-width="6"/>
 <line x1="210" y1="58" x2="210" y2="105" class="nm" stroke-width="3.5"/>
 <line x1="210" y1="105" x2="210" y2="137" class="nh" stroke-width="6"/>
-<line x1="210" y1="163" x2="210" y2="195" class="nh" stroke-width="6"/>
-<line x1="210" y1="195" x2="210" y2="250" class="nh" stroke-width="6"/>
+<line x1="210" y1="163" x2="210" y2="250" class="nh" stroke-width="6"/>
 <line x1="210" y1="250" x2="210" y2="272" class="nm" stroke-width="3.5"/>
-<line x1="160" y1="105" x2="185" y2="105" class="nm" stroke-width="3.5"/>
-<line x1="185" y1="105" x2="210" y2="105" class="nm" stroke-width="3.5"/>
-<line x1="210" y1="105" x2="235" y2="105" class="nm" stroke-width="3.5"/>
-<line x1="235" y1="105" x2="260" y2="105" class="nm" stroke-width="3.5"/>
-<line x1="160" y1="195" x2="185" y2="195" class="nm" stroke-width="3.5"/>
-<line x1="185" y1="195" x2="210" y2="195" class="nm" stroke-width="3.5"/>
-<line x1="210" y1="195" x2="235" y2="195" class="nm" stroke-width="3.5"/>
-<line x1="235" y1="195" x2="260" y2="195" class="nm" stroke-width="3.5"/>
-<line x1="160" y1="105" x2="160" y2="150" class="nm" stroke-width="3.5"/>
-<line x1="160" y1="150" x2="160" y2="195" class="nm" stroke-width="3.5"/>
-<line x1="260" y1="105" x2="260" y2="150" class="nm" stroke-width="3.5"/>
-<line x1="260" y1="150" x2="260" y2="195" class="nm" stroke-width="3.5"/>
-<line x1="185" y1="105" x2="185" y2="150" class="nl" stroke-width="1.6"/>
-<line x1="185" y1="150" x2="185" y2="195" class="nl" stroke-width="1.6"/>
-<line x1="235" y1="105" x2="235" y2="150" class="nl" stroke-width="1.6"/>
-<line x1="235" y1="150" x2="235" y2="195" class="nl" stroke-width="1.6"/>
-<line x1="300" y1="150" x2="300" y2="118" class="nl" stroke-width="1.6"/>
-<line x1="300" y1="118" x2="300" y2="88" class="nl" stroke-width="1.6"/>
+<line x1="160" y1="105" x2="260" y2="105" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="195" x2="260" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="160" y1="105" x2="160" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="260" y1="105" x2="260" y2="195" class="nm" stroke-width="3.5"/>
+<line x1="185" y1="105" x2="185" y2="195" class="nl" stroke-width="1.6"/>
+<line x1="235" y1="105" x2="235" y2="195" class="nl" stroke-width="1.6"/>
+<line x1="300" y1="150" x2="300" y2="88" class="nl" stroke-width="1.6"/>
 <line x1="300" y1="88" x2="348" y2="88" class="nl" stroke-width="1.6"/>
 <line x1="300" y1="118" x2="338" y2="118" class="nl" stroke-width="1.6"/>
 <line x1="120" y1="150" x2="120" y2="184" class="nm" stroke-width="3.5"/>
@@ -302,8 +296,9 @@ footer p{max-width:90ch}
 <line x1="160" y1="195" x2="132" y2="238" class="nl fw" stroke-width="1.6"/>
 <line x1="260" y1="105" x2="286" y2="68" class="nl fw" stroke-width="1.6"/>
 <line x1="235" y1="195" x2="250" y2="232" class="nl fw" stroke-width="1.6"/>
-<line x1="28" y1="272" x2="210" y2="272" class="nl" stroke-width="1.6"/>
-<line x1="210" y1="272" x2="392" y2="272" class="nl" stroke-width="1.6"/>
+<line x1="362" y1="150" x2="404" y2="40" class="nl fw" stroke-width="1.6"/>
+<line x1="60" y1="150" x2="18" y2="60" class="nl fw" stroke-width="1.6"/>
+<line x1="28" y1="272" x2="392" y2="272" class="nl" stroke-width="1.6"/>
 <rect x="196" y="137" width="28" height="26" rx="2" class="markt"/>
 <rect x="168" y="137" width="8" height="8" class="laden"/>
 <rect x="240" y="137" width="8" height="8" class="laden"/>
@@ -323,24 +318,22 @@ footer p{max-width:90ch}
 <text x="364" y="142" class="lab b" text-anchor="end" lang="de">Durchgangsstraße</text>
 <text x="364" y="142" class="lab b" text-anchor="end" lang="en">through road</text>
         </svg>
-        <p lang="de">Wie viele der kürzesten Wege (mit dem geringsten Abbiegen) zwischen allen Paaren von Segmenten im Umkreis durch dieses Segment führen. Hoch an Durchgangsstraßen, niedrig in Gassen und Stichstraßen. Wo viele Segmente im Umkreis liegen, also im dichten Kern, gibt es auch mehr Wege, die durchführen können.</p>
-        <p lang="en">How many of the shortest routes (with the least turning) between all pairs of segments within the radius pass through this segment. High on through roads, low in lanes and cul-de-sacs. Where many segments lie within reach, as in the dense core, there are also more routes that can pass through.</p>
+        <p lang="de">In der Fachsprache heißt er <b>Choice</b>. Er zählt, wie viele Wege mit möglichst wenig Abbiegen durch diesen Abschnitt führen. Gezählt werden Wege zwischen allen Abschnitten im Umkreis. Hoch ist er an Durchgangsstraßen, niedrig in Gassen und Stichstraßen. Im dichten Kern liegen viele Abschnitte im Umkreis. Darum führen dort auch mehr Wege durch.</p>
+        <p lang="en">Its technical name is <b>choice</b>. It counts how many routes with the least turning pass through this segment. Routes between all segments within the radius count. It is high on through roads and low in lanes and cul-de-sacs. In the dense core, many segments lie within reach. So more routes can pass through there.</p>
       </div>
     </div>
     <div class="legende">
       <span><i></i><span lang="de">hoher Wert</span><span lang="en">high value</span></span>
       <span><i class="m"></i><span lang="de">mittel</span><span lang="en">medium</span></span>
       <span><i class="l"></i><span lang="de">niedrig</span><span lang="en">low</span></span>
-      <span><i class="f"></i><span lang="de">Fußweg (gehört zum Netz)</span><span lang="en">footpath (part of the network)</span></span>
+      <span><i class="f"></i><span lang="de">Fuß-, Feld- oder Waldweg (gehört zum Netz)</span><span lang="en">footpath, field or forest track (part of the network)</span></span>
       <span><i class="sq"></i><span lang="de">Laden</span><span lang="en">shop</span></span>
     </div>
-    <p class="meta" style="margin-top:10px" lang="de">Van Nes und Yamu (2021) beschreiben Integration als Maß für Bewegung <i>zu</i> einem Ort und Choice als Maß für Bewegung <i>durch</i> einen Ort; wirtschaftliche Zentren entstehen dort, wo beides hoch ist.</p>
-    <p class="meta" style="margin-top:10px" lang="en">Van Nes and Yamu (2021) describe integration as marking to-movement and choice as marking through-movement, with economic centres locating where both are high.</p>
 
     <figure>
-      <img src="b_stadt_hell.jpg" width="1400" height="1299" loading="lazy" alt="Schwarzplan von Hildburghausen, 4 × 4 km, Straßensegmente farbig nach angular choice im Radius 800&nbsp;m, Gebäude farbig nach Nutzung aus dem Kataster / Figure-ground plan of Hildburghausen, 4 × 4 km, street segments coloured by angular choice (radius 800&nbsp;m), buildings coloured by use from the cadastre">
-      <figcaption lang="de">Eine der 57 Städte in der App: Hildburghausen, Ausschnitt 4 × 4 km. Straßensegmente farbig nach angular choice im Radius 800&nbsp;m auf dem bereinigten Netz, Gebäude farbig nach Nutzung aus dem Kataster (ALKIS). Abbildung aus dem Artikel (Titelbild, Legende englisch). Daten: ALKIS © GDI-Th, © OpenStreetMap-Mitwirkende.</figcaption>
-      <figcaption lang="en">One of the 57 towns in the app: Hildburghausen, 4 × 4 km. Street segments coloured by angular choice (radius 800&nbsp;m) on the cleaned network, buildings coloured by use from the cadastre (ALKIS). Figure from the article (title figure). Data: ALKIS © GDI-Th, © OpenStreetMap contributors.</figcaption>
+      <img src="b_stadt_gn_hell.jpg" width="1400" height="1299" loading="lazy" alt="Schwarzplan von Hildburghausen, 4 × 4 km. Die Abschnitte des neuen Fußwegenetzes sind nach Durchgangswert eingefärbt, von Dunkelblau über Grün und Gelb bis Rot; Rot liegt nur auf wenigen Hauptwegen in der Mitte. Gebäude sind nach Nutzung aus dem Kataster eingefärbt. / Figure-ground plan of Hildburghausen, 4 × 4 km. Segments of the new pedestrian network are coloured by choice, from dark blue through green and yellow to red; red lies only on a few main routes in the centre. Buildings are coloured by use from the cadastre.">
+      <figcaption lang="de">Aus dem Artikel: Hildburghausen in der App, Ausschnitt 4 × 4 km. Abschnitte des neuen Fußwegenetzes GN, farbig nach Durchgangswert im Umkreis von 800&nbsp;m. Gezeigt ist die gewichtete Form der zweiten Rechenweise (siehe „Wie fest?“), auf logarithmischer Skala. Rot sind die wenigen Hauptwege. Gebäude farbig nach Nutzung aus dem Kataster (ALKIS); Legende englisch. Daten: ALKIS © GDI-Th, © OpenStreetMap-Mitwirkende.</figcaption>
+      <figcaption lang="en">From the article: Hildburghausen in the app, 4 × 4 km. Segments of the new pedestrian network GN, coloured by choice within 800&nbsp;m. Shown is the weighted form of the second specification (see “How firm?”), on a log scale. Red marks the few main routes. Buildings coloured by use from the cadastre (ALKIS). Data: ALKIS © GDI-Th, © OpenStreetMap contributors.</figcaption>
     </figure>
   </div>
 </section>
@@ -348,51 +341,52 @@ footer p{max-width:90ch}
 <section class="band" id="fragen">
   <div class="wrap">
     <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
-    <p lang="de">Alle Fragen, Maße, Tests und Leseregeln wurden am 3.12.2026 festgelegt und mit Prüfsumme veröffentlicht, bevor ein einziger Test gerechnet war. Eine frühere, offene Auswertung derselben Städte hatte für Läden nur schwache Zusammenhänge gefunden, nachdem für jedes Merkmal das stärkste von zwanzig Maßen ausgewählt worden war. Ein fairer Test musste das vorher festlegen.</p>
-    <p lang="en">All questions, measures, tests and reading rules were fixed on 3 December 2026 and published with a checksum before any test was run. An earlier exploratory analysis of the same towns had found weak associations for shops after picking, for each outcome, the strongest of twenty measures. A fair test had to fix all this in advance.</p>
+    <p lang="de">Alle Fragen, Maße, Tests und Leseregeln wurden am 3.&nbsp;Dezember 2026 festgelegt und veröffentlicht. Das geschah, bevor ein einziger Test gerechnet war. Eine frühere, offene Auswertung hatte für jedes Merkmal das stärkste von zwanzig Maßen gesucht. Ein fairer Test musste solche Entscheidungen vorher treffen. Version 2.0 rechnet dieselben 54 Tests unverändert neu, auf einem reparierten Wegenetz.</p>
+    <p lang="en">All questions, measures, tests and reading rules were fixed and published on 3 December 2026. This happened before any test was run. An earlier exploratory analysis had looked for the strongest of twenty measures for each outcome. A fair test had to make such choices in advance. Version 2.0 repeats the same 54 tests unchanged, on a repaired walking network.</p>
     <div class="grid">
-      <div class="card"><span class="mono">H1</span><h3 lang="de">Handel</h3><h3 lang="en">Commerce</h3><p lang="de">Läden und Gastronomie, Handels- und Geschäftsgebäude sowie Wohn- und Geschäftshäuser liegen an zentraleren Segmenten.</p><p lang="en">Shops and food outlets, commercial buildings and mixed-use buildings with housing lie at more central segments.</p></div>
-      <div class="card"><span class="mono">H2</span><h3 lang="de">Öffentliche Nutzungen</h3><h3 lang="en">Public uses</h3><p lang="de">Öffentliche Gebäude und Gemeinschaftseinrichtungen (Rathaus, Bibliothek, Gotteshaus, Kino, Polizei, Feuerwehr …) ebenso.</p><p lang="en">Likewise public buildings and community facilities (town hall, library, place of worship, cinema, police, fire station …).</p></div>
+      <div class="card"><span class="mono">H1</span><h3 lang="de">Handel</h3><h3 lang="en">Commerce</h3><p lang="de">Läden und Gaststätten, Handelsgebäude sowie Wohn- und Geschäftshäuser liegen an zentraleren Abschnitten.</p><p lang="en">Shops and food outlets, commercial buildings and mixed-use buildings with housing lie at more central segments.</p></div>
+      <div class="card"><span class="mono">H2</span><h3 lang="de">Öffentliche Nutzungen</h3><h3 lang="en">Public uses</h3><p lang="de">Ebenso öffentliche Gebäude und Gemeinschaftseinrichtungen. Dazu zählen etwa Rathaus, Bibliothek, Gotteshaus, Kino, Polizei und Feuerwehr.</p><p lang="en">Likewise public buildings and community facilities. These include town hall, library, place of worship, cinema, police and fire station.</p></div>
       <div class="card"><span class="mono">H3</span><h3 lang="de">Dichte</h3><h3 lang="en">Density</h3><p lang="de">Die Zahl der Geschosse steigt mit der Zentralität.</p><p lang="en">The number of storeys rises with centrality.</p></div>
-      <div class="card"><span class="mono">H4</span><h3 lang="de">Maßstab</h3><h3 lang="en">Scale</h3><p lang="de">H1 und H2 gelten im Kern stärker als in der ganzen Stadt.</p><p lang="en">H1 and H2 are stronger in the core than in the whole town.</p></div>
+      <div class="card"><span class="mono">H4</span><h3 lang="de">Maßstab</h3><h3 lang="en">Scale</h3><p lang="de">H1 und H2 gelten im Kern stärker als im ganzen Ausschnitt.</p><p lang="en">H1 and H2 are stronger in the core than in the whole window.</p></div>
     </div>
     <div class="grid">
-      <div class="card"><span class="mono" lang="de">Zwei Ausschnitte</span><span class="mono" lang="en">Two windows</span><p lang="de"><b>Kern</b>: Segmente bis 1.000&nbsp;m von der Mitte, im Median 52&nbsp;% aller Segmente einer Stadt, also der innere Kilometer mit dem größten Teil der Bebauung, nicht nur die Altstadt. <b>Ganzer Ausschnitt</b>: ±2 km.</p><p lang="en"><b>Core</b>: segments within 1,000&nbsp;m of the centre, a median of 52&nbsp;% of a town’s segments, i.e. the inner kilometre with most of the built-up area, not only the historic centre. <b>Whole window</b>: ±2 km.</p></div>
-      <div class="card"><span class="mono" lang="de">Test „oberstes Zehntel“</span><span class="mono" lang="en">Test “top tenth”</span><p lang="de">Welcher Anteil der Segmente mit Laden liegt im zentralsten Zehntel des Netzes? Läge der Laden zufällig, wären es höchstens 0,10.</p><p lang="en">What share of the segments with a shop lies in the most central tenth of the network? Under random location it would be at most 0.10.</p></div>
-      <div class="card"><span class="mono" lang="de">Test „Vorkommen“</span><span class="mono" lang="en">Test “occurrence”</span><p lang="de">Um welchen Faktor steigen die Chancen auf einen Laden, wenn ein Segment um ein typisches Stück (eine Standardabweichung) zentraler ist? Kein Zusammenhang: Faktor 1.</p><p lang="en">By what factor do the odds of a shop rise when a segment is one typical step (one standard deviation) more central? No association: a factor of 1.</p></div>
+      <div class="card"><span class="mono" lang="de">Kern und ganzer Ausschnitt</span><span class="mono" lang="en">Core and whole window</span><p lang="de">Der <b>Kern</b> ist der innere Kilometer um die Stadtmitte, der <b>ganze Ausschnitt</b> ein Quadrat von 4 × 4 km. Der Kern enthält im Median 43&nbsp;% der Abschnitte einer Stadt. Er reicht über die Altstadt hinaus.</p><p lang="en">The <b>core</b> is the inner kilometre around the town centre; the <b>whole window</b> is a square of 4 × 4 km. The core holds a median of 43&nbsp;% of a town’s segments. It extends beyond the historic centre.</p></div>
+      <div class="card"><span class="mono" lang="de">Test „oberstes Zehntel“</span><span class="mono" lang="en">Test “top tenth”</span><p lang="de">Welcher Anteil der Abschnitte mit Laden liegt im zentralsten Zehntel des Netzes? Bei zufälliger Lage wären es höchstens 0,10.</p><p lang="en">What share of the segments with a shop lies in the most central tenth of the network? Under random location it would be at most 0.10.</p></div>
+      <div class="card"><span class="mono" lang="de">Test „Vorkommen“</span><span class="mono" lang="en">Test “occurrence”</span><p lang="de">Um welchen Faktor steigen die Chancen auf einen Laden, wenn ein Abschnitt zentraler ist? Gemessen wird je typischem Schritt, einer Standardabweichung. Ohne Zusammenhang ist der Faktor 1.</p><p lang="en">By what factor do the odds of a shop rise when a segment is more central? The step is one typical step, a standard deviation. With no association, the factor is 1.</p></div>
     </div>
-    <p class="regel" lang="de">Jeder Test wird erst in jeder Stadt einzeln gerechnet und dann über die Städte geprüft; die Stadt ist die Einheit. Insgesamt 54 Tests, streng gegen Zufallstreffer korrigiert. Eine Hypothese gilt nur dann als <b>gestützt</b>, wenn mindestens ein entscheidender Test gestützt ist <b>und</b> kein Test ihrer Familie in die Gegenrichtung zeigt. So kann ein einzelner günstiger Test kein Urteil tragen.</p>
-    <p class="regel" lang="en">Each test is first computed in each town and then tested across towns; the town is the unit. 54 tests in all, strictly corrected for chance findings. A hypothesis counts as <b>supported</b> only if at least one decisive test is supported <b>and</b> no test of its family points in the opposite direction. A single favourable test cannot carry a verdict.</p>
+    <p class="regel" lang="de">Jeder Test wird erst in jeder Stadt einzeln gerechnet und dann über alle Städte geprüft. Die Stadt ist also die Einheit. Es sind 54 Tests, streng gegen Zufallstreffer korrigiert. Eine Hypothese gilt nur dann als <b>gestützt</b>, wenn mindestens ein entscheidender Test gestützt ist. Zugleich darf kein Test ihrer Familie in die Gegenrichtung zeigen. Entscheidend sind für H1 die vier Ladentests im Kern, für H2 die acht Kerntests zu öffentlichen Nutzungen.</p>
+    <p class="regel" lang="en">Each test is first computed in each town and then tested across all towns. So the town is the unit. There are 54 tests, strictly corrected for chance findings. A hypothesis counts as <b>supported</b> only if at least one decisive test is supported. At the same time, no test of its family may point in the opposite direction. The decisive tests are the four core shop tests for H1 and the eight core tests on public uses for H2.</p>
   </div>
 </section>
 
 <section class="band" id="ergebnis">
   <div class="wrap">
     <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
-    <p class="q" lang="de">Nach den vorab festgelegten Regeln ist nur die Hypothese zu den Geschossen gestützt. Für Läden im inneren Kilometer zeigt sich dagegen ein klares Muster.</p>
-    <p class="q" lang="en">By the pre-registered rules, only the hypothesis on storeys is supported. For shops in the inner kilometre, however, a clear pattern shows.</p>
-    <p lang="de">Von den 54 Tests sind 34 gestützt, 9 zeigen in die Gegenrichtung.</p>
-    <p lang="en">Of the 54 tests, 34 are supported and 9 point in the opposite direction.</p>
+    <span class="etikett" lang="de">vorab festgelegte Tests</span><span class="etikett" lang="en">pre-registered tests</span>
+    <p class="q" lang="de">Nach den vorab festgelegten Regeln sind Handel, öffentliche Nutzungen und Geschosse gestützt, der Maßstab nicht. Alle 8 Tests für Läden sind gestützt.</p>
+    <p class="q" lang="en">By the pre-registered rules, commerce, public uses and storeys are supported, scale is not. All 8 shop tests are supported.</p>
+    <p lang="de">Von den 54 Tests sind 40 gestützt. 4 zeigen in die Gegenrichtung.</p>
+    <p lang="en">Of the 54 tests, 40 are supported. 4 point in the opposite direction.</p>
 
     <div class="urteile" role="list">
       <div class="urteil" role="listitem">
-        <div><b>H1 <span lang="de">Handel</span><span lang="en">commerce</span></b><small lang="de">19 von 24 gestützt · 1 in Gegenrichtung</small><small lang="en">19 of 24 supported · 1 opposite</small></div>
-        <div class="stapel" aria-hidden="true"><span class="g" style="width:79.17%"></span><span class="o" style="width:4.17%"></span></div>
-        <span class="pill nein"><span lang="de">nicht gestützt</span><span lang="en">not supported</span></span>
-      </div>
-      <div class="urteil" role="listitem">
-        <div><b>H2 <span lang="de">Öffentliche Nutzungen</span><span lang="en">public uses</span></b><small lang="de">7 von 16 gestützt · 4 in Gegenrichtung</small><small lang="en">7 of 16 supported · 4 opposite</small></div>
-        <div class="stapel" aria-hidden="true"><span class="g" style="width:43.75%"></span><span class="o" style="width:25%"></span></div>
-        <span class="pill nein"><span lang="de">nicht gestützt</span><span lang="en">not supported</span></span>
-      </div>
-      <div class="urteil" role="listitem">
-        <div><b>H3 <span lang="de">Geschosse</span><span lang="en">density</span></b><small lang="de">3 von 4 gestützt · 0 in Gegenrichtung</small><small lang="en">3 of 4 supported · 0 opposite</small></div>
-        <div class="stapel" aria-hidden="true"><span class="g" style="width:75%"></span></div>
+        <div><b>H1 <span lang="de">Handel</span><span lang="en">commerce</span></b><small lang="de">23 von 24 gestützt · 0 in Gegenrichtung</small><small lang="en">23 of 24 supported · 0 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:95.83%"></span></div>
         <span class="pill ja"><span lang="de">gestützt</span><span lang="en">supported</span></span>
       </div>
       <div class="urteil" role="listitem">
-        <div><b>H4 <span lang="de">Maßstab</span><span lang="en">scale</span></b><small lang="de">5 von 10 gestützt · 4 in Gegenrichtung</small><small lang="en">5 of 10 supported · 4 opposite</small></div>
-        <div class="stapel" aria-hidden="true"><span class="g" style="width:50%"></span><span class="o" style="width:40%"></span></div>
+        <div><b>H2 <span lang="de">Öffentliche Nutzungen</span><span lang="en">public uses</span></b><small lang="de">9 von 16 gestützt · 0 in Gegenrichtung</small><small lang="en">9 of 16 supported · 0 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:56.25%"></span></div>
+        <span class="pill ja"><span lang="de">gestützt</span><span lang="en">supported</span></span>
+      </div>
+      <div class="urteil" role="listitem">
+        <div><b>H3 <span lang="de">Geschosse</span><span lang="en">storeys</span></b><small lang="de">4 von 4 gestützt · 0 in Gegenrichtung</small><small lang="en">4 of 4 supported · 0 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:100%"></span></div>
+        <span class="pill ja"><span lang="de">gestützt</span><span lang="en">supported</span></span>
+      </div>
+      <div class="urteil" role="listitem">
+        <div><b>H4 <span lang="de">Maßstab</span><span lang="en">scale</span></b><small lang="de">4 von 10 gestützt · 4 in Gegenrichtung</small><small lang="en">4 of 10 supported · 4 opposite</small></div>
+        <div class="stapel" aria-hidden="true"><span class="g" style="width:40%"></span><span class="o" style="width:40%"></span></div>
         <span class="pill nein"><span lang="de">nicht gestützt</span><span lang="en">not supported</span></span>
       </div>
     </div>
@@ -400,50 +394,138 @@ footer p{max-width:90ch}
 
     <div class="zwei">
       <div>
-        <h3 lang="de">Läden im Kern: alle 4 Kerntests gestützt</h3>
-        <h3 lang="en">Shops in the core: all 4 core tests supported</h3>
-        <p lang="de">Anteil der Segmente mit Laden im zentralsten Zehntel (Median über die Städte, mit 95-%-Spanne):</p>
-        <p lang="en">Share of shop segments in the most central tenth (median across towns, with 95&nbsp;% interval):</p>
-        <div class="balken" role="img" aria-label="Zufall höchstens 0,10; Integration 0,222; Choice 0,271 / random at most 0.10; integration 0.222; choice 0.271">
-          <div class="zeile"><span lang="de">Zufall (höchstens)</span><span lang="en">random (at most)</span><div class="spur"><span class="v z" style="width:33.33%"></span><span class="wert" style="left:33.33%"><span lang="de">0,10</span><span lang="en">0.10</span></span></div></div>
-          <div class="zeile"><span>Integration R800</span><div class="spur"><span class="v" style="width:74%"></span><span class="ci" style="left:69.33%;width:20.33%"></span><span class="wert" style="left:52%;color:var(--bg)"><span lang="de">0,222</span><span lang="en">0.222</span></span></div></div>
-          <div class="zeile"><span>Choice R800</span><div class="spur"><span class="v" style="width:90.33%"></span><span class="ci" style="left:83.33%;width:16%"></span><span class="wert" style="left:69%;color:var(--bg)"><span lang="de">0,271</span><span lang="en">0.271</span></span></div></div>
+        <h3 lang="de">Läden: alle 8 Tests gestützt</h3>
+        <h3 lang="en">Shops: all 8 tests supported</h3>
+        <p lang="de">Anteil der Abschnitte mit Laden im zentralsten Zehntel. Gezeigt ist der Median über die Städte mit 95-%-Spanne:</p>
+        <p lang="en">Share of shop segments in the most central tenth. Shown is the median across towns with a 95&nbsp;% interval:</p>
+        <div role="img" aria-label="Zufall höchstens 0,10; Kern: Erreichbarkeitswert 0,189, Durchgangswert 0,240; ganzer Ausschnitt: Erreichbarkeitswert 0,146, Durchgangswert 0,282 / random at most 0.10; core: integration 0.189, choice 0.240; whole window: integration 0.146, choice 0.282">
+<div class="balken t1"><div class="zeile"><span><span lang="de">Zufall (höchstens)</span><span lang="en">random (at most)</span></span><b class="zw"><span lang="de">0,10</span><span lang="en">0.10</span></b><div class="spur"><span class="v z" style="width:28.571%"></span></div></div><div class="zeile"><span><span lang="de">Kern · Erreichbarkeitswert</span><span lang="en">core · integration</span></span><b class="zw"><span lang="de">0,189</span><span lang="en">0.189</span></b><div class="spur"><span class="v " style="width:54.000%"></span><span class="ci" style="left:46.571%;width:18.571%"></span></div></div><div class="zeile"><span><span lang="de">Kern · Durchgangswert</span><span lang="en">core · choice</span></span><b class="zw"><span lang="de">0,240</span><span lang="en">0.240</span></b><div class="spur"><span class="v " style="width:68.571%"></span><span class="ci" style="left:62.000%;width:13.143%"></span></div></div><div class="zeile"><span><span lang="de">ganzer Ausschnitt · Erreichbarkeitswert</span><span lang="en">whole window · integration</span></span><b class="zw"><span lang="de">0,146</span><span lang="en">0.146</span></b><div class="spur"><span class="v h" style="width:41.714%"></span><span class="ci" style="left:37.143%;width:14.000%"></span></div></div><div class="zeile"><span><span lang="de">ganzer Ausschnitt · Durchgangswert</span><span lang="en">whole window · choice</span></span><b class="zw"><span lang="de">0,282</span><span lang="en">0.282</span></b><div class="spur"><span class="v h" style="width:80.571%"></span><span class="ci" style="left:73.143%;width:21.143%"></span></div></div><div class="zeile achsz"><span></span><span></span><div class="achse"><span style="left:0.000%">0</span><span style="left:28.571%"><span lang="de">0,10</span><span lang="en">0.10</span></span><span style="left:57.143%"><span lang="de">0,20</span><span lang="en">0.20</span></span><span style="left:85.714%"><span lang="de">0,30</span><span lang="en">0.30</span></span></div></div></div>
         </div>
-        <div class="achse"><span>0</span><span lang="de">0,10</span><span lang="en">0.10</span><span lang="de">0,20</span><span lang="en">0.20</span><span lang="de">0,30</span><span lang="en">0.30</span></div>
-        <p class="meta" style="margin-top:8px" lang="de">Spannen: Integration 0,208 bis 0,269, Choice 0,250 bis 0,298. Mit jedem der beiden Maße liegt der Anteil in 55 von 57 Städten über 0,10.</p>
-        <p class="meta" style="margin-top:8px" lang="en">Intervals: integration 0.208 to 0.269, choice 0.250 to 0.298. With either measure the share exceeds 0.10 in 55 of 57 towns.</p>
       </div>
       <div>
         <div class="zahlen">
-          <div><span class="gross"><span lang="de">1,55</span><span lang="en">1.55</span></span><br><span lang="de">Faktor der Chancen auf einen Laden je Standardabweichung Integration im Kern (Spanne 1,43 bis 1,67)</span><span lang="en">odds ratio for a shop per standard deviation of integration in the core (interval 1.43 to 1.67)</span></div>
-          <div><span class="gross"><span lang="de">1,35</span><span lang="en">1.35</span></span><br><span lang="de">dasselbe mit Choice (Spanne 1,25 bis 1,46)</span><span lang="en">the same with choice (interval 1.25 to 1.46)</span></div>
-          <div><span class="gross">7 / 8</span><br><span lang="de">Ladentests insgesamt gestützt, keiner in der Gegenrichtung</span><span lang="en">shop tests supported overall, none in the opposite direction</span></div>
-          <div><span class="gross">26</span><br><span lang="de">passende Gegenproben, in denen alle vier Kerntests für Läden hielten</span><span lang="en">matching robustness checks in which all four core shop tests held</span></div>
+          <div><span class="gross"><span lang="de">1,56</span><span lang="en">1.56</span></span><br><span lang="de">Faktor der Chancen auf einen Laden je Schritt im Erreichbarkeitswert, im Kern (Spanne 1,45 bis 1,68)</span><span lang="en">odds ratio for a shop per step in integration, in the core (interval 1.45 to 1.68)</span></div>
+          <div><span class="gross"><span lang="de">1,42</span><span lang="en">1.42</span></span><br><span lang="de">dasselbe mit dem Durchgangswert (Spanne 1,30 bis 1,55)</span><span lang="en">the same with choice (interval 1.30 to 1.55)</span></div>
+          <div><span class="gross">52 · 53</span><br><span lang="de">von 57 Städten, in denen der Zusammenhang im Kern positiv ist (Erreichbarkeits- und Durchgangswert)</span><span lang="en">of 57 towns in which the association in the core is positive (integration and choice)</span></div>
+          <div><span class="gross">8 / 8</span><br><span lang="de">Ladentests gestützt, keiner in der Gegenrichtung</span><span lang="en">shop tests supported, none in the opposite direction</span></div>
         </div>
-        <p class="meta" style="margin-top:12px" lang="de">Auch in einem engeren Kern von 500 m bleiben Läden an zentralen Segmenten überrepräsentiert (Anteil im obersten Zehntel: Choice 0,182, Integration 0,250).</p>
-        <p class="meta" style="margin-top:12px" lang="en">Even in a narrower core of 500 m, shops remain over-represented at central segments (share in the top tenth: choice 0.182, integration 0.250).</p>
+        <p class="meta" style="margin-top:12px" lang="de">Im ganzen Ausschnitt ist der Durchgangswert ebenso deutlich: Anteil 0,282, Faktor 1,52. Der Erreichbarkeitswert ist dort schwächer: Anteil 0,146, Faktor 1,30.</p>
+        <p class="meta" style="margin-top:12px" lang="en">In the whole window, choice is just as clear: share 0.282, odds ratio 1.52. Integration is weaker there: share 0.146, odds ratio 1.30.</p>
       </div>
     </div>
 
     <div class="grid" style="margin-top:26px">
-      <div class="card"><span class="mono" lang="de">Warum H1 trotzdem scheitert</span><span class="mono" lang="en">Why H1 still fails</span><p lang="de">An einem einzigen von 24 Tests: Im ganzen Ausschnitt liegen Wohn- und Geschäftshäuser seltener im obersten Zehntel der Integration, als der Zufall erwarten ließe (Anteil 0,072 statt 0,10). Nach der strengen Regel reicht das.</p><p lang="en">On a single one of 24 tests: in the whole window, mixed-use buildings lie in the top tenth of integration less often than chance would place them (share 0.072 instead of 0.10). Under the strict rule, that is enough.</p></div>
-      <div class="card"><span class="mono" lang="de">H2 öffentliche Nutzungen</span><span class="mono" lang="en">H2 public uses</span><p lang="de">Scheitert an 4 Tests, alle mit Integration im ganzen Ausschnitt. Mit Choice liegen öffentliche Gebäude dagegen häufiger an zentralen Segmenten.</p><p lang="en">Fails on 4 tests, all with integration in the whole window. With choice, by contrast, public buildings lie more often at central segments.</p></div>
-      <div class="card"><span class="mono" lang="de">H3 Geschosse</span><span class="mono" lang="en">H3 storeys</span><p lang="de">Gestützt, aber die Zusammenhänge sind klein: Median der Rangkorrelation (Spearman) mit Choice 0,192 im Kern und 0,266 im ganzen Ausschnitt.</p><p lang="en">Supported, but the correlations are small: median Spearman correlation with choice of 0.192 in the core and 0.266 in the whole window.</p></div>
-      <div class="card"><span class="mono" lang="de">H4 Maßstab</span><span class="mono" lang="en">H4 scale</span><p lang="de">Scheitert an 4 Choice-Tests, in denen der Zusammenhang im ganzen Ausschnitt stärker war als im Kern. Mit Integration waren alle fünf Maßstabstests gestützt.</p><p lang="en">Fails on 4 choice tests in which the whole window showed the stronger association. With integration, all five scale tests were supported.</p></div>
+      <div class="card"><span class="mono" lang="de">H1 Handel</span><span class="mono" lang="en">H1 commerce</span><p lang="de">23 von 24 Tests sind gestützt. Ein Test hat keinen Befund: Wohn- und Geschäftshäuser mit dem Erreichbarkeitswert im ganzen Ausschnitt. Ihr Anteil im obersten Zehntel liegt bei 0,096.</p><p lang="en">23 of 24 tests are supported. One test has no finding: mixed-use buildings with integration in the whole window. Their share in the top tenth is 0.096.</p></div>
+      <div class="card"><span class="mono" lang="de">H2 öffentliche Nutzungen</span><span class="mono" lang="en">H2 public uses</span><p lang="de">Gestützt, aber schmaler: 4 der 8 entscheidenden Kerntests. Mit dem Durchgangswert liegen öffentliche Gebäude häufiger an zentralen Abschnitten. Mit dem Erreichbarkeitswert liegen sie nicht häufiger im obersten Zehntel als zufällig (0,099 im Kern). Gemeinschaftseinrichtungen sind selten, im Median 10 je Stadt im Kern. Meist zeigen sie keinen Befund.</p><p lang="en">Supported, but more narrowly: 4 of the 8 decisive core tests. With choice, public buildings lie more often at central segments. With integration, they are no more often in the top tenth than by chance (0.099 in the core). Community facilities are rare, a median of 10 per town in the core. Most of their tests show no finding.</p></div>
+      <div class="card"><span class="mono" lang="de">H3 Geschosse</span><span class="mono" lang="en">H3 storeys</span><p lang="de">Gestützt, aber die Zusammenhänge sind klein. Die Rangkorrelation (Spearman) mit dem Durchgangswert liegt im Median bei 0,236 im Kern und 0,288 im ganzen Ausschnitt. Mit dem Erreichbarkeitswert sind es 0,121 und 0,108. Dabei heißt 0 kein Zusammenhang und 1 dieselbe Reihenfolge.</p><p lang="en">Supported, but the associations are small. The median Spearman rank correlation with choice is 0.236 in the core and 0.288 in the whole window. With integration it is 0.121 and 0.108. Here 0 means no association and 1 the same order.</p></div>
+      <div class="card"><span class="mono" lang="de">H4 Maßstab</span><span class="mono" lang="en">H4 scale</span><p lang="de">Nicht gestützt. Mit dem Durchgangswert waren 4 Zusammenhänge im ganzen Ausschnitt stärker als im Kern. Mit dem Erreichbarkeitswert waren 4 Maßstabstests gestützt. Der Test sagt vor allem etwas über den Aufbau der Studie (siehe „Wie man das liest“).</p><p lang="en">Not supported. With choice, 4 associations were stronger in the whole window than in the core. With integration, 4 scale tests were supported. The test mainly reflects the design of the study (see “How to read it”).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="masse">
+  <div class="wrap">
+    <h2><span lang="de">Welches Maß zeigt die deutlichsten Zusammenhänge?</span><span lang="en">Which measure shows the clearest links?</span></h2>
+    <span class="etikett" lang="de">erkundend, nicht vorab festgelegt</span><span class="etikett" lang="en">exploratory, not pre-registered</span>
+    <p class="q" lang="de">Am deutlichsten sind Maße, die erfassen, wie viel Wegenetz zu Fuß erreichbar ist. Bei Läden zeigen sie aber nicht klar mehr als die Nähe zur Stadtmitte.</p>
+    <p class="q" lang="en">The clearest links come from measures of how much network lies within walking distance. For shops, however, they show no clearly more than nearness to the town centre.</p>
+    <div class="zwei" style="margin-top:6px">
+      <div lang="de">
+        <p>Der Vergleich war nicht vorab festgelegt. Sein Plan entstand aber, bevor ein Maß auf dem neuen Netz mit einer Nutzung verbunden wurde. Verglichen werden sieben Maße, alle im Umkreis von 800&nbsp;m:</p>
+        <ul class="plain">
+          <li>der <b>Durchgangswert</b>, einmal nach Abbiegen und einmal nach Metern gerechnet,</li>
+          <li>der <b>Erreichbarkeitswert NAIN</b>, das vorab festgelegte Maß,</li>
+          <li>vier Maße der <b>erreichbaren Netzmenge</b>. Die <b>Reichweite</b> zählt die Abschnitte im Umkreis. Die <b>metrische Integration</b> verbindet ihre Zahl mit den Fußwegen in Metern. Die <b>harmonische Nähe</b> zählt nahe Abschnitte stärker als ferne. Es gibt sie nach Abbiegen und nach Metern.</li>
+        </ul>
+        <p>Zum Vergleich dient die <b>Nähe zur Stadtmitte</b>, also nur die Luftlinie zur Mitte. Ein Maß, das nicht mehr zeigt als sie, sagt wenig über die Form des Netzes.</p>
+      </div>
+      <div lang="en">
+        <p>The comparison was not pre-registered. But its plan was written before any measure on the new network was linked to a use. Seven measures are compared, all within 800&nbsp;m:</p>
+        <ul class="plain">
+          <li><b>choice</b>, once counted by turns (angular) and once in metres,</li>
+          <li><b>integration NAIN</b>, the pre-registered measure,</li>
+          <li>four measures of <b>reachable network</b>. <b>Reach</b> counts the segments within the radius. <b>Metric integration</b> combines their number with walking distances in metres. <b>Harmonic closeness</b> gives nearby segments more weight than distant ones. It exists by turns and in metres.</li>
+        </ul>
+        <p>The benchmark is <b>nearness to the town centre</b>, the straight-line distance to the centre alone. A measure that shows no more than nearness says little about the form of the network.</p>
+      </div>
+      <div class="kasten blau">
+        <h3 lang="de">Wie man die Werte liest</h3>
+        <h3 lang="en">How to read the values</h3>
+        <p lang="de">Die <b>Trefferquote (AUC)</b> fragt: Wie oft liegt ein Abschnitt mit Laden höher als einer ohne? 0,5 heißt Zufall, 1 heißt perfekt.</p>
+        <p lang="en">The <b>hit rate (AUC)</b> asks: how often does a segment with a shop score higher than one without? 0.5 means chance, 1 means perfect.</p>
+        <p lang="de">Für die Geschosse dient die Rangkorrelation. Gezeigt ist jeweils der Median über die Städte im ganzen Ausschnitt, mit 95-%-Spanne.</p>
+        <p lang="en">For storeys, the rank correlation is used. Each value is the median across towns in the whole window, with a 95&nbsp;% interval.</p>
+        <p class="meta" lang="de">„Am deutlichsten“ heißt: höchster Median. Maße mit überlappenden Spannen trennen wir nicht. Das heißt aber nicht, dass sie gleich gut sind.</p>
+        <p class="meta" lang="en">“Clearest” means the highest median. We do not separate measures whose intervals overlap. That does not mean they are equally good.</p>
+      </div>
     </div>
 
-    <div class="kasten" style="margin-top:26px">
-      <h3 lang="de">Nachträglich angesehen (nicht vorab festgelegt): Wo liegt das zentralste Zehntel?</h3>
-      <h3 lang="en">Looked at afterwards (not pre-registered): where does the most central tenth lie?</h3>
-      <p lang="de">Anteil, der im inneren Kilometer liegt (ganzer Ausschnitt, Median über die Städte):</p>
-      <p lang="en">Share lying within the inner kilometre (whole window, median across towns):</p>
-      <div class="balken" role="img" aria-label="Alle Segmente 52&nbsp;%, oberstes Zehntel Integration 22&nbsp;%, oberstes Zehntel Choice 97&nbsp;% / all segments 52&nbsp;%, top tenth of integration 22&nbsp;%, top tenth of choice 97&nbsp;%">
-        <div class="zeile"><span lang="de">alle Segmente</span><span lang="en">all segments</span><div class="spur"><span class="v z" style="width:52%"></span><span class="wert" style="left:52%">52&nbsp;%</span></div></div>
-        <div class="zeile"><span lang="de">oberstes Zehntel Integration</span><span lang="en">top tenth of integration</span><div class="spur"><span class="v" style="width:22%;background:var(--red)"></span><span class="wert" style="left:22%">22&nbsp;%</span></div></div>
-        <div class="zeile"><span lang="de">oberstes Zehntel Choice</span><span lang="en">top tenth of choice</span><div class="spur"><span class="v" style="width:97%"></span><span class="wert" style="left:85%;color:var(--bg)">97&nbsp;%</span></div></div>
+    <div role="img" aria-label="Punktdiagramm aus der Tabelle des Artikels, ganzer Ausschnitt, 800 m / Dot chart from the table in the article, whole window, 800 m">
+<div class="punkte"><div class="panel"><h3><span lang="de">Läden und Gaststätten</span><span lang="en">Shops and food outlets</span></h3><p class="meta" style="margin:0 0 6px"><span lang="de">Trefferquote (AUC)</span><span lang="en">hit rate (AUC)</span></p><div class="pz gn" title="Metric integration: 0.75 [0.70, 0.76]"><span class="pl"><span lang="de">Metrische Integration</span><span lang="en">Metric integration</span></span><b class="zw"><span lang="de">0,75</span><span lang="en">0.75</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:57.143%;width:17.143%"></span><span class="pt" style="left:71.429%"></span></div></div><div class="pz gn" title="Reach: 0.74 [0.70, 0.76]"><span class="pl"><span lang="de">Reichweite</span><span lang="en">Reach</span></span><b class="zw"><span lang="de">0,74</span><span lang="en">0.74</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:57.143%;width:17.143%"></span><span class="pt" style="left:68.571%"></span></div></div><div class="pz gn" title="Harmonic closeness (angular): 0.74 [0.72, 0.76]"><span class="pl"><span lang="de">Harmonische Nähe (nach Abbiegen)</span><span lang="en">Harmonic closeness (angular)</span></span><b class="zw"><span lang="de">0,74</span><span lang="en">0.74</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:62.857%;width:11.429%"></span><span class="pt" style="left:68.571%"></span></div></div><div class="pz gn" title="Harmonic closeness (metric): 0.72 [0.68, 0.74]"><span class="pl"><span lang="de">Harmonische Nähe (nach Metern)</span><span lang="en">Harmonic closeness (metric)</span></span><b class="zw"><span lang="de">0,72</span><span lang="en">0.72</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:51.429%;width:17.143%"></span><span class="pt" style="left:62.857%"></span></div></div><div class="pz gc" title="Choice (metric): 0.64 [0.62, 0.66]"><span class="pl"><span lang="de">Durchgangswert (nach Metern)</span><span lang="en">Choice (metric)</span></span><b class="zw"><span lang="de">0,64</span><span lang="en">0.64</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:34.286%;width:11.429%"></span><span class="pt" style="left:40.000%"></span></div></div><div class="pz gc" title="Choice (angular) ★: 0.64 [0.62, 0.66]"><span class="pl"><span lang="de">Durchgangswert (nach Abbiegen) ★</span><span lang="en">Choice (angular) ★</span></span><b class="zw"><span lang="de">0,64</span><span lang="en">0.64</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:34.286%;width:11.429%"></span><span class="pt" style="left:40.000%"></span></div></div><div class="pz gi" title="Integration NAIN ★: 0.60 [0.57, 0.61]"><span class="pl"><span lang="de">Erreichbarkeitswert NAIN ★</span><span lang="en">Integration NAIN ★</span></span><b class="zw"><span lang="de">0,60</span><span lang="en">0.60</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:20.000%;width:11.429%"></span><span class="pt" style="left:28.571%"></span></div></div><div class="pz gm" title="Nearness to the town centre: 0.71 [0.69, 0.74]"><span class="pl"><span lang="de">Nähe zur Stadtmitte</span><span lang="en">Nearness to the town centre</span></span><b class="zw"><span lang="de">0,71</span><span lang="en">0.71</span></b><div class="ps"><span class="nband" style="left:54.286%;width:14.286%"></span><span class="pci" style="left:54.286%;width:14.286%"></span><span class="pt" style="left:60.000%"></span></div></div><div class="pz achsz"><span></span><span></span><div class="achse"><span style="left:0.000%"><span lang="de">0,50</span><span lang="en">0.50</span></span><span style="left:28.571%"><span lang="de">0,60</span><span lang="en">0.60</span></span><span style="left:57.143%"><span lang="de">0,70</span><span lang="en">0.70</span></span><span style="left:85.714%"><span lang="de">0,80</span><span lang="en">0.80</span></span></div></div></div><div class="panel"><h3><span lang="de">Öffentliche Gebäude</span><span lang="en">Public buildings</span></h3><p class="meta" style="margin:0 0 6px"><span lang="de">Trefferquote (AUC)</span><span lang="en">hit rate (AUC)</span></p><div class="pz gn" title="Metric integration: 0.81 [0.80, 0.82]"><span class="pl"><span lang="de">Metrische Integration</span><span lang="en">Metric integration</span></span><b class="zw"><span lang="de">0,81</span><span lang="en">0.81</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:85.714%;width:5.714%"></span><span class="pt" style="left:88.571%"></span></div></div><div class="pz gn" title="Reach: 0.80 [0.79, 0.81]"><span class="pl"><span lang="de">Reichweite</span><span lang="en">Reach</span></span><b class="zw"><span lang="de">0,80</span><span lang="en">0.80</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:82.857%;width:5.714%"></span><span class="pt" style="left:85.714%"></span></div></div><div class="pz gn" title="Harmonic closeness (angular): 0.78 [0.76, 0.80]"><span class="pl"><span lang="de">Harmonische Nähe (nach Abbiegen)</span><span lang="en">Harmonic closeness (angular)</span></span><b class="zw"><span lang="de">0,78</span><span lang="en">0.78</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:74.286%;width:11.429%"></span><span class="pt" style="left:80.000%"></span></div></div><div class="pz gn" title="Harmonic closeness (metric): 0.80 [0.79, 0.82]"><span class="pl"><span lang="de">Harmonische Nähe (nach Metern)</span><span lang="en">Harmonic closeness (metric)</span></span><b class="zw"><span lang="de">0,80</span><span lang="en">0.80</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:82.857%;width:8.571%"></span><span class="pt" style="left:85.714%"></span></div></div><div class="pz gc" title="Choice (metric): 0.69 [0.68, 0.70]"><span class="pl"><span lang="de">Durchgangswert (nach Metern)</span><span lang="en">Choice (metric)</span></span><b class="zw"><span lang="de">0,69</span><span lang="en">0.69</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:51.429%;width:5.714%"></span><span class="pt" style="left:54.286%"></span></div></div><div class="pz gc" title="Choice (angular) ★: 0.67 [0.66, 0.68]"><span class="pl"><span lang="de">Durchgangswert (nach Abbiegen) ★</span><span lang="en">Choice (angular) ★</span></span><b class="zw"><span lang="de">0,67</span><span lang="en">0.67</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:45.714%;width:5.714%"></span><span class="pt" style="left:48.571%"></span></div></div><div class="pz gi" title="Integration NAIN ★: 0.52 [0.50, 0.53]"><span class="pl"><span lang="de">Erreichbarkeitswert NAIN ★</span><span lang="en">Integration NAIN ★</span></span><b class="zw"><span lang="de">0,52</span><span lang="en">0.52</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:0.000%;width:8.571%"></span><span class="pt" style="left:5.714%"></span></div></div><div class="pz gm" title="Nearness to the town centre: 0.76 [0.73, 0.77]"><span class="pl"><span lang="de">Nähe zur Stadtmitte</span><span lang="en">Nearness to the town centre</span></span><b class="zw"><span lang="de">0,76</span><span lang="en">0.76</span></b><div class="ps"><span class="nband" style="left:65.714%;width:11.429%"></span><span class="pci" style="left:65.714%;width:11.429%"></span><span class="pt" style="left:74.286%"></span></div></div><div class="pz achsz"><span></span><span></span><div class="achse"><span style="left:0.000%"><span lang="de">0,50</span><span lang="en">0.50</span></span><span style="left:28.571%"><span lang="de">0,60</span><span lang="en">0.60</span></span><span style="left:57.143%"><span lang="de">0,70</span><span lang="en">0.70</span></span><span style="left:85.714%"><span lang="de">0,80</span><span lang="en">0.80</span></span></div></div></div><div class="panel"><h3><span lang="de">Geschosszahl</span><span lang="en">Number of storeys</span></h3><p class="meta" style="margin:0 0 6px"><span lang="de">Rangkorrelation</span><span lang="en">rank correlation</span></p><div class="pz gn" title="Metric integration: 0.61 [0.60, 0.64]"><span class="pl"><span lang="de">Metrische Integration</span><span lang="en">Metric integration</span></span><b class="zw"><span lang="de">0,61</span><span lang="en">0.61</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:85.714%;width:5.714%"></span><span class="pt" style="left:87.143%"></span></div></div><div class="pz gn" title="Reach: 0.59 [0.57, 0.62]"><span class="pl"><span lang="de">Reichweite</span><span lang="en">Reach</span></span><b class="zw"><span lang="de">0,59</span><span lang="en">0.59</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:81.429%;width:7.143%"></span><span class="pt" style="left:84.286%"></span></div></div><div class="pz gn" title="Harmonic closeness (angular): 0.55 [0.52, 0.58]"><span class="pl"><span lang="de">Harmonische Nähe (nach Abbiegen)</span><span lang="en">Harmonic closeness (angular)</span></span><b class="zw"><span lang="de">0,55</span><span lang="en">0.55</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:74.286%;width:8.571%"></span><span class="pt" style="left:78.571%"></span></div></div><div class="pz gn" title="Harmonic closeness (metric): 0.62 [0.60, 0.65]"><span class="pl"><span lang="de">Harmonische Nähe (nach Metern)</span><span lang="en">Harmonic closeness (metric)</span></span><b class="zw"><span lang="de">0,62</span><span lang="en">0.62</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:85.714%;width:7.143%"></span><span class="pt" style="left:88.571%"></span></div></div><div class="pz gc" title="Choice (metric): 0.35 [0.33, 0.38]"><span class="pl"><span lang="de">Durchgangswert (nach Metern)</span><span lang="en">Choice (metric)</span></span><b class="zw"><span lang="de">0,35</span><span lang="en">0.35</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:47.143%;width:7.143%"></span><span class="pt" style="left:50.000%"></span></div></div><div class="pz gc" title="Choice (angular) ★: 0.29 [0.28, 0.32]"><span class="pl"><span lang="de">Durchgangswert (nach Abbiegen) ★</span><span lang="en">Choice (angular) ★</span></span><b class="zw"><span lang="de">0,29</span><span lang="en">0.29</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:40.000%;width:5.714%"></span><span class="pt" style="left:41.429%"></span></div></div><div class="pz gi" title="Integration NAIN ★: 0.11 [0.04, 0.15]"><span class="pl"><span lang="de">Erreichbarkeitswert NAIN ★</span><span lang="en">Integration NAIN ★</span></span><b class="zw"><span lang="de">0,11</span><span lang="en">0.11</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:5.714%;width:15.714%"></span><span class="pt" style="left:15.714%"></span></div></div><div class="pz gm" title="Nearness to the town centre: 0.46 [0.41, 0.50]"><span class="pl"><span lang="de">Nähe zur Stadtmitte</span><span lang="en">Nearness to the town centre</span></span><b class="zw"><span lang="de">0,46</span><span lang="en">0.46</span></b><div class="ps"><span class="nband" style="left:58.571%;width:12.857%"></span><span class="pci" style="left:58.571%;width:12.857%"></span><span class="pt" style="left:65.714%"></span></div></div><div class="pz achsz"><span></span><span></span><div class="achse"><span style="left:0.000%">0</span><span style="left:28.571%"><span lang="de">0,20</span><span lang="en">0.20</span></span><span style="left:85.714%"><span lang="de">0,60</span><span lang="en">0.60</span></span></div></div></div></div>
+    </div>
+    <div class="legende">
+      <span><i class="dn"></i><span lang="de">erreichbare Netzmenge</span><span lang="en">reachable network</span></span>
+      <span><i class="dc"></i><span lang="de">Durchgangswert</span><span lang="en">choice</span></span>
+      <span><i class="di"></i><span lang="de">Erreichbarkeitswert NAIN</span><span lang="en">integration NAIN</span></span>
+      <span><i class="dm"></i><span lang="de">Nähe zur Stadtmitte</span><span lang="en">nearness to the town centre</span></span>
+      <span><i class="bd"></i><span lang="de">Spanne der Nähe zur Stadtmitte</span><span lang="en">interval of nearness</span></span>
+      <span lang="de">★ vorab festgelegtes Maß · Linie: 95-%-Spanne</span><span lang="en">★ pre-registered measure · line: 95&nbsp;% interval</span>
+    </div>
+    <p class="meta" style="margin-top:8px" lang="de">Quelle: Tabelle „Exploratory comparison of measures“ im Artikel, ganzer Ausschnitt, Netz GN mit Einheitsgewichten, 800&nbsp;m.</p>
+    <p class="meta" style="margin-top:8px" lang="en">Source: table “Exploratory comparison of measures” in the article, whole window, GN with unit weights, 800&nbsp;m.</p>
+
+    <div class="grid" style="margin-top:22px">
+      <div class="card"><span class="mono" lang="de">Am deutlichsten</span><span class="mono" lang="en">Clearest</span><p lang="de">Die vier Maße der erreichbaren Netzmenge liegen vorn. Die metrische Integration erreicht bei Läden 0,75 (Spanne 0,70 bis 0,76), bei öffentlichen Gebäuden 0,81. Bei den Geschossen führt die harmonische Nähe nach Metern mit 0,62. Die Spannen überlappen. Einen klaren Sieger gibt es nicht.</p><p lang="en">The four measures of reachable network lead. Metric integration reaches 0.75 for shops (interval 0.70 to 0.76) and 0.81 for public buildings. For storeys, metric harmonic closeness leads with 0.62. The intervals overlap. There is no clear winner.</p></div>
+      <div class="card"><span class="mono" lang="de">Dahinter</span><span class="mono" lang="en">Behind</span><p lang="de">Der Durchgangswert folgt, mit 0,64 bei Läden. Der vorab festgelegte Erreichbarkeitswert NAIN zeigt im ganzen Ausschnitt die schwächsten Zusammenhänge: 0,60 bei Läden und 0,11 bei Geschossen.</p><p lang="en">Choice follows, with 0.64 for shops. The pre-registered integration NAIN shows the weakest links in the whole window: 0.60 for shops and 0.11 for storeys.</p></div>
+      <div class="card"><span class="mono" lang="de">Verwandt mit der Mitte</span><span class="mono" lang="en">Close to the centre</span><p lang="de">Die vier stärksten Maße hängen eng mit der Nähe zur Mitte zusammen. Ihre Rangkorrelation mit ihr liegt bei 0,72 bis 0,80. Beim Durchgangswert sind es 0,38, bei NAIN 0,01.</p><p lang="en">The four strongest measures are closely tied to nearness to the centre. Their rank correlation with it is 0.72 to 0.80. For choice it is 0.38, for NAIN 0.01.</p></div>
+    </div>
+
+    <div class="kasten" style="margin-top:22px">
+      <h3 lang="de">Zeigen die Maße mehr als die Nähe zur Stadtmitte?</h3>
+      <h3 lang="en">Do the measures show more than nearness to the town centre?</h3>
+      <p lang="de">Die Nähe zur Mitte allein erreicht 0,71 bei Läden, 0,76 bei öffentlichen Gebäuden und 0,46 bei Geschossen.</p>
+      <p lang="en">Nearness to the centre alone reaches 0.71 for shops, 0.76 for public buildings and 0.46 for storeys.</p>
+      <ul class="plain" lang="de">
+        <li><b>Läden:</b> Kein Maß ist klar besser als die Nähe zur Mitte. Ihre Spanne reicht von 0,69 bis 0,74 und überlappt mit den besten Maßen. Im Kern liegt die Nähe zur Mitte (0,71) gleichauf mit dem stärksten Maß, der harmonischen Nähe nach Abbiegen (0,72).</li>
+        <li><b>Öffentliche Gebäude und Geschosse:</b> Hier zeigen mehrere Maße stärkere Zusammenhänge als die Nähe zur Mitte. Die metrische Integration erreicht bei öffentlichen Gebäuden 0,81, die Nähe zur Mitte 0,76. Bei Geschossen sind es 0,61 gegen 0,46.</li>
+        <li><b>Offen:</b> Wir haben die Zusammenhänge getrennt betrachtet. Ob ein Maß zusätzlich zur Nähe zur Mitte etwas erklärt, ist nicht geprüft. Dafür braucht es ein Modell mit beiden Größen.</li>
+      </ul>
+      <ul class="plain" lang="en">
+        <li><b>Shops:</b> no measure is clearly better than nearness. Its interval runs from 0.69 to 0.74 and overlaps with the best measures. In the core, nearness (0.71) matches the strongest measure, angular harmonic closeness (0.72).</li>
+        <li><b>Public buildings and storeys:</b> here several measures show stronger links than nearness. Metric integration reaches 0.81 for public buildings, nearness 0.76. For storeys the values are 0.61 against 0.46.</li>
+        <li><b>Open:</b> we looked at these associations separately. Whether a measure adds information beyond nearness has not been tested. That needs a model with both.</li>
+      </ul>
+      <p class="meta" lang="de">Bei 400 und 1.200&nbsp;m und auf dem gewichteten Netz bleibt der Vorsprung der Maße der erreichbaren Netzmenge im Groben erhalten. Die genaue Reihenfolge wechselt.</p>
+      <p class="meta" lang="en">At 400 and 1,200&nbsp;m and on the weighted network, measures of reachable network keep their broad advantage. The exact order varies.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fest">
+  <div class="wrap">
+    <h2><span lang="de">Wie fest sind die Urteile?</span><span lang="en">How firm are the verdicts?</span></h2>
+    <p lang="de">Die Urteile zu Handel (H1) und öffentlichen Nutzungen (H2) hängen an den Tests mit dem Erreichbarkeitswert im ganzen Ausschnitt. Ein einziger Test in der Gegenrichtung würde ein Urteil kippen. Drei Beobachtungen zeigen, wie empfindlich diese Tests sind.</p>
+    <p lang="en">The verdicts on commerce (H1) and public uses (H2) depend on the integration tests in the whole window. A single test in the opposite direction would overturn a verdict. Three observations show how sensitive these tests are.</p>
+    <div class="grid">
+      <div class="card"><span class="mono" lang="de">1 · Der Umkreis</span><span class="mono" lang="en">1 · The radius</span><p lang="de">Bei 400 statt 800&nbsp;m zeigen 6 von 10 dieser Tests in die Gegenrichtung. H1 und H2 wären dann wahrscheinlich nicht gestützt. Bei 1.200&nbsp;m sind 9 gestützt. Gegenproben gehören nicht zu den Leseregeln. Sie zeigen Empfindlichkeit, kein neues Urteil.</p><p lang="en">At 400 instead of 800&nbsp;m, 6 of 10 of these tests point in the opposite direction. H1 and H2 would then probably not be supported. At 1,200&nbsp;m, 9 are supported. Robustness checks are outside the reading rules. They show sensitivity, not a revised verdict.</p></div>
+      <div class="card"><span class="mono" lang="de">2 · Die Formel</span><span class="mono" lang="en">2 · The formula</span><p lang="de">Ein erster Lauf nutzte eine etwas andere Formel für NAIN, aus dem Code des Netz-Papiers. Damit waren H1 und H2 nicht gestützt. Danach wurde wie vorgesehen die vorab festgelegte Formel eingesetzt, unabhängig vom Ergebnis.</p><p lang="en">A first run used a slightly different formula for NAIN, taken from the code of the network paper. With it, H1 and H2 were not supported. The pre-registered formula was then restored as planned, regardless of the result.</p></div>
+      <div class="card"><span class="mono" lang="de">3 · Das Netz</span><span class="mono" lang="en">3 · The network</span><p lang="de">Auf dem lückenhaften Netz von Version 1.0 waren H1 und H2 nicht gestützt. Der Wechsel zum neuen Netz fiel, nachdem diese Ergebnisse bekannt waren.</p><p lang="en">On the incomplete network of version 1.0, H1 and H2 were not supported. The switch to the new network was made after these results were known.</p></div>
+    </div>
+    <div class="zwei">
+      <div class="kasten blau">
+        <h3 lang="de">Was in jeder Rechnung hält</h3>
+        <h3 lang="en">What holds in every calculation</h3>
+        <p lang="de">Bei 800&nbsp;m stützen beide Werte die vier Ladentests im Kern. Das gilt in jeder berichteten Rechenweise, auch mit der anderen Formel. Die Ladentests im Kern hielten auch in jeder Gegenprobe, etwa mit Läden aus Overture Maps statt OpenStreetMap. H3 zu den Geschossen ist überall gestützt, H4 zum Maßstab nirgends.</p>
+        <p lang="en">At 800&nbsp;m, both values support the four core shop tests. This holds in every specification reported, including the other formula. The core shop tests also held in every robustness check, for example with shops from Overture Maps instead of OpenStreetMap. H3 on storeys is supported throughout, H4 on scale nowhere.</p>
       </div>
-      <p style="margin-top:14px" lang="de">Das zentralste Zehntel der Integration liegt im Median 1.540 m von der Mitte entfernt (alle Segmente: 948 m) und besteht zu 58&nbsp;% aus Hauptstraßen (alle Segmente: 15&nbsp;%): lange, gerade, dünn vernetzte Straßen am Rand, wie im Schaubild oben. Das der Choice liegt fast ganz im inneren Kilometer.</p>
-      <p style="margin-top:14px" lang="en">The most central tenth of integration lies a median of 1,540 m from the centre (all segments: 948 m) and consists of 58&nbsp;% main roads (all segments: 15&nbsp;%): long, straight, sparsely connected roads at the edge, as in the diagram above. That of choice lies almost entirely within the inner kilometre.</p>
+      <div class="kasten">
+        <h3 lang="de">Eine zweite Rechenweise</h3>
+        <h3 lang="en">A second specification</h3>
+        <p lang="de">Sie wurde vorab im Korrekturplan festgelegt. Sie gewichtet das Netz: Jede Straße zählt einmal, egal wie fein sie gezeichnet ist. Es zählt nur Netz in bebauten Gebieten, nicht in Grünflächen. Statt NAIN nutzt sie die harmonische Nähe. Sie kommt zu denselben Urteilen und zeigt das Muster deutlicher.</p>
+        <p lang="de">Gewichte und Maß heben aber beide die Stadtmitte hervor. Diese Rechenweise erkennt zentrale Nutzungen also womöglich zum Teil, weil sie die Mitte markiert. Geprüft ist das nicht.</p>
+        <p lang="en">It was fixed in advance in the correction plan. It weights the network: each street counts once, however finely it is drawn. Only network in built-up areas counts, not in green space. Instead of NAIN it uses harmonic closeness. It reaches the same verdicts and shows the pattern more clearly.</p>
+        <p lang="en">But weights and measure both emphasise the town centre. So this specification may partly identify central uses by marking the centre itself. This has not been tested.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -452,9 +534,10 @@ footer p{max-width:90ch}
   <div class="wrap">
     <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
     <div class="grid">
-      <div class="card"><h3 lang="de">Das Urteil steht</h3><h3 lang="en">The verdict stands</h3><p lang="de">Nach den vorab festgelegten Regeln stützt die Studie die Hypothese der Bewegungsökonomie in der geprüften Form nicht: Von vier Hypothesen ist nur die zu den Geschossen gestützt, und das mit kleinen Korrelationen. Eine Hypothese nur für Läden war nicht vorab festgelegt und ist hier nicht geprüft.</p><p lang="en">By the rules fixed in advance, the study does not support the movement-economy hypothesis as stated: of four hypotheses only that on storeys is supported, and with small correlations. A hypothesis restricted to shops was not pre-registered and is not tested here.</p></div>
-      <div class="card"><h3 lang="de">Läden im inneren Kilometer</h3><h3 lang="en">Shops in the inner kilometre</h3><p lang="de">Innerhalb des inneren Kilometers hängt die Lage der Läden durchgehend mit der Zentralität zusammen, mit beiden Maßen und in jeder Gegenprobe. Das ist die engere Aussage, die alle Prüfungen tragen.</p><p lang="en">Within the inner kilometre, shop locations are consistently associated with centrality, with both measures and in every robustness check. This is the narrower reading supported by all checks.</p></div>
-      <div class="card"><h3 lang="de">Über die ganze Stadt trennen die Maße schlecht</h3><h3 lang="en">Across the whole town the measures separate poorly</h3><p lang="de">Im ganzen Ausschnitt können die Maße Zentralität nicht von der Nähe zur Mitte trennen. Integration hebt Randstraßen hervor, Choice markiert vor allem den inneren Kilometer. Die Gegenbefunde sagen daher vielleicht mehr über das Verhalten der Maße in diesem Ausschnitt als über ein Fehlen natürlicher Bewegung. Diese Deutung beruht auf nachträglichen Auswertungen.</p><p lang="en">Across the whole window the measures cannot separate centrality from proximity to the centre. Integration highlights roads at the edge; choice mainly marks the inner kilometre. The contrary findings may therefore reflect how the measures behave in this window rather than an absence of natural movement. This reading rests on exploratory analyses done afterwards.</p></div>
+      <div class="card"><h3 lang="de">Für Läden lautet die Antwort Ja</h3><h3 lang="en">For shops the answer is yes</h3><p lang="de">Innerhalb der vorab festgelegten Regeln und bei 800&nbsp;m liegen Läden häufiger an zentralen Abschnitten. Das gilt im Kern und im ganzen Ausschnitt, mit beiden Werten. Es ist ein Zusammenhang, keine Ursache.</p><p lang="en">Within the pre-registered rules and at 800&nbsp;m, shops lie more often at central segments. This holds in the core and in the whole window, with both values. It is an association, not a cause.</p></div>
+      <div class="card"><h3 lang="de">Zentral und mittig sind schwer zu trennen</h3><h3 lang="en">Central and near the centre are hard to separate</h3><p lang="de">Im ganzen Ausschnitt liegt das oberste Zehntel des Durchgangswerts im Median zu 89&nbsp;% im inneren Kilometer. Tests mit ihm fragen dort also vor allem: Liegt die Nutzung im inneren Kilometer? Der Erreichbarkeitswert hebt dagegen lange Abschnitte etwas weiter außen hervor. Sein oberstes Zehntel liegt im Median 1.306&nbsp;m von der Mitte, alle Abschnitte 1.104&nbsp;m. Diese Deutung beruht auf nachträglichen Auswertungen.</p><p lang="en">In the whole window, a median of 89&nbsp;% of the top tenth of choice lies in the inner kilometre. Tests with it there mainly ask: does the use lie in the inner kilometre? Integration, by contrast, favours long segments somewhat further out. Its top tenth lies a median of 1,306&nbsp;m from the centre, all segments 1,104&nbsp;m. This reading rests on analyses done afterwards.</p></div>
+      <div class="card"><h3 lang="de">Der Maßstabstest misst vor allem den Aufbau</h3><h3 lang="en">The scale test mainly reflects the design</h3><p lang="de">Der Kern ist die innere Hälfte des ganzen Ausschnitts. Jeder Wert wird in seinem Ausschnitt eingeordnet. Darum beschreibt H4 vor allem, wie die beiden Werte im Raum verteilt sind. Über den Maßstab selbst sagt er wenig.</p><p lang="en">The core is the inner half of the whole window. Each value is standardised within its own window. So H4 mainly describes how the two values vary across space. It says little about scale itself.</p></div>
+      <div class="card"><h3 lang="de">Ein Vergleich ist kein Test</h3><h3 lang="en">A comparison is not a test</h3><p lang="de">Die Rangfolge der Maße ist erkundend. Sie war nicht vorab festgelegt. Überlappende Spannen heißen nicht, dass Maße gleich gut sind. Sie heißen nur: Wir können sie nicht trennen.</p><p lang="en">The ranking of measures is exploratory. It was not pre-registered. Overlapping intervals do not mean that measures are equally good. They only mean: we cannot separate them.</p></div>
     </div>
   </div>
 </section>
@@ -463,20 +546,20 @@ footer p{max-width:90ch}
   <div class="wrap">
     <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
     <ul class="plain" lang="de">
-      <li><b>Keine Bewegungsdaten.</b> Die Studie ist ein Querschnitt ohne Passantenzählung. Sie kann nicht sagen, in welche Richtung ein Zusammenhang läuft. Zählungen in einigen Städten würden zeigen, welches Maß in diesem Maßstab die Fußgängerströme abbildet.</li>
-      <li><b>Weiter Ladenbegriff.</b> Gezählt werden auch Dienstleistungen, leere Läden und Supermärkte am Stadtrand. OpenStreetMap wird von Freiwilligen gepflegt; eine Gegenprobe mit Overture Maps ergab größere Effekte.</li>
-      <li><b>Zuordnung.</b> Ein Gebäude wird jedem Segment zugeordnet, von dem aus es sichtbar ist, und kann so an vielen Segmenten zählen. Weil Fußwege zum Netz gehören, landet ein Laden manchmal an einem Weg hinter dem Haus statt an seiner Straße (17&nbsp;% der Segmente mit Laden sind Wege).</li>
-      <li><b>Aufbau.</b> Der Kern liegt im ganzen Ausschnitt; deshalb sagt der Maßstabstest H4 vor allem etwas darüber, wie die beiden Maße im Raum verteilt sind, und wenig über den Maßstab selbst.</li>
-      <li><b>Radius.</b> 800&nbsp;m ist ein üblicher Fußwegradius, aber größer als die 200 bis 300 m, bei denen Schneider und Kollegen in drei Thüringer Städten die stärksten Zusammenhänge fanden.</li>
-      <li><b>Vorwissen.</b> Die Zusammenhänge der früheren offenen Auswertung waren beim Festlegen bekannt; das steht offen in der Festlegung.</li>
+      <li><b>Keine Bewegungsdaten.</b> Die Studie ist eine Momentaufnahme ohne Passantenzählung. Sie kann nicht sagen, in welche Richtung ein Zusammenhang läuft.</li>
+      <li><b>Netz nach den Ergebnissen gewechselt.</b> Wir haben das neue Netz gewählt, als die Ergebnisse von Version 1.0 bekannt waren. Auch das neue Netz hat kleine Fehler. In 6 Städten finden im ganzen Ausschnitt mehr als 1&nbsp;% der geprüften Punktpaare keinen passenden Weg, höchstens 1,38&nbsp;%.</li>
+      <li><b>Weiter Ladenbegriff.</b> Gezählt werden auch Dienstleistungen, leere Läden und Supermärkte am Stadtrand. OpenStreetMap wird von Freiwilligen gepflegt. Zu den Gemeinschaftseinrichtungen zählen auch Polizei und Feuerwehr, die eigenen Standortregeln folgen.</li>
+      <li><b>Zuordnung.</b> Ein Gebäude zählt an jedem Abschnitt, von dem aus es sichtbar ist. Bei Handelsgebäuden kommen so im Median 17 Zuordnungen auf eine Zuordnung über den Eingang. Mit der Zuordnung über den Eingang werden die Befunde zu Gebäuden schwächer. Für öffentliche Gebäude kehrt sich der Zusammenhang mit dem Durchgangswert im Kern sogar um (Faktor 0,87). Läden landen manchmal an einem Weg hinter dem Haus: 18&nbsp;% der Abschnitte mit Laden sind Wege.</li>
+      <li><b>Umkreis.</b> 800&nbsp;m ist ein üblicher Fußweg-Umkreis. Er ist aber größer als die 200 bis 300&nbsp;m, bei denen Schneider und Kollegen die stärksten Zusammenhänge fanden.</li>
+      <li><b>Vorwissen.</b> Die Zusammenhänge der früheren offenen Auswertung waren beim Festlegen bekannt. Das steht offen in der Festlegung. Vor dem Korrekturplan hatten wir zudem Trefferquoten für Läden in einer Stadt angesehen, in Ellrich.</li>
     </ul>
     <ul class="plain" lang="en">
-      <li><b>No movement data.</b> The study is a cross-section without pedestrian counts. It cannot say in which direction any dependence runs. Movement counts in a sample of towns would show which measure tracks pedestrian flows at this scale.</li>
-      <li><b>Broad shop outcome.</b> It includes services, vacant shops and supermarkets at the edge of town. OpenStreetMap is volunteered information; a check with Overture Maps gave larger effect sizes.</li>
-      <li><b>Assignment.</b> A building is assigned to every segment from which it is seen, so it can count at many segments. Because footways are part of the network, a shop is sometimes assigned to a path behind it rather than its street (17&nbsp;% of shop segments are paths).</li>
-      <li><b>Design.</b> The core is nested in the whole window, so the scale test H4 mainly reflects how the two measures are distributed in space, not scale itself.</li>
-      <li><b>Radius.</b> 800&nbsp;m is a common walking radius but larger than the 200 to 300 m at which Schneider and colleagues found the strongest associations in three Thuringian towns.</li>
-      <li><b>Prior knowledge.</b> The exploratory associations were known when the pre-registration was written; it says so openly.</li>
+      <li><b>No movement data.</b> The study is a cross-section without pedestrian counts. It cannot say in which direction any dependence runs.</li>
+      <li><b>Network changed after the results.</b> We chose the new network when the results of version 1.0 were known. The new network has small errors too. In 6 towns, more than 1&nbsp;% of the checked point pairs in the whole window find no adequate path, at most 1.38&nbsp;%.</li>
+      <li><b>Broad shop outcome.</b> It includes services, vacant shops and supermarkets at the edge of town. OpenStreetMap relies on volunteers. Community facilities include police and fire stations, which follow location rules of their own.</li>
+      <li><b>Assignment.</b> A building counts at every segment from which it is visible. For commercial buildings, this gives a median of 17 assignments per assignment by entrance. With assignment by entrance, the building findings weaken. For public buildings, the association with choice in the core even reverses (odds ratio 0.87). Shops sometimes land on a path behind the building: 18&nbsp;% of shop segments are paths.</li>
+      <li><b>Radius.</b> 800&nbsp;m is a common walking radius. But it is larger than the 200 to 300&nbsp;m at which Schneider and colleagues found the strongest associations.</li>
+      <li><b>Prior knowledge.</b> The associations of the earlier exploratory analysis were known when the pre-registration was written. It says so openly. Before the correction plan, we had also viewed shop hit rates in one town, Ellrich.</li>
     </ul>
   </div>
 </section>
@@ -484,26 +567,33 @@ footer p{max-width:90ch}
 <section class="band" id="daten">
   <div class="wrap">
     <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
-    <p class="meta" lang="de">Roh- und Zwischendaten zum Nachrechnen und Weiterführen liegen im privaten GitLab-Projekt der Professur: <a href="https://gitlab.uni-weimar.de/infau/lab-projects/studiendaten">gitlab.uni-weimar.de/infau/lab-projects/studiendaten</a> (Zugriff auf Anfrage).</p>
-    <p class="meta" lang="en">Raw and intermediate data for recomputing and extending the study are kept in the chair’s private GitLab project: <a href="https://gitlab.uni-weimar.de/infau/lab-projects/studiendaten">gitlab.uni-weimar.de/infau/lab-projects/studiendaten</a> (access on request).</p>
     <ul class="plain" lang="de">
-      <li><b>Städte:</b> alle 57 Gemeinden Thüringens mit Stadtrecht und 5.000 bis 25.000 Einwohnern am 31.12.2025; die Mitte ist der Ortspunkt der Kernstadt in OpenStreetMap.</li>
-      <li><b>Straßennetz:</b> OpenStreetMap (ODbL), bereinigt zu Mittellinien (Fahrbahnen und Gehwege zusammengelegt, Kreisverkehre als ein Knoten), mit Fußwegen, Pfaden, Radwegen und Treppen, geteilt in Segmente.</li>
-      <li><b>Gebäude:</b> amtliches Liegenschaftskataster ALKIS Thüringen (© GDI-Th, CC BY 4.0) für Nutzung und Geschosse, zugeordnet über Sichtstrahlen bis 100 m, nach dem Vorbild von Schneider und Kollegen.</li>
-      <li><b>Läden und Gemeinschaftseinrichtungen:</b> OpenStreetMap, jeweils dem nächsten Segment innerhalb von 100 m zugeordnet; Overture Maps (© Overture Maps Foundation) als Gegenprobe.</li>
-      <li><b>Zentralität:</b> angular integration (normiert nach Hillier, Yang und Turner 2012) und angular choice im Radius 800&nbsp;m.</li>
-      <li><b>Prüfung:</b> je Stadt gerechnet, über die Städte mit einem Rangtest geprüft und für 54 Tests korrigiert; neun Gegenproben (unter anderem andere Radien, engerer Kern, Rohnetz, andere Zuordnung, Overture) außerhalb der Leseregeln.</li>
-      <li><b>Festlegung:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.md">VORAB.md</a> vom 3.12.2026 mit SHA-256-Prüfsumme, am selben Tag im <a href="https://web.archive.org/web/20261203110256/https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.md">Internet Archive</a> gesichert.</li>
+      <li><b>Städte:</b> alle 57 Gemeinden Thüringens mit Stadtrecht und 5.000 bis 25.000 Einwohnern am 31.&nbsp;Dezember 2025. Die Mitte ist der Ortspunkt der Kernstadt in OpenStreetMap.</li>
+      <li><b>Wegenetz:</b> das neutrale Fußwegenetz GN aus OpenStreetMap (ODbL). Es enthält alle begehbaren Wege und entsteht nach festen Regeln, beschrieben in einem eigenen Arbeitspapier (König 2026a). Diese Regeln wurden am 14.&nbsp;Dezember 2026 eingefroren und veröffentlicht (König 2026d). Eine Prüfung vergleicht das Netz mit OpenStreetMap selbst. Im alten Netz fanden im Median 53&nbsp;% der Punktpaare keinen passenden Weg, in GN 0,2&nbsp;%.</li>
+      <li><b>Zentralität:</b> berechnet mit cityseer 5.8.0 (Simons 2023) auf geraden Stücken von GN. Erreichbarkeitswert NAIN nach Hillier, Yang und Turner (2012) und Durchgangswert, beide im Umkreis von 800&nbsp;m.</li>
+      <li><b>Gebäude:</b> amtliches Liegenschaftskataster ALKIS Thüringen (© GDI-Th, CC BY 4.0) für Nutzung und Geschosse. Zugeordnet über Sichtstrahlen bis 100&nbsp;m, nach dem Vorbild von Schneider und Kollegen.</li>
+      <li><b>Läden und Gemeinschaftseinrichtungen:</b> OpenStreetMap, jeweils dem nächsten Abschnitt innerhalb von 100&nbsp;m zugeordnet. Overture Maps (© Overture Maps Foundation) dient als Gegenprobe.</li>
+      <li><b>Prüfung:</b> je Stadt gerechnet, über die Städte mit einem Rangtest geprüft und für 54 Tests korrigiert.</li>
+      <li><b>Festlegung:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.md">VORAB.md</a> vom 3.&nbsp;Dezember 2026 mit Prüfsumme, am selben Tag im <a href="https://web.archive.org/web/20261203110256/https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.md">Internet Archive</a> gesichert.</li>
+      <li><b>Code und Daten:</b> Der Quellcode liegt auf entwurfsforschung.de, Ergebnisdateien und Berichte im <a href="https://doi.org/10.5281/zenodo.25245411">Zenodo-Datensatz</a>. Roh- und Zwischendaten liegen im privaten GitLab-Projekt der Professur: <a href="https://gitlab.uni-weimar.de/infau/lab-projects/studiendaten">gitlab.uni-weimar.de/infau/lab-projects/studiendaten</a> (Zugriff auf Anfrage).</li>
     </ul>
     <ul class="plain" lang="en">
-      <li><b>Towns:</b> all 57 municipalities in Thuringia with town rights and 5,000 to 25,000 inhabitants on 31 December 2025; the centre is the place node of the core town in OpenStreetMap.</li>
-      <li><b>Street network:</b> OpenStreetMap (ODbL), cleaned into centre lines (carriageways and pavements merged, roundabouts as one node), including footways, paths, cycleways and steps, split into segments.</li>
-      <li><b>Buildings:</b> the official cadastre ALKIS Thuringia (© GDI-Th, CC BY 4.0) for use and storeys, assigned by sight rays up to 100 m, adapted from Schneider and colleagues.</li>
-      <li><b>Shops and community facilities:</b> OpenStreetMap, each assigned to the nearest segment within 100 m; Overture Maps (© Overture Maps Foundation) as a check.</li>
-      <li><b>Centrality:</b> angular integration (normalised after Hillier, Yang and Turner 2012) and angular choice at a radius of 800&nbsp;m.</li>
-      <li><b>Testing:</b> computed per town, tested across towns with a rank test and corrected for 54 tests; nine robustness checks (among them other radii, narrower core, raw network, other assignment, Overture) outside the reading rules.</li>
-      <li><b>Pre-registration:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.en.md">VORAB</a> of 3 December 2026 with SHA-256 checksum, saved the same day in the <a href="https://web.archive.org/web/20261203110315/https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.en.md">Internet Archive</a>.</li>
+      <li><b>Towns:</b> all 57 municipalities in Thuringia with town rights and 5,000 to 25,000 inhabitants on 31 December 2025. The centre is the place node of the core town in OpenStreetMap.</li>
+      <li><b>Walking network:</b> the neutral pedestrian graph GN from OpenStreetMap (ODbL). It contains all walkable ways and is built by fixed rules, described in a separate working paper (König 2026a). These rules were frozen and published on 14 December 2026 (König 2026d). A check compares the network with OpenStreetMap itself. In the old network, a median of 53&nbsp;% of point pairs found no adequate path; in GN, 0.2&nbsp;%.</li>
+      <li><b>Centrality:</b> computed with cityseer 5.8.0 (Simons 2023) on straight pieces of GN. Integration NAIN after Hillier, Yang and Turner (2012) and choice, both within 800&nbsp;m.</li>
+      <li><b>Buildings:</b> the official cadastre ALKIS Thuringia (© GDI-Th, CC BY 4.0) for use and storeys. Assigned by sight rays up to 100&nbsp;m, adapted from Schneider and colleagues.</li>
+      <li><b>Shops and community facilities:</b> OpenStreetMap, each assigned to the nearest segment within 100&nbsp;m. Overture Maps (© Overture Maps Foundation) serves as a check.</li>
+      <li><b>Testing:</b> computed per town, tested across towns with a rank test and corrected for 54 tests.</li>
+      <li><b>Pre-registration:</b> <a href="https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.en.md">VORAB</a> of 3 December 2026 with checksum, saved the same day in the <a href="https://web.archive.org/web/20261203110315/https://entwurfsforschung.de/lab/siedlungsanalyse/kleinstaedte/quellcode/zentralitaet/VORAB.en.md">Internet Archive</a>.</li>
+      <li><b>Code and data:</b> the source code is on entwurfsforschung.de; result files and reports are in the <a href="https://doi.org/10.5281/zenodo.25245411">Zenodo record</a>. Raw and intermediate data are kept in the chair’s private GitLab project: <a href="https://gitlab.uni-weimar.de/infau/lab-projects/studiendaten">gitlab.uni-weimar.de/infau/lab-projects/studiendaten</a> (access on request).</li>
     </ul>
+
+    <div class="kasten" style="margin-top:20px">
+      <h3 lang="de">Hinweis zu Version 1.0</h3>
+      <h3 lang="en">Note on version 1.0</h3>
+      <p lang="de">Version 1.0 rechnete auf einem bereinigten Netz, dem viele Feld-, Wald- und Wirtschaftswege fehlten. Dort waren H1 und H2 nicht gestützt, H3 gestützt und H4 nicht gestützt. Version 2.0 ersetzt sie. Version 1.0 bleibt abrufbar unter <a href="https://doi.org/10.5281/zenodo.24949765">https://doi.org/10.5281/zenodo.24949765</a>.</p>
+      <p lang="en">Version 1.0 used a cleaned network that lacked many field and forest tracks and service roads. There, H1 and H2 were not supported, H3 was supported and H4 was not. Version 2.0 replaces it. Version 1.0 remains available at <a href="https://doi.org/10.5281/zenodo.24949765">https://doi.org/10.5281/zenodo.24949765</a>.</p>
+    </div>
 
     <h3 style="margin-top:24px"><span lang="de">Wichtigste Literatur</span><span lang="en">Key references</span></h3>
     <ul class="plain quellen">
@@ -513,7 +603,9 @@ footer p{max-width:90ch}
       <li>van Nes, A., Yamu, C. (2021). <i>Introduction to Space Syntax in Urban Studies</i>. Springer. <a href="https://doi.org/10.1007/978-3-030-59140-3">doi:10.1007/978-3-030-59140-3</a></li>
       <li>Schneider, S., Abdulmawla, A., Donath, D. (2017). The Effect of the Street Network on Movement Patterns and Land Use in Small Cities: A Comparative Study of Three 10k Cities in Thuringia, Germany. <i>Proceedings of the 11th International Space Syntax Symposium</i>, Lisbon, 110.1–110.15. <a href="https://web.archive.org/web/20171207150739/http://11ssslisbon.pt/docs/proceedings/papers/110.pdf">PDF (Internet Archive)</a></li>
       <li>Porta, S. et al. (2009). Street Centrality and Densities of Retail and Services in Bologna, Italy. <i>Environment and Planning B</i> 36(3), 450–465. <a href="https://doi.org/10.1068/b34098">doi:10.1068/b34098</a></li>
-      <li>König, R. (2026). Small towns of Thuringia. Documentation of the settlement analysis. Zenodo. <a href="https://doi.org/10.5281/zenodo.24762465">doi:10.5281/zenodo.24762465</a></li>
+      <li>Simons, G. (2023). The cityseer Python package for pedestrian-scale network-based urban analysis. <i>Environment and Planning B: Urban Analytics and City Science</i>. <a href="https://doi.org/10.1177/23998083221133827">doi:10.1177/23998083221133827</a></li>
+      <li>König, R. (2026a). A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use: A rule-based algorithm, tested against pedestrian counts in Weimar and London. InfAU Working Paper No. 2026-05. Zenodo. <a href="https://doi.org/10.5281/zenodo.25234080">doi:10.5281/zenodo.25234080</a></li>
+      <li>König, R. (2026d). Stage 2: A rule-based, neutral pedestrian network graph from OSM – pre-registration. Frozen pre-registration, KI Lab, Bauhaus-Universität Weimar. <a href="https://entwurfsforschung.de/lab/arbeitspapiere/graph-weimar/stufe2/VORAB.en.md">entwurfsforschung.de</a> (<a href="https://web.archive.org/web/20261214153302/https://entwurfsforschung.de/lab/arbeitspapiere/graph-weimar/stufe2/VORAB.en.md">Internet Archive</a>)</li>
     </ul>
   </div>
 </section>
@@ -521,22 +613,22 @@ footer p{max-width:90ch}
 <section class="band" id="planung">
   <div class="wrap">
     <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What it means for planning</span></h2>
-    <p lang="de">Die ersten beiden Punkte zieht der Artikel selbst. Die übrigen sind als <b>Hinweis für die Praxis</b> gekennzeichnet: Sie ordnen die Befunde ein, sind aber selbst keine Befunde. Alle Aussagen betreffen Zusammenhänge, keine Wirkungen.</p>
-    <p lang="en">The first two points are drawn by the article itself. The others are marked as a <b>note for practice</b>: they interpret the findings but are not findings themselves. All statements concern associations, not effects.</p>
+    <p lang="de">Jeder Punkt stützt sich auf ein Ergebnis oben. „Folgerung des Artikels“ heißt: Der Artikel zieht den Schluss selbst. „Lesart“ und „Hinweis für die Praxis“ ordnen die Befunde ein, sind aber selbst keine Befunde. Alle Aussagen betreffen Zusammenhänge, keine Wirkungen.</p>
+    <p lang="en">Each point rests on a result above. “Drawn by the article” means the article draws the conclusion itself. “Reading” and “note for practice” interpret the findings but are not findings themselves. All statements concern associations, not effects.</p>
     <div class="grid">
-      <div class="card"><span class="mono" lang="de">Folgerung des Artikels</span><span class="mono" lang="en">Drawn by the article</span><h3 lang="de">Den Radius zum Ort passend wählen und vorher festlegen</h3><h3 lang="en">Choose the radius for the place and fix it in advance</h3><p lang="de">Der Radius einer Netzanalyse sollte für den Maßstab der Siedlung gewählt, begründet und vorab benannt werden. In diesen Kleinstädten begünstigten kleinere Radien Choice und benachteiligten Integration. Diese Studie hat Radius und Maße deshalb vorab festgelegt: Eine frühere offene Auswertung hatte erst nachträglich aus zwanzig Maßen jeweils das stärkste ausgewählt.</p><p lang="en">The radius of a network analysis should be chosen and justified for the settlement scale and stated in advance. In these small towns, smaller radii favoured choice and penalised integration. This study therefore fixed radius and measures in advance: an earlier exploratory analysis had picked the strongest of twenty measures only afterwards.</p></div>
-      <div class="card"><span class="mono" lang="de">Folgerung des Artikels</span><span class="mono" lang="en">Drawn by the article</span><h3 lang="de">Vor dem Verlassen auf ein Maß: Passanten zählen</h3><h3 lang="en">Before relying on a measure: count pedestrians</h3><p lang="de">Die Studie hat keine Bewegung gemessen. Zählungen in einer Auswahl von Orten würden zeigen, welches Maß in diesem Maßstab die Fußgängerströme abbildet. Für ein Projekt heißt das: Eine Netzanalyse ersetzt keine Zählung vor Ort.</p><p lang="en">The study measured no movement. Counts in a sample of towns would show which measure tracks pedestrian flows at this scale. For a project this means: a network analysis does not replace counting on site.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Im inneren Kilometer taugt Zentralität als Hinweis auf Geschäftslagen</h3><h3 lang="en">Within the inner kilometre, centrality is a useful pointer to shopping locations</h3><p lang="de">Dort liegen Läden mit beiden Maßen und in jeder Gegenprobe an zentralen Segmenten (Anteil im obersten Zehntel 0,222 und 0,271 statt höchstens 0,10). Wer im Kern abwägt, welche Straße Erdgeschossnutzungen tragen kann, findet in der Netzanalyse einen begründeten Anhaltspunkt, keinen Beweis.</p><p lang="en">There, shops lie at central segments with both measures and in every robustness check (share in the top tenth 0.222 and 0.271 instead of at most 0.10). When weighing which street in the core can carry ground-floor uses, network analysis offers a reasoned pointer, not proof.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Über die ganze Stadt: Maß und Ausschnitt prüfen</h3><h3 lang="en">Across the whole town: check measure and window</h3><p lang="de">Im ganzen Ausschnitt liegt das oberste Zehntel der Integration meist an dünn vernetzten Hauptstraßen am Rand (im Median 1.540&nbsp;m von der Mitte, 58&nbsp;% Hauptstraßen), das der Choice zu 97&nbsp;% im inneren Kilometer. <b>Nicht schließen</b>, dass eine Randstraße mit hohem Integrationswert eine künftige Geschäftsstraße ist. Der Artikel nennt normierte Choice und an die Siedlung angepasste Ausschnitte als Kandidaten für künftige Prüfungen.</p><p lang="en">Across the whole window, the top tenth of integration lies mostly on sparsely connected main roads at the edge (a median of 1,540&nbsp;m from the centre, 58&nbsp;% main roads), that of choice 97&nbsp;% within the inner kilometre. <b>Do not conclude</b> that an edge road with a high integration value is a future shopping street. The article names normalised choice and windows matched to the settlement as candidates for future tests.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Für öffentliche Nutzungen keine Netzregel ableiten</h3><h3 lang="en">Derive no network rule for public uses</h3><p lang="de">H2 ist nicht gestützt und scheitert an 4 Tests mit Integration im ganzen Ausschnitt; Gemeinschaftseinrichtungen sind je Stadt wenige, und Polizei und Feuerwehr folgen eigenen Standortregeln. <b>Nicht schließen</b>, dass die Lage im Netz für öffentliche Bauten gleichgültig ist, oder dass sie an den Rand gehören: Ein Nullbefund oder Gegenbefund ist hier kein Beweis.</p><p lang="en">H2 is not supported and fails on 4 tests with integration in the whole window; community facilities are few per town, and police and fire stations follow location rules of their own. <b>Do not conclude</b> that network position does not matter for public buildings, or that they belong at the edge: a null or contrary finding is no proof here.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Ein Zusammenhang ist keine Ursache</h3><h3 lang="en">An association is not a cause</h3><p lang="de">Die Studie ist ein Querschnitt und kann nicht sagen, in welche Richtung ein Zusammenhang läuft. <b>Nicht schließen</b>, dass ein Laden an einer zentralen Straße sicher besteht oder dass eine neue Verbindung Läden anzieht. Auch die Hypothese insgesamt ist nach den strengen Regeln nicht gestützt; Ranglisten von Städten gibt es nicht.</p><p lang="en">The study is a cross-section and cannot say in which direction any dependence runs. <b>Do not conclude</b> that a shop on a central street is sure to survive, or that a new connection will attract shops. The hypothesis as a whole is not supported under the strict rules either; there are no rankings of towns.</p></div>
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Zentrale Abschnitte sind ein begründeter Hinweis auf Ladenlagen</h3><h3 lang="en">Central segments are a reasoned pointer to shop locations</h3><p lang="de">Bei 800&nbsp;m liegen Läden häufiger an zentralen Abschnitten, mit beiden Werten, im Kern und im ganzen Ausschnitt. Im Kern liegen 0,240 der Abschnitte mit Laden im obersten Zehntel des Durchgangswerts, statt höchstens 0,10. Wer abwägt, welche Straße Läden im Erdgeschoss tragen kann, findet hier einen Anhaltspunkt. <b>Nicht schließen</b>, dass ein Laden an einer zentralen Straße sicher besteht.</p><p lang="en">At 800&nbsp;m, shops lie more often at central segments, with both values, in the core and the whole window. In the core, 0.240 of shop segments lie in the top tenth of choice, instead of at most 0.10. When weighing which street can carry ground-floor shops, this offers a pointer. <b>Do not conclude</b> that a shop on a central street is sure to survive.</p></div>
+      <div class="card"><span class="mono" lang="de">Folgerung des Artikels</span><span class="mono" lang="en">Drawn by the article</span><h3 lang="de">Netzlage und Nähe zur Mitte zusammen betrachten</h3><h3 lang="en">Consider network position and nearness to the centre together</h3><p lang="de">Für Läden zeigt kein Maß klar mehr als die Nähe zur Stadtmitte, etwa 0,75 gegen 0,71. Der Artikel rät darum, beides zu betrachten: die Erreichbarkeit im Netz und die Nähe zur Mitte. <b>Nicht schließen</b>, dass eines von beiden die Ladenlage allein bestimmt.</p><p lang="en">For shops, no measure shows clearly more than nearness to the town centre, for example 0.75 against 0.71. The article therefore suggests considering both: network accessibility and nearness to the centre. <b>Do not conclude</b> that either one alone determines shop locations.</p></div>
+      <div class="card"><span class="mono" lang="de">Folgerung des Artikels</span><span class="mono" lang="en">Drawn by the article</span><h3 lang="de">Erst prüfen, ob das Netz vollständig ist</h3><h3 lang="en">First check that the network is complete</h3><p lang="de">Im alten Netz fehlten viele begehbare Wege. Im Median fanden 53&nbsp;% der Punktpaare keinen passenden Weg. Das hat zwei Urteile verändert. Vor einer Netzanalyse sollte man darum prüfen, ob Fuß-, Feld- und Wirtschaftswege vollständig im Netz sind.</p><p lang="en">The old network lacked many walkable ways. A median of 53&nbsp;% of point pairs found no adequate path. This changed two verdicts. So before a network analysis, check that footpaths, field tracks and service roads are fully in the network.</p></div>
+      <div class="card"><span class="mono" lang="de">Folgerung des Artikels</span><span class="mono" lang="en">Drawn by the article</span><h3 lang="de">Maß und Umkreis vorher festlegen und begründen</h3><h3 lang="en">Fix and justify measure and radius in advance</h3><p lang="de">Bei 400 statt 800&nbsp;m wären H1 und H2 wahrscheinlich nicht gestützt. Eine etwas andere Formel für NAIN kippte sie ebenfalls. Der Umkreis sollte zur Größe des Ortes passen und vorab begründet sein. <b>Nicht</b> ein Maß wählen, weil es das erhoffte Ergebnis liefert.</p><p lang="en">At 400 instead of 800&nbsp;m, H1 and H2 would probably not be supported. A slightly different formula for NAIN also overturned them. The radius should match the size of the settlement and be justified in advance. <b>Do not</b> choose a measure because it gives the hoped-for result.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Für öffentliche Gebäude und Geschosse die erreichbare Netzmenge ansehen</h3><h3 lang="en">For public buildings and storeys, look at reachable network</h3><p lang="de">Hier zeigen Maße der erreichbaren Netzmenge stärkere Zusammenhänge als die Nähe zur Mitte, etwa 0,81 gegen 0,76 bei öffentlichen Gebäuden. Ob sie zusätzlich etwas erklären, ist nicht geprüft. <b>Nicht schließen</b>, dass mehr Wege höhere Gebäude oder öffentliche Bauten nach sich ziehen.</p><p lang="en">Here, measures of reachable network show stronger links than nearness to the centre, for example 0.81 against 0.76 for public buildings. Whether they add information has not been tested. <b>Do not conclude</b> that more paths lead to taller buildings or public buildings.</p></div>
+      <div class="card"><span class="mono" lang="de">Folgerung des Artikels</span><span class="mono" lang="en">Drawn by the article</span><h3 lang="de">Vor dem Verlassen auf ein Maß: Passanten zählen</h3><h3 lang="en">Before relying on a measure: count pedestrians</h3><p lang="de">Die Studie hat keine Bewegung gemessen. Zählungen in einigen Städten würden zeigen, welches Maß die Fußgängerströme in diesem Maßstab abbildet. <b>Nicht schließen</b>, dass neue Wege Läden anziehen.</p><p lang="en">The study measured no movement. Counts in a sample of towns would show which measure tracks pedestrian flows at this scale. <b>Do not conclude</b> that new paths will attract shops.</p></div>
     </div>
   </div>
 </section>
 
 <footer>
  <div class="wrap">
-  <p><b lang="de">Zitiervorschlag</b><b lang="en">Suggested citation</b><br>König, R. (2026). Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany (InfAU Working Paper No. 2026-02, Version 1.0). Zenodo. https://doi.org/10.5281/zenodo.24949765</p>
+  <p><b lang="de">Zitiervorschlag</b><b lang="en">Suggested citation</b><br>König, R. (2026). Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany (InfAU Working Paper No. 2026-02, Version 2.0). Zenodo. https://doi.org/10.5281/zenodo.25245421</p>
   <p lang="de">Text und Schaubilder dieser Seite: CC BY 4.0. Alle Zahlen stammen aus dem Artikel; bei Abweichungen gilt der Artikel. Daten: ALKIS Thüringen © GDI-Th (CC BY 4.0); © OpenStreetMap-Mitwirkende (ODbL); © Overture Maps Foundation.</p>
   <p lang="en">Text and diagrams on this page: CC BY 4.0. All numbers are taken from the article; where they differ, the article prevails. Data: ALKIS Thuringia © GDI-Th (CC BY 4.0); © OpenStreetMap contributors (ODbL); © Overture Maps Foundation.</p>
 </div>

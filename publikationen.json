@@ -58,15 +58,15 @@
     "en": "Preprint"
    },
    "jahr": 2026,
-   "datum": "2026-12-07",
-   "doi": "10.5281/zenodo.24949765",
+   "datum": "2026-12-15",
+   "doi": "10.5281/zenodo.25245421",
    "nummer": "2026-02",
-   "version": "1.0",
-   "html": "Publikationen/2026_B_artikel_zentralitaet/infau_wp_v1.0/html/artikel_b.html",
-   "pdf": "Publikationen/2026_B_artikel_zentralitaet/infau_wp_v1.0/infau_wp_2026-02_do_shops_follow_centrality_v1.0.pdf",
+   "version": "2.0",
+   "html": "Publikationen/2026_B_artikel_zentralitaet/infau_wp_v2.0/html/artikel_b.html",
+   "pdf": "Publikationen/2026_B_artikel_zentralitaet/infau_wp_v2.0/infau_wp_2026-02_do_shops_follow_centrality_v2.0.pdf",
    "vorschau": {
-    "de": "Siedeln Läden dort, wo das Straßennetz Passanten lenkt? Vorab festgelegte Prüfung der Bewegungsökonomie der Space Syntax in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern: Alle Kerntests für Läden und die Hypothese zur Geschosszahl sind gestützt, die Hypothesen zu Handel insgesamt, öffentlichen Nutzungen und Maßstab nicht.",
-    "en": "Do shops settle where the street network channels passing trade? A pre-registered test of the space syntax movement economy in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants: all core shop tests and the hypothesis on storeys are supported; those on commerce overall, public uses and scale are not."
+    "de": "Liegen Läden dort, wo das Straßennetz Wege bündelt? Vorab festgelegte Prüfung in allen 57 Thüringer Städten mit 5.000 bis 25.000 Einwohnern, in Version 2.0 auf einem vollständigen Fußwegenetz: Alle Ladentests und die Annahmen zu Handel, öffentlichen Nutzungen und Geschosszahl sind gestützt, stärkere Zusammenhänge im Stadtkern nicht.",
+    "en": "Do shops lie where the street network bundles routes? A pre-registered test in all 57 towns of Thuringia with 5,000 to 25,000 inhabitants, in version 2.0 on a complete pedestrian network: all shop tests and the hypotheses on commerce, public uses and storeys are supported; stronger links in the town core are not."
    }
   },
   {
@@ -176,8 +176,8 @@
    "id": "grundrissstudie",
    "angekuendigt": true,
    "titel": {
-    "de": "On previously unused Swiss flats, a floor plan generator with an exact solver retains its pass rate under strict usability rules",
-    "en": "On previously unused Swiss flats, a floor plan generator with an exact solver retains its pass rate under strict usability rules"
+    "de": "Improving an evolutionary floor plan generator and testing it on existing flats",
+    "en": "Improving an evolutionary floor plan generator and testing it on existing flats"
    },
    "autoren": "R. König",
    "kategorie": {
@@ -192,8 +192,8 @@
    },
    "pdf": "../lab-projects/wp-grundrissstudie/article/article.pdf",
    "anzeige": {
-    "de": "Auch bei bisher ungenutzten Schweizer Wohnungen erfüllt ein Grundrissgenerator mit exaktem Löser strenge Nutzungsregeln etwa so oft wie zuvor",
-    "en": "On previously unused Swiss flats, a floor plan generator with an exact solver retains its pass rate under strict usability rules"
+    "de": "Einen evolutionären Grundrissgenerator verbessern und an bestehenden Wohnungen testen",
+    "en": "Improving an evolutionary floor plan generator and testing it on existing flats"
    }
   },
   {
