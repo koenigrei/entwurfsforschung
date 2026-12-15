@@ -1,20 +1,20 @@
 {
  "themen": [
   {
-   "id": "digitale-architektur",
-   "name": {
-    "de": "Digitale Architektur",
-    "en": "Digital architecture"
-   },
-   "farbe": "#4649e1"
-  },
-  {
    "id": "vorlesungen",
    "name": {
     "de": "Vorlesung Digitale Planungsgrundlagen",
     "en": "Lecture Digital Planning Fundamentals"
    },
    "farbe": "#d9770b"
+  },
+  {
+   "id": "digitale-architektur",
+   "name": {
+    "de": "Digitale Architektur",
+    "en": "Digital architecture"
+   },
+   "farbe": "#4649e1"
   },
   {
    "id": "liebe",
