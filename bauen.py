@@ -1307,6 +1307,9 @@ def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
         kl = " · ".join(f"<i>„{html.escape(h)}“</i> → {html.escape(r)}" for h, r in f.get("korrektur", []))
         korr = (f'<p class="korrektur"><span class="nur-de"><b>Namen richtig geschrieben</b>Im Gespräch zu hören (teils falsch ausgesprochen) → richtig: {kl}</span>'
                 f'<span class="nur-en"><b>Names spelled correctly</b>Heard in the conversation (partly mispronounced) → correct: {kl}</span></p>') if kl else ""
+        # Link zur Vorlesung im internen Bereich (Reinhard 15.12.2026): wer den Zugang hat, kommt direkt zu den Folien
+        intern = (f'<a class="intern" href="../intern/vorlesungen/{html.escape(f["vorlesung"])}/">'
+                  f'{zwei("Zur Vorlesung (intern, mit Zugang)", "To the lecture (internal, login required)")}</a>') if f.get("vorlesung") else ""
         such = " ".join([tit["de"], tit.get("en", ""), bes["de"], bes.get("en", ""), ueber, t["name"]["de"], t["name"].get("en", "")]).lower()
         zeilen.append(
             f'<article class="folge" id="{html.escape(f["id"])}" data-thema="{html.escape(f["thema"])}" data-typ="{f["typ"]}" '
@@ -1321,7 +1324,7 @@ def podcasts(vorlage, alt, pfad=None, medien=None, quelle=None, site=None):
             f'<p class="ki mono">{zwei(POD_KI[0], POD_KI[1])} {ueber}</p>'
             f'<div class="aktionen mono"><time datetime="{f["datum"]}">{f["datum"]}</time>'
             f'<details class="quellen"><summary>{zwei("Quellen", "Sources")}</summary><ul>{quellen}</ul></details>'
-            f'{grafik}<a href="{v(e["datei"])}" download>{zwei("Herunterladen", "Download")}</a>'
+            f'{grafik}<a href="{v(e["datei"])}" download>{zwei("Herunterladen", "Download")}</a>{intern}'
             f'<a class="anker" href="#{html.escape(f["id"])}">{zwei("Link", "Link")}</a></div></div></article>')
     main = (f'<link rel="stylesheet" href="seite.css{vq(os.path.join(ziel, "seite.css"))}">'
             f'<main id="podcasts"><section class="pod-kopf"><h1>Podcasts</h1><p>{zwei(*POD_EINLEITUNG)}</p></section>'

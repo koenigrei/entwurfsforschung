@@ -58,7 +58,8 @@
     }
    ],
    "infografiken": [],
-   "reihe": 50
+   "reihe": 50,
+   "vorlesung": "v05"
   },
   {
    "id": "atlas-code-blueprint",
@@ -465,7 +466,8 @@
      "ClockPro, JetJPT oder Vino",
      "Claude Pro, ChatGPT oder Rhino"
     ]
-   ]
+   ],
+   "vorlesung": "v01"
   },
   {
    "id": "vorlesung-01-lang",
@@ -521,7 +523,8 @@
      "RRM-Chips",
      "ARM-Chips"
     ]
-   ]
+   ],
+   "vorlesung": "v01"
   },
   {
    "id": "vorlesung-03-kurz",
@@ -565,7 +568,8 @@
      "Belvedere Allee",
      "Belvederer Allee"
     ]
-   ]
+   ],
+   "vorlesung": "v03"
   },
   {
    "id": "vorlesung-03-lang",
@@ -629,7 +633,8 @@
      "Belvedere Allee 1B",
      "Belvederer Allee 1b"
     ]
-   ]
+   ],
+   "vorlesung": "v03"
   },
   {
    "id": "vorlesung-02-kurz",
@@ -665,7 +670,8 @@
      "Trouché-Kacheln, Sébastien Trouché",
      "Truchet-Kacheln, Sébastien Truchet"
     ]
-   ]
+   ],
+   "vorlesung": "v02"
   },
   {
    "id": "vorlesung-02-lang",
@@ -737,7 +743,8 @@
      "Mi-Robot",
      "Miro"
     ]
-   ]
+   ],
+   "vorlesung": "v02"
   },
   {
    "id": "vorlesung-04-kurz",
@@ -777,7 +784,8 @@
      "Voroneuzellen",
      "Voronoi-Zellen"
     ]
-   ]
+   ],
+   "vorlesung": "v04"
   },
   {
    "id": "vorlesung-04-lang",
@@ -837,7 +845,8 @@
      "Morpheng",
      "Morphen"
     ]
-   ]
+   ],
+   "vorlesung": "v04"
   },
   {
    "id": "vorlesung-05-lang",
@@ -881,7 +890,8 @@
      "Stadt Millay",
      "Milet"
     ]
-   ]
+   ],
+   "vorlesung": "v05"
   }
  ]
 }
