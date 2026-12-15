@@ -2,6 +2,8 @@
    Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · CC BY 4.0 */
 (function () {
   "use strict";
+  // Ordner von app.js (alle Tabs laden dieselbe Datei): Furnisher und Web Worker liegen daneben (15.12.2026)
+  const BASIS = ((document.currentScript && document.currentScript.src) || location.href).replace(/[?#].*$/, "").replace(/[^/]*$/, "");
   // Tab „Sammlung“ (neu, 28.11.2026): die Seite wartet, bis sammlung_laden.js den Grundriss geholt und als Fassung ks_<id> registriert hat
   const lauf = function () {
   // Seite (neu, 23.11.2026): "packung" (lab/kremlas/) oder "palladio" (lab/kremlas/palladio/, Vorbilder aus vorbilder_palladio.js)
@@ -356,6 +358,96 @@
     }));
   }
 
+  /* ---------- Möblierung auf Wunsch (neu, 15.12.2026, Wunsch Reinhard): Schalter „Möblierung“ unter Darstellung. Der Furnisher
+     (SpatialTimber, moebel.js, derselbe wie beim Schalter „Bewohnbar“ im Tab Sammlung) möbliert den angezeigten Grundriss in einem
+     Web Worker, sobald der Plan eine knappe halbe Sekunde ruht; bei Häusern beide Geschosse. moebel.js und bewohnbar.js lädt die Seite
+     erst beim ersten Einschalten. Die Raumnamen der Programme werden auf die Raumarten des Furnishers abgebildet (kanonName, nur für
+     die Anfrage; die Prüfung in bewohnbar.js bleibt unverändert). Ohne Umriss gilt der Feldrand als Fassade, Höfe und andere
+     Außenräume geben Licht; die Wohnungstür sitzt an der Eingangstür des Plans. ---------- */
+  let arbeiter = null, arbeitNr = 0; const arbeitWartet = new Map();   // Web Worker des Furnishers (auch für „Bewohnbar“)
+  let moebelLaden = null, moebelAktiv = null; const moebelErg = new Map(), moebelKand = {}, moebelStand = {};
+  function moebelSkripte() {
+    if (window.KremlasMoebel && window.KremlasBewohnbar) return Promise.resolve();
+    if (moebelLaden) return moebelLaden;
+    const T = document.getElementById("moebel-quellen");                 // in index.html, damit bauen.py die Kennung ?v= anhängt
+    const Q = T ? [...T.content.querySelectorAll("script")].map(s => new URL(s.getAttribute("src"), document.baseURI).href)
+                : ["moebel.js", "bewohnbar.js"].map(f => new URL(f, BASIS).href);
+    const lade = src => new Promise((ok, fehl) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fehl(new Error(src)); document.head.appendChild(s); });
+    moebelLaden = (window.KremlasMoebel ? Promise.resolve() : lade(Q[0])).then(() => window.KremlasBewohnbar || lade(Q[1]));
+    moebelLaden.catch(() => { moebelLaden = null; });
+    return moebelLaden;
+  }
+  // Raumarten des Furnishers (bewohnbar.js TYP): erst der deutsche, dann der englische Name; Reihenfolge zählt (Bad vor Zimmer: „Bathroom“)
+  const KANON = [[/wohn\w*\s*[/+&]\s*ess|living\W*dining/i, "Wohnen/Essen"], [/wohnk(ü|ue)che|kitchen\W*dining|eat-in/i, "Wohnküche"],
+    [/wohn|living|lounge|salon|sala/i, "Wohnen"], [/k(ü|ue)che|kitchen|cucina|cozinha/i, "Küche"], [/^ess|\Wess|dining|pranzo/i, "Essen"],
+    [/bad|dusch|wc|bath|shower|toilet|bagno/i, "Bad"], [/abstell|lager|vorrat|stor|pantry|ripostiglio/i, "Abstellraum"],
+    [/flur|diele|gang|hall|corridor|lobby|vestib|entr/i, "Flur"], [/eltern|schlaf|master|bed|camera|quarto/i, "Schlafzimmer"],
+    [/zimmer|kind|room|study|office|arbeit|studio/i, "Zimmer"]];
+  const AUSSEN_NAME = /hof|court|terrasse|terrace|balkon|balcony|loggia|garten|garden|open to sky|cortile/i;
+  const kanonName = x => { for (const n of [x[0], x[1]]) for (const [re, k] of KANON) if (n && re.test(n)) return k; return null; };
+  /** Programm und Fassadenkanten für die Anfrage an den Furnisher (im aktuellen Feld: EG, oder OG innerhalb von imOG) */
+  function moebelProgramm(z, R) {
+    const P = Modell.PROGRAMME[z.programm], k = Modell.PX_M, f = P.feld || {};
+    const raeume = P.raeume.map(x => { const o = Object.assign({}, x[4] || {}); if (!o.aussen && AUSSEN_NAME.test(x[0] + " " + (x[1] || ""))) o.aussen = true;
+      return [o.aussen ? x[0] : kanonName(x) || x[0], x[1], x[2], x[3], o]; });
+    let umriss = f.umriss, kanten = f.kanten, eingang = f.eingang;
+    if (!umriss) { const b = Modell.BREITE / k, h = Modell.HOEHE / k; umriss = [[0, 0], [b, 0], [b, h], [0, h]]; kanten = umriss.map(() => "fassade"); }
+    if (!eingang) { const t = Modell.tueren(R, z.paare, Modell.TUER_PX).find(q => q.b === -1 || q.a === -1); if (t) eingang = [t.x / k, t.y / k, t.x / k, t.y / k]; }
+    return { prog: Object.assign({}, P, { raeume, paare: z.paare, feld: Object.assign({}, f, { umriss, eingang }) }), kanten: kanten || [] };
+  }
+  /** Möblierung des Plans b (Ebene "eg"/"og"): fertiges Ergebnis oder null; startet die Rechnung, wenn der Plan ruht */
+  function moebelFuer(z, b, ebene) {
+    const k = Modell.PX_M, m3 = v => Math.round(v / k * 1000) / 1000, R = planVon(z, b);
+    const plan = R.map(q => Object.assign({ r: q.r == null ? q.id : q.r, x1: m3(q.x1), y1: m3(q.y1), x2: m3(q.x2), y2: m3(q.y2) }, q.poly ? { poly: q.poly.map(([x, y]) => [m3(x), m3(y)]) } : {}));
+    const schl = [z.programm, ebene, JSON.stringify(z.paare), JSON.stringify(plan)].join("|"), e = moebelErg.get(schl);
+    if (e && e !== "rechnet") { moebelStand[ebene] = e; return e; }
+    moebelStand[ebene] = "rechnet";
+    if (e === "rechnet") return null;
+    const jetzt = performance.now(), K = moebelKand[ebene];
+    if (!K || K.schl !== schl) { moebelKand[ebene] = { schl, seit: jetzt }; setTimeout(() => window.SIM && SIM.zeichne(), 450); return null; }
+    if (jetzt - K.seit < 400 || moebelAktiv) return null;               // erst rechnen, wenn der Plan ruht; immer nur eine Rechnung
+    let a;
+    try { const { prog, kanten } = moebelProgramm(z, R), BWm = window.KremlasBewohnbar; a = BWm.anfrage("kremlas", prog, kanten, null, BWm.raeumeVon(plan)).anfrage; }
+    catch (x) { console.warn("Möblierung:", x); const f = { fehler: String(x) }; moebelErg.set(schl, f); moebelStand[ebene] = f; return null; }
+    if (!a.rooms.length) { const f = { erg: null, anfrage: a }; moebelErg.set(schl, f); moebelStand[ebene] = f; return f; }
+    moebelAktiv = schl; moebelErg.set(schl, "rechnet");
+    moebliereSpaeter(a).then(erg => {
+      moebelErg.set(schl, { erg, anfrage: a }); moebelAktiv = null;
+      while (moebelErg.size > 40) moebelErg.delete(moebelErg.keys().next().value);
+      if (window.SIM) SIM.zeichne();
+    });
+    return null;
+  }
+  function moebelEbene(ctx, z, F, b, ebene) {
+    if (!z.programm) return;
+    if (!(window.KremlasMoebel && window.KremlasBewohnbar)) {
+      moebelStand[ebene] = "laedt";
+      if (!moebelLaden) moebelSkripte().then(() => window.SIM && SIM.zeichne(), x => { console.warn("Furnisher nicht geladen:", x); moebelStand[ebene] = { fehler: String(x) }; });
+      return;
+    }
+    const e = moebelFuer(z, b, ebene); if (e && e.erg) moebelZeichnen(ctx, e.erg, F, 1.2 * F.px);
+  }
+  /** Kennzahl: möblierte Räume / angefragte Räume, oder was gerade geschieht */
+  function moebelText(ebene) {
+    const e = moebelStand[ebene];
+    if (!e) return null;
+    if (e === "laedt") return { de: "lädt den Furnisher …", en: "loading the Furnisher …" };
+    if (e === "rechnet") return { de: "rechnet …", en: "computing …" };
+    if (e.fehler) return { de: "Fehler", en: "error" };
+    const m = e.anfrage ? e.anfrage.rooms.length : 0, n = e.erg && e.erg.rooms ? e.erg.rooms.filter(x => x.furnished && !x.error).length : 0;
+    return m ? { de: `${n} / ${m} Räume`, en: `${n} / ${m} rooms` } : { de: "keine möblierbaren Räume", en: "no furnishable rooms" };
+  }
+  /** Möbel des Furnishers (Linien in m im Rahmen des Programms, wie der Plan) */
+  function moebelZeichnen(ctx, e, F, lw) {
+    if (!e || !e.rooms) return;
+    const k = Modell.PX_M; ctx.save(); ctx.strokeStyle = F.tinte; ctx.globalAlpha = 0.55; ctx.lineWidth = lw;
+    for (const r of e.rooms) for (const s of r.steps || []) for (const g of s.geometry || []) {
+      if (!g.points || g.points.length < 2) continue;
+      ctx.beginPath(); g.points.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k))); if (g.closed) ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   const fassungen = Object.keys(FA);
   const folgen = {};
   fassungen.forEach(f => { folgen[f] = { topo: FA[f].ablauf === "topologie" && !FA[f].programm, plan: !!FA[f].programm }; Modell.REGLER.forEach(k => { folgen[f][k] = FA[f][k]; }); });   // show topology: im Original aus
@@ -405,6 +497,7 @@
       { id: "federRunden", gruppe: G_T, name: { de: "Federrunden je Kind (Original 2)", en: "Spring rounds per child (original 2)" }, min: 1, max: 20, wert: S.federRunden },
       { id: "topo", gruppe: G_D, name: { de: "Topologie zeigen", en: "Show topology" }, art: "schalter", wert: S.topo },
       { id: "plan", gruppe: G_D, name: { de: "Grundriss ableiten (Wände, Türen)", en: "Derive floor plan (walls, doors)" }, art: "schalter", wert: S.plan },
+      { id: "moebel", gruppe: G_D, name: { de: "Möblierung (Furnisher, wird für den angezeigten Grundriss berechnet; neu)", en: "Furniture (Furnisher, computed for the floor plan shown; new)" }, art: "schalter", wert: false },
       { id: "vorbild", gruppe: G_D, name: { de: "Vorbild zeigen (gestrichelt)", en: "Show model (dashed)" }, art: "schalter", wert: S.vorbild },
       { id: "nummern", gruppe: G_D, name: { de: "Raumnummern", en: "Room numbers" }, art: "schalter", wert: S.nummern },
       { id: "verlauf", gruppe: G_D, name: { de: "Verlauf zeigen", en: "Show chart" }, art: "schalter", wert: S.verlauf, groesseNeu: true }
@@ -418,12 +511,12 @@
       auswahlGrundriss(z, p);
       zeichneVorbildPlan(z, p, F, b);
       if (p.plan) {
-        zeichnePlan(ctx, z, p, F, b); if (p.vorbild && mitVorbild(z)) zeichneVorbild(ctx, z, F, b); if (p.topo) zeichneNachbarn(ctx, z, p, F, G); rahmen(ctx, F, 6);
+        zeichnePlan(ctx, z, p, F, b); if (p.moebel) moebelEbene(ctx, z, F, b, "eg"); if (p.vorbild && mitVorbild(z)) zeichneVorbild(ctx, z, F, b); if (p.topo) zeichneNachbarn(ctx, z, p, F, G); rahmen(ctx, F, 6);
         if (haus(z)) {                                                   // Haus (neu): Obergeschoss rechts daneben, Treppe und Hof aus dem EG
           const O = z.og, bo = b.og || Modell.beste(O);
           ctx.fillStyle = F.dunkel ? F.flaeche : F.papier; ctx.fillRect(B, 0, GESCHOSS + B, hoeheVon(z)); ctx.fillRect(0, H, B, UNTERSCHRIFT);
           ctx.save(); ctx.translate(B + GESCHOSS, 0);
-          imOG(z, bo, () => { zeichnePlan(ctx, O, p, F, bo); if (p.vorbild) zeichneVorbild(ctx, O, F, bo); if (p.topo) zeichneNachbarn(ctx, O, p, F, bo.g); rahmen(ctx, F, 6); });
+          imOG(z, bo, () => { zeichnePlan(ctx, O, p, F, bo); if (p.moebel) moebelEbene(ctx, O, F, bo, "og"); if (p.vorbild) zeichneVorbild(ctx, O, F, bo); if (p.topo) zeichneNachbarn(ctx, O, p, F, bo.g); rahmen(ctx, F, 6); });
           ctx.restore();
           geschossNamen(ctx, F);
         }
@@ -467,6 +560,7 @@
       const L = p.plan ? [[planFarbe(F), { de: "Raum", en: "Room" }], ...(z && z.programm ? [[hofFarbe(F), { de: "Hof", en: "Court" }]] : []), [F.tinte, { de: "Wand, Tür", en: "Wall, door" }], [restFarbe(F), { de: "Restfläche", en: "Leftover space" }], [F.akzent, { de: "Überlappung", en: "Overlap" }]]
                        : [[raumFarbe(F), { de: "Raum", en: "Room" }], [F.akzent, { de: "Überlappung", en: "Overlap" }]];
       if (p.plan) L.push(...vb);
+      if (p.plan && p.moebel && z && z.programm) L.push([F.gedaempft, { de: "Möbel (Furnisher)", en: "Furniture (Furnisher)" }]);
       if (Modell.UMRISS) L.push([BLAU(F), { de: "Fassade", en: "Façade" }], [ROT(F), { de: "Vorraum der Wohnungstür", en: "Landing at the flat door" }]);
       if (p.topo) L.push([ORANGE, { de: "Nachbarschaft (gestrichelt: offen)", en: "Adjacency (dashed: open)" }]);
       if (p.verlauf) { L.push([GRUEN(F), { de: "Verlauf Sg", en: "chart Sg" }]); if (z && mitTopo(z)) L.push([BLAU(F), { de: "Verlauf f2", en: "chart f2" }]); }
@@ -504,6 +598,10 @@
           if (haus(z)) { const bo = b.og || Modell.beste(z.og), Ao = imOG(z, bo, () => Modell.aehnlichkeit(bo, z.og.programm)); k.push([{ de: "Ähnlichkeit EG · OG", en: "Similarity GF · UF" }, `${proz(A.mittel)} · ${proz(Ao.mittel)}`]); }
           k.push([{ de: "Ähnlichkeit zum Vorbild", en: "Similarity to the model" }, { de: proz(A.mittel) + (sp ? " (gespiegelt)" : ""), en: proz(A.mittel) + (sp ? " (mirrored)" : "") }]);
         }
+      }
+      if (p.plan && p.moebel && z.programm) {                          // Möblierung (neu, 15.12.2026)
+        const eg = moebelText("eg"), og = haus(z) ? moebelText("og") : null;
+        if (eg) k.push([{ de: "Möbliert (Furnisher)", en: "Furnished (Furnisher)" }, og ? { de: `EG ${eg.de} · OG ${og.de}`, en: `GF ${eg.en} · UF ${og.en}` } : eg]);
       }
       if (z.gesperrt >= 0) k.push([{ de: "Gezogen", en: "Dragged" }, { de: `Raum ${z.gesperrt}`, en: `room ${z.gesperrt}` }]);
       return k;
@@ -556,12 +654,12 @@
   const BW = window.KremlasBewohnbar, BW_SA = window.KREMLAS_SAMMLUNG;
   const BW_F = SEITE === "sammlung" && BW && BW_SA && BW_SA.fassung && Modell.FASSUNGEN[BW_SA.fassung + "_h"] ? BW_SA.fassung : null;
   const bewohnbarAn = () => !!(BW_F && $("l-bewohnbar") && $("l-bewohnbar").checked);
-  let bwStand = null, arbeiter = null, arbeitNr = 0; const arbeitWartet = new Map();
+  let bwStand = null;
   if ($("l-bewohnbar") && !BW_F) $("l-bewohnbar").closest("label").hidden = true;
   function moebliereSpaeter(anfrage) {                                  // Furnisher in einem Web Worker, damit die Seite bedienbar bleibt
     return new Promise(fertig => {
       if (arbeiter === null) {
-        try { const v = (document.querySelector('script[src*="moebel.js"]') || {}).src || ""; arbeiter = new Worker("../moebel_arbeiter.js" + (v.includes("?") ? v.slice(v.indexOf("?")) : ""));
+        try { const v = (document.querySelector('script[src*="moebel.js"]') || {}).src || ""; arbeiter = new Worker(BASIS + "moebel_arbeiter.js" + (v.includes("?") ? v.slice(v.indexOf("?")) : ""));
           arbeiter.onmessage = e => { const f = arbeitWartet.get(e.data.nr); arbeitWartet.delete(e.data.nr); if (f) f(e.data.erg); };
           arbeiter.onerror = () => { arbeiter = false; for (const [nr, f] of arbeitWartet) { arbeitWartet.delete(nr); f(null); } }; }
         catch (e) { arbeiter = false; }
@@ -676,15 +774,7 @@
       .catch(() => fertig("fehler"));
   }
   /** Möbel des Furnishers auf einer Karte (Linien in m im Rahmen des Programms, wie der Plan) */
-  function zeichneMoebel(ctx, T, F, lw) {
-    const e = T.bw && T.bw.erg; if (!e || !e.rooms) return;
-    const k = Modell.PX_M; ctx.save(); ctx.strokeStyle = F.dunkel ? F.tinte : F.tinte; ctx.globalAlpha = 0.55; ctx.lineWidth = lw;
-    for (const r of e.rooms) for (const s of r.steps || []) for (const g of s.geometry || []) {
-      if (!g.points || g.points.length < 2) continue;
-      ctx.beginPath(); g.points.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k))); if (g.closed) ctx.closePath(); ctx.stroke();
-    }
-    ctx.restore();
-  }
+  const zeichneMoebel = (ctx, T, F, lw) => moebelZeichnen(ctx, T.bw && T.bw.erg, F, lw);
   function zeichneKarten() {
     const box = $("l-karten"); box.innerHTML = "";
     const F = Sim.farben();
