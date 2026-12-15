@@ -368,6 +368,7 @@
    },
    "ziel": "lab/siedlungsanalyse/",
    "start": "bergdoerfer.html",
+   "index_ziel": "kleinstaedte.html",
    "methode": "Apps/bergdoerfer/METHODE.md",
    "dateien": {
     "bergdoerfer.html": "Apps/bergdoerfer/dist/bergdoerfer.html",

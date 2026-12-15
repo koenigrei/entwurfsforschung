@@ -599,7 +599,7 @@ def bauen(alt="/"):
             if ziel.endswith(".html"):
                 lokal(os.path.join(z, ziel), zur_wurzel, mhref, stand_leiste(stand_text([mq]), stand_text([os.path.join(Q, q) for q in p["dateien"].values()])))
         if p["start"] != "index.html" and not (p.get("lernbereich") and p.get("doku")) and index_von[p["ziel"]] == p["id"]:   # sonst schreibt doku_sammlung bzw. das Projekt mit Kachel die Weiterleitung
-            open(os.path.join(z, "index.html"), "w", encoding="utf-8").write(WEITER.format(t=p["titel"]["de"], z=p["start"], q=(f'<link rel="code-repository" href="{p["quellcode"]}"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">' if p.get("quellcode") else "")))
+            open(os.path.join(z, "index.html"), "w", encoding="utf-8").write(WEITER.format(t=p["titel"]["de"], z=p.get("index_ziel", p["start"]), q=(f'<link rel="code-repository" href="{p["quellcode"]}"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">' if p.get("quellcode") else "")))
         for alt_seite, ziel_seite in p.get("weiterleitungen", {}).items():   # alte Adressen als Weiterleitung, Hash und Suche gehen mit (Siedlungsanalyse, 29.11.2026)
             os.makedirs(os.path.dirname(os.path.join(SITE, alt_seite)), exist_ok=True)
             open(os.path.join(SITE, alt_seite), "w", encoding="utf-8").write(WEITER.format(t=p["titel"]["de"], z=ziel_seite, q='<meta name="robots" content="noindex">'))
