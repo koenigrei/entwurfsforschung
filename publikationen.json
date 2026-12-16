@@ -147,8 +147,8 @@
    "id": "graph-weimar",
    "angekuendigt": true,
    "titel": {
-    "de": "Wie stark hängt eine Netzanalyse davon ab, wie man das Netz zeichnet? Graphen und Fußgängerzählungen in Weimar",
-    "en": "How much does a network analysis depend on how the network is drawn? Graphs and pedestrian counts in Weimar"
+    "de": "A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use",
+    "en": "A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use"
    },
    "autoren": "R. König",
    "kategorie": {
@@ -156,12 +156,12 @@
     "en": "Working paper in preparation"
    },
    "jahr": 2026,
-   "datum": "2026-12-07",
+   "datum": "2026-12-16",
    "vorschau": {
-    "de": "Ein aus OpenStreetMap automatisch gebautes Wegenetz wurde auf eine Handkarte hin optimiert und an 120 Zählstellen in Weimar geprüft. Es erklärt die Zählungen schwächer als die Karte (R² 0,27 gegen 0,48); sicher ist der Abstand nicht.",
-    "en": "A path network built automatically from OpenStreetMap was tuned towards a hand-drawn map and tested at 120 counting points in Weimar. It explains the counts less well than the map (R² 0.27 against 0.48); the gap is not certain."
+    "de": "Feste Regeln machen aus OpenStreetMap ein Netz mit einer Linie je Straße, das weniger davon abhängt, wie genau kartiert wurde. Geprüft an Fußgängerzählungen in 21 Londoner Bezirken und in Weimar.",
+    "en": "Fixed rules turn OpenStreetMap into a network with one line per street that depends less on how carefully a place was mapped. Tested against pedestrian counts in 21 London boroughs and in Weimar."
    },
-   "pdf": "_prozess/recherche_space_syntax/artefakte/deckblatt/graph.pdf",
+   "pdf": "_prozess/recherche_space_syntax/arbeitspapier_graph/artikel/artikel.pdf",
    "band_links": [
     {
      "href": "bewertung/",
@@ -170,7 +170,11 @@
       "en": "Compare and rate the networks"
      }
     }
-   ]
+   ],
+   "anzeige": {
+    "de": "Ein universell einsetzbares Straßennetz aus OpenStreetMap zur Vorhersage von Fußverkehr und Nutzungen",
+    "en": "A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use"
+   }
   },
   {
    "id": "grundrissstudie",
