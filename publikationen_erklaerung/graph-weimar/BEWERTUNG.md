@@ -10,3 +10,5 @@ sondern direkt aus Planungsgrundlagen hochgeladen:
 - Beim Hochladen von `publikationen/` per tar bleibt der Ordner erhalten; nie mit `--delete` o. Ä. synchronisieren.
 
 Erstmals hochgeladen 8.12.2026 (Claude, Auftrag Reinhard König).
+
+Aktualisiert 16.12.2026 (Claude, Auftrag Reinhard König): Stufe 2 – Netze GN und GN 1 je Stück (daten/gn.json, gn_eins.json), Abschnitte „Netze und Kürzel“ und „Ergebnis Stufe 2“ (daten/stufe2.json aus artikel/results.json). Sicherung vorher: C:/LocalOnlyData/Sicherungen/entwurfsforschung/2026-12-16_bewertung_stufe2/vorher.tgz.
