@@ -26,6 +26,7 @@
 //
 // POST api.php?aktion=start   Körper JSON = Aufgabe (Format von cpsat.py)  → 202 {"id": "…", "budget_s": n}
 // GET  api.php?aktion=status&id=<id>                                         → {"status": "laeuft"|"fertig"|"fehler"|"abgebrochen", …}
+//      mit "wo": "wartet"|"geraet"|"server" und "geraet": Name des rechnenden Geräts oder null (16.12.2026)
 // GET/POST api.php?aktion=abbrechen&id=<id>                                  → {"status": "abgebrochen"|"fertig"|…} (7.12.2026: die App
 //      bricht ab, wenn sie die Lösung nicht mehr braucht, damit verwaiste Rechnungen den Kern nicht belegen)
 // Grenzen: höchstens 64 KB je Aufgabe, 24 Räume (je Geschoss), 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung
@@ -271,6 +272,9 @@ function uebernehmen($basis, $d) {
     lokal_starten($basis, $d);
 }
 
+// Name des Geräts, das den Auftrag geholt hat (für die Anzeige in der App: „Lab-Server“), nur wenn es ihn auch rechnet (16.12.2026)
+function geraet_von($d) { return wo($d) === 'geraet' ? substr(trim((string)@file_get_contents($d . '/geholt')), 0, 32) : null; }
+
 function wo($d) {
     if (is_file($d . '/loesung_geraet.jsonl')) return 'geraet';
     if (is_file($d . '/lokal') || !is_file($d . '/geraet')) return 'server';
@@ -431,12 +435,12 @@ if ($aktion === 'status') {
         $datei = is_file($d . '/loesung_geraet.jsonl') ? '/loesung_geraet.jsonl' : '/loesung.jsonl';
         $zeile = json_decode((string)@file_get_contents($d . $datei), true);
         if (!is_array($zeile)) antwort(200, ['status' => 'fehler']);
-        $aus = ['status' => 'fertig', 'ergebnis' => isset($zeile['status']) ? (string)$zeile['status'] : '', 'sekunden' => isset($zeile['s']) ? $zeile['s'] : null, 'wo' => wo($d)];
+        $aus = ['status' => 'fertig', 'ergebnis' => isset($zeile['status']) ? (string)$zeile['status'] : '', 'sekunden' => isset($zeile['s']) ? $zeile['s'] : null, 'wo' => wo($d), 'geraet' => geraet_von($d)];
         if (isset($zeile['rechtecke']) && is_array($zeile['rechtecke'])) $aus['rechtecke'] = $zeile['rechtecke'];
         if (isset($zeile['og_rechtecke']) && is_array($zeile['og_rechtecke'])) $aus['og_rechtecke'] = $zeile['og_rechtecke'];   // Haus
         antwort(200, $aus);
     }
-    if (time() - startzeit($d) < laufzeit($d) + 10) antwort(200, ['status' => 'laeuft', 'sekunden' => time() - $start, 'wo' => wo($d)]);
+    if (time() - startzeit($d) < laufzeit($d) + 10) antwort(200, ['status' => 'laeuft', 'sekunden' => time() - $start, 'wo' => wo($d), 'geraet' => geraet_von($d)]);
     antwort(200, ['status' => 'fehler']);
 }
 

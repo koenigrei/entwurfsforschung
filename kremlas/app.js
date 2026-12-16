@@ -630,12 +630,15 @@
   const DIENST = "/dienst/cpsat/api.php", SERVER_NACH = 3000, SERVER_SOFORT = /[?&]server=sofort/.test(location.search);   // ?server=sofort: zum Testen immer gleich mitrechnen
   let server = null, serverNr = 0;
   const serverMoeglich = z => !!($("l-server") && $("l-server").checked && z && z.programm && z.mindest && /^https?:$/.test(location.protocol));
+  /** Wo der Dienst rechnet (16.12.2026): Rechengerät (Name aus api.php, „labserver“ = Lab-Server infau-research) oder Host Europe selbst */
+  const ortVon = e => !e ? null : e.wo === "geraet" ? (!e.geraet || e.geraet === "labserver" ? { de: "Lab-Server", en: "lab server" } : { de: e.geraet, en: e.geraet })
+    : e.wo === "server" ? { de: "Host Europe", en: "Host Europe" } : e.wo === "wartet" ? { de: "wartet auf das Rechengerät", en: "waiting for the compute device" } : null;
   function serverZeile() {
     if (!server) return "";
-    const s = server.t0 ? Math.round((performance.now() - server.t0) / 1000) : 0, Z = {
-      sende: { de: "wird gesendet", en: "sending" }, rechnet: { de: `rechnet (${s} s)`, en: `solving (${s} s)` },
-      gefunden: { de: `Grundriss gefunden (${server.sek} s)`, en: `floor plan found (${server.sek} s)` },
-      ungueltig: { de: `keine gültige Lösung (${server.sek} s)`, en: `no valid solution (${server.sek} s)` },
+    const s = server.t0 ? Math.round((performance.now() - server.t0) / 1000) : 0, o = server.ort ? text(server.ort) + ", " : "", Z = {
+      sende: { de: "wird gesendet", en: "sending" }, rechnet: { de: `rechnet (${o}${s} s)`, en: `solving (${o}${s} s)` },
+      gefunden: { de: `Grundriss gefunden (${o}${server.sek} s)`, en: `floor plan found (${o}${server.sek} s)` },
+      ungueltig: { de: `keine gültige Lösung (${o}${server.sek} s)`, en: `no valid solution (${o}${server.sek} s)` },
       unloesbar: { de: "keine Lösung im Zeitbudget", en: "no solution within the time budget" },
       besetzt: { de: "besetzt, später noch einmal", en: "busy, try again later" }, zuviele: { de: "zu viele Anfragen, später noch einmal", en: "too many requests, try again later" },
       fehler: { de: "nicht erreichbar", en: "not reachable" } }[server.zustand];
@@ -760,18 +763,19 @@
         if (!aktuell()) return;
         if (code === 503) return fertig("besetzt"); if (code === 429) return fertig("zuviele");
         if (code !== 202 || !d.id) return fertig("fehler");
-        server.zustand = "rechnet"; server.id = d.id; status();
+        server.zustand = "rechnet"; server.id = d.id; server.ort = ortVon(d); status();
         const frage = () => {
           if (!aktuell() || server.zustand === "abgebrochen") return;
           fetch(DIENST + "?aktion=status&id=" + encodeURIComponent(d.id)).then(r => r.json()).then(e => {
             if (!aktuell() || server.zustand === "abgebrochen" || e.status === "abgebrochen") return;
+            server.ort = ortVon(e) || server.ort;
             if (e.status === "laeuft") { status(); setTimeout(frage, 3000); return; }
             const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
             if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
             const T = zS.og ? Modell.hausAusLoesung(zS, ind, e.rechtecke, e.og_rechtecke, Zufall.zufall(7), 800)
               : Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? { funktion: true, fassadeM: BW.FASSADE_M } : null);
             if (!T) return fertig("ungueltig", sek);
-            T.sek = sek; T.fassade = mitF; if (S.bw) { T.kette = S.kette; bwPruefen(T); }
+            T.sek = sek; T.fassade = mitF; T.ort = server.ort && server.ort.de !== "wartet auf das Rechengerät" ? server.ort : null; if (S.bw) { T.kette = S.kette; bwPruefen(T); }
             if (suche && suche.server === nr) suche.S.treffer.push(T);
             else if (schluesselVon(SIM.param) === sch) { karten.push(T); zeichneKarten(); }
             fertig("gefunden", sek);
@@ -799,7 +803,7 @@
       if (T.og) imFeld(Modell.PROGRAMME[T.og.programm].feld || null, T.og.fest, () => { ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, { programm: T.og.programm, paare: T.og.paare, mindest: true }, {}, Fk, T.og.ind); rahmen(ctx, F, 6); ctx.restore(); }, window.SIM && SIM.zustand);
       const t = Modell.tueren(planVon(zk, T.ind), T.paare, Modell.TUER_PX).length;
       const u = document.createElement("span"); u.className = "mono";
-      const quelle = T.quelle === "cpsat" ? `Server (CP-SAT)${T.fassade ? text({ de: " mit Fassade", en: " with façade" }) : ""} · ${T.sek} s` : `${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}`;
+      const quelle = T.quelle === "cpsat" ? `Server (CP-SAT${T.ort ? ", " + text(T.ort) : ""})${T.fassade ? text({ de: " mit Fassade", en: " with façade" }) : ""} · ${T.sek} s` : `${text({ de: "Saat", en: "seed" })} ${T.saat} · ${text({ de: "Generation", en: "generation" })} ${T.t}`;
       u.textContent = (T.empfohlen ? text({ de: "Auswahl · ", en: "selected · " }) : "") + `${i + 1} · ${quelle}` +
         ` · ${text({ de: "Türen", en: "doors" })} ${t}/${T.paare.length}` + (T.nachgebessert ? ` · ${text({ de: "nachgebessert", en: "refined" })}` : "") +
         (Modell.PROGRAMME[T.programm].vorbild ? ` · ${text({ de: "Ähnlichkeit", en: "similarity" })} ${proz(T.og ? (Modell.aehnlichkeit(T.ind, T.programm).mittel + Modell.aehnlichkeit(T.og.ind, T.og.programm).mittel) / 2 : Modell.aehnlichkeit(T.ind, T.programm).mittel)}` + (T.og ? text({ de: " (EG + OG)", en: " (GF + UF)" }) : "") : "");
