@@ -1220,7 +1220,7 @@ QUELLEN = [
     ('König, R. (2026): <i>Do shops follow centrality? Testing the movement economy in 57 small towns in Thuringia, Germany</i>. '
      'InfAU Working Paper No. 2026-02, Version 2.0. Zenodo.', "https://doi.org/10.5281/zenodo.25245421"),
     (f'König, R. (2026): <i>Small towns of Thuringia. Source code and derived data of the settlement analysis</i> ({L("Software und Daten", "software and data")}). Zenodo.',
-     "https://doi.org/10.5281/zenodo.25245411"),
+     "https://doi.org/10.5281/zenodo.25279594"),
     ('Schneider, S., Abdulmawla, A. &amp; Donath, D. (2017): The Effect of the Street Network on Movement Patterns and Land Use in Small Cities: '
      'A Comparative Study of Three 10k Cities in Thuringia, Germany. <i>Proceedings of the 11th International Space Syntax Symposium</i>, Lisbon, 110.1–110.15.',
      "https://web.archive.org/web/20171207150739/http://11ssslisbon.pt/docs/proceedings/papers/110.pdf"),
