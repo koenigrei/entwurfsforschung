@@ -259,7 +259,8 @@
   }
   function zeichneVorbildPlan(z, p, F, b) {
     const fig = document.getElementById("k-vorbild"); if (!fig) return;
-    const zeigen = !!(p.plan && mitVorbild(z));
+    // Dichte Packung (Fassung „Haus: 2 Geschosse mit Treppe“, 16.12.2026, Wunsch Reinhard): kein Bild des Vorbilds darunter, nur gestrichelt im Plan
+    const zeigen = !!(p.plan && mitVorbild(z)) && SEITE !== "packung";
     if (fig.hidden !== !zeigen) fig.hidden = !zeigen;
     if (!zeigen) return;
     const P = Modell.PROGRAMME[z.programm], A = Modell.aehnlichkeit(b, z.programm), sx = A.gespiegelt.x && !Modell.UMRISS, sy = A.gespiegelt.y && !Modell.UMRISS;
