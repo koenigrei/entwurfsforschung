@@ -6,6 +6,9 @@
      g  das flächengrößte Bad bekommt die Zielbreite 1,70 m (ab 3,0 m²), jedes weitere 1,20 m (ab 1,5 m²)                (Runde B3a)
      h  wie g, dazu Wohnräume: Zimmer/Schlafzimmer 2,40, Küche 2,20, Wohnen und Wohnen/Essen 3,20, Essen 2,80 m           (Runde B3c)
      Mindestbreite = Zielbreite − 0,08 m (Wandzugabe im abgeleiteten Plan), höchstens 0,97 · √Fläche, nie kleiner als bisher.
+     n  (16.12.2026, Reinhard König) lichte Breite nach Raumart: Räume mit Tageslicht 2,0, Küche 1,5, Flure/Bäder/WC/Nebenräume 1,0 m,
+        höchstens die breiteste Stelle des Raums im Original; Bäder wie g. Dazu in der Prüfung (pruefe mit regeln "n"): Außenraum mit der
+        Längsseite an der Fassade (Berührung ≥ 0,8 · längere Seite) und keine Fläche ≥ 0,5 m² schmaler als die Mindestbreite.
    Dienstprüfung eines Plans (Räume als Rechtecke/Vielecke in m im Rahmen des Programms):
      Stufe 1  jeder Aufenthaltsraum (opt.fassade) hat ≥ 0,9 m Außenwand (jede Kante, die nicht an Nachbarn grenzt, oder Wand zu einem
               Außenraum; ein Essraum darf sein Licht über einen offenen Nachbarn mit Fassade bekommen), die Wohnungstür liegt am Eingang,
@@ -29,6 +32,7 @@
   /* ---------------------------------------------------------------- Programme g und h */
   /** {Raum: neue Mindestbreite} nach Regel g bzw. h (b3.py neue_mb) */
   function mindestNeu(prog, regel) {
+    if (regel === "n") return breitenN(prog).neu;
     const R = prog.raeume, m = {};
     if (regel === "h") R.forEach((x, r) => { if (RAUM_ZIEL[x[0]] != null && !opt(x).fest && !opt(x).aussen) m[r] = RAUM_ZIEL[x[0]]; });
     const baeder = R.map((x, r) => r).filter(r => R[r][0] === "Bad").sort((a, b) => R[b][2] - R[a][2]);
@@ -40,10 +44,66 @@
     }
     return neu;
   }
-  /** Kopie des Programms mit den Mindestbreiten der Regel */
+  /* ---------------------------------------------------------------- Programm n (16.12.2026, Reinhard König) */
+  /* Lichte Mindestbreite nach Raumart: Räume mit Tageslicht (opt.fassade) 2,0 m, damit die Bereiche nutzbar sind; Küche 1,5 m; Flure, Bäder,
+     WC und Nebenräume 1,0 m. Höchstens so breit wie der Raum im Original (lichte Breite = kürzere Seite des
+     Rechtecks im Vorbild − Wand), damit das Programm lösbar bleibt (Entscheidung Reinhard König 16.12.2026: „Regel, höchstens Original“).
+     Räume aus mehreren Teilen (opt.teile, je Teil ein Rechteck des Vorbilds) bekommen die Regel je Teil (opt.mbTeile): eine kleine Nische
+     bleibt so schmal wie im Original, der Hauptteil wird breiter; der Wert des Raums (Spalte 3) ist der kleinste der Teile.
+     Bäder behalten die Zielbreiten der Regel g, kein Wert sinkt unter den bisherigen. Feste Räume, Außenräume und Treppen bleiben.
+     Die Werte sind eine Voreinstellung für Wohnungen (Raumart über Eigenschaften, Küche über den Namen), kein Teil des Modells. */
+  const BREITE_N = { fassade: 2.0, kueche: 1.5, neben: 1.0 }, KUECHE = new Set(["Küche"]);
+  /** Regelbreite der Raumart oder null (Raum bleibt) */
+  function regelBreite(x) {
+    const o = opt(x);
+    if (o.fest || o.aussen || o.treppe || x[0] === "Treppe") return null;
+    return o.fassade ? BREITE_N.fassade : KUECHE.has(x[0]) ? BREITE_N.kueche : BREITE_N.neben;
+  }
+  /** Lichte Breite des Raums r im Original: breiteste Stelle (kürzere Seite eines Rechtecks des Vorbilds − Wand) oder null ohne Vorbild */
+  function breiteOriginal(prog, r) {
+    const V = prog.vorbild && prog.vorbild[r]; if (!V || !V.length) return null;
+    const wand = (prog.feld && prog.feld.wand) || 0;
+    return Math.max(...V.map(q => Math.min(q[2] - q[0], q[3] - q[1]) - wand));
+  }
+  /** Programm n mit Befund: {neu: {Raum: Mindestbreite}, teile: {Raum: [Mindestbreite je Teil]}, gekappt: [{r, name, regel, original}],
+      teileGekappt: [{r, k, name, regel, original}]} – gekappt: Hauptteil im Original schmaler als die Regel; teileGekappt: weitere Teile */
+  function breitenN(prog) {
+    const R = prog.raeume, neu = {}, teile = {}, gekappt = [], teileGekappt = [], bad = mindestNeu(prog, "g"), wand = (prog.feld && prog.feld.wand) || 0;
+    const r3 = v => Math.round(v * 1000) / 1000;
+    R.forEach((x, r) => {
+      const z = regelBreite(x); if (z == null) return;
+      const alt = x[3] || 0, V = prog.vorbild && prog.vorbild[r], T = opt(x).teile;
+      const jeTeil = V && V.length > 1 && T && T.length === V.length;
+      // Original je Teil (mit Teilen) bzw. breiteste Stelle des Raums (ohne)
+      const O = !V || !V.length ? [null] : jeTeil ? V.map(q => Math.min(q[2] - q[0], q[3] - q[1]) - wand) : [breiteOriginal(prog, r)];
+      const W = O.map((o, k) => {
+        if (o != null && o < z - 1e-9) (k ? teileGekappt : gekappt).push(Object.assign({ r, name: x[0], regel: z, original: r3(o) }, k ? { k } : {}));
+        let w = o != null ? Math.min(z, o) : Math.min(z, 0.97 * Math.sqrt(x[2]));
+        if (k === 0 && bad[r] != null) w = Math.max(w, bad[r]);         // Badregel g für den Hauptteil
+        return r3(Math.max(alt, w));
+      });
+      const w = Math.min(...W);
+      if (w > alt + 1e-9) neu[r] = w;
+      if (W.some(v => v > w + 1e-9)) teile[r] = W;
+    });
+    return { neu, teile, gekappt, teileGekappt };
+  }
+  /** Kopie des Programms mit den Mindestbreiten der Regel (g, h oder n). Hat ein Raum schon Breiten je Teil (opt.mbTeile, Programm n),
+      heben g und h nur den Hauptteil an. */
   function programmMit(prog, regel) {
-    const p = JSON.parse(JSON.stringify(prog)), neu = mindestNeu(prog, regel);
-    for (const r in neu) p.raeume[r][3] = neu[r];
+    const p = JSON.parse(JSON.stringify(prog));
+    if (regel === "n") {
+      const b = breitenN(prog);
+      for (const r in b.neu) p.raeume[r][3] = b.neu[r];
+      for (const r in b.teile) p.raeume[r][4] = Object.assign({}, p.raeume[r][4] || {}, { mbTeile: b.teile[r] });
+      return p;
+    }
+    const neu = mindestNeu(prog, regel);
+    for (const r in neu) {
+      const o = p.raeume[r][4];
+      if (o && o.mbTeile) { o.mbTeile[0] = Math.max(o.mbTeile[0], neu[r]); p.raeume[r][3] = Math.min(...o.mbTeile); }
+      else p.raeume[r][3] = neu[r];
+    }
     return p;
   }
 
@@ -225,6 +285,81 @@
     return rang.every(j => j >= bb.length || bb[j][1] >= ZIEL[Math.min(j, 1)] - EPS);
   }
 
+  /* ---------------------------------------------------------------- Regeln n ohne Beweisplan (16.12.2026, Reinhard König) */
+  const AUSSENLAGE = 0.8, SCHMAL_M2 = 0.5, RASTER = 0.05, TIEF = 0.3;
+  /** Punkt in einem Raumteil (Außenring ohne Löcher, gerade-ungerade-Regel) */
+  function imTeil(x, y, t) {
+    let c = false;
+    for (const ring of [t.aussen, ...t.loecher]) for (let i = 0, n = ring.length; i < n; i++) {
+      const a = ring[i], b = ring[(i + 1) % n];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+  /** Fläche (m²) eines Raums, die schmaler ist als s: Raster von 5 cm, Öffnung mit einem achsparallelen Quadrat der Seite s (Erosion, dann
+      Dilatation); was dabei wegfällt, ist schmaler. Davon zählt nur, was selbst mindestens TIEF = 0,3 m tief ist (zweite Öffnung): flache
+      Nischen und Versprünge des Umrisses sind keine schmalen Arme. Auf etwa eine Rasterweite genau (zugunsten des Plans). */
+  function schmalFlaeche(Rr, s, h = RASTER) {
+    const T = Rr.teile; if (!T.length) return 0;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const t of T) for (const [x, y] of t.aussen) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const nx = Math.max(1, Math.ceil((x1 - x0) / h)), ny = Math.max(1, Math.ceil((y1 - y0) / h)), A = new Uint8Array(nx * ny);
+    let n = 0;
+    for (let i = 0; i < ny; i++) for (let j = 0; j < nx; j++) {
+      const x = x0 + (j + 0.5) * h, y = y0 + (i + 0.5) * h;
+      if (T.some(t => imTeil(x, y, t))) { A[i * nx + j] = 1; n++; }
+    }
+    // Fenster [v, v+k-1] (vor = true) bzw. [v-k+1, v] (vor = false) entlang x (achse 0) oder y (achse 1): alle (Erosion) bzw. eines (Dilatation)
+    const fenster = (B, achse, alle, vor, k) => {
+      const C = new Uint8Array(nx * ny), L = achse ? ny : nx, M2 = achse ? nx : ny, at = (u, v) => (achse ? v * nx + u : u * nx + v);
+      for (let u = 0; u < M2; u++) {
+        const S = new Int32Array(L + 1); for (let v = 0; v < L; v++) S[v + 1] = S[v] + B[at(u, v)];
+        for (let v = 0; v < L; v++) {
+          const a = vor ? v : v - k + 1, b = vor ? v + k - 1 : v;
+          const lo = Math.max(0, a), hi = Math.min(L - 1, b), z = hi >= lo ? S[hi + 1] - S[lo] : 0;
+          C[at(u, v)] = alle ? (a >= 0 && b < L && z === k ? 1 : 0) : (z > 0 ? 1 : 0);
+        }
+      }
+      return C;
+    };
+    const oeffne = (B, k) => fenster(fenster(fenster(fenster(B, 0, true, true, k), 1, true, true, k), 0, false, false, k), 1, false, false, k);
+    const O = oeffne(A, Math.max(1, Math.floor(s / h + 1e-9) - 1)), W = new Uint8Array(A.length);
+    for (let q = 0; q < A.length; q++) W[q] = A[q] && !O[q] ? 1 : 0;
+    const T2 = oeffne(W, Math.round(TIEF / h)); let weg = 0; for (let q = 0; q < T2.length; q++) weg += T2[q];   // nur Arme ≥ 0,3 m tief
+    return weg * h * h;
+  }
+  /** Breitenregel n ohne Original: Räume mit ≥ SCHMAL_M2 mehr schmaler Fläche als derselbe Raum im Vorbild (höchstens Original);
+      schmal = schmaler als die lichte Mindestbreite des Hauptteils (Programm n) plus Wand. {je: {Raum: [schmale Fläche, im Vorbild] in m²},
+      fehlt: [Räume]} */
+  function breitenPruefen(prog, R) {
+    const B = breitenN(prog), wand = (prog.feld && prog.feld.wand) || 0, je = {}, fehlt = [];
+    prog.raeume.forEach((x, r) => {
+      if (regelBreite(x) == null || !R[r]) return;
+      // Räume aus Teilen: gemessen mit der Breite des Hauptteils; so viel schmale Fläche wie im Vorbild ist erlaubt (Nischen, Teile)
+      const W = B.teile[r], mb = W ? W[0] : B.neu[r] != null ? B.neu[r] : (x[3] || 0); if (!(mb > 0)) return;
+      const f = Math.round(schmalFlaeche(R[r], mb + wand) * 100) / 100; if (f < SCHMAL_M2 - EPS) { je[r] = [f, 0]; return; }
+      const V = prog.vorbild && prog.vorbild[r], R0 = V && V.length ? raeumeVon(V.map(q => ({ r, x1: q[0], y1: q[1], x2: q[2], y2: q[3] })))[r] : null;
+      const erlaubt = R0 ? Math.round(schmalFlaeche(R0, mb + wand) * 100) / 100 : 0;
+      je[r] = [f, erlaubt]; if (f >= erlaubt + SCHMAL_M2 - EPS) fehlt.push(r);
+    });
+    return { je, fehlt };
+  }
+  /** Außenlage ohne Original: jeder Außenraum (opt.aussen) berührt die Fassade auf ≥ anteil · längere Seite seines umschließenden
+      Rechtecks (Balkon mit der Längsseite an der Fassade). {je: {Raum: [Berührung m, Längsseite m]}, fehlt: [Räume]} */
+  function aussenlagePruefen(prog, kanten, R, anteil = AUSSENLAGE) {
+    const sp = spiel(prog), S = fassadeSegmente(prog, kanten), je = {}, fehlt = [];
+    prog.raeume.forEach((x, r) => {
+      if (!opt(x).aussen || !R[r] || !R[r].teile.length) return;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const t of R[r].teile) for (const [px, py] of t.aussen) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
+      const lang = Math.max(x1 - x0, y1 - y0), z = zoneGehrung(R[r].stuecke, sp);
+      const kontakt = S.reduce((s, [a, b]) => s + ivStrecke(a, b, z).reduce((u, q) => u + (q[1] - q[0]) * laenge(a, b), 0), 0);
+      je[r] = [Math.round(kontakt * 1000) / 1000, Math.round(lang * 1000) / 1000];
+      if (kontakt < anteil * lang - EPS) fehlt.push(r);
+    });
+    return { je, fehlt };
+  }
+
   /* ---------------------------------------------------------------- Anfrage an den Furnisher (moebel.py anfrage) */
   const TYP = { "Wohnen": "LIVING_ROOM", "Wohnen/Essen": "LIVING_DINING", "Essen": "DINING", "Küche": "KITCHEN", "Wohnküche": "KITCHEN_DINING",
     "Zimmer": "ROOM", "Schlafzimmer": "BEDROOM", "Bad": "BATHROOM", "Flur": "CORRIDOR", "Abstellraum": "STOREROOM" };
@@ -310,11 +445,15 @@
 
   /* ---------------------------------------------------------------- Dienstprüfung */
   /** Prüfung eines Plans ohne Möblierung: Stufe 1, Badregel, Anfrage an den Furnisher. plan: [{r, x1, y1, x2, y2, poly?}] in m */
-  function pruefe(id, prog, kanten, zusatz, plan) {
-    const R = raeumeVon(plan), s1 = stufe1(prog, kanten || prog.feld.kanten || [], R), bad = badDienst(prog, R);
-    const a = anfrage(id, prog, kanten || prog.feld.kanten || [], zusatz, R);
+  function pruefe(id, prog, kanten, zusatz, plan, regeln) {
+    const K = kanten || prog.feld.kanten || [], R = raeumeVon(plan), s1 = stufe1(prog, K, R), bad = badDienst(prog, R);
+    const a = anfrage(id, prog, K, zusatz, R);
+    // Regeln n (16.12.2026): Außenraum mit der Längsseite an der Fassade und Breite nach Raumart zählen in Stufe 1; ohne regeln wie bisher
+    if (regeln === "n") { s1.aussenlage = aussenlagePruefen(prog, K, R); s1.breiten = breitenPruefen(prog, R);
+      s1.ok = s1.ok && !s1.aussenlage.fehlt.length && !s1.breiten.fehlt.length; }
     return { stufe1: s1, bad, anfrage: a.anfrage, index: a.index,
-      m1: s1.fassade.fehlt.length + (s1.eingang === false ? 1 : 0) + (s1.unerreicht ? s1.unerreicht.length : 0) };
+      m1: s1.fassade.fehlt.length + (s1.eingang === false ? 1 : 0) + (s1.unerreicht ? s1.unerreicht.length : 0) +
+          (s1.aussenlage ? s1.aussenlage.fehlt.length : 0) + (s1.breiten ? s1.breiten.fehlt.length : 0) };
   }
   /** Räume ohne Möbel (Antwort des Furnishers; Fehler der ganzen Wohnung = 99 wie in der Studie) */
   const moebelLeer = erg => !erg ? 0 : erg.error ? 99 : (erg.rooms || []).filter(x => !(x.furnished && !x.error)).length;
@@ -322,11 +461,12 @@
   const maengel = (p, erg) => [p.m1, (p.anfrage.rooms.length ? moebelLeer(erg) : 0) + (p.bad ? 0 : 1)];
   const besser = (a, b) => !b || a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);   // a hat weniger Mängel als b
   /** Ganze Prüfung in einem Zug (Node, Tests): Mängel und Einzelbefunde */
-  function pruefeGanz(id, prog, kanten, zusatz, plan, geometrie) {
-    const p = pruefe(id, prog, kanten, zusatz, plan), erg = p.anfrage.rooms.length ? Moebel.moebliere(p.anfrage, !!geometrie) : null;
+  function pruefeGanz(id, prog, kanten, zusatz, plan, geometrie, regeln) {
+    const p = pruefe(id, prog, kanten, zusatz, plan, regeln), erg = p.anfrage.rooms.length ? Moebel.moebliere(p.anfrage, !!geometrie) : null;
     return Object.assign(p, { moebel: erg, maengel: maengel(p, erg) });
   }
 
-  return { RAUM_ZIEL, ZIEL, G_FLAECHE, ABZUG, FASSADE_M, mindestNeu, programmMit, raeumeVon, breite, wand, stufe1, badDienst, badBreiten,
+  return { RAUM_ZIEL, ZIEL, G_FLAECHE, ABZUG, FASSADE_M, BREITE_N, AUSSENLAGE, mindestNeu, programmMit, regelBreite, breiteOriginal, breitenN,
+           breitenPruefen, aussenlagePruefen, raeumeVon, breite, wand, stufe1, badDienst, badBreiten,
            anfrage, bereinige, aufRand, pruefe, pruefeGanz, moebelLeer, maengel, besser };
 });

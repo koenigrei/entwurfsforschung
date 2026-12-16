@@ -666,6 +666,12 @@
      Eingang und Erreichbarkeit, dann Möblierung und Bad), bei Gleichstand die aus Kette 1. Prüfteil der Studie: 70,3 → 81,1 % bewohnbar. ---------- */
   const BW = window.KremlasBewohnbar, BW_SA = window.KREMLAS_SAMMLUNG;
   const BW_F = SEITE === "sammlung" && BW && BW_SA && BW_SA.fassung && Modell.FASSUNGEN[BW_SA.fassung + "_h"] ? BW_SA.fassung : null;
+  /* Regeln n (neu, 16.12.2026, Reinhard König): Kette 1 sucht mit Programm n (lichte Breite nach Raumart: Räume mit Tageslicht 2,0 m,
+     Küche 1,5 m, Flure, Bäder und Nebenräume 1,0 m, höchstens wie im Original; Bäder wie g), Kette 2 und der Server mit n und den
+     Breiten von h darüber; beide mit den Parametern aussenlage (Balkon mit der Längsseite an der Fassade) und schmal (kein schmaler Arm
+     an beschnittenen Raumteilen). Die Prüfung ohne Original zählt Balkon und Breiten in Stufe 1. Mit ?regeln=b3c wie bis zum 16.12.2026. */
+  const BW_N = !!BW_F && !/[?&]regeln=b3c\b/.test(location.search) && !!Modell.FASSUNGEN[BW_F + "_n"];
+  const BW_K1 = BW_N ? "_n" : "_g", BW_K2 = BW_N ? "_nh" : "_h", BW_REGLER = BW_N ? { aussenlage: BW.AUSSENLAGE, schmal: true } : {};
   const bewohnbarAn = () => !!(BW_F && $("l-bewohnbar") && $("l-bewohnbar").checked);
   let bwStand = null;
   if ($("l-bewohnbar") && !BW_F) $("l-bewohnbar").closest("label").hidden = true;
@@ -687,7 +693,7 @@
     feld(window.SIM && SIM.zustand);
     const k = Modell.PX_M, m3 = v => +(v / k).toFixed(3), P0 = Modell.PROGRAMME[BW_F], Z = BW_SA.pruefung || {};
     const plan = (T.plan || Modell.grundriss(T.ind, 300, Modell.TEILE_PX)).map(q => Object.assign({ r: q.r, x1: m3(q.x1), y1: m3(q.y1), x2: m3(q.x2), y2: m3(q.y2) }, q.poly ? { poly: q.poly.map(([x, y]) => [m3(x), m3(y)]) } : {}));
-    try { const p = BW.pruefe(BW_SA.id, P0, Z.k || P0.feld.kanten, { baeder: Z.b || [], kuecheOffen: Z.o || [] }, plan); T.bw = { p }; }
+    try { const p = BW.pruefe(BW_SA.id, P0, Z.k || P0.feld.kanten, { baeder: Z.b || [], kuecheOffen: Z.o || [] }, plan, BW_N ? "n" : undefined); T.bw = { p }; }
     catch (e) { console.warn("Dienstprüfung:", e); T.bw = { p: null, maengel: [99, 99] }; return T.bw; }
     if (!T.bw.p.anfrage.rooms.length) { T.bw.maengel = BW.maengel(T.bw.p, null); return T.bw; }
     moebliereSpaeter(T.bw.p.anfrage).then(erg => { T.bw.erg = erg; T.bw.maengel = BW.maengel(T.bw.p, erg); zeichneKarten(); bwWeiter(); });
@@ -703,6 +709,8 @@
     n(p.stufe1.fassade.fehlt, "Fassade", "façade");
     if (p.stufe1.eingang === false) { kurz.push(text({ de: "Eingang", en: "entrance" })); lang.push(text({ de: "Wohnungstür nicht am Eingang", en: "flat door not at the entrance" })); }
     n(p.stufe1.unerreicht || [], "unerreichbar", "unreachable");
+    if (p.stufe1.aussenlage) n(p.stufe1.aussenlage.fehlt, "Balkon quer zur Fassade", "balcony end-on to the façade");   // Regeln n
+    if (p.stufe1.breiten) n(p.stufe1.breiten.fehlt, "zu schmal", "too narrow");
     const e = T.bw.erg, leer = !e ? [] : e.error ? null : p.index.filter((r, i) => !(e.rooms[i] && e.rooms[i].furnished && !e.rooms[i].error));
     if (leer === null) { kurz.push(text({ de: "Möbel ?", en: "furniture ?" })); lang.push(text({ de: "Möblierung gescheitert", en: "furnishing failed" })); }
     else n(leer, "ohne Möbel", "unfurnished");
@@ -726,14 +734,14 @@
     bwStand.fertig = true; karten = L; karten.forEach((T, i) => { T.empfohlen = i === 0; }); gewaehlt = -1; zeichneKarten();
     const zweite = bwStand.kette === 2 ? text({ de: " Zweite Suche mit breiteren Räumen lief.", en: " A second search with wider rooms ran." }) : "";
     status(!L.length ? text({ de: "Kein gültiger Grundriss gefunden." + zweite, en: "No valid floor plan found." + zweite })
-      : bwOk(L[0]) ? text({ de: `Karte 1 besteht die Prüfung der Bewohnbarkeit (Fassade, Eingang, Erreichbarkeit, Möblierung, Bad).${zweite} Klick lädt einen Grundriss in die Ansicht oben.`,
-                            en: `Card 1 passes the habitability check (façade, entrance, reachability, furnishing, bathroom).${zweite} Click one to load it above.` })
+      : bwOk(L[0]) ? text({ de: `Karte 1 besteht die Prüfung der Bewohnbarkeit (Fassade, Eingang, Erreichbarkeit${BW_N ? ", Balkon, Raumbreiten" : ""}, Möblierung, Bad).${zweite} Klick lädt einen Grundriss in die Ansicht oben.`,
+                            en: `Card 1 passes the habitability check (façade, entrance, reachability${BW_N ? ", balcony, room widths" : ""}, furnishing, bathroom).${zweite} Click one to load it above.` })
       : text({ de: `Keine Karte ohne Mängel; Karte 1 hat die wenigsten (${bwMaengel(L[0]).kurz}).${zweite} Klick lädt einen Grundriss in die Ansicht oben.`,
                en: `No card without defects; card 1 has the fewest (${bwMaengel(L[0]).kurz}).${zweite} Click one to load it above.` }));
   }
   function bwKette2() {
     const B0 = bwStand.basis; bwStand.kette = 2; bwStand.karten1 = karten.slice();
-    const p = Object.assign({}, B0.param, { fassung: BW_F + "_h" });
+    const p = Object.assign({}, B0.param, { fassung: BW_F + BW_K2 }, BW_REGLER);
     suche = { anzahl: B0.n, haus: false, t0: performance.now(), param: p, serverJa: B0.serverJa && !bwStand.server, server: null, bw: true, kette: 2, S: Modell.sucheNeu(p, Zufall.zufall, B0.opt) };
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
@@ -747,7 +755,7 @@
     else {
       const L = S.S.lauf; if (!L || !L.z || L.z.t < 1) return;
       const z = L.z; ind = Modell.kopie(z.eltern.reduce((a, e) => (e.f3 < a.f3 ? e : a), z.eltern[0]));
-      zS = { feld: z.feld, fest: z.fest, programm: S.bw ? BW_F + "_h" : z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap, og: z.og || null };
+      zS = { feld: z.feld, fest: z.fest, programm: S.bw ? BW_F + BW_K2 : z.programm, paare: z.paare.map(q => q.slice()), eltern: z.eltern.map(Modell.kopie), t: z.t, rlap: z.rlap, og: z.og || null };
     }
     const mitF = !!S.bw && !nach, nr = ++serverNr, wand = !!S.param.wand, sch = schluessel;
     server = { nr, zustand: "sende", t0: performance.now(), fassade: mitF, nachfrage: !!nach }; S.server = nr;
@@ -760,7 +768,7 @@
     };
     let aufgabe;
     // Haus (15.12.2026): beide Geschosse in einer Aufgabe, der Dienst hält Treppe und Luftraum deckungsgleich und legt das Podest vor die Treppe
-    try { aufgabe = zS.og ? Modell.hausAufgabe(zS, ind) : Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; } catch (e) { fertig("fehler"); return; }
+    try { aufgabe = zS.og ? Modell.hausAufgabe(zS, ind) : Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; if (mitF && BW_N) aufgabe.aussenlage = BW.AUSSENLAGE; } catch (e) { fertig("fehler"); return; }
     fetch(DIENST + "?aktion=start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aufgabe) })
       .then(r => r.json().then(d => ({ code: r.status, d })))
       .then(({ code, d }) => {
@@ -777,7 +785,7 @@
             const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
             if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
             const T = zS.og ? Modell.hausAusLoesung(zS, ind, e.rechtecke, e.og_rechtecke, Zufall.zufall(7), 800)
-              : Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? { funktion: true, fassadeM: BW.FASSADE_M } : null);
+              : Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? Object.assign({ funktion: true, fassadeM: BW.FASSADE_M }, BW_REGLER) : null);
             if (!T) return fertig("ungueltig", sek);
             T.sek = sek; T.fassade = mitF; T.ort = server.ort && server.ort.de !== "wartet auf das Rechengerät" ? server.ort : null; if (S.bw) { T.kette = S.kette; bwPruefen(T); }
             if (suche && suche.server === nr) suche.S.treffer.push(T);
@@ -814,7 +822,7 @@
       b.append(c, u);
       if (T.bw) {                                                        // Bewohnbarkeit (B3c): Ergebnis der Dienstprüfung
         const v = document.createElement("span"); v.className = "mono l-bewohnbar-text";
-        if (T.kette === 2 || /_h$/.test(T.programm)) v.append(text({ de: "breitere Räume · ", en: "wider rooms · " }));
+        if (T.kette === 2 || /_n?h$/.test(T.programm)) v.append(text({ de: "breitere Räume · ", en: "wider rooms · " }));
         if (!T.bw.maengel) v.append(text({ de: "prüfe Bewohnbarkeit …", en: "checking habitability …" }));
         else if (bwOk(T)) v.append(text({ de: "bewohnbar ✓ (Prüfung ohne Original)", en: "habitable ✓ (check without the original)" }));
         else { const m = bwMaengel(T); v.append(text({ de: "Mängel: ", en: "defects: " }) + m.kurz); v.title = m.lang; }
@@ -871,7 +879,7 @@
     const p = Object.assign({}, SIM.param), bw = bewohnbarAn() && !haus(z);
     serverAbbrechen(); server = null; serverNr++; serverHinweis = null;   // Antworten einer früheren Anfrage nicht mehr annehmen
     const opt = { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
-    const ps = bw ? Object.assign({}, p, { fassung: BW_F + "_g" }) : p;  // Bewohnbarkeit: Kette 1 sucht mit Programm g
+    const ps = bw ? Object.assign({}, p, { fassung: BW_F + BW_K1 }, BW_REGLER) : p;  // Bewohnbarkeit: Kette 1 sucht mit Programm g bzw. n (Regeln n, 16.12.2026)
     suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: ps, serverJa: serverMoeglich(z), server: null, bw, kette: 1, S: Modell.sucheNeu(ps, Zufall.zufall, opt) };
     bwStand = bw ? { kette: 1, server: false, basis: { n, param: p, opt, serverJa: serverMoeglich(z) }, karten1: null, fertig: false, gestoppt: false } : null;
     schluessel = schluesselVon(p); karten = []; gewaehlt = -1; zeichneKarten();
