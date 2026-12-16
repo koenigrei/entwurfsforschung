@@ -145,15 +145,14 @@
   },
   {
    "id": "graph-weimar",
-   "angekuendigt": true,
    "titel": {
     "de": "A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use",
     "en": "A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use"
    },
    "autoren": "R. König",
    "kategorie": {
-    "de": "Arbeitspapier in Vorbereitung",
-    "en": "Working paper in preparation"
+    "de": "Preprint",
+    "en": "Preprint"
    },
    "jahr": 2026,
    "datum": "2026-12-16",
@@ -161,7 +160,7 @@
     "de": "Feste Regeln machen aus OpenStreetMap ein Netz mit einer Linie je Straße, das weniger davon abhängt, wie genau kartiert wurde. Geprüft an Fußgängerzählungen in 21 Londoner Bezirken und in Weimar.",
     "en": "Fixed rules turn OpenStreetMap into a network with one line per street that depends less on how carefully a place was mapped. Tested against pedestrian counts in 21 London boroughs and in Weimar."
    },
-   "pdf": "_prozess/recherche_space_syntax/arbeitspapier_graph/artikel/artikel.pdf",
+   "pdf": "_prozess/recherche_space_syntax/arbeitspapier_graph/artikel/infau_wp_v1.0/infau_wp_2026-05_general_purpose_street_network_v1.0.pdf",
    "band_links": [
     {
      "href": "bewertung/",
@@ -174,7 +173,11 @@
    "anzeige": {
     "de": "Ein universell einsetzbares Straßennetz aus OpenStreetMap zur Vorhersage von Fußverkehr und Nutzungen",
     "en": "A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use"
-   }
+   },
+   "doi": "10.5281/zenodo.25234080",
+   "nummer": "2026-05",
+   "version": "1.0",
+   "html": "_prozess/recherche_space_syntax/arbeitspapier_graph/artikel/infau_wp_v1.0/html/artikel.html"
   },
   {
    "id": "grundrissstudie",

@@ -5,15 +5,15 @@
 <script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Worum es geht: Ein universell einsetzbares Straßennetz aus OpenStreetMap · InfAU Working Paper 2026-05 in Vorbereitung</title>
+<title>Worum es geht: Ein Straßennetz aus OpenStreetMap, das überall gleich gezeichnet ist · InfAU Working Paper 2026-05</title>
 <link rel="stylesheet" href="../../schrift/geist.css">
 <style>
-/* VOICE  ruhig und genau, für Planer und Nachbarfächer; ein Konzept zur Diskussion, erster Befund nur zur Wahl des Ziels
-   IDEA   dieselbe Stadt, dreimal anders als Graph gezeichnet
-   PICTURE dieselbe Kreuzung als OSM-Rohnetz, aufbereitetes Netz und Handzeichnung; verschachtelte Ebenen; Zeitleiste
-   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Straßen und Netze, Grün nur für Parkwege, Zinnober für Zählungen
+/* VOICE  ruhig und genau, einfache Sprache, für Planer und Architekten
+   IDEA   dieselbe Straße einmal so, wie OpenStreetMap sie zeichnet, einmal als eine Linie: Zählt die Straße oder die Zeichnung?
+   PICTURE Schema Roh-OSM → Regeln → GN mit Anfangs- und Endpunkten; Karte London aus dem Artikel; Urteile N und L; Balken der erklärten Anteile
+   COLOUR Papier weiß / Nacht schwarz, Blau des KI Lab für Netz und GN, Zinnober für Anfangs- und Endpunkte und Roh-OSM, Grau für die angenommene Aufbereitung, Grün für Grünflächen
    TYPE   Geist 300/600 + Geist Mono für Kennungen */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--blue2:light-dark(#dfe2fd,#1f2246);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--park:light-dark(#2f9e5b,#5fd08b);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--band:light-dark(#e9e9ee,#222228);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--grey:light-dark(#9a9aa3,#6c6c74);--green:light-dark(#2f8f4e,#6fd08f);--greenSoft:light-dark(#e7f4ea,#0d2214)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 html[lang=de] [lang=en]:not(html){display:none!important}
@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",syste
 a{color:var(--blue)}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
 .wrap{max-width:1180px;margin:0 auto}
-h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:24ch}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
 h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
 h3{font-weight:600;font-size:17px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:70ch}
@@ -39,98 +39,87 @@ p{margin:0 0 12px;max-width:70ch}
 .knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
 .knopf:hover{background:var(--blueSoft)}
-.hinweis{margin-top:22px;border:1.5px dashed var(--red);border-radius:10px;padding:12px 16px;max-width:82ch;font-size:15px;color:var(--ink)}
-.hinweis b{color:var(--red)}
 nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
 nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
 nav.scroll a:hover{color:var(--ink)}
-/* Skizzen */
-.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,22px);margin-top:26px}
-.sk{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
-.sk svg{display:block;width:100%;height:auto}
-.sk figcaption{margin-top:8px;font-size:15px;line-height:1.4;color:var(--ink2)}
-.sk figcaption b{display:block;color:var(--ink)}
-.blk{fill:var(--soft)}
-/* Balken */
-.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.rows{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:15px}
-.bar{height:16px;background:var(--soft);border-radius:8px;overflow:hidden}
-.bar span{display:block;height:100%;background:var(--blue);border-radius:8px}
-.row .w{font-weight:600;text-align:right;white-space:nowrap}
-.rows.ki .bar{position:relative;overflow:visible}
-.rows.ki .bar i{position:absolute;top:7px;height:2px;background:var(--ink);opacity:.55}
-.rows.ki .row.ziel .lab{font-weight:600}
-.rows.ki .row.s .bar span{background:var(--grey)}
-.rows.ki .row.opt .lab{font-weight:600}
-.rows.ki .row.opt .bar span{background:var(--red)}
-.spann{margin-top:22px;display:grid;gap:14px}
-.sp{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
-.achse{position:relative;height:28px;border-bottom:1px solid var(--line)}
-.achse .r{position:absolute;top:6px;height:16px;border-radius:8px}
-.achse .r.s{background:var(--blue)}
-.achse .r.n{background:var(--red)}
-.ticks{position:relative;height:18px;font-size:13px;color:var(--muted)}
-.ticks span{position:absolute;transform:translateX(-50%)}
-.klein{font-size:14px;color:var(--muted)}
-/* Ebenen und Graphen */
-.ebenen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.eb{margin:0}
-.eb svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.eb figcaption{font-size:15px;margin-top:6px;color:var(--ink2)}
-.eb figcaption b{color:var(--ink)}
+.q{font-size:clamp(19px,2.2vw,24px);font-weight:300;line-height:1.35;max-width:48ch;margin:4px 0 18px}
+.etikett{display:inline-block;border:1px solid var(--muted);color:var(--muted);border-radius:999px;padding:1px 10px;font-size:13px;margin-bottom:10px}
+/* Schema */
+.chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:10px;margin-top:8px}
+.node{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
+.node b{display:block;font-weight:600;font-size:17px;margin-bottom:2px}
+.node small{display:block;color:var(--ink2);font-size:14px;line-height:1.4}
+.node.regeln{background:transparent;border:1.5px solid var(--blue)}
+.node ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--ink2);line-height:1.4}
+.node ol li{margin:3px 0}
+.arr{color:var(--muted);font-size:22px;align-self:center}
+.schema{display:block;width:100%;height:auto;margin:8px 0 10px}
+.schema .park{fill:var(--greenSoft);stroke:var(--green);stroke-width:.8}
+.schema .ln path{fill:none;stroke:var(--blue);stroke-width:1.3;stroke-linecap:round}
+.schema .ln.gn path{stroke-width:3}
+.schema .pt path{fill:none;stroke:var(--red);stroke-width:4.6;stroke-linecap:round;stroke-dasharray:0 15}
+.schema .pfad{fill:none;stroke:var(--green);stroke-width:1.4;stroke-dasharray:4 3}
+.schema .gw{fill:var(--red)}
+.schema .kn{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende i{display:inline-block;width:22px;border-top:3px solid var(--blue);border-radius:2px}
+.legende i.pt{width:9px;height:9px;border:0;border-radius:50%;background:var(--red)}
+.legende i.gr{width:14px;height:11px;border:1px solid var(--green);background:var(--greenSoft);border-radius:2px}
+.legende i.pf{border-top:1.6px dashed var(--green)}
+.legende i.g{border-top-width:6px}
+.legende i.o{border-top:6px solid var(--red)}
+.legende i.a{border-top:6px solid var(--grey)}
+.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.test{border:1.5px solid var(--blue);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--ink2)}
+.test b{color:var(--blue)}
+.regel{margin-top:18px;border-left:3px solid var(--blue);padding:4px 0 4px 14px;color:var(--ink2);max-width:80ch}
+figure{margin:26px 0 0}
+figure img{display:block;width:100%;max-width:860px;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:82ch}
+/* Karten */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
 .card{border:1px solid var(--line);border-radius:10px;padding:16px}
-.card.opt{border-style:dashed}
-.card.haupt{border:1.5px solid var(--blue)}
 .card .mono{color:var(--muted)}
-.card .k{font-family:"Geist Mono",ui-monospace,monospace;font-weight:600;color:var(--blue);margin-right:6px}
 .card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
-.regel{margin-top:18px;border-left:3px solid var(--blue);padding:4px 0 4px 14px;color:var(--ink2);max-width:80ch}
-.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
+#planung .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+/* Ergebnisse */
+.teil{margin-top:34px}
+.teil:first-of-type{margin-top:8px}
+.urteile{display:grid;gap:10px;margin-top:12px}
+.urteil{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) minmax(0,10em);gap:6px 16px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.urteil b{font-weight:600}
+.urteil small{display:block;color:var(--muted);font-size:13px}
+.urteil .mitte{font-size:14.5px;color:var(--ink2)}
+.urteil.haupt{border-color:var(--ink2)}
+.pill{justify-self:start;border:1px solid currentColor;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap}
+.pill.ja{color:var(--blue);font-weight:600}
+.pill.offen{color:var(--muted)}
+.pill.nein{color:var(--red)}
+.balken{margin-top:14px;display:grid;gap:8px;max-width:860px}
+.gruppe{font-size:13px;color:var(--muted);margin-top:8px}
+.zeile{display:grid;grid-template-columns:minmax(0,15em) 3.2em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.zw{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.spur{position:relative;height:22px;background:repeating-linear-gradient(to right,var(--soft) 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%);border-radius:4px}
+.spur .v{position:absolute;left:0;top:4px;bottom:4px;border-radius:3px;background:var(--blue)}
+.spur .v.o{background:var(--red)}
+.spur .v.a{background:var(--grey)}
+.spur .v.n{background:var(--ink2);opacity:.55}
+.zwei{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:22px}
+.kasten{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kasten.blau{border-color:var(--blue);border-width:1.5px}
+.gross{font-size:clamp(28px,3.4vw,38px);font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
 .zahlen div{border-top:2px solid var(--blue);padding-top:8px;font-size:14px;color:var(--ink2)}
-.zahlen div.r{border-top-color:var(--red)}
-.zahlen div.g{border-top-color:var(--park)}
-.gross{display:block;font-size:clamp(26px,3vw,34px);font-weight:300;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
-/* Zählstellen */
-.zonen{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:10px}
-.zo{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;border:1px solid var(--line);border-radius:8px}
-.zo i{display:block;aspect-ratio:1;border-radius:50%;background:var(--red)}
-.jahre{display:grid;gap:8px;margin-top:14px}
-.jr{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
-.pkt{display:flex;flex-wrap:wrap;gap:3px}
-.pkt i{width:9px;height:9px;border-radius:50%;background:var(--red);opacity:.7}
-/* Fragen */
-.fragen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px;margin-top:16px}
-.fr{border:1px solid var(--line);border-radius:12px;padding:14px}
-.fr.kern{border:2px solid var(--blue)}
-.fr .mono{color:var(--blue);font-weight:600}
-.fr svg{width:100%;height:auto;display:block;margin:6px 0 8px}
-.fr p{font-size:15px;color:var(--ink2);margin:0}
-/* Schritte */
-.schritte{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
-.schritt{border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
-.schritt::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font-weight:600;font-size:14px;margin-bottom:8px}
-.schritt p{font-size:15px;color:var(--ink2);margin:0}
-/* Zeitleiste */
-.zeit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:22px}
-.zt{border-top:4px solid var(--blue2);padding:14px 14px 0 0;position:relative}
-.zt::before{content:"";position:absolute;top:-10px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--blue2)}
-.zt.f{border-color:var(--blue)}
-.zt.f::before{background:var(--blue);border-color:var(--blue)}
-.zt.j::before{border-color:var(--blue)}
-.zt strong{display:block}
-.zt .mono{color:var(--muted)}
-.zt ul{margin:6px 0 0;padding-left:16px;font-size:14.5px;color:var(--ink2)}
-.zt li{margin:3px 0}
+.zahlen div.o{border-top-color:var(--red)}
 ul.plain{padding-left:18px;margin:6px 0}
 ul.plain li{margin:6px 0;color:var(--ink2);max-width:80ch}
 ul.plain li b{color:var(--ink)}
 .quellen li{font-size:15px}
 footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
 footer p{max-width:90ch}
-@media(max-width:900px){.zwei{grid-template-columns:minmax(0,1fr)}.zonen{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:620px){.drei,.ebenen{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 3em}.row .lab{grid-column:1/-1}.sp{grid-template-columns:minmax(0,1fr)}.zeit{grid-template-columns:minmax(0,1fr)}.zt{border-top:0;border-left:4px solid var(--blue2);padding:0 0 16px 18px}.zt.f{border-color:var(--blue)}.zt::before{top:0;left:-10px}}
+@media(max-width:860px){.chain,.zwei,.tests{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);justify-self:center}}
+@media(max-width:620px){.urteil{grid-template-columns:minmax(0,1fr)}.zeile{grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px}.zeile .spur{grid-column:1/-1}.zahlen{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -140,313 +129,255 @@ footer p{max-width:90ch}
       <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
       <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
     </div>
-    <h1><span lang="de">Ein universell einsetzbares Straßennetz aus OpenStreetMap zur Vorhersage von Fußverkehr und Nutzungen</span><span lang="en">A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use</span></h1>
-    <p class="lead" lang="de"><b>Ein regelbasierter Algorithmus, geprüft an Fußgängerzählungen in Weimar und London.</b> Wer die Zentralität von Straßen berechnet, braucht das Wegenetz als Graph. Wie man ihn aus OpenStreetMap aufbereitet, ist nicht einheitlich festgelegt, und wie genau eine Stadt kartiert ist, verändert das Ergebnis. Die neue Fassung schlägt deshalb feste, theoretisch begründete Regeln vor: eine Linie je Straße, und jeder Straßenabschnitt zählt einmal als Anfang und Ende von Wegen. Geprüft wird, ob das Netz noch von der Zeichnung abhängt und wie gut es Fußgängerzählungen in 21 Londoner Bezirken und in Weimar beschreibt.</p>
-    <p class="lead" lang="en"><b>A rule-based algorithm, tested against pedestrian counts in Weimar and London.</b> Anyone who computes the centrality of streets needs the path network as a graph. There is no agreed way to prepare it from OpenStreetMap, and how carefully a town is mapped changes the result. The new version therefore proposes fixed rules with a theoretical basis: one line per street, and each street section counts once as a start and end of trips. It tests whether the network still depends on the drawing and how well it describes pedestrian counts in 21 London boroughs and in Weimar.</p>
-    <p class="meta" lang="de">InfAU Working Paper 2026-05 · neue Fassung in Vorbereitung · Stand 16.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
-    <p class="meta" lang="en">InfAU Working Paper 2026-05 · new version in preparation · as of 16 December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <h1><span lang="de">Zeigt die Netzanalyse die Straßen – oder nur, wie genau sie kartiert sind?</span><span lang="en">Does a network analysis show the streets – or only how carefully they were mapped?</span></h1>
+    <p class="lead" lang="de">Feste Regeln machen aus OpenStreetMap ein Straßennetz mit einer Linie je Straße. Geprüft wird es an Fußgängerzählungen in London und Weimar.</p>
+    <p class="lead" lang="en">Fixed rules turn OpenStreetMap into a street network with one line per street. It is tested against pedestrian counts in London and Weimar.</p>
+    <p class="meta" lang="de">Artikel (englisch): <i>A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use: A rule-based algorithm, tested against pedestrian counts in Weimar and London</i></p>
+    <p class="meta" lang="en">Article: <i>A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use: A rule-based algorithm, tested against pedestrian counts in Weimar and London</i></p>
+    <p class="meta" lang="de">InfAU Working Paper No. 2026-05 · Version 1.0 · 16.12.2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">InfAU Working Paper No. 2026-05 · Version 1.0 · 16 Dec 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
     <div class="knoepfe">
+      <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the article</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.25234080"><span lang="de">Auf Zenodo: PDF, Zitieren ↗</span><span lang="en">On Zenodo: PDF, cite ↗</span></a>
+      <a class="knopf" href="https://gitlab.uni-weimar.de/cora4753/osm-graph-weimar/-/tree/wp-2026-05-v1.0"><span lang="de">Code und Daten zum Nachrechnen ↗</span><span lang="en">Code and data to recompute ↗</span></a>
       <a class="knopf" href="bewertung/"><span lang="de">Netze vergleichen und bewerten</span><span lang="en">Compare and rate the networks</span></a>
-      <a class="knopf" href="https://gitlab.uni-weimar.de/cora4753/osm-graph-weimar"><span lang="de">Code und Daten zum Nachrechnen ↗</span><span lang="en">Code and data to recompute ↗</span></a>
-      <a class="knopf" href="https://gitlab.uni-weimar.de/infau/lab-projects/wp-graph-weimar"><span lang="de">Projekt auf GitLab (Professur) ↗</span><span lang="en">Project on GitLab (chair members) ↗</span></a>
-      <a class="knopf" href="../pruefstudie-zentralitaet/"><span lang="de">Zur Hauptstudie</span><span lang="en">To the main study</span></a>
-      <a class="knopf" href="../"><span lang="de">Alle Publikationen</span><span lang="en">All publications</span></a>
     </div>
-    <p class="hinweis" lang="de"><b>Neue Fassung in Vorbereitung.</b> Das Arbeitspapier wird zur Zeit als neue Fassung mit dem Netz GN fertiggestellt; die Ergebnisse folgen hier nach der Veröffentlichung. Die Netze lassen sich schon in der <a href="bewertung/">Bewertungsseite</a> vergleichen. <b>Alle folgenden Abschnitte beschreiben die frühere Fassung</b> (Entwurf 5 vom 9.12.2026), in der eine OSM-Aufbereitung an Bieliks Handkarte von Weimar angepasst wurde.</p>
-    <p class="hinweis" lang="de"><b>Frühere Fassung, Teil B ist gerechnet.</b> Das optimierte OSM-Netz erklärt die Zählungen 2016 schwächer als Bieliks Karte (R²&nbsp;0,27 gegen 0,48). Ob der Abstand wirklich so groß ist, lässt sich mit 20 Zonen nicht sicher sagen; das vorher festgelegte Urteil lautet „unentschieden“. <b>Teil C</b> findet an den Gebäudenutzungen aus dem Kataster keinen Zusammenhang über Marktnähe und Dichte hinaus, der Vergleich der Netze bleibt auch dort „unentschieden“; bei Läden und Lokalen aus OpenStreetMap zeigt Bieliks Karte einen kleinen Zusammenhang, das optimierte Netz kaum einen. Die <b>Nachzählungen 2025 und 2026</b> bestätigen das Muster an den Orten von 2016; an neu gewählten Orten erklärt die Zentralität die Zählungen kaum (Abschnitt „Ergebnis“). Das Arbeitspapier ist noch nicht begutachtet.</p>
-    <p class="hinweis" lang="en"><b>New version in preparation.</b> The working paper is being completed as a new version with the network GN; its results will follow here after publication. The networks can already be compared on the <a href="bewertung/">rating page</a>. <b>All following sections describe the earlier version</b> (draft 5 of 9 December 2026), in which an OSM preparation was tuned to Bielik's hand-drawn map of Weimar.</p>
-    <p class="hinweis" lang="en"><b>Part B has been computed.</b> The tuned OSM network explains the 2016 counts less well than Bielik’s map (R²&nbsp;0.27 against 0.48). Whether the gap is really that large cannot be said with certainty from 20 zones; the verdict fixed in advance is “undecided”. <b>Part C</b> finds no association with the building uses from the cadastre beyond closeness to the market square and density, and the comparison of the networks is “undecided” there too; for shops and cafés from OpenStreetMap, Bielik’s map shows a small association, the tuned network hardly any. The <b>recounts of 2025 and 2026</b> confirm the pattern at the 2016 locations; at newly chosen locations, centrality hardly explains the counts (section “Result”). The working paper has not yet been reviewed.</p>
-    <div class="drei" id="drei">
-      <figure class="sk"><svg id="skRoh" viewBox="0 0 200 150" role="img" aria-label="OSM roh: Straßenmitte, Gehsteige auf beiden Seiten, Querungen und viele Knoten / raw OSM: centreline, sidewalks on both sides, crossings and many nodes"></svg><figcaption><b lang="de">OSM roh</b><b lang="en">Raw OSM</b><span lang="de">Gehsteige als eigene Linien, Querungen, viele Knoten</span><span lang="en">sidewalks as separate lines, crossings, many nodes</span></figcaption></figure>
-      <figure class="sk"><svg id="skAuf" viewBox="0 0 200 150" role="img" aria-label="Aufbereitet: eine Linie je Straße, der Fußweg durch den Block bleibt / prepared: one line per street, the footpath through the block remains"></svg><figcaption><b lang="de">Aufbereitet nach Regeln</b><b lang="en">Prepared by rules</b><span lang="de">eine Linie je Straße, eigenständige Fußwege bleiben</span><span lang="en">one line per street, independent footpaths remain</span></figcaption></figure>
-      <figure class="sk"><svg id="skHand" viewBox="0 0 200 150" role="img" aria-label="Von Hand gezeichnet: gerade Stücke, Kurven vereinfacht / drawn by hand: straight pieces, curves simplified"></svg><figcaption><b lang="de">Von Hand gezeichnet</b><b lang="en">Drawn by hand</b><span lang="de">gerade Stücke, Kurven vereinfacht, nach Ortskenntnis</span><span lang="en">straight pieces, curves simplified, from local knowledge</span></figcaption></figure>
-    </div>
-    <p class="klein" style="margin-top:10px" lang="de">Skizzen zur Erklärung: dieselbe Kreuzung, dreimal als Graph.</p>
-    <p class="klein" style="margin-top:10px" lang="en">Explanatory sketches: the same crossing, drawn as a graph three times.</p>
   </div>
 </header>
 <nav class="scroll" aria-label="Abschnitte / sections">
-  <a href="#ergebnis"><span lang="de">Ergebnis</span><span lang="en">Result</span></a>
   <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
-  <a href="#ziel"><span lang="de">Das Ziel</span><span lang="en">The target</span></a>
   <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
-  <a href="#graphen"><span lang="de">Graphen</span><span lang="en">Graphs</span></a>
-  <a href="#vorgehen"><span lang="de">Vorgehen</span><span lang="en">Approach</span></a>
-  <a href="#wie"><span lang="de">Wie</span><span lang="en">How</span></a>
-  <a href="#stand"><span lang="de">Stand</span><span lang="en">Status</span></a>
+  <a href="#fragen"><span lang="de">Geprüft</span><span lang="en">Tested</span></a>
+  <a href="#ergebnis"><span lang="de">Ergebnisse</span><span lang="en">Results</span></a>
+  <a href="#lesart"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
   <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
   <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
-  <a href="#diskussion"><span lang="de">Zur Diskussion</span><span lang="en">For discussion</span></a>
+  <a href="#frueher"><span lang="de">Frühere Fassungen</span><span lang="en">Earlier versions</span></a>
   <a href="#planung"><span lang="de">Planung</span><span lang="en">Planning</span></a>
 </nav>
 
-<section class="band" id="ergebnis">
-  <div class="wrap zwei">
-    <div>
-      <h2><span lang="de">Ergebnis: Das optimierte OSM-Netz bleibt hinter Bieliks Karte zurück, wie weit, ist offen</span><span lang="en">Result: the tuned OSM network falls short of Bielik’s map; by how much remains open</span></h2>
-      <div lang="de">
-        <p><b>Teil A</b> hat die Regeln der OSM-Aufbereitung in 7 Runden und 220 Läufen eingestellt, ohne einen Zählwert zu sehen. Die Übereinstimmung mit Bieliks Karte stieg von 0,62 auf 0,83 (auf den nicht benutzten Feldern 0,81). Dieses Netz, G2opt, wurde eingefroren.</p>
-        <p><b>Teil B</b> hat G2opt danach einmal an den Zählungen 2016 geprüft. G2opt erklärt sie mit R²&nbsp;0,27, Bieliks Karte mit 0,48. Der Abstand von 0,21 ist viermal so groß wie die erlaubten 0,05. Mit 20 Zonen ist er aber unsicher: Das Intervall reicht von −0,35 bis +0,02. Weder „nicht schlechter“ noch „relevant schlechter“ lässt sich belegen; das vorher festgelegte Urteil lautet <b>„unentschieden“</b>.</p>
-        <p>Trotzdem hat die Optimierung viel gebracht: Gegenüber dem Startnetz G2 hat sich die Erklärung der Zählungen fast verdoppelt (0,14 auf 0,27, Intervall +0,03 bis +0,24).</p>
-      </div>
-      <div lang="en">
-        <p><b>Part A</b> tuned the rules of the OSM preparation in 7 rounds and 220 runs without seeing a single count. Agreement with Bielik’s map rose from 0.62 to 0.83 (0.81 on the squares not used for decisions). This network, G2opt, was frozen.</p>
-        <p><b>Part B</b> then tested G2opt once against the 2016 counts. G2opt explains them with R²&nbsp;0.27, Bielik’s map with 0.48. The gap of 0.21 is four times the allowed 0.05. With 20 zones it is uncertain, however: the interval runs from −0.35 to +0.02. Neither “not worse” nor “relevantly worse” can be shown; the verdict fixed in advance is <b>“undecided”</b>.</p>
-        <p>The tuning still achieved a lot: compared with the starting network G2, the explanation of the counts almost doubled (0.14 to 0.27, interval +0.03 to +0.24).</p>
-      </div>
-      <div class="zahlen">
-        <div><span class="gross"><span lang="de">0,27</span><span lang="en">0.27</span></span><span lang="de">R² des optimierten OSM-Netzes (Bieliks Karte 0,48)</span><span lang="en">R² of the tuned OSM network (Bielik’s map 0.48)</span></div>
-        <div class="r"><span class="gross"><span lang="de">−0,21</span><span lang="en">−0.21</span></span><span lang="de">Abstand zur Karte, Intervall −0,35 bis +0,02: unentschieden</span><span lang="en">gap to the map, interval −0.35 to +0.02: undecided</span></div>
-        <div class="g"><span class="gross">×2</span><span lang="de">Erklärung gegenüber dem Startnetz, ohne Blick auf die Zählungen</span><span lang="en">explanation compared with the starting network, without looking at the counts</span></div>
-      </div>
-      <a class="knopf" style="margin-top:20px" href="bewertung/"><span lang="de">Netze auf der Karte vergleichen und bewerten</span><span lang="en">Compare and rate the networks on the map</span></a>
-    </div>
-    <div>
-      <div class="rows ki" role="img" aria-label="R² choice 600 m je Netz: G3 Bieliks Karte · Ziel 0,48, G6 Achsenkarte 0,42, G4 Lehrmodell 0,37, G1 OSM roh, alle Wege 0,36, G2opt OSM optimiert 0,27, G2 OSM nach Regeln, Start 0,16, G5 ATKIS 0,03 / R² choice 600 m per network: G3 Bielik’s map · target 0.48, G6 axial map 0.42, G4 teaching model 0.37, G1 raw OSM, all paths 0.36, G2opt OSM tuned 0.27, G2 OSM by rules, start 0.16, G5 ATKIS 0.03">
-        <div class="row ziel"><span class="lab" lang="de">G3 Bieliks Karte · Ziel</span><span class="lab" lang="en">G3 Bielik’s map · target</span><div class="bar"><span style="width:59.4%"></span><i style="left:29.8%;width:47.8%"></i></div><span class="w">0,48</span></div>
-        <div class="row"><span class="lab" lang="de">G6 Achsenkarte</span><span class="lab" lang="en">G6 axial map</span><div class="bar"><span style="width:51.9%"></span><i style="left:20.6%;width:52.6%"></i></div><span class="w">0,42</span></div>
-        <div class="row"><span class="lab" lang="de">G4 Lehrmodell</span><span class="lab" lang="en">G4 teaching model</span><div class="bar"><span style="width:45.9%"></span><i style="left:15.4%;width:55.9%"></i></div><span class="w">0,37</span></div>
-        <div class="row"><span class="lab" lang="de">G1 OSM roh, alle Wege</span><span class="lab" lang="en">G1 raw OSM, all paths</span><div class="bar"><span style="width:45.1%"></span><i style="left:24.5%;width:36.9%"></i></div><span class="w">0,36</span></div>
-        <div class="row opt"><span class="lab" lang="de">G2opt OSM optimiert</span><span class="lab" lang="en">G2opt OSM tuned</span><div class="bar"><span style="width:34.2%"></span><i style="left:18.0%;width:38.3%"></i></div><span class="w">0,27</span></div>
-        <div class="row s"><span class="lab" lang="de">G2 OSM nach Regeln, Start</span><span class="lab" lang="en">G2 OSM by rules, start</span><div class="bar"><span style="width:19.4%"></span><i style="left:7.9%;width:33.2%"></i></div><span class="w">0,16</span></div>
-        <div class="row s"><span class="lab" lang="de">G5 ATKIS</span><span class="lab" lang="en">G5 ATKIS</span><div class="bar"><span style="width:3.2%"></span><i style="left:0.0%;width:18.8%"></i></div><span class="w">0,03</span></div>
-        <div class="row"><span></span><div class="ticks"><span style="left:0%">0</span><span style="left:25%">0,2</span><span style="left:50%">0,4</span><span style="left:75%">0,6</span><span style="left:100%">0,8</span></div><span></span></div>
-      </div>
-      <p class="klein" lang="de">R² mit „choice“ im Umkreis von 600&nbsp;m, alle Netze mit Straßen und Fußwegen (G1 mit allen Wegen); jedes Netz an seinen eigenen 116 bis 120 Zählstellen, Linie = 95-%-Intervall über die 20 Zonen. Die Prüfung selbst vergleicht G2opt und Bieliks Karte an denselben 116 Stellen. depthmapX liefert dieselben Werte; Bieliks Karte erreicht dort 0,50 wie in der Studie von 2018.</p>
-      <p class="klein" lang="en">R² with “choice” within 600&nbsp;m, all networks with streets and footpaths (G1 with all paths); each network at its own 116 to 120 counting points, line = 95&nbsp;% interval over the 20 zones. The test itself compares G2opt and Bielik’s map at the same 116 points. depthmapX gives the same values; there Bielik’s map reaches 0.50, as in the 2018 study.</p>
-    </div>
-  </div>
-  <div class="wrap">
-    <h3 style="margin-top:30px" lang="de">Was die Prüfung sonst zeigt</h3>
-    <h3 style="margin-top:30px" lang="en">What else the test shows</h3>
-    <div class="grid" style="margin-top:14px">
-      <div class="card"><span class="mono" lang="de">Erreichbarkeit</span><span class="mono" lang="en">Accessibility</span><p lang="de">Mit der Erreichbarkeit im Umkreis von 600&nbsp;m erklärt G2opt mehr als mit choice (0,38 statt 0,27) und liegt praktisch gleichauf mit dem Lehrmodell (0,37 gegen 0,39 an denselben Stellen). Bieliks Karte bleibt vorn (0,55).</p><p lang="en">With accessibility within 600&nbsp;m, G2opt explains more than with choice (0.38 instead of 0.27) and is practically level with the teaching model (0.37 against 0.39 at the same points). Bielik’s map stays ahead (0.55).</p></div>
-      <div class="card"><span class="mono" lang="de">Fuß- und Parkwege</span><span class="mono" lang="en">Footpaths and park paths</span><p lang="de">Fußwege heben die Erklärung in G2opt um 0,13, in den Handnetzen um 0,33 bis 0,36; im amtlichen Netz ATKIS bringen sie nichts. Parkwege helfen in keinem Netz.</p><p lang="en">Footpaths raise the explanation by 0.13 in G2opt and by 0.33 to 0.36 in the hand-drawn networks; in the official ATKIS network they add nothing. Park paths help in no network.</p></div>
-      <div class="card"><span class="mono" lang="de">Auffällig, nicht vorab gefragt</span><span class="mono" lang="en">Notable, not asked in advance</span><p lang="de">Das rohe OSM-Netz ohne jede Aufbereitung erklärt die Zählungen besser als G2opt (0,36, im Umkreis von 400&nbsp;m sogar 0,43). Die Aufbereitung kostet offenbar auch Erklärkraft, etwa feine Fußwegverbindungen. Das ist eine Spur für die Hauptstudie, kein Ergebnis dieser Prüfung.</p><p lang="en">The raw OSM network without any preparation explains the counts better than G2opt (0.36, within 400&nbsp;m even 0.43). The preparation apparently also costs explanatory power, for example fine footpath links. This is a lead for the main study, not a result of this test.</p></div>
-      <div class="card"><span class="mono" lang="de">Ein Punkt mit großem Hebel</span><span class="mono" lang="en">One point with high leverage</span><p lang="de">An einer Zählstelle führt in G2opt kein kürzester Weg vorbei (choice 0). Ohne sie steigt G2opt auf 0,33; nach Rängen liegen beide Netze nahe beieinander (0,35 gegen 0,40). Nachträglich angesehen, das Urteil bleibt „unentschieden“.</p><p lang="en">At one counting point, no shortest route in G2opt passes by (choice 0). Without it, G2opt rises to 0.33; by ranks the two networks are close (0.35 against 0.40). Looked at afterwards; the verdict stays “undecided”.</p></div>
-    </div>
-    <h3 style="margin-top:30px" lang="de">Teil C: Nutzungen</h3>
-    <h3 style="margin-top:30px" lang="en">Part C: land use</h3>
-    <p lang="de" style="max-width:860px">Teil C prüft an 2.412 Wegstücken von Bieliks Karte, ob die Zentralität erklärt, wo publikumsorientierte Gebäude liegen, wenn Abstand zum Markt und Dichte herausgerechnet sind. Die Regeln wurden vorher noch einmal verschärft, weil eine Simulation zeigte, dass die 32 Felder des Rasters die Unsicherheit unterschätzen.</p>
-    <p lang="en" style="max-width:860px">Part C tests on 2,412 route pieces of Bielik’s map whether centrality explains where public-facing buildings lie once distance to the market square and density are taken out. The rules were tightened once more beforehand, because a simulation showed that the 32 squares of the grid underestimate the uncertainty.</p>
-    <div class="grid" style="margin-top:14px">
-      <div class="card"><span class="mono" lang="de">Frage 1 · kein Nachweis</span><span class="mono" lang="en">Question 1 · no evidence</span><p lang="de">Ohne Kontrollen liegen die 378 publikumsorientierten Gebäude etwas häufiger an zentralen Wegen (Rangkorrelation 0,10 und 0,17). Sind Marktnähe und Dichte herausgerechnet, bleibt nichts übrig (−0,01 und +0,01). Die Zentralität wiederholt hier nur, dass Läden nahe der Mitte und in dichten Vierteln liegen.</p><p lang="en">Without controls, the 378 public-facing buildings lie slightly more often on central routes (rank correlation 0.10 and 0.17). Once closeness to the market square and density are taken out, nothing remains (−0.01 and +0.01). Here, centrality only repeats that shops lie near the centre and in dense districts.</p></div>
-      <div class="card"><span class="mono" lang="de">Frage 2 · unentschieden</span><span class="mono" lang="en">Question 2 · undecided</span><p lang="de">Das optimierte Netz liegt um 0,02 unter der Karte (Intervall −0,05 bis +0,04). Weil keines der beiden Netze die Gebäude erklärt, sagt dieser Vergleich wenig.</p><p lang="en">The tuned network lies 0.02 below the map (interval −0.05 to +0.04). Because neither network explains the buildings, this comparison says little.</p></div>
-      <div class="card"><span class="mono" lang="de">Läden aus OpenStreetMap</span><span class="mono" lang="en">Shops from OpenStreetMap</span><p lang="de">Bei 679 Läden und Lokalen, die das Erdgeschoss erfassen, zeigt Bieliks Karte einen kleinen Zusammenhang über Marktnähe und Dichte hinaus (Mittel beider Maße 0,10, bei der Erreichbarkeit gesichert), das optimierte Netz kaum (0,03; Abstand −0,07). Beschrieben, ohne Entscheidungsregel.</p><p lang="en">For 679 shops and cafés, which capture the ground floor, Bielik’s map shows a small association beyond closeness to the market square and density (mean of both measures 0.10, significant for accessibility), the tuned network hardly any (0.03; gap −0.07). Described, without a decision rule.</p></div>
-      <div class="card"><span class="mono" lang="de">Das Kataster ist zu grob</span><span class="mono" lang="en">The cadastre is too coarse</span><p lang="de">Erst nach dem Rechnen sichtbar: In Weimar führt das Kataster Läden, Gaststätten und Wohnhäuser mit Läden nicht mit eigenen Schlüsseln, sondern als „gemischt genutzt“ oder „Gewerbe“. Gezählt werden so fast nur Handelsbauten und Kulturgebäude. Mit den Mischgebäuden ändert sich das Urteil nicht.</p><p lang="en">Visible only after computing: in Weimar the cadastre does not record shops, restaurants and residential buildings with shops under their own codes but as “mixed use” or “commercial”. What gets counted is therefore almost only retail buildings and cultural buildings. Adding the mixed-use buildings does not change the verdict.</p></div>
-      <div class="card"><span class="mono" lang="de">Autoverkehr</span><span class="mono" lang="en">Car traffic</span><p lang="de">Für nur 13 bis 14 Abschnitte der Straßenverkehrszählung 2015 liegen Werte vor; der Zusammenhang mit der Zentralität der Straßennetze ist nicht erkennbar. Über das Autonetz lässt sich damit nichts sagen.</p><p lang="en">Values exist for only 13 to 14 sections of the 2015 road traffic census; no association with the centrality of the street networks can be seen. Nothing can be said about the car network from this.</p></div>
-    </div>
-    <h3 style="margin-top:30px" lang="de">Nachzählungen 2025 und 2026</h3>
-    <h3 style="margin-top:30px" lang="en">Recounts in 2025 and 2026</h3>
-    <p lang="de" style="max-width:860px">Studierende haben im Rahmen eines Seminars 2025 und 2026 erneut gezählt, an einem Werktag von 16 bis 17 Uhr, je eine Stunde. Ein Teil der Stellen liegt an Orten von 2016, die übrigen sind neu. Die Regeln für diese Auswertung wurden festgelegt, bevor die Zählwerte geöffnet wurden. Sie ist beschreibend: Mit 40 bzw. 19 Stellen in nur sieben Feldern des 1-km-Rasters sind die Unsicherheiten groß.</p>
-    <p lang="en" style="max-width:860px">Students counted again as part of a seminar in 2025 and 2026, on a weekday from 4 to 5 pm, one hour each. Some points lie at 2016 locations, the others are new. The rules for this analysis were fixed before the counts were opened. It is descriptive: with 40 and 19 points in only seven squares of the 1-km grid, the uncertainties are large.</p>
-    <div class="grid" style="margin-top:14px">
-      <div class="card"><span class="mono" lang="de">Orte von 2016 · Muster hält</span><span class="mono" lang="en">2016 locations · pattern holds</span><p lang="de">Wo 2016 viel los war, war es 2025 auch: Die Rangfolge der Zählungen stimmt an 20 Stellen eng überein (Rangkorrelation 0,86; 2026 an 9 Stellen 0,77). Bieliks Karte erklärt die Zählungen dort ähnlich gut wie 2016 (R²&nbsp;0,51; 2026 0,64).</p><p lang="en">Where it was busy in 2016, it was busy in 2025 too: the ranking of the counts agrees closely at 20 points (rank correlation 0.86; 2026 at 9 points 0.77). Bielik’s map explains the counts there about as well as in 2016 (R²&nbsp;0.51; 2026 0.64).</p></div>
-      <div class="card"><span class="mono" lang="de">Neue Orte · kaum erklärt</span><span class="mono" lang="en">New locations · hardly explained</span><p lang="de">An den 20 neuen Stellen von 2025 erklärt kein Netz die Zählungen nennenswert (choice höchstens R²&nbsp;0,12, Bieliks Karte 0,07). An engerer Streuung der Zentralität liegt das nicht; die neuen Orte sind im Mittel nur weniger zentral. 2026 sind es 8 neue Stellen, zu wenige für eine Aussage.</p><p lang="en">At the 20 new points of 2025, no network explains the counts to any notable degree (choice at most R²&nbsp;0.12, Bielik’s map 0.07). This is not due to a narrower spread of centrality; the new locations are only less central on average. In 2026 there are 8 new points, too few to say anything.</p></div>
-      <div class="card"><span class="mono" lang="de">Optimiertes Netz · weiter darunter</span><span class="mono" lang="en">Tuned network · still below</span><p lang="de">Über alle 40 Stellen 2025 erklärt Bieliks Karte 0,31 (Erreichbarkeit 0,45), das optimierte Netz 0,19 (0,22). Die Richtung ist dieselbe wie 2016, entscheiden lässt sich die Frage aus Teil B damit nicht.</p><p lang="en">Across all 40 points in 2025, Bielik’s map explains 0.31 (accessibility 0.45), the tuned network 0.19 (0.22). The direction is the same as in 2016, but this does not settle the question from part B.</p></div>
-      <div class="card"><span class="mono" lang="de">Vorhersage aus 2016</span><span class="mono" lang="en">Prediction from 2016</span><p lang="de">Mit den Werten, die 2016 an Bieliks Karte geschätzt wurden, lassen sich die Zählungen 2025 nur über die Erreichbarkeit vorhersagen (R²&nbsp;0,31 außerhalb der Stichprobe); mit choice trifft die Vorhersage schlechter als der bloße Mittelwert.</p><p lang="en">With the values estimated on Bielik’s map in 2016, the 2025 counts can be predicted only via accessibility (out-of-sample R²&nbsp;0.31); with choice the prediction does worse than the plain mean.</p></div>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="warum">
-  <div class="wrap zwei">
-    <div>
-      <h2><span lang="de">Warum die Frage zählt: Das Netz verändert das Ergebnis mehr als das Programm</span><span lang="en">Why the question matters: the network changes the result more than the software</span></h2>
-      <div lang="de">
-        <p>Space Syntax liest aus dem Grundriss des Straßennetzes ab, durch welche Straßen viele Wege führen. Seit Jahrzehnten wird berichtet, dass dort auch mehr Menschen zu Fuß unterwegs sind. Ob sich das bestätigt, hängt aber an einem Schritt, über den Studien selten berichten: wie das Netz gezeichnet wurde.</p>
-        <p>Erste Rechnungen in Weimar haben uns überrascht. Dieselben Zählungen von 2016, dasselbe Programm, aber verschiedene Netze: Mit Bieliks von Hand gezeichneter Karte passt die Zentralität deutlich besser zu den Zählungen als mit einem anderen, ebenfalls von Hand gezeichneten Lehrmodell. Lässt man die Fußwege weg, verschwindet der Zusammenhang ganz. Die Programme dagegen stimmen fast überein.</p>
-        <p>Für eine größere Prüfung über viele Städte (die Hauptstudie) heißt das: Bevor man Hunderte Städte rechnet, muss man wissen, wie man ihre Netze baut. Von Hand geht das nicht. Deshalb soll die automatische Aufbereitung lernen, wie ein gutes Handnetz aussieht.</p>
-      </div>
-      <div lang="en">
-        <p>Space syntax reads from the layout of the street network which streets carry many routes. For decades studies have reported that more people walk there too. Whether this holds, however, depends on a step that studies rarely report: how the network was drawn.</p>
-        <p>First calculations in Weimar surprised us. The same counts from 2016, the same software, but different networks: with Bielik’s hand-drawn map, centrality fits the counts clearly better than with another, also hand-drawn teaching model. Leave out the footpaths and the association disappears. The programs, by contrast, agree almost completely.</p>
-        <p>For a larger test across many towns (the main study) this means: before computing hundreds of towns, one has to know how to build their networks. Drawing them by hand is not an option. The automatic preparation should therefore learn what a good hand-drawn network looks like.</p>
-      </div>
+  <div class="wrap">
+    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+    <div lang="de">
+      <p>Planende wollen oft wissen, welche Straßen auf vielen Wegen liegen. Dort sind meist mehr Menschen zu Fuß unterwegs, und dort sammeln sich Läden (Hillier und Kollegen 1993). Space Syntax und verwandte Netzanalysen berechnen das aus einem Plan des Wegenetzes: Jede Straße ist eine Linie, und ein Programm zählt, wie viele Wege über jede Linie führen. Früher wurde dieser Plan von Hand gezeichnet. Das dauert Tage, und verschiedene Menschen zeichnen denselben Ort verschieden (Batty und Rana 2004).</p>
+      <p>Heute rechnen viele mit OpenStreetMap, der freien Karte von Freiwilligen. Sie ist aber nicht für Netzanalysen gezeichnet. An belebten Straßen sind Gehwege, Querungen und beide Fahrbahnen oft eigene Linien; anderswo ist dieselbe Art Straße eine einzige Linie. Rechnet man so, wie gezeichnet ist, zählt jede Linie als Anfang und Ende von Wegen. Eine Straße kann dann zentral wirken, nur weil sie genau kartiert ist.</p>
+      <p>Ein vereinbartes Verfahren, wie man aus OpenStreetMap ein Netz für Space-Syntax- und Zentralitätsanalysen aufbereitet, gibt es nicht. Dabei verändern die Entscheidungen das Ergebnis. Ein Beispiel aus London: Zählt man Anfang und Ende von Wegen nach Länge statt je Straßenabschnitt, beschreibt dasselbe Netz nicht 19&nbsp;%, sondern nur 9&nbsp;% der Unterschiede in den Fußgängerzählungen. Das Papier bietet deshalb eine feste, theoretisch begründete und offen festgelegte Aufbereitung an: das Netz <b>GN</b>.</p>
     </div>
-    <div>
-      <div class="rows">
-        <div class="row"><span class="lab" lang="de">Bieliks Karte 2016, Straßen und Fußwege</span><span class="lab" lang="en">Bielik’s map 2016, streets and footpaths</span><div class="bar"><span style="width:80%"></span></div><span class="w">0,48</span></div>
-        <div class="row"><span class="lab" lang="de">Lehrmodell mit Fuß- und Parkwegen</span><span class="lab" lang="en">Teaching model with footpaths and park paths</span><div class="bar"><span style="width:60%"></span></div><span class="w">0,36</span></div>
-        <div class="row"><span class="lab" lang="de">Lehrmodell mit Fußwegen</span><span class="lab" lang="en">Teaching model with footpaths</span><div class="bar"><span style="width:47%"></span></div><span class="w">0,28</span></div>
-        <div class="row"><span class="lab" lang="de">Lehrmodell nur Straßen</span><span class="lab" lang="en">Teaching model, streets only</span><div class="bar"><span style="width:1%"></span></div><span class="w">0,00</span></div>
-      </div>
-      <div class="spann" aria-label="Spannweite: zwischen Programmen klein, zwischen Netzen groß / range: small between programs, large between networks">
-        <div class="sp"><b lang="de">Programm wechseln</b><b lang="en">Change software</b><div class="achse"><span class="r s" style="left:79%;width:5%"></span></div></div>
-        <div class="sp"><b lang="de">Netz wechseln</b><b lang="en">Change network</b><div class="achse"><span class="r n" style="left:0%;width:80%"></span></div></div>
-        <div class="sp"><span></span><div class="ticks"><span style="left:0%">0</span><span style="left:33%">0,2</span><span style="left:67%">0,4</span><span style="left:100%">0,6</span></div></div>
-      </div>
-      <p class="klein" lang="de">Vorbefunde, die zur Studie geführt haben (keine Ergebnisse der Studie): wie gut die Zentralität „choice“ im Umkreis von 600 m die Unterschiede zwischen den Zählstellen erklärt (R², 0 = gar nicht, 1 = vollständig), gerechnet mit cityseer. Programme auf Bieliks Karte: cityseer 0,48, depthmapX 0,50 (sDNA nur zum Vergleich 0,56). Netze: von 0,00 bis 0,48.</p>
-      <p class="klein" lang="en">Prior findings that led to the study (not results of the study): how well “choice” centrality within 600 m explains the differences between counting points (R², 0 = not at all, 1 = fully), computed with cityseer. Software on Bielik’s map: cityseer 0.48, depthmapX 0.50 (sDNA for comparison only 0.56). Networks: from 0.00 to 0.48.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="ziel">
-  <div class="wrap zwei">
-    <div>
-      <h2><span lang="de">Das Ziel: Bieliks Karte erklärt die Zählungen am besten</span><span lang="en">The target: Bielik’s map explains the counts best</span></h2>
-      <div lang="de">
-        <p>Drei Netze sind von Hand gezeichnet: Bieliks Segmentkarte von 2016 (G3), seine Achsenkarte (G6) und das Lehrmodell der App „Data Twin City Weimar“ (G4). Welches soll das automatische Netz nachbilden? Wir haben alle drei in jeder Stufe mit den Zählungen 2016 verglichen, mit vier Zentralitätsmaßen und sieben Umkreisen, an den 104 Zählstellen, die in allen Netzen auf einer Straße liegen.</p>
-        <p>Am besten passt <b>Bieliks Karte mit Straßen und Fußwegen</b>. Das Lehrmodell, obwohl jünger und feiner gezeichnet, erklärt die Zählungen nicht besser, eher schlechter; sicher ist dieser Abstand aber nicht. Ohne Fußwege erklärt keines der Netze viel.</p>
-        <p>Am stärksten ist ein zweites Maß: die Erreichbarkeit im Umkreis von 600&nbsp;m (harmonische Closeness, Abschnitt „Wie“). Weil das an denselben Zählungen herauskam, bleibt für die spätere Prüfung das vorher festgelegte Maß „choice“ maßgeblich.</p>
-      </div>
-      <div lang="en">
-        <p>Three networks are drawn by hand: Bielik’s segment map of 2016 (G3), his axial map (G6) and the teaching model of the app “Data Twin City Weimar” (G4). Which one should the automatic network reproduce? We compared all three, in every stage, with the 2016 counts, using four centrality measures and seven radii, at the 104 counting points that lie on a street in every network.</p>
-        <p>The best fit is <b>Bielik’s map with streets and footpaths</b>. The teaching model, although more recent and drawn in more detail, does not explain the counts better, if anything worse; this gap, however, is not certain. Without footpaths none of the networks explains much.</p>
-        <p>The strongest measure is a second one: accessibility within 600&nbsp;m (harmonic closeness, section “How”). Because this emerged from the same counts, the measure fixed in advance, “choice”, remains decisive for the later test.</p>
-      </div>
-      <div class="zahlen">
-        <div><span class="gross">11</span><span lang="de">Varianten der drei Handnetze geprüft</span><span lang="en">variants of the three hand-drawn networks tested</span></div>
-        <div><span class="gross"><span lang="de">0,49</span><span lang="en">0.49</span></span><span lang="de">Bieliks Karte, wenn je eine Zone ausgelassen und vorhergesagt wird</span><span lang="en">Bielik’s map when each zone in turn is left out and predicted</span></div>
-        <div class="r"><span class="gross"><span lang="de">−0,05</span><span lang="en">−0.05</span></span><span lang="de">Lehrmodell gegenüber Bieliks Karte (Intervall −0,19 bis +0,11)</span><span lang="en">teaching model against Bielik’s map (interval −0.19 to +0.11)</span></div>
-      </div>
-    </div>
-    <div>
-      <div class="rows ki" role="img" aria-label="R² je Handnetz: Bieliks Karte 0,52, Achsenkarte 0,50, Bieliks Karte mit Parkwegen 0,49, Lehrmodell mit Fußwegen 0,37, mit Fuß- und Parkwegen 0,34, nur Straßen höchstens 0,23 / R² per hand-drawn network: Bielik’s map 0.52, axial map 0.50, Bielik’s map with park paths 0.49, teaching model with footpaths 0.37, with footpaths and park paths 0.34, streets only at most 0.23">
-        <div class="row ziel"><span class="lab" lang="de">G3 Bieliks Karte, Straßen und Fußwege</span><span class="lab" lang="en">G3 Bielik’s map, streets and footpaths</span><div class="bar"><span style="width:65.2%"></span><i style="left:36.6%;width:50.3%"></i></div><span class="w">0,52</span></div>
-        <div class="row"><span class="lab" lang="de">G6 Achsenkarte, Straßen und Fußwege</span><span class="lab" lang="en">G6 axial map, streets and footpaths</span><div class="bar"><span style="width:62.3%"></span><i style="left:33.6%;width:50.7%"></i></div><span class="w">0,50</span></div>
-        <div class="row"><span class="lab" lang="de">G3 mit Parkwegen</span><span class="lab" lang="en">G3 with park paths</span><div class="bar"><span style="width:61.3%"></span><i style="left:31.8%;width:53.0%"></i></div><span class="w">0,49</span></div>
-        <div class="row"><span class="lab" lang="de">G4 Lehrmodell, Straßen und Fußwege</span><span class="lab" lang="en">G4 teaching model, streets and footpaths</span><div class="bar"><span style="width:46.5%"></span><i style="left:15.4%;width:61.3%"></i></div><span class="w">0,37</span></div>
-        <div class="row"><span class="lab" lang="de">G4 mit Parkwegen</span><span class="lab" lang="en">G4 with park paths</span><div class="bar"><span style="width:42.4%"></span><i style="left:13.0%;width:59.7%"></i></div><span class="w">0,34</span></div>
-        <div class="row s"><span class="lab" lang="de">nur Straßen (bestes der drei)</span><span class="lab" lang="en">streets only (best of the three)</span><div class="bar"><span style="width:28.1%"></span><i style="left:4.0%;width:51.1%"></i></div><span class="w">0,23</span></div>
-        <div class="row"><span></span><div class="ticks"><span style="left:0%">0</span><span style="left:25%">0,2</span><span style="left:50%">0,4</span><span style="left:75%">0,6</span><span style="left:100%">0,8</span></div><span></span></div>
-      </div>
-      <p class="klein" lang="de">R² (0 = erklärt nichts, 1 = alles) mit dem jeweils besten Maß, in allen Netzen mit Fußwegen die Erreichbarkeit im Umkreis von 600&nbsp;m; Linie = 95-%-Intervall aus 2.000 Ziehungen der 20 Zonen. Bieliks Karte liegt in 69&nbsp;% der Ziehungen vorn, die Achsenkarte in 22&nbsp;%. Mit „choice“ im Umkreis von 600&nbsp;m erreicht Bieliks Karte an ihren 117 Zählsegmenten 0,48, wie in der Studie von 2018.</p>
-      <p class="klein" lang="en">R² (0 = explains nothing, 1 = everything) with the best measure for each network; in all networks with footpaths this is accessibility within 600&nbsp;m. Line = 95&nbsp;% interval from 2,000 redraws of the 20 zones. Bielik’s map comes first in 69&nbsp;% of the redraws, the axial map in 22&nbsp;%. With “choice” within 600&nbsp;m, Bielik’s map reaches 0.48 at its 117 counting segments, as in the 2018 study.</p>
+    <div lang="en">
+      <p>Planners often want to know which streets lie on many routes. Such streets tend to carry more pedestrians, and shops tend to cluster along them (Hillier and colleagues 1993). Space syntax and related network analyses compute this from a map of the walkable network: each street is a line, and a program counts how many routes pass along each line. This map used to be drawn by hand. That takes days, and different people draw different maps of the same place (Batty and Rana 2004).</p>
+      <p>Today many people use OpenStreetMap, the free map made by volunteers. But it is not drawn for network analysis. On busy streets, pavements, crossings and both carriageways are often separate lines; elsewhere, the same kind of street is a single line. Analysed as drawn, every line counts as a start and end of trips. A street can then look central just because it was mapped in detail.</p>
+      <p>There is no agreed protocol for preparing a network for space syntax and centrality analysis from OpenStreetMap. Yet the choices change the results. An example from London: counting starts and ends of trips by length instead of once per street section, the same network describes not 19%, but only 9% of the differences in pedestrian counts. The paper therefore offers a fixed, theoretically justified and openly stated preparation: the network <b>GN</b>.</p>
     </div>
   </div>
 </section>
 
 <section class="band" id="bild">
   <div class="wrap">
-    <h2><span lang="de">Das Bild der Studie: Straßen, dann Fußwege, dann Parkwege</span><span lang="en">The picture of the study: streets, then footpaths, then park paths</span></h2>
-    <p lang="de">Jedes Netz wird in drei Ebenen geteilt. <b>Straßen</b> sind die Mittellinien, auch Fußgängerzonen. <b>Fußwege</b> sind eigenständige Verbindungen, die das Straßennetz nicht hat: Gassen, Passagen, Treppen, Wege zwischen Blöcken, aber keine Gehsteige neben der Straße. <b>Parkwege</b> sind alle übrigen Wege im Grünen: in Parks, auf Friedhöfen, im Wald und draußen vor der Stadt zwischen den Feldern. So hat es auch das Lehrmodell gezeichnet; dort liegen 42&nbsp;% der Parkwege im Wald und nur 1&nbsp;% in der Ortslage.</p>
-    <p lang="en">Every network is split into three layers. <b>Streets</b> are the centrelines, including pedestrian zones. <b>Footpaths</b> are independent links the street network lacks: alleys, passages, stairs, paths between blocks, but no sidewalks alongside a street. <b>Park paths</b> are all other paths in green space: in parks, cemeteries, woods and out in the fields beyond the town. This is how the teaching model drew them too; 42&nbsp;% of its park paths lie in woodland and only 1&nbsp;% within the built-up area.</p>
-    <div class="ebenen">
-      <figure class="eb"><svg id="eb1" viewBox="0 0 220 150" role="img" aria-label="Nur Straßen / streets only"></svg><figcaption><b lang="de">Straßen</b><b lang="en">Streets</b></figcaption></figure>
-      <figure class="eb"><svg id="eb2" viewBox="0 0 220 150" role="img" aria-label="Straßen und Fußwege / streets and footpaths"></svg><figcaption><b lang="de">+ Fußwege</b><b lang="en">+ footpaths</b> <span lang="de">Abkürzungen durch Blöcke</span><span lang="en">shortcuts through blocks</span></figcaption></figure>
-      <figure class="eb"><svg id="eb3" viewBox="0 0 220 150" role="img" aria-label="Straßen, Fußwege und Parkwege / streets, footpaths and park paths"></svg><figcaption><b lang="de">+ Parkwege</b><b lang="en">+ park paths</b> <span lang="de">etwa durch den Ilmpark</span><span lang="en">for example through the Ilm park</span></figcaption></figure>
+    <h2><span lang="de">Das Bild der Studie</span><span lang="en">The picture of the study</span></h2>
+    <p class="q" lang="de">Aus vielen gezeichneten Linien wird eine Linie je Straße. Dann wird geprüft: Hängt das Ergebnis noch von der Zeichnung ab, und passt es zu gezählten Fußgängern?</p>
+    <p class="q" lang="en">Many drawn lines become one line per street. Then two checks: does the result still depend on the drawing, and does it fit pedestrian counts?</p>
+    <div class="chain">
+      <div class="node">
+        <b lang="de">Unverändertes OpenStreetMap</b><b lang="en">Raw OpenStreetMap</b>
+        <svg class="schema" viewBox="0 0 240 170" role="img" aria-label="Schema: Hauptstraße mit zwei Fahrbahnen, zwei Gehwegen und vier Querungen als eigene Linien, zwei Seitenstraßen, ein Weg im Park; viele rote Punkte, je gezeichnetem Stück einer / Schematic: main street with two carriageways, two pavements and four crossings as separate lines, two side streets, a path in a park; many red dots, one per drawn piece">
+          <rect class="park" x="178" y="108" width="56" height="56" rx="4"/>
+          <g class="ln"><path d="M6 70H234M6 79H234M6 88H234M6 97H234M50 70V97M92 70V97M148 70V97M192 70V97M70 6V70M61 6V70M79 6V70M70 97V164M170 6V70M170 97V164"/></g>
+          <path class="pfad" d="M170 132C190 132 205 145 234 150"/>
+          <g class="pt"><path d="M6 70H234M6 79H234M6 88H234M6 97H234M50 70V97M92 70V97M148 70V97M192 70V97M70 6V70M61 6V70M79 6V70M70 97V164M170 6V70M170 97V164M170 132C190 132 205 145 234 150"/></g>
+        </svg>
+        <small lang="de">Gehwege, Querungen und zwei Fahrbahnen sind eigene Linien. Jedes gezeichnete Stück zählt als Anfang und Ende von Wegen (rote Punkte).</small>
+        <small lang="en">Pavements, crossings and two carriageways are separate lines. Every drawn piece counts as a start and end of trips (red dots).</small>
+      </div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node regeln">
+        <b lang="de">Feste Regeln, überall gleich</b><b lang="en">Fixed rules, the same everywhere</b>
+        <ol lang="de">
+          <li>begehbare Wege wählen; private und abschließbare Flächen fallen weg</li>
+          <li>Gehwege und Querungen entfernen: wenn als solche markiert oder bis 15&nbsp;m neben der Straße in gleicher Richtung</li>
+          <li>zwei Fahrbahnen zu einer Mittellinie, kleine Kreuzungsgruppen zu einem Punkt</li>
+          <li>eigenständige Fußwege wieder anbinden</li>
+          <li>Plätze mit geraden Linien queren; Kreuzungspunkte bis 10&nbsp;m Abstand zusammenfassen</li>
+          <li>Gewichte: jeder Straßenabschnitt zählt einmal</li>
+        </ol>
+        <ol lang="en">
+          <li>select walkable ways; private and lockable areas are left out</li>
+          <li>remove pavements and crossings: if tagged as such, or within 15&nbsp;m of a street and in the same direction</li>
+          <li>merge two carriageways into one centre line, small clusters of junctions into one point</li>
+          <li>reconnect independent footpaths</li>
+          <li>cross squares with straight lines; merge junction points up to 10&nbsp;m apart</li>
+          <li>weights: each street section counts once</li>
+        </ol>
+      </div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="node">
+        <b lang="de">Regelbasiertes Netz GN</b><b lang="en">Rule-based network GN</b>
+        <svg class="schema" viewBox="0 0 240 170" role="img" aria-label="Schema: dieselben Straßen als je eine Linie; ein roter Punkt je Straßenabschnitt zwischen zwei Kreuzungen; der Weg im Park blass ohne Punkt / Schematic: the same streets as one line each; one red dot per street section between two junctions; the park path pale without a dot">
+          <rect class="park" x="178" y="108" width="56" height="56" rx="4"/>
+          <g class="ln gn"><path d="M6 83H234M70 6V164M170 6V164"/></g>
+          <path class="pfad" d="M170 132C190 132 205 145 234 150" style="opacity:.55"/>
+          <circle class="gw" cx="38" cy="83" r="4.6"/><circle class="gw" cx="120" cy="83" r="4.6"/><circle class="gw" cx="202" cy="83" r="4.6"/>
+          <circle class="gw" cx="70" cy="44" r="4.6"/><circle class="gw" cx="70" cy="124" r="4.6"/>
+          <circle class="gw" cx="170" cy="44" r="4.6"/><circle class="gw" cx="170" cy="108" r="4.6"/><circle class="gw" cx="170" cy="149" r="4.6"/>
+          <circle class="kn" cx="70" cy="83" r="3.4"/><circle class="kn" cx="170" cy="83" r="3.4"/><circle class="kn" cx="170" cy="132" r="3.4"/>
+        </svg>
+        <small lang="de">Eine Linie je Straße. Jeder Abschnitt zwischen zwei Kreuzungen zählt einmal, verteilt auf seine Stücke. Wege im Park und außerhalb der Bebauung zählen 0, bleiben aber begehbar.</small>
+        <small lang="en">One line per street. Each section between two junctions counts once, spread over its pieces. Paths in parks and outside the built-up area count 0 but can still be walked through.</small>
+      </div>
     </div>
-    <p class="regel" lang="de"><b>Verschachtelt:</b> Je Netz gibt es einen Gesamtgraphen. Die Stufen entstehen nur durch Weglassen, nie durch neues Zeichnen. So zeigt jeder Vergleich genau den Beitrag einer Ebene, und eine Zählstelle an einer Straße liegt in allen Stufen auf demselben Stück.</p>
-    <p class="regel" lang="en"><b>Nested:</b> each network has one complete graph. The stages are formed only by leaving things out, never by redrawing. Each comparison thus shows exactly the contribution of one layer, and a counting point on a street sits on the same piece in every stage.</p>
+    <div class="legende">
+      <span><i></i><span lang="de">Linie im Netz</span><span lang="en">line in the network</span></span>
+      <span><i class="pt"></i><span lang="de">Anfangs- und Endpunkt von Wegen</span><span lang="en">start and end point of trips</span></span>
+      <span><i class="pf"></i><span lang="de">Weg im Park</span><span lang="en">path in a park</span></span>
+      <span><i class="gr"></i><span lang="de">Grünfläche</span><span lang="en">green space</span></span>
+      <span lang="de">Schema, keine echte Stadt</span><span lang="en">schematic, not a real place</span>
+    </div>
+    <p class="regel" lang="de"><b>Die Gewichtung je Straßenabschnitt ist der theoretische Standard des Papiers.</b> Sie ist so gewählt, dass das Ergebnis nicht davon abhängt, in wie viele Stücke eine Straße gezeichnet ist, nicht danach, was am besten zu Zählungen passt. Nicht zu verwechseln mit der Gegenprobe <b>„GN je Stück“</b>: dieselben Linien, aber jedes gezeichnete Stück zählt 1.</p>
+    <p class="regel" lang="en"><b>The weight per street section is the theoretical standard of this paper.</b> It is chosen so that the result does not depend on how many pieces a street is drawn in, not by what fits counts best. Not to be confused with the check <b>“GN per piece”</b>: the same lines, but every drawn piece counts 1.</p>
+    <div class="tests">
+      <p class="test" lang="de"><b>Teil N · Zeichnung:</b> Bleibt das Ergebnis gleich, wenn man dasselbe Netz anders zeichnet?</p>
+      <p class="test" lang="en"><b>Part N · drawing:</b> does the result stay the same when the same network is drawn differently?</p>
+      <p class="test" lang="de"><b>Teil L · London:</b> Passt GN zu Fußgängerzählungen, verglichen mit zwei anderen Netzen aus OpenStreetMap?</p>
+      <p class="test" lang="en"><b>Part L · London:</b> does GN fit pedestrian counts, compared with two other networks from OpenStreetMap?</p>
+      <p class="test" lang="de"><b>Teil W · Weimar:</b> Wie verhält sich GN zu einer Handkarte, zu Zählungen und zu Läden?</p>
+      <p class="test" lang="en"><b>Part W · Weimar:</b> how does GN compare with a hand-drawn map, with counts and with shops?</p>
+    </div>
+    <figure>
+      <img src="s2_karte_london.png" width="1590" height="1032" loading="lazy" alt="Zwei Karten desselben Ausschnitts im Zentrum von London um Oxford Circus. Links unverändertes OpenStreetMap mit vielen parallelen Linien für Gehwege und Querungen, rechts das regelbasierte Netz mit einer Linie je Straße. Dunklere Linien liegen auf mehr Wegen. / Two maps of the same square of central London around Oxford Circus. Left: raw OpenStreetMap with many parallel lines for pavements and crossings. Right: the rule-based network with one line per street. Darker lines lie on more routes.">
+      <figcaption lang="de">Aus dem Artikel: Zentrum von London um Oxford Circus (1,2&nbsp;km × 1,2&nbsp;km). Links unverändertes OpenStreetMap, in dem Gehwege, Querungen und Fahrbahnen oft eigene Linien sind; rechts GN mit einer Linie je Straße. Farbe und Linienbreite zeigen den Durchgangswert bis 600&nbsp;m als Rang innerhalb jeder Karte; dunklere Linien liegen auf mehr Wegen. Die Ränge sind zwischen den beiden Karten nicht vergleichbar. Beschriftung englisch. © OpenStreetMap-Mitwirkende.</figcaption>
+      <figcaption lang="en">From the article: central London around Oxford Circus (1.2&nbsp;km × 1.2&nbsp;km). Left: raw OpenStreetMap, where pavements, crossings and carriageways are often drawn as separate lines. Right: GN, with one line per street. Colour and line width show choice at 600&nbsp;m as a rank within each map; darker lines lie on more routes. Ranks cannot be compared between the two maps. © OpenStreetMap contributors.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="band" id="graphen">
+<section class="band" id="fragen">
   <div class="wrap">
-    <h2><span lang="de">Sechs Netze derselben Stadt</span><span lang="en">Six networks of the same town</span></h2>
-    <p lang="de">Alle sechs Netze sind gebaut; ein siebtes, das optimierte OSM-Netz, ist in Teil A entstanden. Für jedes gilt dasselbe Gebiet: die Stadt Weimar und 2&nbsp;km darum, damit auch Wege über die Stadtgrenze zählen.</p>
-    <p lang="en">All six networks have been built; a seventh, the tuned OSM network, was created in part A. All cover the same area: the town of Weimar plus 2&nbsp;km around it, so that routes across the town boundary count too.</p>
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <p lang="de">Regeln, Prüfungen und die Grenzen für ihre Bewertung wurden am 14.&nbsp;Dezember 2026 eingefroren und veröffentlicht, bevor GN mit einer einzigen Zählung verknüpft war. Ein solcher fester Plan heißt Vorab-Festlegung (Präregistrierung).</p>
+    <p lang="en">Rules, tests and decision criteria were frozen and published on 14 December 2026, before GN was linked to any count. Such a fixed plan is called a pre-registration.</p>
     <div class="grid">
-      <div class="card"><span class="k">G1</span><b lang="de">OSM roh</b><b lang="en">Raw OSM</b><p lang="de">Alles, was OpenStreetMap führt, mit Gehsteigen und ohne Aufbereitung: 71.586 Stücke, 1.762&nbsp;km. Zeigt, was passiert, wenn man nichts tut. Nur zur Darstellung.</p><p lang="en">Everything OpenStreetMap holds, with sidewalks and without preparation: 71,586 pieces, 1,762&nbsp;km. Shows what happens if one does nothing. For illustration only.</p></div>
-      <div class="card"><span class="k">G2</span><b lang="de">OSM nach Regeln</b><b lang="en">OSM by rules</b><p lang="de">Automatisch aufbereitet: Gehsteige weg, Kreuzungen zusammengefasst, Ebenen nach festen Merkmalen. 22.342 Stücke; Straßen 480&nbsp;km, Fußwege 149&nbsp;km, Parkwege 925&nbsp;km (meist Feld- und Waldwege im Umland). Ausgangspunkt der Optimierung.</p><p lang="en">Prepared automatically: sidewalks removed, junctions merged, layers by fixed tags. 22,342 pieces; streets 480&nbsp;km, footpaths 149&nbsp;km, park paths 925&nbsp;km (mostly field and forest tracks in the surroundings). Starting point of the tuning.</p></div>
-      <div class="card haupt"><span class="k">G3</span><b lang="de">Bieliks Karte 2016 · Ziel</b><b lang="en">Bielik’s map 2016 · target</b><p lang="de">Von Hand gezeichnet für die Studie von 2018: 3.773 Stücke Straßen und Fußwege in einer Ebene, dazu 286 Parkwege aus derselben Zeichnung. Erklärt die Zählungen am besten und ist deshalb das Ziel der Optimierung (ohne Parkwege).</p><p lang="en">Drawn by hand for the 2018 study: 3,773 pieces of streets and footpaths in one layer, plus 286 park paths from the same drawing. Explains the counts best and is therefore the target of the tuning (without park paths).</p></div>
-      <div class="card"><span class="k">G4</span><b lang="de">Lehrmodell</b><b lang="en">Teaching model</b><p lang="de">Von Hand gezeichnet für die App „Data Twin City Weimar“, mit getrennten Ebenen, 7.252 Stücke. Die Fußgängerzonen der Altstadt sind dort als Fußwege gezeichnet; in der Hauptfassung (G4k) werden 190 Stücke, die auf Straßen liegen, zu Straßen. Erklärt die Zählungen weniger gut als G3; Vergleichsnetz.</p><p lang="en">Drawn by hand for the app “Data Twin City Weimar”, with separate layers, 7,252 pieces. It draws the pedestrian zones of the old town as footpaths; in the main version (G4k), 190 pieces that lie on streets become streets. Explains the counts less well than G3; comparison network.</p></div>
-      <div class="card"><span class="k">G5</span><b lang="de">ATKIS</b><b lang="en">ATKIS</b><p lang="de">Amtliches Wegenetz Thüringens (Basis-DLM, © GDI-Th, CC BY 4.0): Straßenachsen und Wege, 18.029 Stücke. Es enthält nur wenige innerstädtische Fußwege (48&nbsp;km gegenüber 149&nbsp;km in OSM). Vergleichsnetz und möglicher Baustein für das optimierte Netz.</p><p lang="en">Thuringia’s official path network (Basis-DLM, © GDI-Th, CC BY 4.0): street axes and paths, 18,029 pieces. It holds only few inner-city footpaths (48&nbsp;km against 149&nbsp;km in OSM). Comparison network and a possible building block for the tuned network.</p></div>
-      <div class="card"><span class="k">G6</span><b lang="de">Bieliks Achsenkarte</b><b lang="en">Bielik’s axial map</b><p lang="de">Seine Achsenkarte von 2016 nach OpenStreetMap: lange gerade Sichtlinien, mit depthmapX wie in der Space-Syntax-Praxis in Segmente zerlegt, 7.982 Stücke. Zweitbestes Handnetz; Vergleichsnetz.</p><p lang="en">His 2016 axial map based on OpenStreetMap: long straight lines of sight, split into segments with depthmapX as in space syntax practice, 7,982 pieces. Second-best hand-drawn network; comparison network.</p></div>
-      <div class="card opt"><span class="k">G2opt</span><b lang="de">OSM optimiert</b><b lang="en">OSM tuned</b><p lang="de">Ergebnis von Teil A: OSM nach Regeln, die Schritt für Schritt auf Bieliks Karte eingestellt wurden (Übereinstimmung 0,62 auf 0,83). Ohne Parkwege, nur der zusammenhängende Teil. Eingefroren am 8.12.2026, Kandidat für die Hauptstudie.</p><p lang="en">Result of part A: OSM by rules tuned step by step towards Bielik’s map (agreement 0.62 to 0.83). Without park paths, only the connected part. Frozen on 8 December 2026, candidate for the main study.</p></div>
+      <div class="card"><span class="mono" lang="de">Das Maß</span><span class="mono" lang="en">The measure</span><h3 lang="de">Durchgangswert (choice)</h3><h3 lang="en">Choice</h3><p lang="de">Zählt, wie viele kürzeste Wege zwischen allen Orten über eine Linie führen, hier für Wege bis 600&nbsp;m, etwa sieben Minuten zu Fuß. „Kürzest“ heißt: mit der kleinsten Summe der Abbiegewinkel (Turner 2007).</p><p lang="en">Counts how many shortest routes between all places pass along a line, here for routes up to 600&nbsp;m, about a seven-minute walk. “Shortest” means the route with the smallest sum of turning angles (Turner 2007).</p></div>
+      <div class="card"><span class="mono">N</span><h3 lang="de">Hängt GN noch von der Zeichnung ab?</h3><h3 lang="en">Does the drawing still matter?</h3><p lang="de">Die Zeichnung von GN wurde auf vier Arten verändert, die Straßen nicht: Linien teilen (N1), Kreuzungen um bis zu einen halben Meter verschieben (N2), Linien anders vereinfachen (N3), Kreuzungen anders zusammenfassen (N4). In Weimar und 21 Londoner Bezirken, 242 Vergleiche. Die Reihenfolge der Werte musste fast gleich bleiben, und bei N1 und N2 durften sich höchstens 5&nbsp;% der Punkte mehr als verdoppeln oder halbieren. Bestanden ist nur, wenn jeder einzelne Vergleich die Grenzen einhält.</p><p lang="en">The drawing of GN was changed in four ways, the streets were not: splitting lines (N1), shifting junctions by up to half a metre (N2), simplifying lines differently (N3), merging junctions differently (N4). In Weimar and 21 London boroughs, 242 comparisons. The order of values had to stay almost the same, and for N1 and N2 at most 5% of points could more than double or fall below half. A test passed only if every single comparison met the limits.</p></div>
+      <div class="card"><span class="mono">L</span><h3 lang="de">Passt GN zu Zählungen in London?</h3><h3 lang="en">Does GN fit counts in London?</h3><p lang="de">1.011 Zählstellen von Transport for London in 21 Bezirken. Verglichen wird GN mit dem unveränderten OpenStreetMap (alle Linien, wie kartiert) und mit einer <b>angenommenen Space-Syntax-Aufbereitung</b>. „Angenommen“, weil eine Studie üblicherweise eine Handkarte nutzen würde; für London gibt es eine, sie lag uns aber nicht vor. Gefragt war, ob GN nicht schlechter ist.</p><p lang="en">1,011 Transport for London counting sites in 21 boroughs. GN is compared with raw OpenStreetMap (all lines as mapped) and with an <b>assumed space syntax preparation</b>. “Assumed” because a study would usually use a hand-drawn map; one exists for London, but it was not available to us. The question was whether GN is not worse.</p></div>
+      <div class="card"><span class="mono">W</span><h3 lang="de">Was zeigt GN in Weimar?</h3><h3 lang="en">What does GN show in Weimar?</h3><p lang="de">Vergleich mit Bieliks von Hand gezeichneter Karte, mit Zählungen aus 2016, 2025 und 2026, mit Läden aus OpenStreetMap und mit der Nutzung der Gebäude. Diese Teile waren schon vorher bekannt oder nicht als Test geplant: Sie werden beschrieben, nicht geprüft.</p><p lang="en">Comparison with Bielik’s hand-drawn map, with counts from 2016, 2025 and 2026, with shops from OpenStreetMap and with building use. These parts had been seen before or were not planned as tests: they are described, not tested.</p></div>
     </div>
+    <p class="regel" lang="de"><b>Wie die Übereinstimmung gemessen wird.</b> R²w ist der Anteil der Unterschiede in den Fußgängerzahlen, den ein Netz beschreibt, verglichen jeweils innerhalb eines Bezirks: 0 heißt nichts, 1 heißt alles; 0,19 heißt knapp ein Fünftel. Vorab war festgelegt, welchen Verlust wir hinnehmen: fünf Prozentpunkte (0,05). Jeder Vergleich hat drei mögliche Urteile: „nicht schlechter“, „relevant schlechter“ oder „unentschieden“, wenn die Daten es nicht entscheiden.</p>
+    <p class="regel" lang="en"><b>How agreement is measured.</b> R²w is the share of the differences in pedestrian numbers that a network describes, compared within each borough: 0 means none, 1 means all; 0.19 means just under a fifth. The largest loss we would accept was fixed in advance: five percentage points (0.05). Each comparison has three possible verdicts: “not worse”, “relevantly worse”, or “undecided” when the data cannot tell.</p>
   </div>
 </section>
 
-<section class="band" id="vorgehen">
+<section class="band" id="ergebnis">
   <div class="wrap">
-    <h2><span lang="de">Vorgehen: erst ohne Zählungen einstellen, dann einmal prüfen</span><span lang="en">Approach: tune without counts first, then test once</span></h2>
-    <p lang="de">Die Studie hat drei Teile mit getrennten, vorher festgelegten Regeln. Im ersten Teil sieht niemand Zählwerte; erst wenn das optimierte Netz eingefroren ist, wird es an den Zählungen geprüft und danach an den Nutzungen (Teil C, nächster Abschnitt). Fällt die Prüfung anders aus als erwartet, wird das genauso berichtet.</p>
-    <p lang="en">The study has three parts with separate rules fixed in advance. In the first part nobody sees count values; only once the tuned network is frozen is it tested against the counts, and then against land use (part C, next section). If the test comes out differently than expected, that is reported in the same way.</p>
-    <div class="fragen">
-      <div class="fr"><span class="mono"><span lang="de">Teil A · Einstellen</span><span lang="en">Part A · Tuning</span></span><svg viewBox="0 0 200 50" aria-hidden="true"><path d="M6 40 L50 30 L94 24 L138 20 L190 18" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/><path d="M6 12 H190" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 3"/></svg><h3 lang="de">Wie nah kommt OSM an Bieliks Karte?</h3><h3 lang="en">How close does OSM get to Bielik’s map?</h3><p lang="de">Die Regeln der OSM-Aufbereitung werden Schritt für Schritt geändert: welche Wege dazugehören, Plätze, Kreuzungen, Vereinfachung, Ebenen. Gemessen wird nur, wie gut die Rangfolge der Zentralität entlang aller Linien (alle 10&nbsp;m) mit der von Bieliks Karte übereinstimmt. Eine Änderung bleibt, wenn sie die Übereinstimmung um mindestens 0,005 hebt; höchstens 300 Läufe.</p><p lang="en">The rules of the OSM preparation are changed step by step: which paths belong, squares, junctions, simplification, layers. The only measure is how well the ranking of centrality along all lines (every 10&nbsp;m) agrees with Bielik’s map. A change is kept if it raises the agreement by at least 0.005; at most 300 runs.</p></div>
-      <div class="fr"><span class="mono"><span lang="de">Teil A · Schutz</span><span lang="en">Part A · Safeguards</span></span><svg viewBox="0 0 200 50" aria-hidden="true"><g fill="var(--blue)"><rect x="6" y="6" width="18" height="18"/><rect x="42" y="6" width="18" height="18"/><rect x="78" y="6" width="18" height="18"/><rect x="24" y="24" width="18" height="18"/><rect x="60" y="24" width="18" height="18"/><rect x="96" y="24" width="18" height="18"/></g><g fill="none" stroke="var(--blue)" stroke-width="1"><rect x="24" y="6" width="18" height="18"/><rect x="60" y="6" width="18" height="18"/><rect x="6" y="24" width="18" height="18"/><rect x="42" y="24" width="18" height="18"/><rect x="78" y="24" width="18" height="18"/></g></svg><h3 lang="de">Nicht nur Weimar auswendig lernen</h3><h3 lang="en">Not just learning Weimar by heart</h3><p lang="de">Die Stadt wird in ein Schachbrett aus 1-km-Feldern geteilt. Entschieden wird nur auf den schwarzen Feldern; die weißen zeigen am Ende, ob der Gewinn trägt. Regeln dürfen keine Weimarer Straßennamen oder Koordinaten nennen und keine Linien aus Bieliks Karte übernehmen.</p><p lang="en">The town is divided into a chequerboard of 1&nbsp;km squares. Decisions are taken only on the black squares; the white ones show at the end whether the gain holds. Rules may not name Weimar streets or coordinates and may not copy lines from Bielik’s map.</p></div>
-      <div class="fr kern"><span class="mono"><span lang="de">Teil B · Kernfrage</span><span lang="en">Part B · Core question</span></span><svg viewBox="0 0 200 50" aria-hidden="true"><rect x="0" y="8" width="150" height="14" rx="7" fill="var(--blue)"/><rect x="0" y="28" width="142" height="14" rx="7" fill="var(--blue)" opacity=".55"/><line x1="150" y1="2" x2="150" y2="48" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 3"/><line x1="134" y1="2" x2="134" y2="48" stroke="var(--red)" stroke-width="2"/></svg><h3 lang="de">Erklärt das optimierte Netz die Zählungen fast so gut wie Bieliks Karte?</h3><h3 lang="en">Does the tuned network explain the counts almost as well as Bielik’s map?</h3><p lang="de">Gemessen mit „choice“ im Umkreis von 600&nbsp;m. Erlaubt ist ein vorher festgelegter Abstand von 0,05 auf der Skala der Balken. Drei Ausgänge: „nicht schlechter“, „relevant schlechter“ oder „unentschieden“, wenn die Daten zu ungenau sind. Davon hängt ab, ob die Hauptstudie automatisch rechnen darf.</p><p lang="en">Measured with “choice” within 600&nbsp;m. A margin of 0.05 on the scale of the bars, fixed in advance, is allowed. Three outcomes: “not worse”, “relevantly worse”, or “undecided” if the data are too imprecise. This decides whether the main study may compute automatically.</p></div>
-      <div class="fr"><span class="mono"><span lang="de">Teil B · beschrieben</span><span lang="en">Part B · described</span></span><svg viewBox="0 0 200 50" aria-hidden="true"><rect x="0" y="8" width="70" height="14" rx="7" fill="var(--blue2)"/><rect x="0" y="28" width="150" height="14" rx="7" fill="var(--park)"/><g fill="var(--red)"><circle cx="170" cy="15" r="5"/><circle cx="186" cy="15" r="5" opacity=".6"/></g></svg><h3 lang="de">Was sonst berichtet wird</h3><h3 lang="en">What else is reported</h3><p lang="de">Ohne Entscheidungsregel: dieselbe Frage mit der Erreichbarkeit und gegen das Lehrmodell; was Fuß- und Parkwege in jedem Netz bringen; ob der Zusammenhang 2025 und 2026 hält (kürzere Zählungen, Stellen vermutlich nach Zentralität gewählt).</p><p lang="en">Without a decision rule: the same question with accessibility and against the teaching model; what footpaths and park paths add in each network; whether the association holds in 2025 and 2026 (shorter counts, points probably chosen by centrality).</p></div>
+    <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
+    <p class="q" lang="de">Beim Teilen von Linien hängt GN viel weniger von der Zeichnung ab. In London passt es besser zu den Zählungen als die angenommene Aufbereitung. Gegen das unveränderte OpenStreetMap blieb der Vergleich unentschieden.</p>
+    <p class="q" lang="en">When lines are split, GN depends much less on the drawing. In London it fits the counts better than the assumed preparation. Against raw OpenStreetMap, the comparison remained undecided.</p>
+
+    <div class="teil">
+      <h3 lang="de">Teil N: Die strengen Grenzen hielt GN nur beim Verschieben von Kreuzungen ein</h3>
+      <h3 lang="en">Part N: GN met the strict limits only for shifted junctions</h3>
+      <span class="etikett" lang="de">vorab festgelegt</span><span class="etikett" lang="en">pre-registered</span>
+      <div class="urteile" role="list">
+        <div class="urteil" role="listitem"><div><b>N1 <span lang="de">Linien teilen</span><span lang="en">split lines</span></b><small lang="de">50 von 66 Vergleichen nicht bestanden</small><small lang="en">50 of 66 comparisons failed</small></div><span class="mitte" lang="de">Die Reihenfolge blieb fast gleich; der kleinste Wert, 0,968, liegt knapp unter der Grenze 0,97.</span><span class="mitte" lang="en">The order stayed almost the same; the smallest value, 0.968, lies just below the limit of 0.97.</span><span class="pill offen"><span lang="de">nicht neutral</span><span lang="en">not neutral</span></span></div>
+        <div class="urteil" role="listitem"><div><b>N2 <span lang="de">Kreuzungen verschieben</span><span lang="en">shift junctions</span></b><small lang="de">0 von 66 nicht bestanden</small><small lang="en">0 of 66 failed</small></div><span class="mitte" lang="de">Verschieben um bis zu einen halben Meter änderte fast nichts.</span><span class="mitte" lang="en">Shifting by up to half a metre changed almost nothing.</span><span class="pill ja"><span lang="de">neutral</span><span lang="en">neutral</span></span></div>
+        <div class="urteil" role="listitem"><div><b>N3 <span lang="de">anders vereinfachen</span><span lang="en">other simplification</span></b><small lang="de">16 von 66 nicht bestanden</small><small lang="en">16 of 66 failed</small></div><span class="mitte" lang="de">Ändert die Form des Netzes selbst; am stärksten betroffen waren Fußwege und dichte Wegenetze. Die Gewichtung je Straßenabschnitt half hier viel weniger.</span><span class="mitte" lang="en">Changes the shape of the network itself; footpaths and dense path networks were affected most. The weight per street section helped much less here.</span><span class="pill offen"><span lang="de">nicht neutral</span><span lang="en">not neutral</span></span></div>
+        <div class="urteil" role="listitem"><div><b>N4 <span lang="de">anders zusammenfassen</span><span lang="en">other junction merging</span></b><small lang="de">21 von 44 nicht bestanden</small><small lang="en">21 of 44 failed</small></div><span class="mitte" lang="de">Ändert ebenfalls das Netz selbst. Starke Änderungen waren mit der Gewichtung je Straßenabschnitt im Median sogar etwas häufiger.</span><span class="mitte" lang="en">Also changes the network itself. Large changes were, in the median, even slightly more frequent with the weight per street section.</span><span class="pill offen"><span lang="de">nicht neutral</span><span lang="en">not neutral</span></span></div>
+      </div>
+      <div class="zwei">
+        <div>
+          <p lang="de"><b>Beim Teilen entscheidet die Gewichtung.</b> Zählt jedes gezeichnete Stück einzeln, änderte dieselbe Teilung in einem typischen Vergleich 91&nbsp;% der Werte um mehr als das Doppelte. Mit der Gewichtung je Straßenabschnitt waren es 6&nbsp;%. Neue Anfangs- und Endpunkte entstehen beim Schneiden nur, wenn jedes Stück für sich zählt.</p>
+          <p lang="en"><b>For splitting, the weight is decisive.</b> When each drawn piece counted on its own, the same split changed 91% of values more than twofold in a typical comparison. With the weight per street section it was 6%. Cutting a line creates new start and end points only if each piece counts on its own.</p>
+          <p lang="de"><b>Geändert haben sich vor allem niedrige Werte.</b> In den nicht bestandenen Vergleichen lagen im Median 95&nbsp;% der stark veränderten Punkte in den unteren zwei Fünfteln der ursprünglichen Werte, 47&nbsp;% hatten vorher den Wert null. Das sind Stellen mit wenigen berechneten Durchgangswegen, etwa Sackgassen, nicht unbedingt Stellen mit wenigen Menschen.</p>
+          <p lang="en"><b>Mainly low values changed.</b> In the failed comparisons, a median 95% of the points with large changes lay in the lowest two fifths of the original values; 47% had an original value of zero. These are places with few modelled through-routes, such as dead ends, not necessarily places with few people.</p>
+        </div>
+        <div class="zahlen">
+          <div><span class="gross"><span lang="de">6&nbsp;%</span><span lang="en">6%</span></span><br><span lang="de">der Werte mehr als verdoppelt oder halbiert, wenn Linien geteilt werden: GN, je Straßenabschnitt</span><span lang="en">of values more than doubled or halved when lines are split: GN, per street section</span></div>
+          <div class="o"><span class="gross"><span lang="de">91&nbsp;%</span><span lang="en">91%</span></span><br><span lang="de">dasselbe, wenn jedes gezeichnete Stück einzeln zählt</span><span lang="en">the same when each drawn piece counts on its own</span></div>
+        </div>
+      </div>
+      <figure>
+        <img src="s2_teil_n.png" width="1292" height="705" loading="lazy" alt="Säulendiagramm aus dem Artikel: Anteil der Punkte, deren Durchgangswert sich bei den vier Änderungen der Zeichnung mehr als verdoppelt, blau mit Gewicht je Straßenabschnitt, orange mit Gewicht je gezeichnetem Stück. Beim Teilen ist der orange Balken sehr hoch, der blaue niedrig. / Bar chart from the article: share of points whose choice value changes more than twofold under the four changes of the drawing, blue with weight per street section, orange with weight per drawn piece. For splitting, the orange bar is very high, the blue bar low.">
+        <figcaption lang="de">Aus dem Artikel: Anteil der Punkte entlang der Linien, deren Durchgangswert sich bei einer Änderung der Zeichnung mehr als verdoppelt oder halbiert (typischer Wert: Median aller Vergleiche). Blau: Gewicht je Straßenabschnitt wie in GN; orange: Gewicht je gezeichnetem Stück. Gestrichelt: die vorab gesetzte Grenze für N1 und N2. Bestanden ist ein Test nur, wenn jeder einzelne Vergleich die Grenze einhält; das kann ein Median nicht zeigen. Beschriftung englisch.</figcaption>
+        <figcaption lang="en">From the article: share of points along the lines whose choice value changes more than twofold when the drawing is changed (typical value: median of all comparisons). Blue: weight per street section, as in GN; orange: weight per drawn piece. Dashed: the limit set in advance for N1 and N2. A test passes only if every single comparison meets the limit, which a median cannot show.</figcaption>
+      </figure>
     </div>
-    <p class="regel" lang="de"><b>Was 20 Zonen hergeben:</b> Eine Simulation ohne Zählwerte hat gezeigt, dass bei Netzen, die so verschieden sind wie heute OSM und die Handnetze (Korrelation an den Zählstellen etwa 0,4), nur Unterschiede ab etwa 0,2 sicher erkennbar sind. Je näher das optimierte Netz an Bieliks Karte kommt, desto genauer wird der Vergleich; die Simulation wird mit dem optimierten Netz wiederholt, bevor die Zählungen geöffnet werden.</p>
-    <p class="regel" lang="en"><b>What 20 zones can deliver:</b> a simulation without count values showed that for networks as different as OSM and the hand-drawn ones are today (correlation at the counting points about 0.4), only differences of about 0.2 or more are reliably detectable. The closer the tuned network gets to Bielik’s map, the more precise the comparison; the simulation is repeated with the tuned network before the counts are opened.</p>
+
+    <div class="teil">
+      <h3 lang="de">Teil L: London</h3>
+      <h3 lang="en">Part L: London</h3>
+      <span class="etikett" lang="de">vorab festgelegt</span><span class="etikett" lang="en">pre-registered</span>
+      <div class="urteile" role="list">
+        <div class="urteil" role="listitem"><div><b>L1 <span lang="de">Zusammenhang mit Zählungen?</span><span lang="en">related to counts?</span></b><small lang="de">R²w 0,19</small><small lang="en">R²w 0.19</small></div><span class="mitte" lang="de">Höhere Werte von GN gingen mit höheren Zählungen einher.</span><span class="mitte" lang="en">Higher GN values went with higher counts.</span><span class="pill ja"><span lang="de">zusammenhängend</span><span lang="en">related</span></span></div>
+        <div class="urteil" role="listitem"><div><b>L2 <span lang="de">GN gegen unverändertes OSM</span><span lang="en">GN against raw OSM</span></b><small lang="de">0,19 gegen 0,25</small><small lang="en">0.19 against 0.25</small></div><span class="mitte" lang="de">Im besten Schätzwert erklärt GN 0,06 weniger. Die Unsicherheitsspanne schließt null ein, aber auch Verluste über der Grenze.</span><span class="mitte" lang="en">In the single best estimate GN explains 0.06 less. The uncertainty interval includes zero, but also losses beyond the limit.</span><span class="pill offen"><span lang="de">unentschieden</span><span lang="en">undecided</span></span></div>
+        <div class="urteil" role="listitem"><div><b>L3 <span lang="de">GN gegen angenommene Aufbereitung</span><span lang="en">GN against assumed preparation</span></b><small lang="de">0,19 gegen 0,12</small><small lang="en">0.19 against 0.12</small></div><span class="mitte" lang="de">Die ganze Unsicherheitsspanne liegt über null: GN erklärte mehr. Geprüft war nur „nicht schlechter“.</span><span class="mitte" lang="en">The whole uncertainty interval lies above zero: GN explained more. Only “not worse” was tested.</span><span class="pill ja"><span lang="de">nicht schlechter</span><span lang="en">not worse</span></span></div>
+        <div class="urteil haupt" role="listitem"><div><b lang="de">Hauptaussage</b><b lang="en">Main statement</b><small lang="de">L2 und L3 beide „nicht schlechter“</small><small lang="en">L2 and L3 both “not worse”</small></div><span class="mitte" lang="de">Weil L2 unentschieden ist, ist die vorab geplante Hauptaussage nicht gezeigt. Unentschieden heißt weder schlechter noch gleich gut.</span><span class="mitte" lang="en">Because L2 is undecided, the main statement planned in advance is not shown. Undecided means neither worse nor equally good.</span><span class="pill nein"><span lang="de">nicht gezeigt</span><span lang="en">not shown</span></span></div>
+      </div>
+
+      <div class="balken" role="img" aria-label="Erklärter Anteil der Unterschiede in den Zählungen innerhalb der Bezirke, Durchgangswert bis 600 m / Share of differences in counts explained within boroughs, choice at 600 m">
+        <div class="gruppe" lang="de">Vorab festgelegt: eine Linie je Netz und Zählstelle (1.011 Stellen)</div>
+        <div class="gruppe" lang="en">Pre-registered: one line per network and site (1,011 sites)</div>
+        <div class="zeile"><span>GN</span><b class="zw"><span lang="de">0,19</span><span lang="en">0.19</span></b><div class="spur"><span class="v" style="width:47.5%"></span></div></div>
+        <div class="zeile"><span><span lang="de">unverändertes OSM</span><span lang="en">raw OSM</span></span><b class="zw"><span lang="de">0,25</span><span lang="en">0.25</span></b><div class="spur"><span class="v o" style="width:62.5%"></span></div></div>
+        <div class="zeile"><span><span lang="de">angenommene Aufbereitung</span><span lang="en">assumed preparation</span></span><b class="zw"><span lang="de">0,12</span><span lang="en">0.12</span></b><div class="spur"><span class="v a" style="width:30%"></span></div></div>
+        <div class="gruppe" lang="de">Nachträglich: alle parallelen Linien an einer Stelle addiert</div>
+        <div class="gruppe" lang="en">Added afterwards: all parallel lines at a site summed</div>
+        <div class="zeile"><span>GN</span><b class="zw"><span lang="de">0,21</span><span lang="en">0.21</span></b><div class="spur"><span class="v" style="width:52.5%"></span></div></div>
+        <div class="zeile"><span><span lang="de">unverändertes OSM</span><span lang="en">raw OSM</span></span><b class="zw"><span lang="de">0,32</span><span lang="en">0.32</span></b><div class="spur"><span class="v o" style="width:80%"></span></div></div>
+        <div class="gruppe" lang="de">Nachträglich: zusätzlich die Zahl der kartierten Linien an der Stelle (1.008 Stellen)</div>
+        <div class="gruppe" lang="en">Added afterwards: plus the number of mapped lines at the site (1,008 sites)</div>
+        <div class="zeile"><span>GN</span><b class="zw"><span lang="de">0,31</span><span lang="en">0.31</span></b><div class="spur"><span class="v" style="width:77.5%"></span></div></div>
+        <div class="zeile"><span><span lang="de">unverändertes OSM</span><span lang="en">raw OSM</span></span><b class="zw"><span lang="de">0,33</span><span lang="en">0.33</span></b><div class="spur"><span class="v o" style="width:82.5%"></span></div></div>
+        <div class="zeile"><span><span lang="de">Zahl der Linien allein</span><span lang="en">number of lines alone</span></span><b class="zw"><span lang="de">0,15</span><span lang="en">0.15</span></b><div class="spur"><span class="v n" style="width:37.5%"></span></div></div>
+      </div>
+      <div class="legende">
+        <span><i class="g"></i>GN</span>
+        <span><i class="o"></i><span lang="de">unverändertes OpenStreetMap</span><span lang="en">raw OpenStreetMap</span></span>
+        <span><i class="a"></i><span lang="de">angenommene Space-Syntax-Aufbereitung</span><span lang="en">assumed space syntax preparation</span></span>
+        <span lang="de">R²w: erklärter Anteil der Unterschiede innerhalb der Bezirke · Durchgangswert bis 600&nbsp;m</span><span lang="en">R²w: explained share of differences within boroughs · choice at 600&nbsp;m</span>
+      </div>
+    </div>
+
+    <div class="teil">
+      <h3 lang="de">Warum liegt das unveränderte OpenStreetMap vorn?</h3>
+      <h3 lang="en">Why is raw OpenStreetMap ahead?</h3>
+      <span class="etikett" lang="de">nachträglich ergänzt, mit bekannten Zählungen: erkundend</span><span class="etikett" lang="en">added afterwards, with counts known: exploratory</span>
+      <div lang="de">
+        <p>An 60&nbsp;% der Londoner Zählstellen liegt im unveränderten OpenStreetMap mindestens eine weitere Linie neben der gewählten, meist ein Gehweg oder eine Querung. Je nach Bezirk reicht der Anteil von 15&nbsp;% in Redbridge bis 88&nbsp;% in Greenwich. Um die Zählstellen kommen auf einen Straßenabschnitt von GN etwa 7 gezeichnete Stücke.</p>
+        <p>Zählt man alle parallelen Linien einer Stelle zusammen, liegt das unveränderte OpenStreetMap 11 Prozentpunkte vor GN. Allein die Zahl der Linien an einer Stelle beschreibt 15&nbsp;% der Unterschiede in den Zählungen. Nimmt man sie in beide Modelle auf, schrumpft der Abstand auf etwa 2 Prozentpunkte (von −0,112 auf −0,020), und dieser Rest ist unsicher. Die Spanne schließt noch Verluste über der Grenze ein: Gleich gut sind die beiden Netze damit nicht gezeigt.</p>
+        <p><b>Ein großer Teil des Vorsprungs geht also mit der Zahl der gezeichneten Linien einher.</b> Wofür diese Zahl steht, ist offen: für die Kartierung, für echte Merkmale wie Straßenbreite und Gehwege, für Verkehr und Betrieb, oder für alles zusammen.</p>
+      </div>
+      <div lang="en">
+        <p>At 60% of the London counting sites, raw OpenStreetMap has at least one further line next to the chosen one, most often a pavement or crossing. Depending on the borough, this share ranged from 15% in Redbridge to 88% in Greenwich. Around the counting sites, raw OpenStreetMap had about 7 drawn pieces for every street section of GN.</p>
+        <p>With all parallel lines at a site added up, raw OpenStreetMap is 11 percentage points ahead of GN. The number of lines at a site alone describes 15% of the differences in counts. Adding it to both models shrinks the gap to about 2 percentage points (from −0.112 to −0.020), and this remainder is uncertain. The interval still includes losses beyond the limit: this does not show that the two networks are equally good.</p>
+        <p><b>Much of the lead therefore goes together with the number of lines drawn.</b> What that number stands for is open: mapping practice, real street features such as width and pavements, traffic and activity, or all of these.</p>
+      </div>
+    </div>
+
+    <div class="teil">
+      <h3 lang="de">Teil W: Weimar und Läden</h3>
+      <h3 lang="en">Part W: Weimar and shops</h3>
+      <span class="etikett" lang="de">beschrieben, ohne Test</span><span class="etikett" lang="en">described, not tested</span>
+      <div class="grid">
+        <div class="card"><span class="mono" lang="de">Zählungen Weimar 2016</span><span class="mono" lang="en">Weimar counts 2016</span><p lang="de">An 115 Zählstellen passte die Handkarte am besten: R² 0,49, unverändertes OpenStreetMap 0,37, GN 0,28. GN ersetzt eine sorgfältige Handkarte nicht.</p><p lang="en">At 115 sites the hand-drawn map fitted best: R² 0.49, raw OpenStreetMap 0.37, GN 0.28. GN does not replace a careful hand-drawn map.</p></div>
+        <div class="card"><span class="mono" lang="de">Läden</span><span class="mono" lang="en">Shops</span><p lang="de">Wie oft hat ein Straßenstück mit Laden einen höheren Durchgangswert als eines ohne (0,5 = Zufall, 1 = immer)? GN erreichte mit 0,76 den höchsten Wert, die Handkarte 0,72. Die Spanne des Unterschieds schließt null ein: Der Vorsprung ist unsicher.</p><p lang="en">How often does a street piece with a shop get a higher choice value than one without (0.5 = chance, 1 = always)? GN scored highest with 0.76, the hand-drawn map 0.72. The interval of the difference includes zero: the advantage is uncertain.</p></div>
+        <div class="card"><span class="mono" lang="de">Nutzung der Gebäude</span><span class="mono" lang="en">Building use</span><p lang="de">Berücksichtigt man Entfernung zum Markt und Bebauungsdichte, zeigt sich für kein Netz ein klarer Zusammenhang zwischen Zentralität und Geschäfts- oder Kulturgebäuden.</p><p lang="en">After allowing for distance to the market square and building density, no network showed a clear association between centrality and commercial or cultural buildings.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="band" id="teilc">
+<section class="band" id="lesart">
   <div class="wrap">
-    <h2><span lang="de">Teil C: Liegen Läden und Lokale an zentralen Wegen?</span><span lang="en">Part C: Do shops and cafés lie on central routes?</span></h2>
-    <p lang="de">Die Plattform „Data Twin City Weimar“ enthält neben den Netzen viele Daten zur Stadt, darunter die Nutzung jedes Gebäudes aus dem amtlichen Kataster. Teil C fragt, ob die Zentralität erklärt, wo publikumsorientierte Nutzungen liegen: Geschäfte, Gaststätten, Hotels, Wohnhäuser mit Läden, Kultur- und Versammlungsgebäude. Das ist die klassische Annahme der Space-Syntax-Forschung. Für unsere Studie hat sie einen besonderen Wert: An den Gebäudenutzungen wurde das Ziel nicht ausgewählt, anders als an den Zählungen. Sie sind damit eine neue Zielgröße für das Ziel und für das optimierte Netz. Ganz unabhängig sind sie nicht, denn Bielik kannte Weimar mit seinen Läden und belebten Straßen.</p>
-    <p lang="en">Besides the networks, the platform “Data Twin City Weimar” holds many data on the town, among them the use of every building from the official cadastre. Part C asks whether centrality explains where public-facing uses lie: shops, restaurants, hotels, residential buildings with shops, cultural and assembly buildings. This is the classic assumption of space syntax research. For our study it has a particular value: the target was not chosen on building uses, unlike on the counts. They are therefore a new outcome for the target and for the tuned network. They are not fully independent, because Bielik knew Weimar with its shops and busy streets.</p>
-    <div class="fragen">
-      <div class="fr"><span class="mono"><span lang="de">Teil C · Messen</span><span lang="en">Part C · Measuring</span></span><svg viewBox="0 0 200 60" aria-hidden="true"><path d="M6 32 H194" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="var(--muted)" stroke-width="1.2"><rect x="14" y="6" width="22" height="18"/><rect x="62" y="6" width="26" height="18"/><rect x="146" y="6" width="22" height="18"/><rect x="38" y="40" width="24" height="16"/><rect x="118" y="40" width="26" height="16"/></g><g fill="var(--blue)"><rect x="38" y="6" width="22" height="18"/><rect x="92" y="6" width="22" height="18"/><rect x="90" y="40" width="24" height="16"/></g></svg><h3 lang="de">Läden je 100&nbsp;m Weg</h3><h3 lang="en">Shops per 100&nbsp;m of route</h3><p lang="de">Jedes Gebäude wird dem nächsten Stück von Bieliks Karte zugeordnet (höchstens 30&nbsp;m). Gezählt werden die publikumsorientierten Gebäude je 100&nbsp;m Stücklänge, im selben Gebiet wie in Teil A.</p><p lang="en">Each building is assigned to the nearest piece of Bielik’s map (at most 30&nbsp;m). We count the public-facing buildings per 100&nbsp;m of piece length, in the same area as in part A.</p></div>
-      <div class="fr"><span class="mono"><span lang="de">Teil C · Fairness</span><span lang="en">Part C · Fairness</span></span><svg viewBox="0 0 200 60" aria-hidden="true"><circle cx="100" cy="30" r="8" fill="var(--blue)"/><circle cx="100" cy="30" r="18" fill="none" stroke="var(--blue)" stroke-width="1" opacity=".6"/><circle cx="100" cy="30" r="28" fill="none" stroke="var(--blue)" stroke-width="1" opacity=".35"/><g fill="var(--muted)"><rect x="20" y="10" width="10" height="40" opacity=".5"/><rect x="34" y="22" width="10" height="28" opacity=".5"/><rect x="156" y="16" width="10" height="34" opacity=".5"/><rect x="170" y="28" width="10" height="22" opacity=".5"/></g></svg><h3 lang="de">Altstadt und Dichte herausrechnen</h3><h3 lang="en">Removing old town and density</h3><p lang="de">Läden liegen ohnehin nahe am Markt, in dichten Vierteln und in der Altstadt. Damit die Zentralität nicht nur „Nähe zur Mitte“ misst, werden Abstand zum Markt und Geschossfläche im Umkreis von 200&nbsp;m herausgerechnet (Rangkorrelation unter Kontrolle dieser Größen). Die Lage im Denkmalensemble war ebenfalls geplant; eine Fläche dafür gibt es für Weimar aber nicht als Daten.</p><p lang="en">Shops tend to lie near the market square, in dense districts and in the old town anyway. So that centrality does not just measure “closeness to the middle”, distance to the market square and floor area within 200&nbsp;m are taken out (rank correlation controlling for these). Location in a listed ensemble was planned as well, but no such area exists as data for Weimar.</p></div>
-      <div class="fr"><span class="mono"><span lang="de">Teil C · Frage 1</span><span lang="en">Part C · Question 1</span></span><svg viewBox="0 0 200 50" aria-hidden="true"><line x1="40" y1="4" x2="40" y2="46" stroke="var(--muted)" stroke-width="1.5"/><rect x="64" y="18" width="96" height="14" rx="7" fill="var(--blue)" opacity=".55"/><circle cx="110" cy="25" r="5" fill="var(--blue)"/></svg><h3 lang="de">Erklärt Bieliks Karte die Lage der Nutzungen?</h3><h3 lang="en">Does Bielik’s map explain where uses lie?</h3><p lang="de">Mit choice und Erreichbarkeit im Umkreis von 600&nbsp;m. Drei Ausgänge: „positiv“, „negativ“ oder „kein Nachweis“. Entschieden wird mit einem Test gegen null, korrigiert dafür, dass zwei Maße geprüft werden.</p><p lang="en">With choice and accessibility within 600&nbsp;m. Three outcomes: “positive”, “negative” or “no evidence”, decided by a test against zero, corrected for testing two measures.</p></div>
-      <div class="fr kern"><span class="mono"><span lang="de">Teil C · Frage 2</span><span lang="en">Part C · Question 2</span></span><svg viewBox="0 0 200 50" aria-hidden="true"><rect x="0" y="8" width="150" height="14" rx="7" fill="var(--blue)"/><rect x="0" y="28" width="140" height="14" rx="7" fill="var(--blue)" opacity=".55"/><line x1="150" y1="2" x2="150" y2="48" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/><line x1="134" y1="2" x2="134" y2="48" stroke="var(--muted)" stroke-width="2"/></svg><h3 lang="de">Trifft das optimierte Netz das Muster so gut wie die Karte?</h3><h3 lang="en">Does the tuned network match the pattern as well as the map?</h3><p lang="de">Dieselbe Regel wie in Teil B: erlaubter Abstand 0,05, Ausgänge „nicht schlechter“, „relevant schlechter“ oder „unentschieden“. Für die Hauptstudie ist das die nützliche Frage, denn dort gibt es nur automatische Netze. Verglichen wird auf den Wegstücken, die beide Netze abdecken; „nicht schlechter“ heißt nicht, dass beide gut sind, deshalb steht Frage 1 immer daneben.</p><p lang="en">The same rule as in part B: a margin of 0.05, outcomes “not worse”, “relevantly worse” or “undecided”. For the main study this is the useful question, because there only automatic networks exist. The comparison uses the route pieces that both networks cover; “not worse” does not mean that both are good, so question 1 is always reported alongside.</p></div>
+    <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
+    <div class="grid">
+      <div class="card"><h3 lang="de">GN ist ein einheitlicher Ausgangspunkt</h3><h3 lang="en">GN is a consistent starting point</h3><p lang="de">Es wendet überall dieselben, vorab festgelegten Regeln an und hängt beim Teilen von Linien viel weniger davon ab, wie genau kartiert wurde. Es ist eine nachvollziehbare Grundlage, um Orte zu vergleichen, kein Ersatz für Zählungen vor Ort. Ob Werte zwischen Städten direkt vergleichbar sind, ist damit noch nicht geprüft.</p><p lang="en">It applies the same rules, fixed in advance, everywhere, and depends much less on how carefully a place was mapped when lines are split. It is a stated basis for comparing places, not a substitute for local counts. Whether values are directly comparable between towns has not yet been tested.</p></div>
+      <div class="card"><h3 lang="de">„Unentschieden“ heißt nicht „gleich gut“</h3><h3 lang="en">“Undecided” does not mean “equally good”</h3><p lang="de">Gegen das unveränderte OpenStreetMap konnten die Daten nicht entscheiden. GN ist damit weder als schlechter noch als gleichwertig gezeigt.</p><p lang="en">Against raw OpenStreetMap, the data could not decide. GN is shown to be neither worse nor equally good.</p></div>
+      <div class="card"><h3 lang="de">„Vorhersage“ heißt hier Zusammenhang</h3><h3 lang="en">“Predicting” means association here</h3><p lang="de">Im Titel bedeutet „Vorhersage“ einen statistischen Zusammenhang mit vorhandenen Zählungen und Läden. Prognosen für neue Orte oder spätere Jahre wurden nicht geprüft. Ursachen zeigt die Studie nicht.</p><p lang="en">In the title, “predicting” means a statistical association with existing counts and shops. Forecasts for new places or future years were not tested. The study does not show causes.</p></div>
+      <div class="card"><h3 lang="de">Das gilt für den Durchgangswert</h3><h3 lang="en">This holds for choice</h3><p lang="de">Die Ergebnisse gelten für den Durchgangswert. Für die harmonische Nähe, die misst, wie viele Orte leicht erreichbar sind, schnitt GN in London schwächer ab.</p><p lang="en">The results hold for choice. For harmonic closeness, which measures how many places are easy to reach, GN was weaker in London.</p></div>
     </div>
-    <p class="regel" lang="de"><b>Beschrieben, ohne Entscheidungsregel:</b> dieselben Werte für alle übrigen Netze und Radien; Läden und Gastronomie aus OpenStreetMap, weil das Kataster nur die Nutzung des ganzen Gebäudes kennt, nicht die des Erdgeschosses; der Einfluss jeder Kontrolle; und für das Autonetz die Verkehrsmengen der Straßenverkehrszählung 2015. Haltestellen, Schulen, Kitas und Parkplätze bleiben draußen: Ihre Lage wird nach Linienführung oder Einzugsgebiet geplant und sagt über Fußwege wenig.</p>
-    <p class="regel" lang="en"><b>Described, without a decision rule:</b> the same values for all other networks and radii; shops and food outlets from OpenStreetMap, because the cadastre only knows the use of the whole building, not of the ground floor; the influence of each control; and, for the car network, the traffic volumes of the 2015 road traffic census. Stops, schools, nurseries and car parks stay out: their location is planned by route or catchment and says little about walking routes.</p>
-    <p class="regel" lang="de"><b>Reihenfolge:</b> Die Nutzungsdaten dürfen vorher abgerufen und Bieliks Karte zugeordnet werden, aber mit keiner Zentralität zusammenkommen, bis Teil B gerechnet ist. Ein Prüfskript stellt vor jeder Runde der Optimierung sicher, dass sie weder Zählwerte noch Nutzungsdaten liest.</p>
-    <p class="regel" lang="en"><b>Order:</b> the land-use data may be retrieved beforehand and assigned to Bielik’s map, but may not be brought together with any centrality until part B has been computed. Before every round of tuning, a check script makes sure that it reads neither count values nor land-use data.</p>
-  </div>
-</section>
-
-<section class="band" id="wie">
-  <div class="wrap zwei">
-    <div>
-      <h2><span lang="de">Wie gemessen wird</span><span lang="en">How it is measured</span></h2>
-      <p lang="de"><b>Choice</b> fragt für jedes Paar von Orten im Umkreis: Welcher Weg kommt mit den geringsten Richtungswechseln aus? Jedes Straßenstück auf diesem Weg bekommt einen Punkt. Wer viele Punkte sammelt, liegt auf vielen einfachen Wegen und sollte viele Fußgänger sehen.</p>
-      <p lang="en"><b>Choice</b> asks, for every pair of places within the radius: which route needs the least change of direction? Every street piece on that route gets a point. A piece that collects many points lies on many simple routes and should see many pedestrians.</p>
-      <p lang="de"><b>Erreichbarkeit</b> (harmonische Closeness) fragt umgekehrt: Wie leicht kommt man von einem Stück zu allen Orten im Umkreis? Jeder Ort zählt umso mehr, je weniger Richtungswechsel der Weg dorthin braucht.</p>
-      <p lang="en"><b>Accessibility</b> (harmonic closeness) asks the reverse: how easily can one reach all places within the radius from a piece? Each place counts the more, the less change of direction the route to it needs.</p>
-      <figure class="sk" style="margin-top:8px"><svg id="choice" viewBox="0 0 260 170" role="img" aria-label="Kleines Straßengitter: der Weg von A nach B mit nur einem Richtungswechsel ist hervorgehoben / small street grid: the route from A to B with a single turn is highlighted"></svg><figcaption><span lang="de">Von A nach B: Der blaue Weg biegt einmal ab, der graue dreimal. Die breite Straße liegt auf vielen solchen Wegen.</span><span lang="en">From A to B: the blue route turns once, the grey one three times. The wide street lies on many such routes.</span></figcaption></figure>
-      <ul class="plain" lang="de">
-        <li><b>Programm:</b> cityseer für alle Rechnungen; depthmapX rechnet dieselben Netze zum Abgleich nach.</li>
-        <li><b>Umkreis:</b> 600&nbsp;m als Hauptradius, weil frühere Rechnungen und der Vergleich der Handnetze dort das Maximum zeigten; 200 bis 2.000&nbsp;m werden als Verlauf mitberichtet.</li>
-        <li><b>Übereinstimmung mit dem Ziel:</b> Rangkorrelation (Spearman) von choice und Erreichbarkeit im Umkreis von 600&nbsp;m, alle 10&nbsp;m entlang der Linien von Bieliks Karte, mindestens 600&nbsp;m innerhalb ihres Randes.</li>
-        <li><b>Unsicherheit:</b> Die 120 Zählstellen sind nicht unabhängig, sondern liegen in 20 Zonen. Deshalb werden die 20 Zonen 4.000-mal neu gezogen; wie stark ein Unterschied dabei schwankt, zeigt, wie sicher er ist.</li>
-      </ul>
-      <ul class="plain" lang="en">
-        <li><b>Software:</b> cityseer for all calculations; depthmapX recomputes the same networks as a check.</li>
-        <li><b>Radius:</b> 600&nbsp;m as the main radius, because earlier calculations and the comparison of the hand-drawn networks peaked there; 200 to 2,000&nbsp;m are reported as a profile.</li>
-        <li><b>Agreement with the target:</b> rank correlation (Spearman) of choice and accessibility within 600&nbsp;m, every 10&nbsp;m along the lines of Bielik’s map, at least 600&nbsp;m inside its edge.</li>
-        <li><b>Uncertainty:</b> the 120 counting points are not independent but lie in 20 zones. The 20 zones are therefore redrawn 4,000 times; how much a difference fluctuates in this process shows how certain it is.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 lang="de">Gezählt wurde zu Fuß an 120 Stellen</h3>
-      <h3 lang="en">Pedestrians were counted at 120 points</h3>
-      <p class="meta" lang="de">März 2016, 20 Zonen mit je 6 Zählstellen, an einem Wochenende und zwei Werktagen, jeweils morgens, mittags und abends. Dazu kommen einstündige Zählungen aus studentischen Erhebungen eines Seminars 2025 (40 Stellen mit Wert) und 2026 (19 Stellen).</p>
-      <p class="meta" lang="en">March 2016, 20 zones of 6 counting points each, on a weekend and two weekdays, each in the morning, at midday and in the evening. In addition there are one-hour counts from student surveys in a seminar in 2025 (40 points with a value) and 2026 (19 points).</p>
-      <div class="zonen" id="zonen" aria-label="20 Zonen mit je 6 Zählstellen / 20 zones of 6 counting points"></div>
-      <div class="jahre">
-        <div class="jr"><b>2016</b><div class="pkt" id="j16"></div></div>
-        <div class="jr"><b>2025</b><div class="pkt" id="j25"></div></div>
-        <div class="jr"><b>2026</b><div class="pkt" id="j26"></div></div>
-      </div>
-      <h3 style="margin-top:26px" lang="de">Jede Zählstelle bekommt ihr Stück, bevor gerechnet wird</h3>
-      <h3 style="margin-top:26px" lang="en">Each counting point gets its piece before anything is computed</h3>
-      <div class="schritte">
-        <div class="schritt"><p lang="de"><b>Gezählter Abschnitt:</b> Bieliks Zählsegment, in Landeskoordinaten übertragen (Abweichung im Median 1,8&nbsp;m).</p><p lang="en"><b>Counted section:</b> Bielik’s counting segment, transferred into map coordinates (median offset 1.8&nbsp;m).</p></div>
-        <div class="schritt"><p lang="de"><b>Ebene:</b> Straße, Fußweg oder Parkweg, nach der Lage des Abschnitts.</p><p lang="en"><b>Layer:</b> street, footpath or park path, from the position of the section.</p></div>
-        <div class="schritt"><p lang="de"><b>Stück je Netz:</b> nach festen Abstands- und Winkelregeln, einmal für alle Stufen.</p><p lang="en"><b>Piece per network:</b> by fixed distance and angle rules, once for all stages.</p></div>
-      </div>
-      <div class="zahlen">
-        <div><span class="gross">113 · 3 · 4</span><span lang="de">Abschnitte auf Straßen, Fußwegen, Parkwegen</span><span lang="en">sections on streets, footpaths, park paths</span></div>
-        <div><span class="gross">105</span><span lang="de">Zählstellen liegen in den Netzen G2 bis G6 auf einer Straße</span><span lang="en">counting points lie on a street in networks G2 to G6</span></div>
-        <div class="r"><span class="gross">K5</span><span lang="de">fehlt im Lehrmodell: Die gezählte Straße ist dort nicht gezeichnet</span><span lang="en">is missing from the teaching model: the counted street is not drawn there</span></div>
-      </div>
-      <p class="klein" style="margin-top:12px" lang="de">Vier Grenzfälle wurden von Hand entschieden, mit Begründung und ohne Blick auf Zähl- oder Zentralitätswerte.</p>
-      <p class="klein" style="margin-top:12px" lang="en">Four borderline cases were decided by hand, with reasons and without looking at count or centrality values.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="stand">
-  <div class="wrap">
-    <h2><span lang="de">Wo die Arbeit steht: erst die Regeln einfrieren, dann rechnen</span><span lang="en">Where the work stands: freeze the rules first, then compute</span></h2>
-    <p lang="de">Damit niemand die Regeln nachträglich an die Ergebnisse anpasst, werden die Prüfregeln vor der Optimierung und die optimierten Regeln vor der Prüfung öffentlich archiviert.</p>
-    <p lang="en">So that nobody can adapt the rules to the results afterwards, the test rules are publicly archived before the tuning, and the tuned rules before the test.</p>
-    <div class="zeit">
-      <div class="zt f"><strong lang="de">Konzept</strong><strong lang="en">Concept</strong><span class="mono" lang="de">Version 4 · 8.12.2026</span><span class="mono" lang="en">version 4 · 8 Dec 2026</span><ul lang="de"><li>Ziel: das Handnetz mit dem besten Zusammenhang</li><li>drei Prüfungen durch einen zweiten KI-Assistenten (Codex), die dritte nach dem Einfrieren</li></ul><ul lang="en"><li>target: the hand-drawn network with the best association</li><li>three reviews by a second AI assistant (Codex), the third after the freeze</li></ul></div>
-      <div class="zt f"><strong lang="de">Netze, Zuordnung, Ziel</strong><strong lang="en">Networks, assignment, target</strong><span class="mono" lang="de">8.12.2026</span><span class="mono" lang="en">8 Dec 2026</span><ul lang="de"><li>G1 bis G6 gebaut, alle 120 Zählstellen zugeordnet</li><li>Ziel gewählt: Bieliks Karte</li></ul><ul lang="en"><li>G1 to G6 built, all 120 counting points assigned</li><li>target chosen: Bielik’s map</li></ul></div>
-      <div class="zt f"><strong lang="de">Vorarbeiten</strong><strong lang="en">Preparation</strong><span class="mono" lang="de">8.12.2026</span><span class="mono" lang="en">8 Dec 2026</span><ul lang="de"><li>letzte Korrekturen aus dem Gutachten (Brücken, Datensperre, Prüfsummen)</li><li>Vergleichs-App für die Diagnose</li></ul><ul lang="en"><li>last corrections from the review (bridges, data lock, checksums)</li><li>comparison app for diagnosis</li></ul></div>
-      <div class="zt f"><strong lang="de">Einstellen und prüfen</strong><strong lang="en">Tune and test</strong><span class="mono" lang="de">8.12.2026</span><span class="mono" lang="en">8 Dec 2026</span><ul lang="de"><li>Teil A: 220 Läufe, Übereinstimmung 0,62 auf 0,83, G2opt eingefroren</li><li>Teil B: einmal an den Zählungen, Urteil „unentschieden“</li><li>Teil C: an den Nutzungen, „kein Nachweis“ und „unentschieden“</li></ul><ul lang="en"><li>part A: 220 runs, agreement 0.62 to 0.83, G2opt frozen</li><li>part B: once against the counts, verdict “undecided”</li><li>part C: against land use, “no evidence” and “undecided”</li></ul></div>
-      <div class="zt j"><strong lang="de">Nachzählungen und Archiv</strong><strong lang="en">Recounts and archive</strong><span class="mono" lang="de">jetzt</span><span class="mono" lang="en">now</span><ul lang="de"><li>Zählungen 2025 und 2026 gerechnet (beschreibend)</li><li>Arbeitspapier schreiben und begutachten</li><li>Archiv im Internet Archive</li></ul><ul lang="en"><li>counts of 2025 and 2026 computed (descriptive)</li><li>write and review the working paper</li><li>archived in the Internet Archive</li></ul></div>
-      <div class="zt"><strong lang="de">Veröffentlichen</strong><strong lang="en">Publish</strong><span class="mono" lang="de">zum Schluss</span><span class="mono" lang="en">finally</span><ul lang="de"><li>Arbeitspapier auf Zenodo; Code und Daten zum Download auf GitLab</li><li>App „Netzwerkanalyse“ im KI Lab</li></ul><ul lang="en"><li>working paper on Zenodo; code and data for download on GitLab</li><li>app “Network analysis” in the KI Lab</li></ul></div>
+    <div class="kasten blau" style="margin-top:16px">
+      <h3 lang="de">Und die Handkarten?</h3><h3 lang="en">What about hand-drawn maps?</h3>
+      <p lang="de">GN ersetzt keine sorgfältige Handkarte; in Weimar passte sie besser. Handkarten sind aber auch Modelle. Meist zeichnen sie Fachleute, die Space Syntax kennen: Sie entscheiden Stelle für Stelle, welche Wege zählen und wie Plätze und Kreuzungen gezeichnet werden, und wissen, wie jede Entscheidung die Werte verändert. Solche Einzelentscheidungen sind schwer einheitlich zu halten und ohne schriftliches Verfahren schwer zu prüfen. Das ist ein Argument des Papiers, kein Befund der Studie; dass die Weimarer Karte an die Zählungen angepasst wurde, dafür gibt es keinen Hinweis. Die Regeln von GN sind einmal, vorab und schriftlich festgelegt und überall gleich.</p>
+      <p lang="en">GN does not replace a careful hand-drawn map; in Weimar the map fitted better. But hand-drawn maps are models too. They are usually drawn by experts who know space syntax: they decide case by case which paths count and how squares and junctions are drawn, and they know how each decision changes the values. Decisions made one at a time are hard to keep consistent and hard to check without a written protocol. This is the paper’s own argument, not a finding of the study; there is no evidence that the Weimar map was adjusted to fit the counts. GN’s rules are made once, in advance, written down and the same everywhere.</p>
     </div>
   </div>
 </section>
@@ -455,158 +386,106 @@ footer p{max-width:90ch}
   <div class="wrap">
     <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
     <ul class="plain" lang="de">
-      <li><b>Eine Stadt, ein Ziel:</b> Die Regeln werden auf eine Karte in einer Stadt eingestellt. Ob sie anderswo genauso wirken, prüft erst die Hauptstudie.</li>
-      <li><b>Ziel an den Zählungen gewählt:</b> Bieliks Karte ist das Ziel, weil sie die Zählungen 2016 am besten erklärt. Eine Prüfung an denselben Zählungen begünstigt sie deshalb etwas. Die Verzerrung ist begrenzt, weil die Karte schon vorher die Referenz der Literatur war; berichtet wird auch ein Wert, der die Auswahl herausrechnet. Ein unabhängiger Test braucht neue Zählungen.</li>
-      <li><b>Bieliks Karte</b> entstand in derselben Studie wie die Zählungen. Ob sie in Kenntnis der Ergebnisse gezeichnet oder bearbeitet wurde, ist nicht bekannt.</li>
-      <li><b>Auswahl der Zählstellen:</b> 2016 vermutlich nach erwartetem hohem und niedrigem Fußverkehr, 2025 und 2026 vermutlich nach Zentralität. Beides spreizt die Werte und hebt den Zusammenhang; deshalb bleibt die Frage nach 2025 und 2026 beschreibend.</li>
-      <li><b>Zeitabstand:</b> Karte und Zählungen sind von 2016, OpenStreetMap von 2026. Unterschiede zwischen den Netzen messen auch Kartierstil und Veränderungen der Stadt.</li>
-      <li><b>20 Zonen</b> sind keine 120 unabhängigen Beobachtungen. Die Abweichungen von der Geraden häufen sich räumlich; die Intervalle sind deshalb eher zu schmal als zu breit.</li>
-      <li><b>Strengere Regel vor dem Rechnen:</b> Eine Simulation zeigte, dass die geplante Regel bei 20 Zonen zu oft „nicht schlechter“ sagen würde. Sie wurde vor dem Öffnen der Zählwerte nachgeschärft und dokumentiert; nach der ursprünglichen Regel lautet das Urteil ebenfalls „unentschieden“.</li>
-      <li><b>Ein Maß, keine Kontrollen (Teil B):</b> Der Zusammenhang beschreibt Übereinstimmung, keine Ursache.</li>
-      <li><b>Nutzungen (Teil C):</b> Das Kataster beschreibt ganze Gebäude, nicht Erdgeschosse, und führt in Weimar Läden und Gaststätten nicht mit eigenen Schlüsseln; die Nutzungen sind von 2026, die Karte von 2016. Für die Altstadt gibt es keine Fläche als Daten, sie steckt nur im Abstand zum Markt. Und der Zusammenhang kann in beide Richtungen wirken: Läden ziehen auch Wege nach sich.</li>
+      <li><b>Hauptprüfung unentschieden.</b> Der vorab geplante Vergleich mit dem unveränderten OpenStreetMap ist unentschieden. Die Deutung zur Kartierdichte beruht auf einer Auswertung, die erst nach der Prüfung und mit bekannten Zählungen ergänzt wurde.</li>
+      <li><b>Kartierdichte nur grob erfasst.</b> Die Zahl der Linien an einer Stelle ist nur ein Zeichen für die Kartierdichte und zugleich eines für echte Straßenbreite, Gehwege und Verkehr.</li>
+      <li><b>Nicht ganz neutral.</b> GN reagiert auf das Teilen von Sackgassen, auf andere Vereinfachung und auf anderes Zusammenfassen von Kreuzungen.</li>
+      <li><b>Fehlende Gebäude in OpenStreetMap.</b> Die Bebauung wird aus den kartierten Gebäuden abgeleitet. Wo wenige kartiert sind, zählen Straßen 0 als Anfang und Ende. Das betraf 14,5&nbsp;% der Straßenlänge außerhalb von Grünflächen in den Londoner Bezirken, in Hillingdon bis 39,1&nbsp;%. Ein Fehler der eingefrorenen Regeln.</li>
+      <li><b>Lücken im Netz.</b> Der Fußgängertunnel unter der Themse in Greenwich fehlt in GN. 7&nbsp;% der Linien, die Fußwege an Straßen anbinden, enden ohne Fußweg. Beides wird berichtet, die Regeln wurden nicht geändert.</li>
+      <li><b>Orte und Zeit.</b> 11 der 21 Bezirke liegen im inneren London, mit 73&nbsp;% der Zählstellen. Weimar ist eine kleine Stadt mit wenigen Zählstellen. Das Netz ist von 2026, die Zählungen sind über 2022 bis 2026 gemittelt.</li>
+      <li><b>Prüfung der Regeln.</b> Die Verbindungen von GN wurden mit OpenStreetMap verglichen, nicht mit einer Begehung vor Ort.</li>
     </ul>
     <ul class="plain" lang="en">
-      <li><b>One town, one target:</b> the rules are tuned to one map in one town. Whether they work the same elsewhere is only tested by the main study.</li>
-      <li><b>Target chosen on the counts:</b> Bielik’s map is the target because it explains the 2016 counts best. A test on the same counts therefore favours it somewhat. The bias is limited because the map was already the reference in the literature; a value that removes the effect of the choice is reported as well. An independent test needs new counts.</li>
-      <li><b>Bielik’s map</b> was made in the same study as the counts. Whether it was drawn or edited with knowledge of the results is not known.</li>
-      <li><b>Choice of counting points:</b> in 2016 probably by expected high and low pedestrian traffic, in 2025 and 2026 probably by centrality. Both spread the values and raise the association; the question about 2025 and 2026 therefore stays descriptive.</li>
-      <li><b>Time gap:</b> the map and the counts are from 2016, OpenStreetMap from 2026. Differences between networks also measure mapping style and changes in the town.</li>
-      <li><b>20 zones</b> are not 120 independent observations. The deviations from the line cluster in space; the intervals are therefore more likely too narrow than too wide.</li>
-      <li><b>Stricter rule before computing:</b> a simulation showed that the planned rule would say “not worse” too often with 20 zones. It was tightened and documented before the counts were opened; under the original rule the verdict is “undecided” as well.</li>
-      <li><b>One measure, no controls (part B):</b> the association describes agreement, not a cause.</li>
-      <li><b>Land use (part C):</b> the cadastre describes whole buildings, not ground floors, and in Weimar does not record shops and restaurants under their own codes; the uses are from 2026, the map from 2016. No old-town area exists as data; it is captured only through the distance to the market square. And the association can work both ways: shops also attract routes.</li>
+      <li><b>Undecided main test.</b> The pre-registered comparison with raw OpenStreetMap is undecided. The reading on mapping density rests on an analysis added after the test, with the counts known.</li>
+      <li><b>Mapping density only roughly captured.</b> The number of lines at a site is only one sign of mapping density, and also a sign of real street width, pavements and traffic.</li>
+      <li><b>Not fully neutral.</b> GN reacts to splitting at dead ends, to other simplification and to other junction merging.</li>
+      <li><b>Buildings missing in OpenStreetMap.</b> The built-up area is taken from the mapped buildings. Where few are mapped, streets count 0 as starts and ends. Outside green space this affected 14.5% of the street length in the London boroughs, up to 39.1% in Hillingdon. A flaw of the frozen rules.</li>
+      <li><b>Gaps in the network.</b> The Greenwich foot tunnel under the Thames is missing from GN. 7% of the lines that connect footpaths to streets end without a footpath. Both are reported; the rules were not changed.</li>
+      <li><b>Places and time.</b> 11 of the 21 boroughs are in inner London, with 73% of the sites. Weimar is one small town with few counting sites. The network is from 2026; the counts are averaged over 2022 to 2026.</li>
+      <li><b>Checks of the rules.</b> GN’s connections were compared with OpenStreetMap, not with a survey on the ground.</li>
     </ul>
   </div>
 </section>
 
 <section class="band" id="daten">
   <div class="wrap">
-    <h2><span lang="de">Daten und Quellen</span><span lang="en">Data and sources</span></h2>
+    <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
     <ul class="plain" lang="de">
-      <li><b>Zählungen:</b> Bielik, König, Schneider &amp; Varoudis (2018), 120 Zählstellen 2016; Nachzählungen 2025 und 2026 aus studentischen Erhebungen im Rahmen eines Seminars (Data Twin City Weimar).</li>
-      <li><b>OpenStreetMap:</b> Abruf vom 7.12.2026 über osmnx, Stadt Weimar mit 2&nbsp;km Umkreis (G1, G2).</li>
-      <li><b>Handnetze:</b> Bieliks Segment- und Achsenkarte der Studie von 2018 (G3, G6) und das Lehrmodell der App „Data Twin City Weimar“ (G4).</li>
-      <li><b>ATKIS:</b> Basis-DLM Thüringen, © GDI-Th, CC BY 4.0, Abruf vom 7.12.2026 (G5).</li>
-      <li><b>Gebäudenutzung (Teil C):</b> ALKIS-Gebäude mit Gebäudefunktion und Geschosszahl (Dienst „ALKIS vereinfacht“, Abruf 8.12.2026), © GDI-Th, Datenlizenz Deutschland Namensnennung 2.0, dieselben Quellen wie auf der Plattform „Data Twin City Weimar“; Läden und Gastronomie aus OpenStreetMap (Abruf 8.12.2026, 679 Objekte); Verkehrsmengen der Straßenverkehrszählung 2015 (Thüringen).</li>
-      <li><b>Werkzeuge:</b> cityseer 5.8 (Hauptergebnis) und depthmapX 0.10 (Abgleich).</li>
-      <li><b>Download:</b> alle Netze, Zählungen 2016/2025/2026, Skripte, Ergebnisse und die eingefrorenen Vorab-Festlegungen: <a href="https://gitlab.uni-weimar.de/cora4753/osm-graph-weimar">gitlab.uni-weimar.de/cora4753/osm-graph-weimar</a> (CC BY 4.0, OSM-Netze ODbL). Stand 9.12.2026: zweiter Lauf (neues G2opt nach Abweichung A6) als Hauptlinie, erster Lauf in den Ordnern <code>*_run1</code>. Für Mitglieder der Professur liegt das Arbeitspapier-Projekt mit Skripten, Konzept und Manuskript unter <a href="https://gitlab.uni-weimar.de/infau/lab-projects/wp-graph-weimar">infau/lab-projects/wp-graph-weimar</a>.</li>
+      <li><b>Netz:</b> OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Auszüge für Thüringen und Greater London von Geofabrik. Daraus abgeleitete Netze stehen unter der ODbL. Vereinfachung mit neatnet (Fleischmann und Kollegen 2026).</li>
+      <li><b>Zentralität:</b> berechnet mit cityseer (Simons 2023), Durchgangswert nach dem kleinsten Abbiegewinkel (Turner 2007); zur Kontrolle mit depthmapX verglichen.</li>
+      <li><b>Zählungen London:</b> Transport for London, Strategic Active Travel Counts, werktags, gemittelt über 2022 bis 2026. Nach den offenen Datenbedingungen von TfL nur lokal genutzt und nicht weitergegeben; die Ergebnisdateien enthalten keine Londoner Zählwerte je Stelle.</li>
+      <li><b>Weimar:</b> Zählungen 2016, 2025 und 2026 der Professur und Bieliks Handkarte (Bielik und Kollegen 2018). Die Zählungen liegen im Download-Projekt (CC BY 4.0), die Karte mit Erlaubnis der Autoren. Gebäudenutzung aus ALKIS (© GDI-Th). Läden aus OpenStreetMap.</li>
+      <li><b>Vorab-Festlegung:</b> eingefroren am 14.&nbsp;Dezember 2026, veröffentlicht als <a href="https://entwurfsforschung.de/lab/arbeitspapiere/graph-weimar/stufe2/VORAB.md">VORAB.md</a> (deutsch, mit englischer Übersetzung daneben) und im <a href="https://web.archive.org/web/20261214153247/https://entwurfsforschung.de/lab/arbeitspapiere/graph-weimar/stufe2/VORAB.md">Internet Archive</a> gesichert. Jede spätere Änderung steht mit Datum und Grund im Abweichungsbericht.</li>
+      <li><b>Code und Daten:</b> Code, Regeln, die GN-Netze aller untersuchten Gebiete, die Weimarer Zählungen, der Abweichungsbericht und die Ergebnisdateien liegen im öffentlichen Download-Projekt <a href="https://gitlab.uni-weimar.de/cora4753/osm-graph-weimar/-/tree/wp-2026-05-v1.0">osm-graph-weimar</a> (Marke wp-2026-05-v1.0). Roh- und Zwischendaten liegen im privaten GitLab-Projekt der Professur: <a href="https://gitlab.uni-weimar.de/infau/lab-projects/studiendaten">gitlab.uni-weimar.de/infau/lab-projects/studiendaten</a> (Zugriff auf Anfrage).</li>
     </ul>
     <ul class="plain" lang="en">
-      <li><b>Counts:</b> Bielik, König, Schneider &amp; Varoudis (2018), 120 counting points in 2016; recounts in 2025 and 2026 from student surveys in a seminar (Data Twin City Weimar).</li>
-      <li><b>OpenStreetMap:</b> retrieved on 7 December 2026 via osmnx, town of Weimar plus 2&nbsp;km (G1, G2).</li>
-      <li><b>Hand-drawn networks:</b> Bielik’s segment and axial maps from the 2018 study (G3, G6) and the teaching model of the app “Data Twin City Weimar” (G4).</li>
-      <li><b>ATKIS:</b> Basis-DLM Thuringia, © GDI-Th, CC BY 4.0, retrieved on 7 December 2026 (G5).</li>
-      <li><b>Building use (part C):</b> ALKIS buildings with building function and number of storeys (service “ALKIS vereinfacht”, retrieved 8 December 2026), © GDI-Th, Data licence Germany attribution 2.0, the same sources as on the platform “Data Twin City Weimar”; shops and food outlets from OpenStreetMap (retrieved 8 December 2026, 679 objects); traffic volumes of the 2015 road traffic census (Thuringia).</li>
-      <li><b>Tools:</b> cityseer 5.8 (main result) and depthmapX 0.10 (check).</li>
-      <li><b>Download:</b> all networks, counts 2016/2025/2026, scripts, results and the frozen pre-registration files: <a href="https://gitlab.uni-weimar.de/cora4753/osm-graph-weimar">gitlab.uni-weimar.de/cora4753/osm-graph-weimar</a> (CC BY 4.0, OSM networks ODbL). State of 9 December 2026: second run (new G2opt after deviation A6) as the main line, first run in the folders <code>*_run1</code>. For members of the chair, the paper project with scripts, concept and manuscript is at <a href="https://gitlab.uni-weimar.de/infau/lab-projects/wp-graph-weimar">infau/lab-projects/wp-graph-weimar</a>.</li>
+      <li><b>Network:</b> OpenStreetMap (© OpenStreetMap contributors, ODbL), extracts for Thuringia and Greater London from Geofabrik. Networks derived from them are distributed under the ODbL. Simplification with neatnet (Fleischmann and colleagues 2026).</li>
+      <li><b>Centrality:</b> computed with cityseer (Simons 2023), choice by least turning angle (Turner 2007); checked against depthmapX.</li>
+      <li><b>London counts:</b> Transport for London, Strategic Active Travel Counts, weekdays, averaged over 2022 to 2026. Used under TfL’s open data terms, locally, and not redistributed; the result files contain no London counts per site.</li>
+      <li><b>Weimar:</b> counts from 2016, 2025 and 2026 by the chair and Bielik’s hand-drawn map (Bielik and colleagues 2018). The counts are in the download project (CC BY 4.0), the map with the authors’ permission. Building use from ALKIS (© GDI-Th). Shops from OpenStreetMap.</li>
+      <li><b>Pre-registration:</b> frozen on 14 December 2026, published as <a href="https://entwurfsforschung.de/lab/arbeitspapiere/graph-weimar/stufe2/VORAB.md">VORAB.md</a> (German, with the English translation next to it) and saved in the <a href="https://web.archive.org/web/20261214153247/https://entwurfsforschung.de/lab/arbeitspapiere/graph-weimar/stufe2/VORAB.md">Internet Archive</a>. Every later change is listed with date and reason in the deviation report.</li>
+      <li><b>Code and data:</b> code, rules, the GN networks of all studied areas, the Weimar counts, the deviation report and the result files are in the public download project <a href="https://gitlab.uni-weimar.de/cora4753/osm-graph-weimar/-/tree/wp-2026-05-v1.0">osm-graph-weimar</a> (tag wp-2026-05-v1.0). Raw and intermediate data are kept in the chair’s private GitLab project: <a href="https://gitlab.uni-weimar.de/infau/lab-projects/studiendaten">gitlab.uni-weimar.de/infau/lab-projects/studiendaten</a> (access on request).</li>
     </ul>
-    <h3 style="margin-top:20px" lang="de">Literatur</h3>
-    <h3 style="margin-top:20px" lang="en">References</h3>
+
+    <h3 style="margin-top:24px"><span lang="de">Wichtigste Literatur</span><span lang="en">Key references</span></h3>
     <ul class="plain quellen">
-      <li>Abdeldayem, W. S., Geddes, I., Eldesoky, A. H., Stavroulaki, I., Simons, G., Berghauser Pont, M. &amp; Charalambous, N. (2026). Automated versus hybrid street network modelling for centrality and accessibility analysis. <i>Environment and Planning B</i>. <a href="https://doi.org/10.1177/23998083261433647">doi:10.1177/23998083261433647</a></li>
-      <li>Bielik, M., König, R., Schneider, S. &amp; Varoudis, T. (2018). Measuring the impact of street network configuration on the accessibility to people and walking attractors. <i>Networks and Spatial Economics</i> 18, 657–676. <a href="https://doi.org/10.1007/s11067-018-9426-x">doi:10.1007/s11067-018-9426-x</a></li>
-      <li>Boeing, G. (2025). Topological graph simplification solutions to the street intersection miscount problem. <i>Transactions in GIS</i> 29, e70037. <a href="https://doi.org/10.1111/tgis.70037">doi:10.1111/tgis.70037</a></li>
-      <li>Krenz, K. (2017). Employing volunteered geographic information in space syntax analysis. <i>Proceedings of the 11th Space Syntax Symposium</i>, Lisbon.</li>
-      <li>Simons, G. (2022). The cityseer Python package for pedestrian-scale network-based urban analysis. <i>Environment and Planning B</i>. <a href="https://doi.org/10.1177/23998083221133827">doi:10.1177/23998083221133827</a></li>
-      <li>Stavroulaki, I. (2022). Keynote. <i>Proceedings of the 13th Space Syntax Symposium</i>, Bergen.</li>
-      <li>Turner, A. (2007). From axial to road-centre lines. <i>Environment and Planning B</i> 34(3), 539–555. <a href="https://ideas.repec.org/a/sae/envirb/v34y2007i3p539-555.html">RePEc</a></li>
-      <li>depthmapX 0.10, Space Syntax Laboratory, UCL. <a href="https://github.com/SpaceGroupUCL/depthmapX">github.com/SpaceGroupUCL/depthmapX</a></li>
-      <li><span lang="de">Lehrmodell</span><span lang="en">Teaching model</span> <i>Data Twin City Weimar</i>. <a href="https://github.com/annestasiia/weimar_analysis">github.com/annestasiia/weimar_analysis</a></li>
+      <li>Hillier, B., Penn, A., Hanson, J., Grajewski, T., Xu, J. (1993). Natural movement: or, configuration and attraction in urban pedestrian movement. <i>Environment and Planning B: Planning and Design</i> 20(1), 29–66. <a href="https://doi.org/10.1068/b200029">doi:10.1068/b200029</a></li>
+      <li>Batty, M., Rana, S. (2004). The automatic definition and generation of axial lines and axial maps. <i>Environment and Planning B: Planning and Design</i> 31(4), 615–640. <a href="https://doi.org/10.1068/b2985">doi:10.1068/b2985</a></li>
+      <li>Turner, A. (2007). From Axial to Road-Centre Lines: A New Representation for Space Syntax and a New Model of Route Choice for Transport Network Analysis. <i>Environment and Planning B: Planning and Design</i> 34(3), 539–555. <a href="https://doi.org/10.1068/b32067">doi:10.1068/b32067</a></li>
+      <li>Turner, A., Penn, A., Hillier, B. (2005). An Algorithmic Definition of the Axial Map. <i>Environment and Planning B: Planning and Design</i> 32(3), 425–444. <a href="https://doi.org/10.1068/b31097">doi:10.1068/b31097</a></li>
+      <li>Krenz, K. (2017). Employing volunteered geographic information in space syntax analysis. <i>Proceedings of the 11th International Space Syntax Symposium</i>, Lisbon, 150.1–150.26. <a href="https://discovery.ucl.ac.uk/id/eprint/10095782/">UCL Discovery</a></li>
+      <li>Kolovou, I., Gil, J., Karimi, K., Law, S., Versluis, L. (2017). Road centre line simplification principles for angular segment analysis. <i>Proceedings of the 11th International Space Syntax Symposium</i>, Lisbon, 163.1–163.16. <a href="https://discovery.ucl.ac.uk/id/eprint/10042788/">UCL Discovery</a></li>
+      <li>Abdeldayem, W. S. et al. (2026). Automated versus hybrid street network modelling for centrality and accessibility analysis. <i>Environment and Planning B: Urban Analytics and City Science</i>. <a href="https://doi.org/10.1177/23998083261433647">doi:10.1177/23998083261433647</a></li>
+      <li>Simons, G. (2023). The cityseer Python package for pedestrian-scale network-based urban analysis. <i>Environment and Planning B: Urban Analytics and City Science</i> 50(5), 1328–1344. <a href="https://doi.org/10.1177/23998083221133827">doi:10.1177/23998083221133827</a></li>
+      <li>Fleischmann, M., Vybornova, A., Gaboardi, J. D., Brázdová, A., Dančejová, D. (2026). Adaptive continuity-preserving simplification of street networks. <i>Computers, Environment and Urban Systems</i> 123, 102354. <a href="https://doi.org/10.1016/j.compenvurbsys.2025.102354">doi:10.1016/j.compenvurbsys.2025.102354</a></li>
+      <li>Bielik, M., König, R., Schneider, S., Varoudis, T. (2018). Measuring the Impact of Street Network Configuration on the Accessibility to People and Walking Attractors. <i>Networks and Spatial Economics</i> 18(3), 657–676. <a href="https://doi.org/10.1007/s11067-018-9426-x">doi:10.1007/s11067-018-9426-x</a></li>
+      <li>Transport for London (2026). Strategic active travel counts. Open data. <a href="https://cycling.data.tfl.gov.uk/">cycling.data.tfl.gov.uk</a></li>
     </ul>
   </div>
 </section>
 
-<section class="band" id="diskussion">
+<section class="band" id="frueher">
   <div class="wrap">
-    <h2><span lang="de">Zur Diskussion</span><span lang="en">For discussion</span></h2>
-    <p lang="de">Die Regeln dieser Studie sind eingefroren; Einwände fließen in die Hauptstudie und in das Arbeitspapier ein. Zu diesen Punkten freuen wir uns besonders über Rückmeldungen, gern direkt an Reinhard König.</p>
-    <p lang="en">The rules of this study are frozen; objections feed into the main study and the working paper. We would especially welcome comments on these points, preferably directly to Reinhard König.</p>
-    <div class="grid">
-      <div class="card"><span class="mono">1</span><h3 lang="de">Ein Handnetz als Ziel?</h3><h3 lang="en">One hand-drawn network as the target?</h3><p lang="de">Wir stellen OSM auf Bieliks Karte ein, weil sie die Zählungen am besten erklärt. Wäre ein Mittel aus mehreren Handnetzen das bessere Ziel, oder das Lehrmodell, weil es heutiger Praxis näher ist?</p><p lang="en">We tune OSM towards Bielik’s map because it explains the counts best. Would an average of several hand-drawn networks be a better target, or the teaching model, because it is closer to current practice?</p></div>
-      <div class="card"><span class="mono">2</span><h3 lang="de">Zwei Maße für die Nähe</h3><h3 lang="en">Two measures of closeness</h3><p lang="de">Die Übereinstimmung mit dem Ziel wird mit choice und mit der Erreichbarkeit gemessen, je zur Hälfte. Reicht eines, oder fehlt ein Maß?</p><p lang="en">Agreement with the target is measured with choice and with accessibility, half each. Is one enough, or is a measure missing?</p></div>
-      <div class="card"><span class="mono">3</span><h3 lang="de">Übertragbare Regeln</h3><h3 lang="en">Transferable rules</h3><p lang="de">Erlaubt sind nur Regeln ohne Weimarer Namen oder Koordinaten. Welche Entscheidungen der Aufbereitung halten Sie für besonders heikel: Plätze, Fußgängerzonen, Feldwege, Treppen?</p><p lang="en">Only rules without Weimar names or coordinates are allowed. Which preparation choices do you consider especially delicate: squares, pedestrian zones, field tracks, stairs?</p></div>
-      <div class="card"><span class="mono">4</span><h3 lang="de">Ein Hauptradius von 600&nbsp;m</h3><h3 lang="en">A main radius of 600&nbsp;m</h3><p lang="de">Der Radius ist aus den Vorbefunden gesetzt und im Vergleich der Handnetze bestätigt; die übrigen werden als Verlauf gezeigt. Ist das für eine Stadt wie Weimar die richtige Wahl?</p><p lang="en">The radius is set from the prior findings and confirmed in the comparison of the hand-drawn networks; the others are shown as a profile. Is that the right choice for a town like Weimar?</p></div>
-      <div class="card"><span class="mono">5</span><h3 lang="de">Wie viel Verlust ist hinnehmbar?</h3><h3 lang="en">How much loss is acceptable?</h3><p lang="de">Das optimierte Netz darf um 0,05 schlechter sein als Bieliks Karte. Ist diese Schwelle für die Praxis zu streng oder zu großzügig?</p><p lang="en">The tuned network may be up to 0.05 worse than Bielik’s map. Is this threshold too strict or too generous for practice?</p></div>
-      <div class="card"><span class="mono">6</span><h3 lang="de">Neue Zählungen</h3><h3 lang="en">New counts</h3><p lang="de">Ein unabhängiger Test braucht Zählungen, die bei der Wahl des Ziels keine Rolle spielten. Wo und wie sollten sie liegen, damit sie Netze gut unterscheiden?</p><p lang="en">An independent test needs counts that played no part in choosing the target. Where and how should they be placed to tell networks apart well?</p></div>
-      <div class="card"><span class="mono">7</span><h3 lang="de">Welche Nutzungen zählen?</h3><h3 lang="en">Which uses count?</h3><p lang="de">Teil C zählt Geschäfte, Gaststätten, Hotels, Wohnhäuser mit Läden sowie Kultur- und Versammlungsgebäude als publikumsorientiert. Fehlt eine Gruppe, oder gehört eine nicht dazu? Das Kataster ist in Weimar dafür zu grob: Welche Daten zur Erdgeschossnutzung würden Sie nehmen? Und reichen Abstand zum Markt und Dichte als Kontrollen?</p><p lang="en">Part C counts shops, restaurants, hotels, residential buildings with shops, and cultural and assembly buildings as public-facing. Is a group missing, or does one not belong? The cadastre is too coarse for this in Weimar: which data on ground-floor use would you take? And are distance to the market square and density enough as controls?</p></div>
+    <h2><span lang="de">Frühere Fassungen</span><span lang="en">Earlier versions</span></h2>
+    <div class="kasten">
+      <p lang="de">Frühere Entwürfe dieses Papiers, zuletzt Entwurf 5 vom 9.&nbsp;Dezember 2026, haben eine Aufbereitung von OpenStreetMap so abgestimmt, dass sie einer Handkarte von Weimar ähnelt („abgestimmtes OSM“). Diese Fassung stimmt nichts mehr auf eine Handkarte ab: GN folgt festen, vorab veröffentlichten Regeln, die in jeder Stadt gleich gelten. In London passte GN mit dem Durchgangswert etwa so gut zu den Zählungen wie das abgestimmte Netz (0,19 gegen 0,21). Der frühere Entwurf mit seinen Abstimmungsprotokollen liegt im Download-Projekt.</p>
+      <p lang="en">Earlier drafts of this paper, most recently draft 5 of 9 December 2026, tuned a preparation of OpenStreetMap to resemble a hand-drawn map of Weimar (“tuned OSM”). This version tunes nothing to a hand-drawn map: GN follows fixed rules, published in advance, that apply the same way in every town. In London, GN fitted the counts with choice about as well as the tuned network (0.19 against 0.21). The earlier draft with its tuning logs is included in the download project.</p>
     </div>
   </div>
 </section>
 
 <section class="band" id="planung">
   <div class="wrap">
-    <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What does it mean for planning?</span></h2>
-    <p lang="de">Teil B und C sowie die Nachzählungen sind gerechnet, das Arbeitspapier ist noch nicht begutachtet. Die Punkte sind als <b>Lesart</b> eines Ergebnisses, als <b>Hinweis für die Praxis</b> oder als Grenze gekennzeichnet.</p>
-    <p lang="en">Parts B and C and the recounts have been computed; the working paper has not yet been reviewed. The points are marked as a <b>reading</b> of a result, as a <b>note for practice</b>, or as a limit.</p>
+    <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What follows for planning?</span></h2>
+    <p lang="de">Jeder Punkt stützt sich auf ein Ergebnis oben und folgt dem Abschnitt „What follows for planning“ des Artikels. „Lesart“ und „Hinweis für die Praxis“ ordnen die Befunde ein, sind aber selbst keine Befunde. Alle Aussagen betreffen Zusammenhänge, keine Wirkungen.</p>
+    <p lang="en">Each point rests on a result above and follows the article’s section “What follows for planning”. “Reading” and “note for practice” interpret the findings but are not findings themselves. All statements concern associations, not effects.</p>
     <div class="grid">
-      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Fußwege gehören ins Netz</h3><h3 lang="en">Footpaths belong in the network</h3><p lang="de">In den Handnetzen erklärt die Zentralität nur mit Straßen wenig (höchstens 0,23), mit Fußwegen 0,37 bis 0,52. Auch im optimierten OSM-Netz heben Fußwege die Erklärung deutlich (um 0,13). Parkwege helfen in keinem Netz.</p><p lang="en">In the hand-drawn networks, centrality with streets only explains little (at most 0.23), with footpaths 0.37 to 0.52. In the tuned OSM network, too, footpaths raise the explanation clearly (by 0.13). Park paths help in no network.</p></div>
-      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Ein automatisches Netz ist noch kein Handnetz</h3><h3 lang="en">An automatic network is not yet a hand-drawn one</h3><p lang="de">Das optimierte OSM-Netz erklärt die Zählungen etwa halb so gut wie Bieliks Karte (0,27 gegen 0,48). Gleichwertigkeit ist nicht belegt; Analysen mit automatischen Netzen sollten das als Unsicherheit mitführen.</p><p lang="en">The tuned OSM network explains the counts about half as well as Bielik’s map (0.27 against 0.48). Equivalence has not been shown; analyses with automatic networks should carry this as an uncertainty.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Aufbereiten kann auch schaden</h3><h3 lang="en">Preparation can also do harm</h3><p lang="de">Das rohe OSM-Netz mit Gehsteigen erklärte die Zählungen besser als das aufbereitete (0,36 gegen 0,27). Wer ein Netz vereinfacht, sollte prüfen, ob dabei kurze Fußwegverbindungen verloren gehen. Nicht vorab gefragt, deshalb nur ein Hinweis.</p><p lang="en">The raw OSM network with sidewalks explained the counts better than the prepared one (0.36 against 0.27). Anyone simplifying a network should check whether short footpath links get lost. Not asked in advance, so only a note.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Immer angeben, wie das Netz entstand</h3><h3 lang="en">Always state how the network was made</h3><p lang="de">Die Vorbefunde streuen zwischen Netzen weit stärker als zwischen Programmen. Ein Zentralitätswert ohne Netzbeschreibung ist kaum vergleichbar.</p><p lang="en">The prior findings vary far more between networks than between programs. A centrality value without a description of the network is hardly comparable.</p></div>
-      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Ähnlich sehen reicht nicht</h3><h3 lang="en">Looking similar is not enough</h3><p lang="de">Die Optimierung hat das Netz der Karte in der Zentralität deutlich ähnlicher gemacht und die Erklärung der Zählungen fast verdoppelt. Ein Teil der Erklärkraft der Karte steckt aber offenbar in Einzelheiten, die das Ähnlichkeitsmaß nicht erfasst.</p><p lang="en">The tuning made the network clearly more similar to the map in centrality and almost doubled the explanation of the counts. Part of the map’s explanatory power, however, apparently lies in details that the similarity measure does not capture.</p></div>
-      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Erst Lage und Dichte herausrechnen</h3><h3 lang="en">Take out location and density first</h3><p lang="de">Ohne Kontrollen hängen publikumsorientierte Gebäude schwach mit der Zentralität zusammen; mit Abstand zum Markt und Dichte verschwindet der Zusammenhang. Wer Zentralität als Standortargument nutzt, sollte zeigen, dass sie mehr sagt als „nahe der Mitte“.</p><p lang="en">Without controls, public-facing buildings are weakly associated with centrality; with distance to the market square and density the association disappears. Anyone using centrality as an argument for a location should show that it says more than “near the centre”.</p></div>
-      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Für Läden Erdgeschossdaten nehmen</h3><h3 lang="en">Use ground-floor data for shops</h3><p lang="de">Das Kataster nennt die Nutzung ganzer Gebäude und ist in Weimar grob. Läden und Lokale aus OpenStreetMap zeigten einen kleinen Zusammenhang mit Bieliks Karte, das Kataster keinen. Für Fragen nach belebten Erdgeschossen eignen sich Erhebungen der Erdgeschossnutzung besser.</p><p lang="en">The cadastre records the use of whole buildings and is coarse in Weimar. Shops and cafés from OpenStreetMap showed a small association with Bielik’s map, the cadastre none. For questions about lively ground floors, surveys of ground-floor use are better suited.</p></div>
-      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">An neuen Orten erst nachzählen</h3><h3 lang="en">Count again at new locations</h3><p lang="de">An den Orten von 2016 wiederholt sich der Zusammenhang, an 20 neu gewählten Orten 2025 kaum. Wer Zentralität als Prognose für einen bestimmten Ort nutzt, sollte sie dort mit einer eigenen Zählung prüfen; eine einzelne Stunde reicht dafür eher nicht.</p><p lang="en">At the 2016 locations the association repeats itself; at 20 newly chosen locations in 2025 it hardly appears. Anyone using centrality as a forecast for a particular place should check it there with a count of their own; a single hour is probably not enough.</p></div>
-      <div class="card"><span class="mono" lang="de">Nicht folgern</span><span class="mono" lang="en">Do not conclude</span><h3 lang="de">Zentral heißt nicht belebt</h3><h3 lang="en">Central does not mean busy</h3><p lang="de">Auch ein guter Zusammenhang beschreibt eine Übereinstimmung in einer Stadt. Er heißt nicht, dass an einer bestimmten zentralen Straße viele Menschen gehen oder dass eine neue Verbindung Fußverkehr erzeugt.</p><p lang="en">Even a good association describes agreement in one town. It does not mean that many people walk along a particular central street, or that a new link will create pedestrian traffic.</p></div>
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Eine Linie je Straße als Ausgangspunkt für Vergleiche</h3><h3 lang="en">Use one line per street as a starting point for comparisons</h3><p lang="de">Netzwerte aus dem unveränderten OpenStreetMap folgen zum Teil der Zahl der kartierten Linien; parallele Linien gab es je nach Bezirk an 15&nbsp;% bis 88&nbsp;% der Zählstellen. GN wendet überall dieselben Regeln an, beim Teilen änderten sich 6&nbsp;% statt 91&nbsp;% der Werte stark. <b>Nicht schließen</b>, dass GN-Werte zwischen Städten direkt vergleichbar sind: Erst Verbindungen vor Ort und die Wirkung der Vereinfachung prüfen. Unbrauchbar ist das unveränderte OpenStreetMap auch nicht.</p><p lang="en">Network values from raw OpenStreetMap partly follow how many lines were mapped; depending on the borough, 15% to 88% of counting sites had parallel lines. GN applies the same rules everywhere; under splitting, 6% instead of 91% of values changed strongly. <b>Do not conclude</b> that GN values are directly comparable between towns: check local connections and the effect of simplification first. Nor is raw OpenStreetMap useless.</p></div>
+      <div class="card"><span class="mono" lang="de">Lesart</span><span class="mono" lang="en">Reading</span><h3 lang="de">Gute Übereinstimmung beweist kein gutes Netz</h3><h3 lang="en">A good fit is not proof of a good network</h3><p lang="de">Das unveränderte OpenStreetMap passte in London am besten zu den Zählungen (0,25). Die Zahl der Linien an einer Stelle allein beschrieb aber schon 15&nbsp;% der Unterschiede. <b>Nicht schließen</b>, dass mehr kartierte Linien mehr Fußgänger bringen.</p><p lang="en">Raw OpenStreetMap fitted the London counts best (0.25). But the number of lines at a site alone already described 15% of the differences. <b>Do not conclude</b> that adding mapped lines increases pedestrian numbers.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">GN als erste Übersicht zentraler Straßen</h3><h3 lang="en">GN as a first overview of central streets</h3><p lang="de">GN braucht keine Handzeichnung und gilt überall gleich. In London passte es besser als die angenommene Aufbereitung (0,19 gegen 0,12). <b>Nicht schließen</b>, dass es einer sorgfältigen Handkarte gleichkommt: In Weimar passte die Handkarte besser zu den Zählungen von 2016.</p><p lang="en">GN needs no hand drawing and applies the same way everywhere. In London it fitted better than the assumed preparation (0.19 against 0.12). <b>Do not conclude</b> that it equals a careful hand-drawn map: in Weimar the hand-drawn map fitted the 2016 counts better.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Vor einer Schätzung von Fußgängerzahlen vor Ort zählen</h3><h3 lang="en">Count locally before estimating pedestrian numbers</h3><p lang="de">GN beschrieb etwa ein Fünftel der Unterschiede zwischen Zählstellen eines Bezirks, und der Anteil schwankte stark, von 0,04 bis 0,39. Bahnhöfe, Schulen und Einkaufszentren sind nicht im Modell. Ein Liniennetz sagt auch nicht, auf welcher Seite Menschen gehen, wo Querungen sicher oder Wege barrierefrei sind; das braucht Prüfungen vor Ort.</p><p lang="en">GN described about a fifth of the differences between sites within a borough, and the share varied strongly, from 0.04 to 0.39. Stations, schools and shopping centres are not in the model. A centre-line network also cannot tell on which side people walk, where crossings are safe or which routes are barrier-free; these need checks on site.</p></div>
+      <div class="card"><span class="mono" lang="de">Hinweis für die Praxis</span><span class="mono" lang="en">Note for practice</span><h3 lang="de">Läden liegen eher an zentralen Straßen</h3><h3 lang="en">Shops tend to lie on central streets</h3><p lang="de">In Weimar lagen Läden häufiger an Straßen mit hohem Durchgangswert (0,76, auch außerhalb der Altstadt 0,73). Das kann helfen, Orte für eine genauere Untersuchung zu finden. <b>Nicht schließen</b>, dass ein geändertes Netz Läden anzieht oder dass ein bestimmtes Geschäft Erfolg hat.</p><p lang="en">In Weimar, shops were found more often on streets with high choice (0.76, also outside the old town 0.73). This may help to find places for closer study. <b>Do not conclude</b> that changing the network will attract shops, or that a particular business will succeed.</p></div>
     </div>
   </div>
 </section>
 
 <footer>
  <div class="wrap">
-  <p lang="de">Arbeitspapier in Vorbereitung, noch nicht begutachtet. Text und Schaubilder dieser Seite: CC BY 4.0. Zahlen aus dem Konzept (Version 4, Stand 8.12.2026) und den Berichten zu Teil B, Teil C und den Nachzählungen (H4) vom 8.12.2026; Vorbefunde und die Wahl des Ziels sind keine Ergebnisse der Prüfung. Daten: Zählungen aus Bielik et al. (2018), <a href="https://doi.org/10.1007/s11067-018-9426-x">doi:10.1007/s11067-018-9426-x</a>; © OpenStreetMap-Mitwirkende (ODbL); ATKIS © GDI-Th (CC BY 4.0); ALKIS © GDI-Th (Datenlizenz Deutschland Namensnennung 2.0); Lehrmodell „Data Twin City Weimar“.</p>
-  <p lang="en">Working paper in preparation, not yet reviewed. Text and diagrams on this page: CC BY 4.0. Numbers from the concept (version 4, as of 8 December 2026) and the reports on part B, part C and the recounts (H4) of 8 December 2026; prior findings and the choice of target are not results of the test. Data: counts from Bielik et al. (2018), <a href="https://doi.org/10.1007/s11067-018-9426-x">doi:10.1007/s11067-018-9426-x</a>; © OpenStreetMap contributors (ODbL); ATKIS © GDI-Th (CC BY 4.0); ALKIS © GDI-Th (Data licence Germany attribution 2.0); teaching model “Data Twin City Weimar”.</p>
+  <p><b lang="de">Zitiervorschlag</b><b lang="en">Suggested citation</b><br>König, R. (2026). A general-purpose street network from OpenStreetMap for predicting pedestrian movement and land use: A rule-based algorithm, tested against pedestrian counts in Weimar and London (InfAU Working Paper No. 2026-05, Version 1.0). Zenodo. https://doi.org/10.5281/zenodo.25234080</p>
+  <p lang="de">Text und Schaubilder dieser Seite: CC BY 4.0. Alle Zahlen stammen aus dem Artikel; bei Abweichungen gilt der Artikel. Daten: © OpenStreetMap-Mitwirkende (ODbL); Fußgängerzählungen London: Transport for London; Gebäudenutzung Weimar: ALKIS © GDI-Th.</p>
+  <p lang="en">Text and diagrams on this page: CC BY 4.0. All numbers are taken from the article; where they differ, the article prevails. Data: © OpenStreetMap contributors (ODbL); London pedestrian counts: Transport for London; building use Weimar: ALKIS © GDI-Th.</p>
  </div>
 </footer>
 <script>
 (function(){
-  var titel={de:"Worum es geht: Automatisches Netz gegen Handnetz · InfAU Working Paper in Vorbereitung",en:"What it is about: automatic versus hand-drawn network · InfAU Working Paper in preparation"};
-  var en=document.documentElement.lang==="en";
+  var titel={de:"Worum es geht: Ein Straßennetz aus OpenStreetMap, das überall gleich gezeichnet ist · InfAU Working Paper 2026-05",en:"What it is about: A street network from OpenStreetMap drawn the same way everywhere · InfAU Working Paper 2026-05"};
   function setze(l){
     document.documentElement.lang=l;document.title=titel[l];
     document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l?"true":"false")});
-    document.querySelectorAll(".w,.ticks span").forEach(function(s){s.textContent=l==="en"?s.textContent.replace(",","."):s.textContent.replace(".",",")});
   }
   document.querySelectorAll(".sprache button").forEach(function(b){
     b.addEventListener("click",function(){try{localStorage.setItem("entwurfsforschung-sprache",b.dataset.l)}catch(e){}setze(b.dataset.l)});
   });
-  // Skizzen
-  var P=function(a){return "M"+a.map(function(q){return q.join(" ")}).join(" L")};
-  var ln=function(a,c,w,x){return '<path d="'+P(a)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(x||"")+'/>'};
-  var kn=function(x,y,c){return '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="var(--bg)" stroke="'+(c||"var(--ink)")+'" stroke-width="1.4"/>'};
-  var blk='<g class="blk"><rect x="8" y="8" width="70" height="52" rx="4"/><rect x="122" y="8" width="70" height="52" rx="4"/><rect x="8" y="92" width="70" height="50" rx="4"/><rect x="122" y="92" width="70" height="50" rx="4"/></g>';
-  var B="var(--blue)",M="var(--muted)",G="var(--park)";
-  var s=blk+ln([[0,76],[200,74]],B,2.4)+ln([[100,0],[98,150]],B,2.4);
-  [-9,9].forEach(function(o){s+=ln([[0,76+o],[88,75+o]],M,1.3)+ln([[112,74+o],[200,74+o]],M,1.3)+ln([[100+o,0],[99+o,64]],M,1.3)+ln([[99+o,86],[98+o,150]],M,1.3)});
-  s+=ln([[88,67],[88,84]],M,1.3,'stroke-dasharray="2 2"')+ln([[112,65],[112,83]],M,1.3,'stroke-dasharray="2 2"')+ln([[91,64],[108,64]],M,1.3,'stroke-dasharray="2 2"')+ln([[90,86],[107,86]],M,1.3,'stroke-dasharray="2 2"');
-  s+=ln([[150,8],[150,36],[160,60]],B,1.6,'stroke-dasharray="4 3"')+ln([[160,60],[160,65]],M,1.3);
-  [[100,75],[88,67],[88,84],[112,65],[112,83],[91,64],[108,64],[90,86],[107,86],[30,75],[60,75],[150,74],[175,74],[99,30],[98,120],[160,65]].forEach(function(q){s+=kn(q[0],q[1])});
-  document.getElementById("skRoh").innerHTML=s;
-  s=blk+ln([[0,76],[200,74]],B,3)+ln([[100,0],[98,150]],B,3)+ln([[150,8],[150,36],[160,74]],B,1.8)+ln([[150,8],[150,0]],B,1.8);
-  [[99,75],[160,74]].forEach(function(q){s+=kn(q[0],q[1],B)});
-  document.getElementById("skAuf").innerHTML=s;
-  s=blk+ln([[0,77],[99,75],[200,73]],B,3)+ln([[101,0],[99,75],[97,150]],B,3)+ln([[150,0],[155,74]],B,1.8);
-  [[99,75],[155,74],[0,77],[200,73]].forEach(function(q){s+=kn(q[0],q[1],B)});
-  document.getElementById("skHand").innerHTML=s;
-  var park='<rect x="128" y="84" width="84" height="58" rx="6" fill="var(--park)" fill-opacity=".14"/>';
-  var S=ln([[0,40],[220,36]],B,3)+ln([[0,80],[120,80],[220,78]],B,3)+ln([[60,0],[60,150]],B,3)+ln([[120,0],[120,150]],B,3)+ln([[180,0],[178,78]],B,3);
-  var F=ln([[60,60],[90,58],[120,60]],B,1.6)+ln([[150,38],[152,78]],B,1.6)+ln([[20,80],[24,118],[60,120]],B,1.6);
-  var Pk=ln([[120,96],[150,104],[176,94],[212,110]],G,1.8)+ln([[150,104],[160,140]],G,1.8)+ln([[176,94],[178,78]],G,1.8);
-  document.getElementById("eb1").innerHTML=park+S;
-  document.getElementById("eb2").innerHTML=park+S+F;
-  document.getElementById("eb3").innerHTML=park+S+F+Pk;
-  var c="",xs=[20,80,140,200,240],ys=[20,65,110,150];
-  ys.forEach(function(y){c+=ln([[20,y],[240,y]],"var(--line)",2)});
-  xs.forEach(function(x){c+=ln([[x,20],[x,150]],"var(--line)",2)});
-  c+=ln([[20,110],[240,110]],B,6,'stroke-opacity=".35"');
-  c+=ln([[20,20],[80,20],[80,65],[140,65],[140,110],[200,110]],M,2,'stroke-dasharray="5 4"');
-  c+=ln([[20,20],[20,110],[200,110]],B,3.2);
-  c+='<circle cx="20" cy="20" r="9" fill="var(--red)"/><text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Geist,system-ui">A</text><circle cx="200" cy="110" r="9" fill="var(--red)"/><text x="200" y="114.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Geist,system-ui">B</text>';
-  document.getElementById("choice").innerHTML=c;
-  var z="";for(var i=1;i<=20;i++)z+='<div class="zo">'+'<i></i>'.repeat(6)+'</div>';
-  document.getElementById("zonen").innerHTML=z;
-  [["j16",120],["j25",40],["j26",19]].forEach(function(d){document.getElementById(d[0]).innerHTML='<i></i>'.repeat(d[1])});
-  setze(en?"en":"de");
+  setze(document.documentElement.lang==="en"?"en":"de");
 })();
 </script>
 </body>
