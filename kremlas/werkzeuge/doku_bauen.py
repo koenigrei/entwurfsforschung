@@ -204,6 +204,17 @@ RUNDGANG = [
                "Suche Häuser. Die Statuszeile zeigt, ob gerade das Erdgeschoss oder ein Obergeschoss gesucht wird.",
                "Schau dir in der Kennzahl **Treppe: Antritt · Austritt** an, ob die Podeste frei sind."],
      "kontrolle": "Du kannst erklären, warum ein Haus aus zwei Geschossen schwerer zu finden ist als jedes Geschoss für sich."},
+    # Haus mit Treppe und Möblierung (neu, 16.12.2026, Wunsch Reinhard: Doku um Möblierung und Haus-Fassung ergänzen)
+    {"short": "Haus und Möbel", "sub": "Haus mit Treppe, Möblierung, Server-Löser",
+     "notes": "Im Tab **KREMLAS** steht unter **Fassung** auch **Haus: 2 Geschosse mit Treppe**, das Siza-Haus mit vier Zimmern als freie Variante. "
+              "Erd- und Obergeschoss stehen nebeneinander, die Treppe liegt in beiden an derselben Stelle. Findet KREMLAS in den ersten 3 s kein Haus, "
+              "rechnet der Server-Löser beide Geschosse in einem Modell mit; die Statuszeile zeigt, ob der Lab-Server oder entwurfsforschung.de (Host Europe) rechnet. "
+              "Der Schalter **Möblierung** unter Darstellung möbliert den angezeigten Grundriss mit dem Furnisher, bei Häusern beide Geschosse.",
+     "img": [("a_haus", "Haus aus zwei Geschossen, vom Server-Löser gefunden, mit eingeschalteter Möblierung.")],
+     "steps": ["Wähle unter **Fassung** das **Haus: 2 Geschosse mit Treppe** und drücke **Grundrisse suchen**.",
+               "Lies in der Statuszeile, ob der Server mitrechnet und wo; die Karte des Servers heißt **Server (CP-SAT, …)**.",
+               "Lade eine Karte und schalte **Möblierung** ein. Die Kennzahl **Möbliert (Furnisher)** nennt die möblierten Räume je Geschoss."],
+     "kontrolle": "Du kannst sagen, welcher Grundriss vom Server kam und in welchem Raum keine Möbel Platz fanden."},
 ]
 RUNDGANG_EN = [
     {"short": "KREMLAS", "sub": "A floor plan of six rooms",
@@ -256,6 +267,16 @@ RUNDGANG_EN = [
                "Search houses. The status line shows whether the ground floor or an upper floor is being searched.",
                "Check in the figure **Stair: start · arrival** whether the landings are free."],
      "kontrolle": "You can explain why a house of two storeys is harder to find than each storey on its own."},
+    {"short": "House and furniture", "sub": "House with stair, furniture, server solver",
+     "notes": "In the **KREMLAS** tab, **Version** also offers **House: 2 storeys with stair**, Siza's house with four bedrooms as a free variant. "
+              "Ground and upper floor stand side by side, the stair lies in the same place in both. If KREMLAS finds no house within the first 3 s, "
+              "the server solver computes both storeys in one model; the status line shows whether the lab server or entwurfsforschung.de (Host Europe) is computing. "
+              "The switch **Furniture** under Display furnishes the floor plan shown with the Furnisher, in houses both storeys.",
+     "img": ["House of two storeys, found by the server solver, with furniture switched on."],
+     "steps": ["Under **Version** choose **House: 2 storeys with stair** and press **Search floor plans**.",
+               "Read in the status line whether the server takes part and where; the server's card is called **Server (CP-SAT, …)**.",
+               "Load a card and switch on **Furniture**. The figure **Furnished (Furnisher)** gives the furnished rooms per storey."],
+     "kontrolle": "You can tell which floor plan came from the server and in which room no furniture fitted."},
 ]
 if EN:                                                                  # gleiche Bilder und Ziele, englische Texte
     for u, e in zip(RUNDGANG, RUNDGANG_EN):
