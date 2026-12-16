@@ -629,12 +629,16 @@
      der Grundrissstudie geprüft (Modell.trefferAusLoesung, mit Wände verschieben) und erscheint als Karte „Server“. ---------- */
   const DIENST = "/dienst/cpsat/api.php", SERVER_NACH = 3000, SERVER_SOFORT = /[?&]server=sofort/.test(location.search);   // ?server=sofort: zum Testen immer gleich mitrechnen
   let server = null, serverNr = 0;
+  // Hinweis, wenn der Server nicht mitrechnet (16.12.2026, Wunsch Reinhard): sonst sieht man nicht, ob er gefragt wurde
+  let serverHinweis = null;
+  const HINWEIS = { nicht: { de: " · Server: nicht nötig – KREMLAS fand in den ersten 3 s einen Grundriss", en: " · Server: not needed – KREMLAS found a floor plan within the first 3 s" },
+                    aus: { de: " · Server: aus (Schalter „Server-Löser“)", en: " · Server: off (switch “server solver”)" } };
   const serverMoeglich = z => !!($("l-server") && $("l-server").checked && z && z.programm && z.mindest && /^https?:$/.test(location.protocol));
   /** Wo der Dienst rechnet (16.12.2026): Rechengerät (Name aus api.php, „labserver“ = Lab-Server infau-research) oder Host Europe selbst */
   const ortVon = e => !e ? null : e.wo === "geraet" ? (!e.geraet || e.geraet === "labserver" ? { de: "Lab-Server", en: "lab server" } : { de: e.geraet, en: e.geraet })
     : e.wo === "server" ? { de: "Host Europe", en: "Host Europe" } : e.wo === "wartet" ? { de: "wartet auf das Rechengerät", en: "waiting for the compute device" } : null;
   function serverZeile() {
-    if (!server) return "";
+    if (!server) return serverHinweis ? text(HINWEIS[serverHinweis]) : "";
     const s = server.t0 ? Math.round((performance.now() - server.t0) / 1000) : 0, o = server.ort ? text(server.ort) + ", " : "", Z = {
       sende: { de: "wird gesendet", en: "sending" }, rechnet: { de: `rechnet (${o}${s} s)`, en: `solving (${o}${s} s)` },
       gefunden: { de: `Grundriss gefunden (${o}${server.sek} s)`, en: `floor plan found (${o}${server.sek} s)` },
@@ -850,6 +854,8 @@
     const S = suche, t0 = performance.now();
     while (performance.now() - t0 < 30 && !S.S.fertig) Modell.sucheWeiter(S.S, 5);
     if (S.server == null && S.serverJa && (SERVER_SOFORT || (S.bw ? !S.S.treffer.some(bwFassadeOk) : !S.S.treffer.length) && performance.now() - S.t0 > SERVER_NACH)) serverStart(S);
+    if (S.server == null && !SERVER_SOFORT) serverHinweis = !S.serverJa ? ($("l-server") && !$("l-server").checked ? "aus" : null)   // ohne Server: warum
+      : (S.bw ? S.S.treffer.some(bwFassadeOk) : S.S.treffer.length) ? "nicht" : null;   // Treffer vor 3 s: der Server wird nicht mehr gefragt
     const neu = sichtbar(S);
     if (neu.length !== karten.length) { karten = neu; zeichneKarten(); }
     const L = S.S.lauf, ph = L && L.og ? text({ de: ` · EG gültig, Obergeschoss: Lauf ${L.og.versuch}, Generation ${L.og.z.t}`, en: ` · ground floor valid, upper floor: run ${L.og.versuch}, generation ${L.og.z.t}` }) : L && L.z.og ? text({ de: ` · Erdgeschoss: Generation ${L.z.t}`, en: ` · ground floor: generation ${L.z.t}` }) : "";
@@ -863,7 +869,7 @@
     const n = Math.max(1, Math.min(12, parseInt($("l-anzahl").value, 10) || 3)); $("l-anzahl").value = n;
     SIM.pause();
     const p = Object.assign({}, SIM.param), bw = bewohnbarAn() && !haus(z);
-    serverAbbrechen(); server = null; serverNr++;                      // Antworten einer früheren Anfrage nicht mehr annehmen
+    serverAbbrechen(); server = null; serverNr++; serverHinweis = null;   // Antworten einer früheren Anfrage nicht mehr annehmen
     const opt = { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
     const ps = bw ? Object.assign({}, p, { fassung: BW_F + "_g" }) : p;  // Bewohnbarkeit: Kette 1 sucht mit Programm g
     suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: ps, serverJa: serverMoeglich(z), server: null, bw, kette: 1, S: Modell.sucheNeu(ps, Zufall.zufall, opt) };

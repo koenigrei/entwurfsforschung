@@ -6,7 +6,7 @@
 // Online: dienst/cpsat/api.php. Alles andere außerhalb des Web im Home des Kontos, ~/cpsat_dienst/:
 //   cpsat.py              Löser (Planungsgrundlagen Grundrisse/testfeld/kandidaten/cpsat.py)
 //   venv/                 Python 3.11 mit ortools 9.15
-//   auftraege/<id>/       aufgabe.jsonl, loesung.jsonl, start (Zeitstempel); nach 2 h gelöscht
+//   auftraege/<id>/       aufgabe.jsonl, loesung.jsonl, start (Zeitstempel); nach 30 min gelöscht (bis 16.12.2026: 2 h)
 //   zaehler.json          Starts je Absender (nur SHA-256 aus IP und Tagessalz), letzte Stunde
 //   AUS                   gibt es diese Datei, nimmt der Dienst nichts an (Notschalter)
 //   testschluessel        Schlüssel für Messungen (Kopf X-Test-Schluessel): ohne Grenze je Stunde, Grenze „zugleich“ bleibt (7.12.2026)
@@ -29,7 +29,7 @@
 //      mit "wo": "wartet"|"geraet"|"server" und "geraet": Name des rechnenden Geräts oder null (16.12.2026)
 // GET/POST api.php?aktion=abbrechen&id=<id>                                  → {"status": "abgebrochen"|"fertig"|…} (7.12.2026: die App
 //      bricht ab, wenn sie die Lösung nicht mehr braucht, damit verwaiste Rechnungen den Kern nicht belegen)
-// Grenzen: höchstens 64 KB je Aufgabe, 24 Räume (je Geschoss), 2 Rechnungen zugleich, 20 Starts je Absender und Stunde, 320 s je Rechnung
+// Grenzen: höchstens 64 KB je Aufgabe, 24 Räume (je Geschoss), 2 Rechnungen zugleich, 200 Starts je Absender und Stunde (bis 16.12.2026: 20), 320 s je Rechnung
 // (bei einem Gerät 620 s), 300 gespeicherte Aufträge insgesamt.
 // Häuser (15.12.2026): Aufgabe mit treppen, og (zweite Aufgabe) und kopplung; status liefert dann auch og_rechtecke.
 //
@@ -39,10 +39,10 @@
 const MAX_KOERPER = 65536;
 const MAX_RAEUME = 24;
 const MAX_ZUGLEICH = 2;
-const MAX_JE_STUNDE = 20;
+const MAX_JE_STUNDE = 200;      // 16.12.2026: 20 → 200 (Lab-Server rechnet; 20 stammte aus der Zeit mit nur einem Kern auf Host Europe)
 const LAUFZEIT = 320;          // Sekunden, danach wird die Rechnung beendet (Budget von cpsat.py höchstens 300 s)
 const LAUFZEIT_GERAET = 620;   // Sekunden für Aufträge bei einem Gerät (15.12.2026: Lab-Server mit 16 Kernen, Budget 20 s je Raum, höchstens 600 s)
-const AUFBEWAHREN = 7200;      // Sekunden
+const AUFBEWAHREN = 1800;      // Sekunden (16.12.2026: 2 h → 30 min, damit MAX_AUFTRAEGE bei mehr Starts je Stunde nicht greift; die App holt ihr Ergebnis sofort ab)
 const MAX_AUFTRAEGE = 300;     // gespeicherte Aufträge insgesamt (Dateien auf dem Webspace begrenzt), sonst 503
 const ABHOL_FRIST = 4;         // Sekunden, die ein Auftrag auf ein lebendes Gerät wartet, bevor der Server ihn rechnet
 const LEBT_FRIST = 25;         // Sekunden seit der letzten Meldung, in denen ein Gerät als lebend gilt

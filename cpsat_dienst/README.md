@@ -40,9 +40,9 @@ Ein Rechner mit mehr Kernen kann die Aufträge abholen und rechnen, zum Beispiel
 
 - 64 KB je Aufgabe, höchstens 24 Räume.
 - 2 Rechnungen zugleich, sonst 503.
-- 20 Starts je Absender und Stunde, sonst 429. Gespeichert wird nur ein Hash aus IP und Tagessalz.
+- 200 Starts je Absender und Stunde, sonst 429 (bis 16.12.2026: 20). Gespeichert wird nur ein Hash aus IP und Tagessalz.
 - 320 s und 3 GB je Rechnung, niedrige Priorität.
-- Aufträge werden nach 2 h gelöscht; höchstens 300 gespeicherte Aufträge, sonst 503.
+- Aufträge werden nach 30 min gelöscht (bis 16.12.2026: 2 h); höchstens 300 gespeicherte Aufträge, sonst 503.
 
 ## Abschalten und löschen
 
