@@ -814,8 +814,12 @@ def pub_angekuendigt(p):
         elif (p.get("entwurf") or n == "vorab") and os.path.isdir(os.path.join(erkl, n)):   # vorab/: eingefrorene Vorab-Festlegung (11.12.2026)
             shutil.copytree(os.path.join(erkl, n), os.path.join(d, n), dirs_exist_ok=True)
     t = open(os.path.join(erkl, "index.html"), encoding="utf-8").read()
-    if t.count("<body>") != 1 or "doi.org/10.5281" in t:
-        sys.exit(f"publikationen.json {p['id']}: Erklärseite hat nicht genau ein <body> oder nennt schon eine Zenodo-DOI")
+    # Zenodo-DOIs anderer veröffentlichter Einträge dürfen genannt werden (Hinweis auf ein erschienenes Teilpapier, 16.12.2026),
+    # jede andere Zenodo-DOI hieße: das angekündigte Papier ist schon erschienen
+    fremd = {q["doi"] for q in json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"] if q.get("doi") and q["id"] != p["id"]}
+    eigene = set(re.findall(r"doi\.org/(10\.5281/[\w.]+)", t)) - fremd
+    if t.count("<body>") != 1 or eigene:
+        sys.exit(f"publikationen.json {p['id']}: Erklärseite hat nicht genau ein <body> oder nennt schon eine eigene Zenodo-DOI {sorted(eigene)}")
     beil = []
     if p.get("entwurf") and p.get("html"):
         a = open(os.path.join(Q_PLANUNG, p["html"]), encoding="utf-8").read()
