@@ -859,6 +859,27 @@ def test_neuer_knoten_erscheint_im_netz_ohne_neuaufbau(umgebung, seite):
     assert seite.fehler == []
 
 
+def test_papierkorb_loest_linien_beim_nachbarn(umgebung, seite):
+    # Delta verbindet im Kopf mit Beta, Alpha verlinkt Beta im Text; Beta in den Papierkorb: keine Linie zu Beta bleibt
+    knoten_anlegen(seite, umgebung, [
+        {"titel": "Beta", "typ": "konzept", "rumpf": "Mitte"},
+        {"titel": "Alpha", "typ": "idee", "rumpf": "siehe [[beta]]"},
+        {"titel": "Delta", "typ": "idee", "rumpf": "Rand"},
+    ])
+    php_lib(umgebung, 'wissen_verbindung_zeichnen("delta", "beta", "test");')
+    seite.goto(umgebung.seite + "#netz")
+    seite.reload()
+    seite.wait_for_function("() => window.__wissen.cy && window.__wissen.cy.nodes().length === 3")
+    assert seite.evaluate("window.__wissen.cy.edges().length") == 2
+    php_lib(umgebung, 'wissen_papierkorb("beta", "web");')
+    assert seite.evaluate("window.__wissen.nachsehen()") is True
+    seite.wait_for_function("() => window.__wissen.cy.$id('beta').empty()")
+    assert seite.evaluate("window.__wissen.cy.edges().length") == 0
+    antwort = seite.evaluate("fetch('api.php?aktion=knoten&id=delta').then((r) => r.json())")
+    assert antwort["kopf"]["verbindungen"] == []
+    assert seite.fehler == []
+
+
 def test_geaenderter_titel_und_entfernter_knoten_im_netz(umgebung, seite):
     netz_drei_knoten(seite, umgebung)
     php_lib(umgebung, 'wissen_papierkorb("gamma", "web");')
@@ -975,10 +996,10 @@ def test_claude_kante_antippen_zeigt_grund(umgebung, seite):
     seite.evaluate("window.__wissen.nachsehen()")
     seite.wait_for_function("() => window.__wissen.cy.$id('e:gamma>alpha').nonempty()")
     seite.evaluate("window.__wissen.cy.$id('e:gamma>alpha').emit('tap')")
-    seite.get_by_text("Vorschlag von Claude").wait_for()
+    seite.get_by_text("Verbindung von Claude").wait_for()
     seite.get_by_text("beide über Sichtbarkeit").wait_for()
     seite.get_by_role("button", name="Schließen").click()
-    seite.get_by_text("Vorschlag von Claude").wait_for(state="hidden")
+    seite.get_by_text("Verbindung von Claude").wait_for(state="hidden")
     assert seite.fehler == []
 
 
@@ -991,4 +1012,190 @@ def test_netz_ohne_pfeile_und_knotenseite_eine_liste(umgebung, seite):
     assert box.get_by_text("dort eingetragen").count() == 1
     assert box.locator("h2").count() == 1   # eine Liste statt ausgehend/eingehend
     assert "null" not in box.inner_text()
+    assert seite.fehler == []
+
+
+# ---- Vorschläge und Ansicht „thematisch“ (Stufe 3, Task 3) ----
+
+def vorschlaege_einreichen(umgebung, liste):
+    """Reicht Vorschläge über die Bibliothek ein und gibt alle gespeicherten Vorschläge zurück."""
+    php_lib(umgebung, 'wissen_vorschlaege_einreichen(json_decode(getenv("L"), true), "analyse");', L=json.dumps(liste))
+    return json.loads(php_lib(umgebung, 'echo json_encode(wissen_vorschlaege());'))
+
+
+def vorschlag_id(alle, art):
+    return next(v["id"] for v in alle if v["art"] == art)
+
+
+def test_vorschlaege_liste_annehmen_ablehnen(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    vorschlaege_einreichen(umgebung, [
+        {"art": "verbindung", "knoten": ["alpha", "gamma"], "begruendung": "beide über Sichtbarkeit", "staerke": 0.9},
+        {"art": "tag", "knoten": ["beta"], "wert": "space syntax", "begruendung": "kommt im Text vor", "staerke": 0.4},
+    ])
+    seite.reload()
+    nav = seite.get_by_role("link", name="Vorschläge (2)")
+    nav.wait_for()
+    nav.click()
+    liste = seite.locator("#vorschlaege li")
+    liste.first.wait_for()
+    assert liste.count() == 2
+    assert "Alpha und Gamma verbinden" in liste.first.inner_text()   # stärkster zuerst
+    assert "beide über Sichtbarkeit" in liste.first.inner_text()
+    liste.first.get_by_role("button", name="annehmen").click()
+    seite.get_by_role("link", name="Vorschläge (1)").wait_for()
+    assert seite.locator("#vorschlaege li").count() == 1
+    seite.get_by_role("link", name="Netz").click()
+    seite.wait_for_function("() => window.__wissen.cy && window.__wissen.cy.$id('e:alpha>gamma').nonempty()")
+    assert seite.evaluate("window.__wissen.cy.$id('e:alpha>gamma').data('von')") == "claude"
+    assert seite.evaluate("window.__wissen.cy.$id('e:alpha>gamma').style('line-style')") == "solid"
+    assert '"von":"claude"' in umgebung.knoten_datei("alpha")
+    seite.get_by_role("link", name="Vorschläge (1)").click()
+    seite.locator("#vorschlaege li").get_by_role("button", name="ablehnen").click()
+    seite.locator("#vorschlaege").get_by_text("Keine offenen Vorschläge.").wait_for()
+    assert seite.locator("#vorschlaege li").count() == 0
+    assert seite.get_by_role("link", name="Vorschläge").count() == 0   # ohne offene Vorschläge nicht in der Navigation
+    assert "space syntax" not in umgebung.knoten_datei("beta")
+    # die Ansicht #vorschlaege funktioniert auch ohne Eintrag in der Navigation
+    seite.goto(umgebung.seite + "#vorschlaege")
+    seite.locator("#vorschlaege").get_by_text("Keine offenen Vorschläge.").wait_for()
+    assert seite.fehler == []
+
+
+def test_vorschlag_gestrichelt_im_netz(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    alle = vorschlaege_einreichen(umgebung, [{"art": "verbindung", "knoten": ["alpha", "gamma"], "begruendung": "beide über Sichtbarkeit", "staerke": 0.9}])
+    vid = alle[0]["id"]
+    seite.reload()
+    seite.wait_for_function("() => window.__wissen.cy && window.__wissen.cy.nodes().length === 3")
+    kante = "window.__wissen.cy.$id('v:%s')" % vid
+    assert seite.evaluate(kante + ".length") == 0   # Chip aus: keine Vorschlagskanten
+    chip = seite.get_by_role("button", name="Vorschläge")
+    chip.click()
+    assert chip.get_attribute("aria-pressed") == "true"
+    seite.wait_for_function("() => " + kante + ".nonempty()")
+    assert seite.evaluate(kante + ".style('line-style')") == "dashed"
+    assert seite.evaluate("window.__wissen.cy.edges('[!vorschlag]').length") == 2
+    tippen(seite, "v:" + vid)
+    feld = seite.locator(".kantenfeld")
+    feld.get_by_text("beide über Sichtbarkeit").wait_for()
+    feld.get_by_role("button", name="ablehnen").wait_for()
+    feld.get_by_role("button", name="annehmen").click()
+    seite.wait_for_function("() => " + kante + ".empty() && window.__wissen.cy.$id('e:alpha>gamma').nonempty()")
+    assert seite.evaluate("window.__wissen.cy.$id('e:alpha>gamma').data('von')") == "claude"
+    assert seite.get_by_role("link", name="Vorschläge").count() == 0
+    assert seite.fehler == []
+
+
+def test_vorschlagskante_zaehlt_nicht_als_verbindung(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    alle = vorschlaege_einreichen(umgebung, [{"art": "verbindung", "knoten": ["alpha", "gamma"], "begruendung": "beide über Sichtbarkeit"}])
+    vid = alle[0]["id"]
+    seite.reload()
+    seite.wait_for_function("() => window.__wissen.cy && window.__wissen.cy.nodes().length === 3")
+    seite.get_by_role("button", name="Vorschläge").click()
+    seite.wait_for_function("() => window.__wissen.cy.$id('v:%s').nonempty()" % vid)
+    seite.get_by_role("button", name="+ verbinden").click()
+    tippen(seite, "alpha")
+    tippen(seite, "gamma")
+    seite.wait_for_function("() => window.__wissen.cy.$id('e:alpha>gamma').nonempty()")
+    assert seite.get_by_text("Diese Verbindung gibt es schon.").count() == 0
+    assert '"von":"reinhard"' in umgebung.knoten_datei("alpha")
+    # Annehmen danach: kein Fehler, keine zweite Verbindung
+    seite.goto(umgebung.seite + "#vorschlaege")
+    seite.locator("#vorschlaege li").get_by_role("button", name="annehmen").click()
+    seite.locator("#vorschlaege").get_by_text("Keine offenen Vorschläge.").wait_for()
+    assert umgebung.knoten_datei("alpha").count('"ziel":"gamma"') == 1
+    assert '"von":"claude"' not in umgebung.knoten_datei("alpha")
+    assert seite.fehler == []
+
+
+def test_knotenseite_vorschlaege(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    vorschlaege_einreichen(umgebung, [
+        {"art": "tag", "knoten": ["alpha"], "wert": "space syntax", "begruendung": "kommt im Text vor", "staerke": 0.8},
+        {"art": "grund", "knoten": ["alpha", "beta"], "wert": "gleiche Quelle", "begruendung": "beide zitieren dieselbe Arbeit", "staerke": 0.6},
+        {"art": "tag", "knoten": ["gamma"], "wert": "fremd", "begruendung": "anderer Knoten"},
+    ])
+    beta_vorher = umgebung.knoten_datei("beta").split("---")[-1]
+    seite.goto(umgebung.seite + "#k=alpha")
+    seite.reload()
+    box = seite.locator(".vorschlaege")
+    box.get_by_role("heading", name="Vorschläge").wait_for()
+    assert box.locator("li").count() == 2   # nur die zu Alpha
+    box.get_by_text("Tag ‚space syntax‘ für Alpha").wait_for()
+    box.get_by_text("Grund für Alpha – Beta: gleiche Quelle").wait_for()
+    box.locator("li").filter(has_text="Tag ‚space syntax‘").get_by_role("button", name="annehmen").click()
+    seite.wait_for_function("() => [...document.querySelectorAll('input')].some((i) => i.value.includes('space syntax'))")   # frisch gelesen, nicht dirty
+    assert "space syntax" in umgebung.knoten_datei("alpha")
+    assert box.locator("li").count() == 1
+    box.locator("li").get_by_role("button", name="annehmen").click()
+    seite.wait_for_function("() => document.querySelectorAll('.vorschlaege li').length === 0")
+    beta = umgebung.knoten_datei("beta")
+    assert "gleiche Quelle" in beta and '"von":"reinhard"' in beta
+    assert beta.split("---")[-1] == beta_vorher   # der Text bleibt Byte für Byte
+    assert seite.fehler == []
+
+
+def test_knotenseite_vorschlag_bei_offener_bearbeitung(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    vorschlaege_einreichen(umgebung, [{"art": "tag", "knoten": ["alpha"], "wert": "space syntax", "begruendung": "kommt im Text vor"}])
+    seite.goto(umgebung.seite + "#k=alpha")
+    seite.reload()
+    editor = seite.get_by_label("Text der Notiz")
+    editor.wait_for()
+    editor.fill("Start und eigene Gedanken")
+    seite.locator(".vorschlaege").get_by_role("button", name="annehmen").click()
+    seite.get_by_text("auf dem Server geändert").wait_for()
+    assert editor.input_value() == "Start und eigene Gedanken"   # offene Bearbeitung bleibt
+    assert not any("space syntax" in v for v in seite.eval_on_selector_all("input", "(a) => a.map((i) => i.value)"))
+    assert "space syntax" in umgebung.knoten_datei("alpha")
+    seite.get_by_role("button", name="Speichern", exact=True).click()
+    seite.get_by_text("Der Knoten wurde inzwischen woanders geändert").wait_for()   # der normale Abgleich
+    assert seite.fehler == []
+
+
+def test_vorschlag_veraltet(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    vorschlaege_einreichen(umgebung, [{"art": "verbindung", "knoten": ["alpha", "gamma"], "begruendung": "beide über Sichtbarkeit"}])
+    php_lib(umgebung, 'wissen_papierkorb("gamma", "web");')
+    seite.goto(umgebung.seite + "#vorschlaege")
+    seite.reload()
+    # Der Papierkorb hat den Vorschlag schon veraltet gesetzt: er steht nicht mehr unter den offenen.
+    seite.locator("#vorschlaege").get_by_text("Keine offenen Vorschläge.").wait_for()
+    assert '"ziel":"gamma"' not in umgebung.knoten_datei("alpha")
+    assert seite.fehler == []
+
+
+def test_thematisch_ansicht(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    assert seite.get_by_role("button", name="thematisch").count() == 0 or not seite.get_by_role("button", name="thematisch").is_visible()
+    seite.wait_for_timeout(1500)   # das erste freie Layout wird gespeichert
+    abfrage = "fetch('api.php?aktion=uebersicht').then((r) => r.json()).then((d) => d.ansichten.frei.positionen)"
+    frei = seite.evaluate(abfrage)
+    assert len(frei) == 3
+    # die Auswertung kommt erst jetzt: die Seite holt sie beim Nachsehen
+    php_lib(umgebung, 'wissen_ansicht_thematisch_setzen(["alpha" => [0, 0], "beta" => [300, 0]], [["name" => "Sichtbarkeit", "knoten" => ["alpha", "beta"]], ["name" => "", "knoten" => ["gamma"]]]);')   # die zweite Gruppe ist unbenannt: keine Beschriftung
+    seite.evaluate("window.__wissen.nachsehen()")
+    chip = seite.get_by_role("button", name="thematisch")
+    chip.wait_for()
+    chip.click()
+    assert chip.get_attribute("aria-pressed") == "true"
+    pos = lambda i: seite.evaluate("(i) => window.__wissen.cy.$id(i).position()", i)
+    assert abs(pos("alpha")["x"]) < 1 and abs(pos("alpha")["y"]) < 1
+    assert abs(pos("beta")["x"] - 300) < 1
+    g = pos("gamma")   # ohne thematische Position: bei seinem Nachbarn Beta
+    assert abs(g["x"] - 300) < 150 and abs(g["y"]) < 150
+    assert seite.evaluate("window.__wissen.cy.$id('gamma').visible()")
+    assert seite.evaluate("window.__wissen.cy.nodes('.gruppe').map((n) => n.data('label'))") == ["Sichtbarkeit"]   # unbenannte Gruppe ohne Beschriftung
+    assert seite.evaluate("window.__wissen.cy.nodes('.gruppe')[0].style('events')") == "no"
+    seite.wait_for_timeout(1500)
+    assert seite.evaluate(abfrage) == frei   # thematisch überschreibt „frei“ nicht
+    seite.get_by_role("button", name="frei", exact=True).click()
+    seite.wait_for_function("() => window.__wissen.cy.nodes('.gruppe').length === 0")
+    assert seite.evaluate("window.__wissen.cy.nodes().length") == 3
+    p = seite.evaluate("window.__wissen.cy.$id('alpha').position()")
+    assert round(p["x"]) == frei["alpha"][0] and round(p["y"]) == frei["alpha"][1]
+    seite.wait_for_timeout(1500)
+    assert seite.evaluate(abfrage) == frei
     assert seite.fehler == []

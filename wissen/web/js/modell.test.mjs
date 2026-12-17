@@ -2,7 +2,7 @@
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPEN, TYP_STIL, elementeAusIndex, filtern, suchFiltern, alleTags, zuletzt, zeitlichePositionen, neuLinkBauen, neuLinkLesen, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel, uebersichtVergleichen, kanteFinden } from './modell.js';
+import { TYPEN, TYP_STIL, elementeAusIndex, filtern, suchFiltern, alleTags, zuletzt, zeitlichePositionen, neuLinkBauen, neuLinkLesen, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel, uebersichtVergleichen, kanteFinden, vorschlagKanten, vorschlagText, entscheidungText } from './modell.js';
 
 const k = (id, extra = {}) => ({ id, titel: id, typ: 'idee', status: 'keim', tags: [], verbindungen: [], erstellt: '2026-12-01T10:00', geaendert: '2026-12-01T10:00', kurz: '', ...extra });
 
@@ -194,4 +194,49 @@ test('elementeAusIndex: beide Richtungen ergeben eine Kante, die gezeichnete gew
   assert.equal(kanten.length, 1);
   assert.equal(kanten[0].data.id, 'e:b>a');
   assert.equal(kanten[0].data.von, 'hand');
+});
+
+// ---- Vorschläge ----
+
+const vs = (id, art, knoten, extra = {}) => ({ id, art, knoten, wert: '', begruendung: 'weil', quelle: 'analyse', staerke: 0.5, status: 'offen', erstellt: '2026-12-17T10:00', entschieden: '', ...extra });
+
+test('vorschlagKanten: nur offene Verbindungen zwischen vorhandenen, noch unverbundenen Knoten', () => {
+  const knoten = [k('a'), k('b'), k('c', { verbindungen: ['a'] })];
+  const liste = [
+    vs('v_1', 'verbindung', ['a', 'b']),
+    vs('v_2', 'verbindung', ['a', 'fehlt']),
+    vs('v_3', 'tag', ['a'], { wert: 'x' }),
+    vs('v_4', 'grund', ['a', 'b'], { wert: 'g' }),
+    vs('v_5', 'verbindung', ['b', 'c'], { status: 'abgelehnt' }),
+    vs('v_6', 'verbindung', ['a', 'c']),   // a–c besteht (c verweist auf a)
+    vs('v_7', 'verbindung', ['c', 'b']),
+  ];
+  assert.deepEqual(vorschlagKanten(liste, knoten), [
+    { data: { id: 'v:v_1', source: 'a', target: 'b', vorschlag: 'v_1' } },
+    { data: { id: 'v:v_7', source: 'c', target: 'b', vorschlag: 'v_7' } },
+  ]);
+});
+
+test('vorschlagKanten verträgt Unsinn', () => {
+  assert.deepEqual(vorschlagKanten(null, null), []);
+  assert.deepEqual(vorschlagKanten([null, { art: 'verbindung' }, vs('v_1', 'verbindung', ['a'])], [k('a')]), []);
+});
+
+test('vorschlagText für alle vier Arten', () => {
+  const titel = { a: 'Alpha', b: 'Beta', c: 'Gamma' };
+  assert.equal(vorschlagText(vs('v_1', 'verbindung', ['a', 'c']), titel), 'Alpha und Gamma verbinden');
+  assert.equal(vorschlagText(vs('v_2', 'tag', ['a'], { wert: 'space syntax' }), titel), 'Tag ‚space syntax‘ für Alpha');
+  assert.equal(vorschlagText(vs('v_3', 'grund', ['a', 'b'], { wert: 'gleiche Quelle' }), titel), 'Grund für Alpha – Beta: gleiche Quelle');
+  assert.equal(vorschlagText(vs('v_4', 'typ', ['c'], { wert: 'quelle' }), titel), 'Typ ‚quelle‘ für Gamma');
+});
+
+test('vorschlagText: Titel als Funktion, fehlender Titel fällt auf die ID zurück, kein Prototyp-Treffer', () => {
+  assert.equal(vorschlagText(vs('v_1', 'verbindung', ['a', 'zz']), (id) => (id === 'a' ? 'Alpha' : '')), 'Alpha und zz verbinden');
+  assert.equal(vorschlagText(vs('v_2', 'typ', ['constructor'], { wert: 'idee' }), {}), 'Typ ‚idee‘ für constructor');
+});
+
+test('entscheidungText', () => {
+  assert.equal(entscheidungText('angenommen'), 'Angenommen.');
+  assert.equal(entscheidungText('abgelehnt'), 'Abgelehnt.');
+  assert.match(entscheidungText('veraltet'), /^Der Vorschlag ist veraltet/);
 });

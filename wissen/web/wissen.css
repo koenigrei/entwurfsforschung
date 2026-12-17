@@ -151,3 +151,18 @@ main { padding-top: 8px; padding-bottom: 48px; min-height: 50vh; }
   .leiste-unten .knopf { flex: 1 1 140px; justify-content: center; }
   .editor { min-height: 55vh; }
 }
+
+/* Vorschläge: Liste, Knotenseite, Netz */
+.vorschlagliste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.vorschlag { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.vorschlag p { margin: 0; }
+.vorschlagtext { font-weight: 500; font-size: 17px; overflow-wrap: anywhere; }
+.vorschlag .grund { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.vorschlag .hinweis a { color: var(--accent); }
+.vorschlag .kantenzeile { margin-top: 2px; }
+.vorschlaege { margin: 16px 0 4px; border-left: 2px solid var(--accent); padding-left: 14px; }
+.vorschlaege h2 { margin: 0 0 4px; }
+.vorschlaege .vorschlagliste { border-top: 0; }
+.vorschlaege .vorschlag:last-child { border-bottom: 0; }
+.kantenfeld .grund { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.umschalter { flex-wrap: wrap; row-gap: 0; }

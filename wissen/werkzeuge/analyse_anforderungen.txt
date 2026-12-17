@@ -1,0 +1,7 @@
+# Analyse-Umgebung (Python 3.12, uv), festgelegt am 17.12.2026 nach dem ersten echten Einrichten und Lauf. torch 2.16.0 in der CPU-Fassung (installiert als 2.16.0+cpu; der Pin 2.16.0 passt darauf, die Indexzeile liefert bei neuem Einrichten die CPU-Räder).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0
+sentence-transformers==6.3.0
+scikit-learn==1.10.0
+numpy==2.5.5
+pytest==9.2.0

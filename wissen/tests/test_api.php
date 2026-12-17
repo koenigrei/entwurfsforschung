@@ -224,6 +224,49 @@ try {
     $u = get('aktion=uebersicht');
     pruefe($u[0] === 200 && isset($u[1]['knoten'][0]['kanten']), 'w: alter Index ohne kanten neu aufgebaut');
 
+    // (x) Vorschläge: Liste nur offen (staerke absteigend, null zuletzt), Entscheiden, 409/404/403, Übersicht zählt
+    putenv('WISSEN_ORDNER=' . $daten);
+    require_once __DIR__ . '/../gemeinsam/wissen_lib.php';
+    $xa = post(['aktion' => 'anlegen', 'titel' => 'Vorschlag A'])[1]['id'];
+    $xb = post(['aktion' => 'anlegen', 'titel' => 'Vorschlag B'])[1]['id'];
+    $xc = post(['aktion' => 'anlegen', 'titel' => 'Vorschlag C'])[1]['id'];
+    $vor0 = get('aktion=vorschlaege');
+    pruefe($vor0[0] === 200 && $vor0[1] === ['vorschlaege' => []], 'x: ohne Vorschläge leere Liste');
+    $ein = wissen_vorschlaege_einreichen([
+        ['art' => 'verbindung', 'knoten' => [$xa, $xb], 'begruendung' => 'mittel', 'staerke' => 0.5],
+        ['art' => 'tag', 'knoten' => [$xa], 'wert' => 'Stadt', 'begruendung' => 'ohne Stärke'],
+        ['art' => 'verbindung', 'knoten' => [$xb, $xc], 'begruendung' => 'stark', 'staerke' => 0.9],
+        ['art' => 'typ', 'knoten' => [$xc], 'wert' => 'konzept', 'begruendung' => 'wird abgelehnt', 'staerke' => 0.2],
+    ], 'claude');
+    pruefe($ein['neu'] === 4, 'x: vier Vorschläge eingereicht');
+    $alle = array_column(wissen_vorschlaege(), null, 'begruendung');
+    wissen_vorschlag_entscheiden($alle['wird abgelehnt']['id'], 'ablehnen', 'test');
+    $l = get('aktion=vorschlaege');
+    pruefe($l[0] === 200 && array_column($l[1]['vorschlaege'], 'begruendung') === ['stark', 'mittel', 'ohne Stärke'], 'x: nur offen, staerke absteigend, null zuletzt');
+    $u = get('aktion=uebersicht');
+    pruefe($u[1]['vorschlaege_offen'] === 3, 'x: uebersicht.vorschlaege_offen = 3');
+    $vs = $alle['stark']['id'];
+    $vm = $alle['mittel']['id'];
+    $r = post(['aktion' => 'vorschlag_entscheiden', 'id' => $vs, 'entscheidung' => 'annehmen']);
+    pruefe($r[0] === 200 && $r[1]['vorschlag']['status'] === 'angenommen' && $r[1]['vorschlag']['id'] === $vs, 'x: annehmen -> angenommen');
+    $kantenXb = array_values(array_filter(get('aktion=uebersicht')[1]['knoten'], function ($k) use ($xb) { return $k['id'] === $xb; }))[0]['verbindungen'];
+    pruefe(in_array($xc, $kantenXb, true), 'x: angenommene Verbindung steht im Index');
+    $r = post(['aktion' => 'vorschlag_entscheiden', 'id' => $vm, 'entscheidung' => 'ablehnen']);
+    pruefe($r[0] === 200 && $r[1]['vorschlag']['status'] === 'abgelehnt', 'x: ablehnen -> abgelehnt');
+    $r409 = post(['aktion' => 'vorschlag_entscheiden', 'id' => $vs, 'entscheidung' => 'ablehnen']);
+    pruefe($r409[0] === 409 && !isset($r409[1]['aktuell']), 'x: zweimal entscheiden 409 ohne erfundenes aktuell');
+    pruefe(post(['aktion' => 'vorschlag_entscheiden', 'id' => 'v_000000000000', 'entscheidung' => 'annehmen'])[0] === 404, 'x: unbekannte ID 404');
+    pruefe(post(['aktion' => 'vorschlag_entscheiden', 'id' => 'quatsch', 'entscheidung' => 'annehmen'])[0] === 404, 'x: ungültige ID 404');
+    pruefe(post(['aktion' => 'vorschlag_entscheiden', 'id' => 'v_000000000000'])[0] === 400, 'x: ohne entscheidung 400');
+    pruefe(post(['aktion' => 'vorschlag_entscheiden', 'id' => 'v_000000000000', 'entscheidung' => 'vielleicht'])[0] === 400, 'x: ungültige entscheidung 400');
+    $vt = $alle['ohne Stärke']['id'];
+    pruefe(post(['aktion' => 'vorschlag_entscheiden', 'id' => $vt, 'entscheidung' => 'annehmen'], [])[0] === 403, 'x: ohne X-Wissen 403');
+    pruefe(post(['aktion' => 'vorschlag_entscheiden', 'id' => $vt, 'entscheidung' => 'annehmen'], ['X-Wissen: 1'], $gast['url'] . '/intern/wissen/api.php')[0] === 403, 'x: gast schreiben 403');
+    pruefe(get('aktion=vorschlaege', $gast['url'] . '/intern/wissen/api.php')[0] === 403, 'x: gast lesen 403');
+    $still = array_column(wissen_vorschlaege(), null, 'id');
+    pruefe($still[$vt]['status'] === 'offen', 'x: abgewiesene Aufrufe ändern nichts');
+    pruefe(get('aktion=uebersicht')[1]['vorschlaege_offen'] === 1, 'x: uebersicht.vorschlaege_offen = 1 nach Entscheiden');
+
     // Robustheit: Ausnahme der Bibliothek leakt keinen Pfad
     rename($daten . '/index.json', $daten . '/index.json.weg');
     mkdir($daten . '/index.json');   // Verzeichnis statt Datei: Schreiben scheitert mit RuntimeException

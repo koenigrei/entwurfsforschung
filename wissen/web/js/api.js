@@ -26,6 +26,8 @@ export const speichern = (id, kopf, rumpf, stand) => schreiben({ aktion: 'speich
 export const verbinden = (id, ziel, begruendung) => schreiben({ aktion: 'verbinden', id, ziel, begruendung: begruendung || '' });
 export const verbindungLoesen = (id, ziel, stand) => schreiben({ aktion: 'verbindung_loesen', id, ziel, stand });
 export const ansichtSpeichern = (positionen) => schreiben({ aktion: 'ansicht', name: 'frei', positionen });
+export const vorschlaege = () => lesen({ aktion: 'vorschlaege' });
+export const vorschlagEntscheiden = (id, entscheidung) => schreiben({ aktion: 'vorschlag_entscheiden', id, entscheidung });
 export const papierkorb = (id) => schreiben({ aktion: 'papierkorb', id });
 
 export function bildHochladen(id, blob, name) {

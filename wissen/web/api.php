@@ -1,6 +1,6 @@
 <?php
 // Web-Schnittstelle des Wissensmanagements (hinter Basic Auth von intern/): Übersicht, Knoten, Suche, Bilder,
-// Anlegen, Speichern, Verbindung lösen, Netz-Positionen, Papierkorb. Lesen per GET, Schreiben nur per POST mit X-Wissen: 1.
+// Anlegen, Speichern, Verbindung lösen, Netz-Positionen, Papierkorb, Vorschläge (lesen, annehmen/ablehnen). Lesen per GET, Schreiben nur per POST mit X-Wissen: 1.
 // Läuft ab PHP 7.4. Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 
 // Nie Fehlertexte (Pfade!) an Aufrufer ausgeben.
@@ -57,7 +57,25 @@ function api_param($name) {
 
 function api_uebersicht() {
     $a = wissen_ansichten();
-    return ['knoten' => wissen_index(), 'ansichten' => $a ? wissen_ansichten_json($a) : new stdClass];
+    $offen = 0;
+    foreach (wissen_vorschlaege() as $v) if (isset($v['status']) && $v['status'] === 'offen') $offen++;
+    return ['knoten' => wissen_index(), 'ansichten' => $a ? wissen_ansichten_json($a) : new stdClass, 'vorschlaege_offen' => $offen];
+}
+
+// Offene Vorschläge, stärkste zuerst, ohne Stärke zuletzt (bei Gleichstand die Reihenfolge der Datei).
+function api_vorschlaege() {
+    $offen = [];
+    foreach (wissen_vorschlaege() as $n => $v) if (isset($v['status']) && $v['status'] === 'offen') $offen[] = [$n, $v];
+    usort($offen, function ($a, $b) {
+        $sa = isset($a[1]['staerke']) ? $a[1]['staerke'] : null;
+        $sb = isset($b[1]['staerke']) ? $b[1]['staerke'] : null;
+        if ($sa === null && $sb === null) return $a[0] - $b[0];
+        if ($sa === null) return 1;
+        if ($sb === null) return -1;
+        if ($sa == $sb) return $a[0] - $b[0];
+        return $sa < $sb ? 1 : -1;
+    });
+    return ['vorschlaege' => array_column($offen, 1)];
 }
 
 function api_knoten() {
@@ -152,6 +170,8 @@ function api_post($aktion) {
             if (!isset($d['positionen']) || !is_array($d['positionen'])) throw new WissenFehler(400, 'positionen fehlt');
             wissen_ansicht_frei_mergen($d['positionen']);
             return ['ok' => true];
+        case 'vorschlag_entscheiden':
+            return ['vorschlag' => wissen_vorschlag_entscheiden(api_text($d, 'id', 'id'), api_text($d, 'entscheidung', 'entscheidung'), 'web')];
         case 'papierkorb':
             wissen_papierkorb(api_text($d, 'id', 'id'), 'web');
             return ['ok' => true];
@@ -170,6 +190,7 @@ function api_haupt() {
             case 'uebersicht': api_ende(200, api_uebersicht());
             case 'knoten': api_ende(200, api_knoten());
             case 'suche': api_ende(200, api_suche());
+            case 'vorschlaege': api_ende(200, api_vorschlaege());
         }
         throw new WissenFehler(400, 'Unbekannte Aktion');
     }
@@ -182,7 +203,7 @@ try {
     api_haupt();
 } catch (WissenFehler $e) {
     $aus = ['fehler' => $e->getMessage()];
-    if ($e->http === 409 && is_array($e->daten)) {
+    if ($e->http === 409 && is_array($e->daten) && !empty($e->daten['stand'])) {
         $a = $e->daten;
         $aus['aktuell'] = ['kopf' => !empty($a['kopf']) ? $a['kopf'] : new stdClass, 'rumpf' => isset($a['rumpf']) ? $a['rumpf'] : '', 'stand' => isset($a['stand']) ? $a['stand'] : ''];
     }

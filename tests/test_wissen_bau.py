@@ -296,7 +296,10 @@ def _anweisungen_unter_trennlinie():
 
 
 def test_projekt_anweisungen():
-    namen = _werkzeuge_aus_mcp()
+    # Stufe 3 fügt drei Werkzeuge hinzu (Vorschläge, thematische Ansicht); die Projektanweisung nennt die acht der Stufe 2.
+    alle = _werkzeuge_aus_mcp()
+    assert len(alle) == 11, alle
+    namen = [n for n in alle if n not in ("vorschlaege_einreichen", "vorschlaege_lesen", "thematische_ansicht_setzen")]
     assert len(namen) == 8, namen
     unten = _anweisungen_unter_trennlinie()
     for n in namen:

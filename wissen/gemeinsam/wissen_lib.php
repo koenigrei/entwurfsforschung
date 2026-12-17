@@ -451,6 +451,22 @@ function wissen_index_eintrag($id, $kopf, $rumpf) {
     ];
 }
 
+// Wikilinks auf Knoten, die es nicht (mehr) gibt, zählen nicht als Verbindung: aus „verbindungen“ fallen Ziele, die weder
+// existieren noch im Kopf stehen (dort stehende Ziele bleiben, bis sie gelöst werden). Zustandslos, also auch für ältere Indexdateien.
+function wissen_index_bereinigen(array $liste) {
+    $da = [];
+    foreach ($liste as $e) if (is_array($e) && isset($e['id']) && is_string($e['id'])) $da[$e['id']] = true;
+    foreach ($liste as $i => $e) {
+        if (!is_array($e) || !isset($e['verbindungen']) || !is_array($e['verbindungen'])) continue;   // handbearbeiteter Index: so lassen
+        $kopfziele = [];
+        foreach (isset($e['kanten']) && is_array($e['kanten']) ? $e['kanten'] : [] as $k) if (is_array($k) && isset($k['ziel']) && is_string($k['ziel'])) $kopfziele[$k['ziel']] = true;
+        $liste[$i]['verbindungen'] = array_values(array_filter($e['verbindungen'], function ($z) use ($da, $kopfziele) {
+            return !is_string($z) || isset($da[$z]) || isset($kopfziele[$z]);
+        }));
+    }
+    return $liste;
+}
+
 function wissen_index_sortieren(array $liste) {
     usort($liste, function ($a, $b) {
         $c = strcmp($b['geaendert'], $a['geaendert']);
@@ -480,14 +496,14 @@ function wissen_index() {
             $liste = json_decode((string)file_get_contents($ip), true);
             // Andere Anzahl als Dateien: in derselben Sekunde außerhalb der App gelöscht oder hinzugefügt.
             // Einträge ohne „kanten“ stammen aus einer älteren Fassung: neu aufbauen.
-            if (is_array($liste) && count($liste) === count(wissen_ids()) && (!$liste || (is_array($liste[0]) && array_key_exists('kanten', $liste[0])))) return $liste;
+            if (is_array($liste) && count($liste) === count(wissen_ids()) && (!$liste || (is_array($liste[0]) && array_key_exists('kanten', $liste[0])))) return wissen_index_bereinigen($liste);
         }
         $liste = [];
         foreach (wissen_ids() as $id) {
             $fm = wissen_fm_lesen((string)file_get_contents($o . '/knoten/' . $id . '.md'));
             $liste[] = wissen_index_eintrag($id, $fm['kopf'], $fm['rumpf']);
         }
-        $liste = wissen_index_sortieren($liste);
+        $liste = wissen_index_bereinigen(wissen_index_sortieren($liste));
         wissen_index_speichern($liste);
         return $liste;
     });
@@ -731,11 +747,13 @@ function wissen_nachbarn($id) {
         foreach (isset($k['kopf']['verbindungen']) && is_array($k['kopf']['verbindungen']) ? $k['kopf']['verbindungen'] : [] as $v) {
             if (!is_array($v) || !isset($v['ziel']) || !is_string($v['ziel']) || isset($gesehen[$v['ziel']])) continue;
             $gesehen[$v['ziel']] = true;
+            if (!isset($index[$v['ziel']])) continue;   // Ziel gelöscht oder nie angelegt: keine Verbindung mehr
             $aus[] = $eintrag($v['ziel'], 'aus', isset($v['von']) && is_string($v['von']) ? $v['von'] : '', isset($v['begruendung']) && is_string($v['begruendung']) ? $v['begruendung'] : '');
         }
         foreach (wissen_wikilinks($k['rumpf']) as $w) {
             if (isset($gesehen[$w])) continue;
             $gesehen[$w] = true;
+            if (!isset($index[$w])) continue;
             $aus[] = $eintrag($w, 'aus', 'reinhard', '');
         }
         $ein = [];
@@ -869,6 +887,11 @@ function wissen_suche($q, $typ, $tag) {
 // ---- Papierkorb ----
 // Die Datei wird zu papierkorb/<Zeit>_<id>.md, Tabs und Bilder kommen in den Ordner papierkorb/<Zeit>_<id>/
 // (claude/, gespraech/, medien/). Zum Wiederherstellen von Hand zurückschieben: medien/ nach ~/wissen/medien/<id>/.
+// Außerdem werden die Verbindungen gelöst: In allen anderen Knoten fallen die Kopf-Einträge, deren Ziel der gelöschte Knoten
+// ist (und Altlasten mit Ziel auf einen Knoten, den es nicht gibt); der Rumpf bleibt unverändert. Die gelösten Einträge stehen als
+// [{"knoten": <id>, "eintrag": {ziel, von, begruendung, datum}}] in papierkorb/<Zeit>_<id>/geloeste_verbindungen.json:
+// Wer von Hand wiederherstellt, trägt sie dort wieder in den Kopf des genannten Knotens ein. Offene Vorschläge zum Knoten werden
+// veraltet. Wikilinks im Text bleiben stehen, zählen aber nirgends mehr als Verbindung (wissen_index_bereinigen).
 
 function wissen_papierkorb($id, $quelle) {
     $p = wissen_knoten_pfad($id);
@@ -888,7 +911,80 @@ function wissen_papierkorb($id, $quelle) {
         }
         wissen_index_fortschreiben($id, null, '');
         wissen_protokoll($quelle, 'papierkorb', $id);
+        wissen_papierkorb_verbindungen_loesen($id, $ziel, $quelle);
+        wissen_papierkorb_vorschlaege_veralten($id, $quelle);
     });
+}
+
+// Löst die Kopf-Verbindungen anderer Knoten auf $id und auf nicht vorhandene Knoten. Erst wird gesichert, dann geschrieben.
+function wissen_papierkorb_verbindungen_loesen($id, $ziel, $quelle) {
+    $da = array_flip(wissen_ids());
+    $plan = [];
+    $gesichert = [];
+    foreach (array_keys($da) as $nid) {
+        try {
+            $k = wissen_knoten_lesen($nid);
+            if (empty($k['kopf']['verbindungen']) || !is_array($k['kopf']['verbindungen'])) continue;
+            $bleibt = [];
+            $weg = [];
+            foreach ($k['kopf']['verbindungen'] as $e) {
+                if (is_array($e) && isset($e['ziel']) && is_string($e['ziel']) && ($e['ziel'] === $id || !isset($da[$e['ziel']]))) $weg[] = $e;
+                else $bleibt[] = $e;
+            }
+            if (!$weg) continue;
+            if (!empty($k['unklar'])) {   // unklarer Kopf: nie anfassen
+                wissen_protokoll($quelle, 'verbindung_nicht_geloest_unklar', $nid);
+                continue;
+            }
+            foreach ($weg as $e) {
+                $gesichert[] = ['knoten' => $nid, 'eintrag' => ['ziel' => $e['ziel'],
+                    'von' => isset($e['von']) && is_string($e['von']) ? $e['von'] : '',
+                    'begruendung' => isset($e['begruendung']) && is_string($e['begruendung']) ? $e['begruendung'] : '',
+                    'datum' => isset($e['datum']) && is_string($e['datum']) ? $e['datum'] : '']];
+            }
+            $plan[$nid] = [$k, $bleibt];
+        } catch (Exception $e) {
+            wissen_protokoll($quelle, 'verbindung_nicht_geloest_fehler', $nid);
+        }
+    }
+    if (!$plan) return;
+    // Scheitert die Sicherung, wird nichts entfernt (die Verbindungen werden beim nächsten Papierkorb gelöst); der Papierkorb gelingt trotzdem.
+    try {
+        if (!is_dir($ziel) && !@mkdir($ziel, 0700, true) && !is_dir($ziel)) throw new RuntimeException('Papierkorb: Ordner nicht anlegbar');
+        wissen_schreibe($ziel . '/geloeste_verbindungen.json', wissen_json($gesichert));
+    } catch (Exception $e) {
+        wissen_protokoll($quelle, 'verbindung_nicht_geloest_sicherung', $id);
+        return;
+    }
+    foreach ($plan as $nid => $x) {
+        try {
+            $kopf = $x[0]['kopf'];
+            $kopf['verbindungen'] = $x[1];
+            wissen_kopf_ablegen($nid, $kopf, $x[0]['rumpf'], $quelle, 'verbindung_geloest_papierkorb');
+        } catch (Exception $e) {
+            wissen_protokoll($quelle, 'verbindung_nicht_geloest', $nid);
+        }
+    }
+}
+
+// Offene Vorschläge, die den Knoten nennen, werden veraltet. Ist vorschlaege.json beschädigt, bleibt sie unberührt.
+function wissen_papierkorb_vorschlaege_veralten($id, $quelle) {
+    try {
+        $alle = wissen_vorschlaege(true);
+    } catch (WissenFehler $e) {
+        wissen_protokoll($quelle, 'vorschlaege_nicht_bereinigt', $id);
+        return;
+    }
+    $geaendert = false;
+    foreach ($alle as $i => $v) {
+        if (is_array($v) && isset($v['status'], $v['knoten']) && $v['status'] === 'offen' && is_array($v['knoten']) && in_array($id, $v['knoten'], true)) {
+            $alle[$i]['status'] = 'veraltet';
+            $alle[$i]['entschieden'] = wissen_jetzt();
+            $geaendert = true;
+            wissen_protokoll($quelle, 'vorschlag_veraltet_papierkorb', isset($v['id']) && is_string($v['id']) ? $v['id'] : $id);
+        }
+    }
+    if ($geaendert) wissen_vorschlaege_speichern($alle);
 }
 
 // ---- Ansichten (Netz-Positionen) ----
@@ -930,6 +1026,296 @@ function wissen_ansicht_frei_mergen(array $positionen) {
         if (count($alle) > 5000) throw new WissenFehler(400, 'Zu viele Positionen');
         $a['frei'] = ['positionen' => $alle, 'geaendert' => wissen_jetzt()];
         wissen_schreibe(wissen_ordner() . '/ansichten.json', wissen_json(wissen_ansichten_json($a)));
+    });
+}
+
+// ---- Stufe 3: Vorschläge (vorschlaege.json) und Ansicht „thematisch“ ----
+// Vorschläge ändern nichts von selbst; erst „annehmen“ führt aus und schreibt nur in den Kopf (nie in den Rumpf).
+
+const WISSEN_VS_ARTEN = ['verbindung', 'grund', 'tag', 'typ'];
+const WISSEN_VS_QUELLEN = ['analyse', 'claude'];
+const WISSEN_VS_MAX_EINREICHEN = 200;
+const WISSEN_VS_MAX_OFFEN = 500;
+
+// $streng: schreibende Aufrufer. Eine vorhandene, aber nicht lesbare Datei (kein JSON-Array) wird dann nicht als leer gelesen,
+// sondern abgelehnt, damit das Einreichen die Ablehnungen darin nicht überschreibt. Fehlende Datei = [].
+function wissen_vorschlaege($streng = false) {
+    $p = wissen_ordner() . '/vorschlaege.json';
+    if (!is_file($p)) return [];
+    $l = json_decode((string)file_get_contents($p), true);
+    if (!is_array($l)) {
+        if ($streng) throw new WissenFehler(500, 'vorschlaege.json ist beschädigt; es wurde nichts geschrieben');
+        return [];
+    }
+    return array_values($l);
+}
+
+function wissen_vorschlaege_speichern(array $liste) {
+    wissen_schreibe(wissen_ordner() . '/vorschlaege.json', wissen_json(array_values($liste)));
+}
+
+// Tag für den Schlüssel: klein, - und _ als Leerzeichen, Leerraum zusammengezogen und beschnitten. Nur für Vergleiche; gespeichert wird die eigene Schreibweise.
+function wissen_tag_normal($t) {
+    return trim((string)preg_replace('/\s+/u', ' ', str_replace(['-', '_'], ' ', mb_strtolower((string)$t))));
+}
+
+// Schlüssel gegen Wiederkehr: art|sortierte Knoten-IDs|wert (Tag und Typ klein, Tag zusätzlich normalisiert); a–b und b–a sind gleich.
+function wissen_vorschlag_schluessel($art, array $knoten, $wert) {
+    $k = array_values($knoten);
+    sort($k, SORT_STRING);
+    if ($art === 'tag') $wert = wissen_tag_normal($wert);
+    elseif ($art === 'typ') $wert = mb_strtolower((string)$wert);
+    return $art . '|' . implode(',', $k) . '|' . $wert;
+}
+
+// Besteht eine Verbindung a–b in einer Richtung (Kopf oder Text)? $index: id => Eintrag aus wissen_index().
+function wissen_verbunden(array $index, $a, $b) {
+    return (isset($index[$a]) && in_array($b, $index[$a]['verbindungen'], true))
+        || (isset($index[$b]) && in_array($a, $index[$b]['verbindungen'], true));
+}
+
+// Prüft einen eingereichten Vorschlag. Rückgabe: [Eintrag, null] oder [null, Grund].
+function wissen_vorschlag_pruefen($v, $quelle, array $index) {
+    if (!is_array($v)) return [null, 'Eintrag ist kein Objekt'];
+    $art = isset($v['art']) ? $v['art'] : null;
+    if (!is_string($art) || !in_array($art, WISSEN_VS_ARTEN, true)) return [null, 'Unbekannte Art'];
+    if (array_key_exists('quelle', $v)) {
+        if (!is_string($v['quelle']) || !in_array($v['quelle'], WISSEN_VS_QUELLEN, true)) return [null, 'Unbekannte Quelle'];
+        $quelle = $v['quelle'];
+    }
+    $zwei = ($art === 'verbindung' || $art === 'grund');
+    $kn = isset($v['knoten']) ? $v['knoten'] : null;
+    if (!is_array($kn) || count($kn) !== ($zwei ? 2 : 1)) return [null, 'knoten braucht ' . ($zwei ? 'zwei IDs' : 'eine ID')];
+    $kn = array_values($kn);
+    foreach ($kn as $id) if (!is_string($id) || !preg_match('/^[a-z0-9_]{1,80}$/', $id)) return [null, 'Ungültige Knoten-ID'];
+    if ($zwei && $kn[0] === $kn[1]) return [null, 'Ein Knoten kann nicht mit sich selbst verbunden werden'];
+    foreach ($kn as $id) if (!isset($index[$id])) return [null, 'Knoten nicht gefunden: ' . $id];
+    $b = isset($v['begruendung']) && is_string($v['begruendung']) ? trim($v['begruendung']) : '';
+    if ($b === '' || mb_strlen($b) > 1000) return [null, 'Begründung fehlt oder ist länger als 1000 Zeichen'];
+    $wert = isset($v['wert']) && is_string($v['wert']) ? trim($v['wert']) : '';
+    if (isset($v['wert']) && !is_string($v['wert'])) return [null, 'wert muss Text sein'];
+    if ($art === 'verbindung') $wert = '';
+    elseif ($art === 'typ' && !in_array($wert, WISSEN_TYPEN, true)) return [null, 'Ungültiger Typ'];
+    elseif ($art === 'tag' && ($wert === '' || mb_strlen($wert) > 200 || preg_match('/[\r\n]/', $wert))) return [null, 'Ungültiger Tag'];
+    if ($art === 'tag' && strpos($wert, ',') !== false) return [null, 'Ein Tag darf kein Komma enthalten'];
+    elseif ($art === 'grund' && ($wert === '' || mb_strlen($wert) > 1000)) return [null, 'Grund fehlt oder ist länger als 1000 Zeichen'];
+    $st = null;
+    if (isset($v['staerke'])) {
+        if (!(is_int($v['staerke']) || is_float($v['staerke'])) || !is_finite((float)$v['staerke']) || $v['staerke'] < 0 || $v['staerke'] > 1) return [null, 'staerke muss zwischen 0 und 1 liegen'];
+        $st = $v['staerke'] + 0;
+    }
+    return [['art' => $art, 'knoten' => $kn, 'wert' => $wert, 'begruendung' => $b, 'quelle' => $quelle, 'staerke' => $st], null];
+}
+
+// Reicht Vorschläge ein. $quelle ist die Standardquelle (analyse|claude); ein Eintrag darf eine eigene 'quelle' tragen.
+// Übersprungen wird (mit Grund): bekannter Schlüssel in jedem Status, bestehende Verbindung, gesetzter Tag, geltender Typ,
+// ungültiges Format. Ein grund mit anderem Wert ersetzt einen offenen grund desselben Paars.
+function wissen_vorschlaege_einreichen(array $liste, $quelle) {
+    if (!is_string($quelle) || !in_array($quelle, WISSEN_VS_QUELLEN, true)) throw new WissenFehler(400, 'Ungültige Quelle der Vorschläge');
+    if (count($liste) > WISSEN_VS_MAX_EINREICHEN) throw new WissenFehler(400, 'Höchstens ' . WISSEN_VS_MAX_EINREICHEN . ' Vorschläge auf einmal');
+    return wissen_gesperrt(function () use ($liste, $quelle) {
+        $index = [];
+        foreach (wissen_index() as $e) $index[$e['id']] = $e;
+        $alle = wissen_vorschlaege(true);
+        $schluessel = [];
+        foreach ($alle as $a) $schluessel[wissen_vorschlag_schluessel($a['art'], $a['knoten'], $a['wert'])] = true;
+        $ids = [];
+        foreach ($alle as $a) $ids[$a['id']] = true;
+        $neu = 0;
+        $uebersprungen = [];
+        foreach (array_values($liste) as $i => $roh) {
+            list($v, $grund) = wissen_vorschlag_pruefen($roh, $quelle, $index);
+            if ($v === null) { $uebersprungen[] = ['index' => $i, 'grund' => $grund]; continue; }
+            $a = $v['knoten'][0];
+            $b = isset($v['knoten'][1]) ? $v['knoten'][1] : null;
+            $key = wissen_vorschlag_schluessel($v['art'], $v['knoten'], $v['wert']);
+            if ($v['art'] === 'grund') {   // Abgelehntes kommt nicht wieder: ein abgelehnter Grund sperrt das Paar, gleich mit welchem Wortlaut
+                $paar0 = wissen_vorschlag_schluessel('grund', $v['knoten'], '');
+                $abgel = false;
+                foreach ($alle as $x) if ($x['art'] === 'grund' && $x['status'] === 'abgelehnt' && wissen_vorschlag_schluessel('grund', $x['knoten'], '') === $paar0) { $abgel = true; break; }
+                if ($abgel) { $uebersprungen[] = ['index' => $i, 'grund' => 'Grund für dieses Paar wurde abgelehnt']; continue; }
+            }
+            if (isset($schluessel[$key])) { $uebersprungen[] = ['index' => $i, 'grund' => 'Schon vorgeschlagen (oder entschieden)']; continue; }
+            if ($v['art'] === 'verbindung' && wissen_verbunden($index, $a, $b)) { $uebersprungen[] = ['index' => $i, 'grund' => 'Die Verbindung besteht schon']; continue; }
+            if ($v['art'] === 'grund' && !wissen_verbunden($index, $a, $b)) { $uebersprungen[] = ['index' => $i, 'grund' => 'Zwischen den Knoten besteht keine Verbindung']; continue; }
+            if ($v['art'] === 'grund') {   // hat die Verbindung schon einen Grund (in irgendeiner Richtung), bleibt er
+                $hat = false;
+                foreach ([[$a, $b], [$b, $a]] as $p) foreach ($index[$p[0]]['kanten'] as $kante) if ($kante['ziel'] === $p[1] && $kante['begruendung'] !== '') $hat = true;
+                if ($hat) { $uebersprungen[] = ['index' => $i, 'grund' => 'Die Verbindung hat schon einen Grund']; continue; }
+            }
+            if ($v['art'] === 'tag') {
+                $tags = array_map('wissen_tag_normal', $index[$a]['tags']);
+                if (in_array(wissen_tag_normal($v['wert']), $tags, true)) { $uebersprungen[] = ['index' => $i, 'grund' => 'Der Tag ist schon gesetzt']; continue; }
+            }
+            if ($v['art'] === 'typ' && $index[$a]['typ'] === $v['wert']) { $uebersprungen[] = ['index' => $i, 'grund' => 'Der Typ gilt schon']; continue; }
+            if ($v['art'] === 'grund') {
+                $paar = wissen_vorschlag_schluessel('grund', $v['knoten'], '');
+                foreach ($alle as $n => $x) {
+                    if ($x['art'] === 'grund' && $x['status'] === 'offen' && wissen_vorschlag_schluessel('grund', $x['knoten'], '') === $paar) {
+                        unset($schluessel[wissen_vorschlag_schluessel('grund', $x['knoten'], $x['wert'])], $ids[$x['id']]);
+                        unset($alle[$n]);
+                    }
+                }
+                $alle = array_values($alle);
+            }
+            do { $vid = 'v_' . bin2hex(random_bytes(6)); } while (isset($ids[$vid]));
+            $ids[$vid] = true;
+            $schluessel[$key] = true;
+            $alle[] = ['id' => $vid, 'art' => $v['art'], 'knoten' => $v['knoten'], 'wert' => $v['wert'], 'begruendung' => $v['begruendung'],
+                'quelle' => $v['quelle'], 'staerke' => $v['staerke'], 'status' => 'offen', 'erstellt' => wissen_jetzt(), 'entschieden' => ''];
+            $neu++;
+        }
+        $offen = 0;
+        foreach ($alle as $x) if ($x['status'] === 'offen') $offen++;
+        if ($neu > 0 && $offen > WISSEN_VS_MAX_OFFEN) throw new WissenFehler(400, 'Zu viele offene Vorschläge (höchstens ' . WISSEN_VS_MAX_OFFEN . '). Bitte erst Vorschläge annehmen oder ablehnen.');
+        if ($neu > 0) {
+            wissen_vorschlaege_speichern($alle);
+            wissen_protokoll($quelle, 'vorschlaege_einreichen', '');
+        }
+        return ['neu' => $neu, 'uebersprungen' => $uebersprungen];
+    });
+}
+
+// Setzt den Grund einer Verbindung im Kopf von $id. Gibt es dort schon eine Verbindung zu $ziel, ändert nur begruendung
+// (von bleibt); sonst entsteht ein Eintrag von: reinhard (die Verbindung steht dann im Text). Der Rumpf bleibt unverändert.
+function wissen_grund_setzen($id, $ziel, $grund, $quelle) {
+    wissen_id_pruefen($id);
+    wissen_id_pruefen($ziel);
+    if (!is_string($grund)) throw new WissenFehler(400, 'Grund muss Text sein');
+    $grund = trim($grund);
+    if (mb_strlen($grund) > 1000) throw new WissenFehler(400, 'Der Grund ist zu lang (höchstens 1000 Zeichen)');
+    return wissen_gesperrt(function () use ($id, $ziel, $grund, $quelle) {
+        wissen_index();
+        $k = wissen_knoten_lesen($id);
+        wissen_kopf_sicher($k);
+        $kopf = $k['kopf'];
+        $liste = isset($kopf['verbindungen']) && is_array($kopf['verbindungen']) ? array_values($kopf['verbindungen']) : [];
+        $gefunden = false;
+        foreach ($liste as $n => $e) {
+            if (is_array($e) && isset($e['ziel']) && $e['ziel'] === $ziel) { $liste[$n]['begruendung'] = $grund; $gefunden = true; }
+        }
+        if (!$gefunden) $liste[] = wissen_verbindungen_pruefen([['ziel' => $ziel, 'von' => 'reinhard', 'begruendung' => $grund]])[0];
+        $kopf['verbindungen'] = $liste;
+        return wissen_kopf_ablegen($id, $kopf, $k['rumpf'], $quelle, 'grund');
+    });
+}
+
+// Welcher Knoten trägt die Verbindung a–b? Reihenfolge: Kopf a→b, Kopf b→a, Text a, Text b. null: besteht nicht mehr.
+// Rückgabe: [Träger, Gegenüber, bisheriger Grund oder null (nur im Text)].
+function wissen_verbindung_traeger($a, $b) {
+    $kopfEintrag = function ($id, $ziel) {
+        $k = wissen_knoten_lesen($id);
+        foreach (isset($k['kopf']['verbindungen']) && is_array($k['kopf']['verbindungen']) ? $k['kopf']['verbindungen'] : [] as $e) {
+            if (is_array($e) && isset($e['ziel']) && $e['ziel'] === $ziel) return [true, isset($e['begruendung']) && is_string($e['begruendung']) ? $e['begruendung'] : ''];
+        }
+        return [false, ''];
+    };
+    foreach ([[$a, $b], [$b, $a]] as $p) { $r = $kopfEintrag($p[0], $p[1]); if ($r[0]) return [$p[0], $p[1], $r[1]]; }
+    foreach ([[$a, $b], [$b, $a]] as $p) {
+        if (in_array($p[1], wissen_wikilinks(wissen_knoten_lesen($p[0])['rumpf']), true)) return [$p[0], $p[1], null];
+    }
+    return null;
+}
+
+// Führt einen offenen Vorschlag aus (annehmen) oder lehnt ihn ab. Gibt den Vorschlag mit neuem Status zurück.
+// Fehlt ein Knoten oder besteht die Verbindung eines Grundes nicht mehr: veraltet, nichts geschrieben.
+function wissen_vorschlag_entscheiden($vid, $entscheidung, $quelle) {
+    if (!is_string($vid) || !preg_match('/^v_[0-9a-f]{12}$/', $vid)) throw new WissenFehler(404, 'Vorschlag nicht gefunden');
+    if ($entscheidung !== 'annehmen' && $entscheidung !== 'ablehnen') throw new WissenFehler(400, 'Entscheidung muss annehmen oder ablehnen sein');
+    return wissen_gesperrt(function () use ($vid, $entscheidung, $quelle) {
+        $alle = wissen_vorschlaege(true);
+        $n = null;
+        foreach ($alle as $i => $x) if ($x['id'] === $vid) $n = $i;
+        if ($n === null) throw new WissenFehler(404, 'Vorschlag nicht gefunden');
+        $v = $alle[$n];
+        if ($v['status'] !== 'offen') throw new WissenFehler(409, 'Der Vorschlag ist schon entschieden', $v);
+        $status = 'abgelehnt';
+        if ($entscheidung === 'annehmen') {
+            $status = wissen_vorschlag_ausfuehren($v, $quelle);
+        }
+        $v['status'] = $status;
+        $v['entschieden'] = wissen_jetzt();
+        $alle[$n] = $v;
+        wissen_vorschlaege_speichern($alle);
+        wissen_protokoll($quelle, $entscheidung === 'annehmen' ? 'vorschlag_annehmen' : 'vorschlag_ablehnen', $vid);
+        return $v;
+    });
+}
+
+// Schreibt in den Kopf, was der Vorschlag verlangt. Rückgabe: 'angenommen' oder 'veraltet'.
+function wissen_vorschlag_ausfuehren(array $v, $quelle) {
+    if (wissen_fehlende($v['knoten'])) return 'veraltet';
+    $a = $v['knoten'][0];
+    $b = isset($v['knoten'][1]) ? $v['knoten'][1] : null;
+    if ($v['art'] === 'verbindung') {
+        $index = [];
+        foreach (wissen_index() as $e) $index[$e['id']] = $e;
+        if (!wissen_verbunden($index, $a, $b)) wissen_verbindung_setzen($a, $b, 'claude', $v['begruendung'], $quelle);
+        return 'angenommen';
+    }
+    if ($v['art'] === 'grund') {
+        $t = wissen_verbindung_traeger($a, $b);
+        if ($t === null) return 'veraltet';
+        if ($t[2] !== null && $t[2] !== '' && $t[2] !== $v['wert']) return 'veraltet';   // Reinhards eigener Grund bleibt
+        if ($t[2] === $v['wert']) return 'angenommen';
+        wissen_grund_setzen($t[0], $t[1], $v['wert'], $quelle);
+        return 'angenommen';
+    }
+    // tag und typ: nur der Kopf des einen Knotens
+    $k = wissen_knoten_lesen($a);
+    wissen_kopf_sicher($k);
+    $kopf = $k['kopf'];
+    if ($v['art'] === 'tag') {
+        $tags = isset($kopf['tags']) && is_array($kopf['tags']) ? array_values($kopf['tags']) : [];
+        if (in_array(mb_strtolower($v['wert']), array_map('mb_strtolower', array_map('strval', $tags)), true)) return 'angenommen';
+        $tags[] = $v['wert'];
+        $kopf['tags'] = $tags;
+        wissen_kopf_ablegen($a, $kopf, $k['rumpf'], $quelle, 'tag');
+    } else {
+        if (!isset($kopf['typ']) || $kopf['typ'] !== $v['wert']) {
+            $kopf['typ'] = $v['wert'];
+            wissen_kopf_ablegen($a, $kopf, $k['rumpf'], $quelle, 'typ');
+        }
+    }
+    return 'angenommen';
+}
+
+// Ersetzt ansichten['thematisch'] (nie 'frei'). Unbekannte IDs entfallen, leere Gruppen entfallen.
+// Rückgabe: ['knoten' => Zahl der Positionen, 'gruppen' => Zahl der Gruppen].
+function wissen_ansicht_thematisch_setzen(array $positionen, array $gruppen) {
+    if (count($positionen) > 5000) throw new WissenFehler(400, 'Zu viele Positionen');
+    if (count($gruppen) > 1000) throw new WissenFehler(400, 'Zu viele Gruppen');
+    $pos = [];
+    foreach ($positionen as $id => $xy) {
+        $id = (string)$id;
+        if (!preg_match('/^[a-z0-9_]{1,80}$/', $id)) throw new WissenFehler(400, 'Ungültige ID in positionen');
+        if (!is_array($xy) || count($xy) !== 2 || !isset($xy[0], $xy[1]) || !wissen_koordinate($xy[0]) || !wissen_koordinate($xy[1])) {
+            throw new WissenFehler(400, 'Position muss [x, y] sein');
+        }
+        $pos[$id] = [$xy[0] + 0, $xy[1] + 0];
+    }
+    $gr = [];
+    foreach (array_values($gruppen) as $g) {
+        if (!is_array($g) || !isset($g['knoten']) || !is_array($g['knoten'])) throw new WissenFehler(400, 'Gruppe braucht name und knoten');
+        $name = isset($g['name']) && is_string($g['name']) ? trim($g['name']) : '';
+        $gr[] = ['name' => mb_substr($name, 0, 100), 'knoten' => $g['knoten']];
+    }
+    return wissen_gesperrt(function () use ($pos, $gr) {
+        $da = array_flip(wissen_ids());
+        $pos2 = [];
+        foreach ($pos as $id => $xy) if (isset($da[(string)$id])) $pos2[(string)$id] = $xy;
+        if ($pos && !$pos2) throw new WissenFehler(400, 'Keine der Positionen gehört zu einem vorhandenen Knoten; die Ansicht bleibt unverändert');
+        $gruppen2 = [];
+        foreach ($gr as $g) {
+            $ids = [];
+            foreach ($g['knoten'] as $id) if (is_string($id) && isset($da[$id]) && !in_array($id, $ids, true)) $ids[] = $id;
+            if ($ids) $gruppen2[] = ['name' => $g['name'], 'knoten' => $ids];
+        }
+        $a = wissen_ansichten();
+        $a['thematisch'] = ['positionen' => $pos2, 'gruppen' => $gruppen2, 'erstellt' => wissen_jetzt()];
+        wissen_schreibe(wissen_ordner() . '/ansichten.json', wissen_json(wissen_ansichten_json($a)));
+        wissen_protokoll('analyse', 'ansicht_thematisch', '');
+        return ['knoten' => count($pos2), 'gruppen' => count($gruppen2)];
     });
 }
 

@@ -76,6 +76,7 @@ $e2 = wissen_knoten_anlegen(['titel' => 'Quelle X'], 'claude');
 pruefe(wissen_knoten_lesen($e2['id'])['kopf']['herkunft'] === 'claude', 'herkunft standard = quelle');
 $e3 = wissen_knoten_anlegen(['titel' => 'Quelle Y'], 'konnektor');
 pruefe(wissen_knoten_lesen($e3['id'])['kopf']['herkunft'] === 'web', 'herkunft unbekannte quelle -> web');
+wissen_verbindung_setzen('erste_idee', 'zweite', 'claude', 'weil', 'konnektor');   // der Papierkorb von „lang“ hat die Verbindung zum nicht vorhandenen Ziel als Altlast gelöst
 $st = wissen_knoten_lesen('erste_idee')['stand'];
 $st2 = wissen_verbindung_loesen('erste_idee', 'zweite', $st, 'web');
 pruefe(wissen_knoten_lesen('erste_idee')['kopf']['verbindungen'] === [] && $st2 !== $st, 'verbindung geloest');
@@ -200,7 +201,7 @@ $soll['geaendert'] = $hk2['kopf']['geaendert'];
 pruefe($hk2['kopf'] === $soll && $hk2['unklar'] === [], 'hand §6.1: nach dem speichern alles erhalten (tags, verweise, von, begruendung, datum)');
 pruefe($hk2['rumpf'] === $hk['rumpf'] . "Mehr.\n", 'hand §6.1: rumpf nach dem speichern');
 $ie = array_values(array_filter(wissen_index(), function ($e) { return $e['id'] === 'isovist_felder_entwurfssignal'; }))[0];
-pruefe($ie['verbindungen'] === ['space_syntax_grundlagen', 'kremlas'] && $ie['tags'] === ['isovist', 'space-syntax'], 'hand §6.1: index zählt die verbindung aus der abbildung');
+pruefe($ie['verbindungen'] === ['space_syntax_grundlagen'] && $ie['tags'] === ['isovist', 'space-syntax'], 'hand §6.1: index zählt die verbindung aus der abbildung (Wikilink auf nicht vorhandenen Knoten nicht)');
 wissen_verbindung_setzen('isovist_felder_entwurfssignal', 'kremlas', 'reinhard', 'neu', 'web');
 $v = wissen_knoten_lesen('isovist_felder_entwurfssignal')['kopf']['verbindungen'];
 pruefe(count($v) === 2 && $v[0] === $handKopf['verbindungen'][0] && $v[1]['ziel'] === 'kremlas', 'hand §6.1: verbindung_setzen behält die handgeschriebene');
@@ -351,10 +352,10 @@ wissen_knoten_anlegen(['titel' => 'A', 'rumpf' => 'siehe [[fehlt]]', 'verbindung
 wissen_knoten_anlegen(['titel' => 'B', 'rumpf' => ''], 'web');
 wissen_knoten_anlegen(['titel' => 'C', 'rumpf' => 'zu [[a]]'], 'web');
 $n = wissen_nachbarn('a');
-pruefe(count($n) === 3, 'nachbarn_beide_richtungen: anzahl');
+pruefe(count($n) === 2, 'nachbarn_beide_richtungen: anzahl (Wikilink auf fehlenden Knoten steht nicht mehr da)');
 pruefe($n[0]['id'] === 'b' && $n[0]['richtung'] === 'aus' && $n[0]['von'] === 'claude' && $n[0]['begruendung'] === 'x' && $n[0]['titel'] === 'B' && $n[0]['fehlt'] === false, 'nachbarn: b aus claude');
-pruefe($n[1]['id'] === 'fehlt' && $n[1]['richtung'] === 'aus' && $n[1]['fehlt'] === true && $n[1]['titel'] === 'fehlt' && $n[1]['typ'] === '' && $n[1]['von'] === 'reinhard', 'nachbarn: fehlendes ziel');
-pruefe($n[2]['id'] === 'c' && $n[2]['richtung'] === 'ein' && $n[2]['von'] === 'reinhard' && $n[2]['fehlt'] === false, 'nachbarn: c ein reinhard');
+pruefe($n[1]['id'] === 'c' && $n[1]['richtung'] === 'ein' && $n[1]['von'] === 'reinhard' && $n[1]['fehlt'] === false, 'nachbarn: c ein reinhard');
+pruefe(!in_array('fehlt', array_column($n, 'id'), true) && !in_array('fehlt', wissen_index()[array_search('a', array_column(wissen_index(), 'id'))]['verbindungen'], true), 'nachbarn und index: fehlendes wikilink-ziel erscheint nicht');
 $nb = wissen_nachbarn('b');
 pruefe(count($nb) === 1 && $nb[0]['id'] === 'a' && $nb[0]['richtung'] === 'ein' && $nb[0]['von'] === 'claude' && $nb[0]['begruendung'] === 'x', 'nachbarn: eingehend liest von/begründung aus dem kopf des anderen');
 // fehlende
@@ -393,5 +394,284 @@ $fq = wissen_fm_lesen("---\ntitel: T\ntags: [a, \"b #c\"]  # Kommentar\n---\nR")
 pruefe($fq['unklar'] === [] && $fq['kopf']['tags'] === ['a', 'b #c'], 'fluss: raute in anführungszeichen und kommentar nach ] bleiben erlaubt');
 file_put_contents($o4 . '/knoten/fr.md', "---\ntitel: T\ntags: [a #b]\n---\nR\n");
 pruefe(wirft(function () { wissen_knoten_speichern('fr', ['status' => 'ruht'], null, wissen_knoten_lesen('fr')['stand'], 'web'); }, 422), 'fm_flussliste_raute_unklar: speichern 422');
+// ---- Stufe 3, Task 1: Vorschläge und Ansicht „thematisch“ (erfundene Daten) ----
+function vs_sammlung() {
+    $o = neuer_ordner();
+    wissen_knoten_anlegen(['titel' => 'Alpha', 'rumpf' => 'Text von Alpha mit [[beta]] im Text'], 'web');
+    wissen_knoten_anlegen(['titel' => 'Beta', 'rumpf' => 'Text von Beta'], 'web');
+    wissen_knoten_anlegen(['titel' => 'Gamma', 'rumpf' => 'Text von Gamma'], 'web');
+    wissen_knoten_anlegen(['titel' => 'Delta', 'rumpf' => 'Text von Delta', 'tags' => ['alt']], 'web');
+    return $o;
+}
+function vs_v($art, $knoten, $wert = '', $b = 'weil es passt') {
+    return ['art' => $art, 'knoten' => $knoten, 'wert' => $wert, 'begruendung' => $b, 'staerke' => 0.5];
+}
+$o5 = vs_sammlung();
+pruefe(wissen_vorschlaege() === [], 'vorschlaege: ohne datei leer');
+$r = wissen_vorschlaege_einreichen([vs_v('verbindung', ['alpha', 'gamma']), vs_v('tag', ['gamma'], 'Neu')], 'analyse');
+$vs = wissen_vorschlaege();
+pruefe($r['neu'] === 2 && $r['uebersprungen'] === [] && count($vs) === 2 && $vs[0]['status'] === 'offen' && $vs[1]['status'] === 'offen'
+    && preg_match('/^v_[0-9a-f]{12}$/', $vs[0]['id']) === 1 && $vs[0]['quelle'] === 'analyse' && $vs[0]['entschieden'] === ''
+    && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d$/', $vs[0]['erstellt']) === 1, 'vorschlaege: einreichen und lesen');
+pruefe(substr(sprintf('%o', fileperms($o5 . '/vorschlaege.json')), -3) === '600' || DIRECTORY_SEPARATOR === '\\', 'vorschlaege: datei 0600');
+// abgelehnt kommt nicht wieder (auch umgekehrte Richtung, andere Begründung)
+$r = wissen_vorschlaege_einreichen([vs_v('verbindung', ['beta', 'delta'])], 'claude');
+$bd = array_values(array_filter(wissen_vorschlaege(), function ($x) { return $x['art'] === 'verbindung' && $x['knoten'] === ['beta', 'delta']; }));
+wissen_vorschlag_entscheiden($bd[0]['id'], 'ablehnen', 'web');
+$r = wissen_vorschlaege_einreichen([vs_v('verbindung', ['delta', 'beta'], '', 'andere Begründung')], 'claude');
+pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 1 && $r['uebersprungen'][0]['index'] === 0, 'vorschlaege: abgelehnt kommt nicht wieder');
+// bestehende Verbindung (Kopf und Text)
+wissen_verbindung_setzen('gamma', 'delta', 'reinhard', '', 'web');
+$r = wissen_vorschlaege_einreichen([vs_v('verbindung', ['delta', 'gamma']), vs_v('verbindung', ['beta', 'alpha'])], 'analyse');
+pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 2, 'vorschlaege: bestehende Verbindung übersprungen (Kopf und [[b]] im Text)');
+// ungültig: nichts geschrieben
+$vor = file_get_contents($o5 . '/vorschlaege.json');
+$r = wissen_vorschlaege_einreichen([vs_v('verbindung', ['alpha', 'gibtesnicht']), vs_v('tag', ['alpha'], 'x', ''), vs_v('unsinn', ['alpha']),
+    vs_v('typ', ['alpha'], 'quatsch'), vs_v('verbindung', ['alpha', 'alpha']), vs_v('tag', ['delta'], 'alt')], 'analyse');
+pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 6 && $vor === file_get_contents($o5 . '/vorschlaege.json'), 'vorschlaege: unbekannter Knoten, leere Begründung, falsche art, ungültiger Typ: übersprungen, nichts geschrieben');
+// Quelle je Eintrag
+$r = wissen_vorschlaege_einreichen([['quelle' => 'claude'] + vs_v('tag', ['alpha'], 'quelle1'), ['quelle' => 'web'] + vs_v('tag', ['alpha'], 'quelle2')], 'analyse');
+$al = wissen_vorschlaege();
+pruefe($r['neu'] === 1 && count($r['uebersprungen']) === 1 && $al[count($al) - 1]['quelle'] === 'claude', 'vorschlaege: quelle je eintrag überschreibt, fremde quelle übersprungen');
+pruefe(wirft(function () { wissen_vorschlaege_einreichen([], 'web'); }, 400), 'vorschlaege: ungültige standardquelle 400');
+// grund ersetzt offenen grund desselben Paars
+wissen_vorschlaege_einreichen([vs_v('grund', ['gamma', 'delta'], 'Erster Grund')], 'analyse');
+$r = wissen_vorschlaege_einreichen([vs_v('grund', ['delta', 'gamma'], 'Zweiter Grund')], 'claude');
+$gr = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['art'] === 'grund'; }));
+pruefe($r['neu'] === 1 && count($gr) === 1 && $gr[0]['wert'] === 'Zweiter Grund' && $gr[0]['status'] === 'offen', 'vorschlaege: grund ersetzt offenen grund desselben Paars');
+// annehmen verbindung
+$vid = wissen_vorschlaege()[0]['id'];
+$v = wissen_vorschlag_entscheiden($vid, 'annehmen', 'web');
+$kv = wissen_knoten_lesen('alpha')['kopf']['verbindungen'];
+pruefe($v['status'] === 'angenommen' && $v['entschieden'] !== '' && count($kv) === 1 && $kv[0]['ziel'] === 'gamma' && $kv[0]['von'] === 'claude' && $kv[0]['begruendung'] === 'weil es passt', 'annehmen verbindung');
+pruefe(wirft(function () use ($vid) { wissen_vorschlag_entscheiden($vid, 'annehmen', 'web'); }, 409), 'annehmen verbindung: zweites Mal 409');
+pruefe(wirft(function () { wissen_vorschlag_entscheiden('v_000000000000', 'annehmen', 'web'); }, 404), 'annehmen: unbekannt 404');
+// annehmen verbindung, die inzwischen besteht: keine zweite
+wissen_vorschlaege_einreichen([vs_v('verbindung', ['beta', 'gamma'])], 'analyse');
+$bg = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['art'] === 'verbindung' && $v['status'] === 'offen'; }))[0];
+wissen_verbindung_setzen('gamma', 'beta', 'reinhard', '', 'web');
+$v = wissen_vorschlag_entscheiden($bg['id'], 'annehmen', 'web');
+$kb = wissen_knoten_lesen('beta')['kopf']; $kg2 = array_filter(wissen_knoten_lesen('gamma')['kopf']['verbindungen'], function ($x) { return $x['ziel'] === 'beta'; });
+pruefe($v['status'] === 'angenommen' && empty($kb['verbindungen']) && count($kg2) === 1, 'annehmen verbindung die inzwischen besteht: keine Doppelung');
+// annehmen grund nur im Text
+$rumpfVor = wissen_knoten_lesen('alpha')['rumpf'];
+wissen_vorschlaege_einreichen([vs_v('grund', ['alpha', 'beta'], 'Gleiche Methode')], 'claude');
+$gv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['art'] === 'grund' && $v['wert'] === 'Gleiche Methode'; }))[0];
+wissen_vorschlag_entscheiden($gv['id'], 'annehmen', 'web');
+$ka = wissen_knoten_lesen('alpha');
+$e = null; foreach ($ka['kopf']['verbindungen'] as $x) if ($x['ziel'] === 'beta') $e = $x;
+pruefe($ka['rumpf'] === $rumpfVor && $e !== null && $e['von'] === 'reinhard' && $e['begruendung'] === 'Gleiche Methode', 'annehmen grund nur im Text: rumpf gleich, kopf von reinhard');
+pruefe(count(array_filter(wissen_index(), function ($x) { return $x['id'] === 'alpha'; })[0]['verbindungen']) === 2, 'annehmen grund nur im Text: weiter eine Verbindung je Ziel');
+// annehmen grund bei gezeichneter Verbindung: von bleibt reinhard (Verbindung gamma-delta, im Kopf von gamma)
+$gd = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['art'] === 'grund' && $v['wert'] === 'Zweiter Grund'; }))[0];
+wissen_vorschlag_entscheiden($gd['id'], 'annehmen', 'web');
+$e = wissen_knoten_lesen('gamma')['kopf']['verbindungen'];
+$e = array_values(array_filter($e, function ($x) { return $x['ziel'] === 'delta'; }))[0];
+pruefe($e['von'] === 'reinhard' && $e['begruendung'] === 'Zweiter Grund', 'annehmen grund bei gezeichneter Verbindung: von bleibt reinhard');
+// Grund im Kopf des Gegenübers (b→a)
+wissen_verbindung_setzen('delta', 'alpha', 'claude', '', 'web');
+wissen_vorschlaege_einreichen([vs_v('grund', ['alpha', 'delta'], 'Rückrichtung')], 'claude');
+$rv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['wert'] === 'Rückrichtung'; }))[0];
+wissen_vorschlag_entscheiden($rv['id'], 'annehmen', 'web');
+$e = wissen_knoten_lesen('delta')['kopf']['verbindungen'];
+$e = array_values(array_filter($e, function ($x) { return $x['ziel'] === 'alpha'; }))[0];
+pruefe($e['von'] === 'claude' && $e['begruendung'] === 'Rückrichtung', 'annehmen grund: Kopf b→a trägt den Grund, von bleibt');
+// tag
+wissen_vorschlaege_einreichen([vs_v('tag', ['beta'], 'Thema')], 'analyse');
+$tv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['art'] === 'tag' && $v['wert'] === 'Thema'; }))[0];
+wissen_vorschlag_entscheiden($tv['id'], 'annehmen', 'web');
+pruefe(wissen_knoten_lesen('beta')['kopf']['tags'] === ['Thema'], 'annehmen tag');
+pruefe(wissen_vorschlaege_einreichen([vs_v('tag', ['beta'], 'thema')], 'analyse')['neu'] === 0, 'annehmen tag: gesetzter Tag wird nicht erneut vorgeschlagen (auch klein geschrieben)');
+// typ
+wissen_vorschlaege_einreichen([vs_v('typ', ['beta'], 'konzept')], 'analyse');
+$yv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['art'] === 'typ' && $v['wert'] === 'konzept'; }))[0];
+wissen_vorschlag_entscheiden($yv['id'], 'annehmen', 'web');
+pruefe(wissen_knoten_lesen('beta')['kopf']['typ'] === 'konzept', 'annehmen typ');
+pruefe(wissen_vorschlaege_einreichen([vs_v('typ', ['beta'], 'konzept')], 'analyse')['neu'] === 0, 'annehmen typ: geltender Typ wird übersprungen');
+// Papierkorb -> veraltet
+wissen_vorschlaege_einreichen([vs_v('tag', ['delta'], 'weg')], 'analyse');
+$pv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['wert'] === 'weg'; }))[0];
+wissen_papierkorb('delta', 'web');
+$v = array_values(array_filter(wissen_vorschlaege(), function ($x) use ($pv) { return $x['id'] === $pv['id']; }))[0];
+pruefe($v['status'] === 'veraltet' && $v['entschieden'] !== '', 'Knoten im Papierkorb: offener Vorschlag wird veraltet');
+pruefe(wirft(function () use ($pv) { wissen_vorschlag_entscheiden($pv['id'], 'annehmen', 'web'); }, 409), 'veralteter Vorschlag lässt sich nicht mehr annehmen');
+// Tag schon gesetzt zwischen Einreichen und Annehmen: kein doppelter Tag
+wissen_vorschlaege_einreichen([vs_v('tag', ['gamma'], 'doppelt')], 'analyse');
+$dv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['wert'] === 'doppelt'; }))[0];
+$kg = wissen_knoten_lesen('gamma');
+wissen_knoten_speichern('gamma', ['tags' => ['doppelt']], null, $kg['stand'], 'web');
+wissen_vorschlag_entscheiden($dv['id'], 'annehmen', 'web');
+pruefe(wissen_knoten_lesen('gamma')['kopf']['tags'] === ['doppelt'], 'annehmen tag, der schon gesetzt ist: keine Doppelung');
+// ablehnen
+$lv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['status'] === 'offen'; }))[0];
+$v = wissen_vorschlag_entscheiden($lv['id'], 'ablehnen', 'web');
+pruefe($v['status'] === 'abgelehnt' && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d$/', $v['entschieden']) === 1, 'ablehnen setzt entschieden');
+pruefe(wirft(function () use ($lv) { wissen_vorschlag_entscheiden($lv['id'], 'ablehnen', 'web'); }, 409), 'ablehnen: schon entschieden 409');
+pruefe(wirft(function () use ($lv) { wissen_vorschlag_entscheiden($lv['id'], 'vielleicht', 'web'); }, 400), 'entscheiden: ungültige Entscheidung 400');
+$pz = file_get_contents($o5 . '/protokoll.jsonl');
+pruefe(strpos($pz, '"aktion":"vorschlag_annehmen"') !== false && strpos($pz, '"aktion":"vorschlag_ablehnen"') !== false, 'protokoll: vorschlag_annehmen/-ablehnen');
+// grund_setzen direkt
+wissen_knoten_anlegen(['titel' => 'Epsilon', 'rumpf' => 'x'], 'web');
+$st = wissen_grund_setzen('epsilon', 'alpha', 'Direkt', 'web');
+$ke = wissen_knoten_lesen('epsilon');
+pruefe($st === $ke['stand'] && $ke['kopf']['verbindungen'][0]['von'] === 'reinhard' && $ke['kopf']['verbindungen'][0]['begruendung'] === 'Direkt' && $ke['rumpf'] === 'x', 'grund_setzen: legt Eintrag von reinhard an, gibt stand zurück');
+// Entscheidungen zu Gründen: fremder Grund bleibt, gleicher Grund schreibt nichts, verschwundene Verbindung -> veraltet
+foreach (['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n9', 'n10'] as $nid) wissen_knoten_anlegen(['titel' => $nid, 'rumpf' => 'Text ' . $nid], 'web');
+function vs_finde($wert) { return array_values(array_filter(wissen_vorschlaege(), function ($x) use ($wert) { return $x['wert'] === $wert; }))[0]; }
+wissen_verbindung_setzen('n1', 'n2', 'reinhard', '', 'web');
+wissen_vorschlaege_einreichen([vs_v('grund', ['n1', 'n2'], 'Anderer Grund')], 'claude');
+wissen_grund_setzen('n1', 'n2', 'Eigener Grund', 'web');   // Reinhard schreibt inzwischen selbst einen Grund
+$vor = file_get_contents($o5 . '/knoten/n1.md');
+$v = wissen_vorschlag_entscheiden(vs_finde('Anderer Grund')['id'], 'annehmen', 'web');
+pruefe($v['status'] === 'veraltet' && $vor === file_get_contents($o5 . '/knoten/n1.md'), 'annehmen grund bei fremdem Grund: veraltet, Datei unverändert');
+wissen_verbindung_setzen('n3', 'n4', 'reinhard', '', 'web');
+wissen_vorschlaege_einreichen([vs_v('grund', ['n3', 'n4'], 'Gleich')], 'claude');
+wissen_grund_setzen('n3', 'n4', 'Gleich', 'web');
+$vor = file_get_contents($o5 . '/knoten/n3.md');
+$v = wissen_vorschlag_entscheiden(vs_finde('Gleich')['id'], 'annehmen', 'web');
+pruefe($v['status'] === 'angenommen' && $vor === file_get_contents($o5 . '/knoten/n3.md') && !file_exists($o5 . '/knoten/n4.md.tmp'), 'annehmen grund mit gleichem Grund: angenommen, Datei unverändert');
+wissen_verbindung_setzen('n5', 'n6', 'reinhard', '', 'web');
+wissen_vorschlaege_einreichen([vs_v('grund', ['n5', 'n6'], 'Verschwindet')], 'claude');
+wissen_verbindung_loesen('n5', 'n6', wissen_knoten_lesen('n5')['stand'], 'web');
+$v = wissen_vorschlag_entscheiden(vs_finde('Verschwindet')['id'], 'annehmen', 'web');
+pruefe($v['status'] === 'veraltet' && empty(wissen_knoten_lesen('n5')['kopf']['verbindungen']) && empty(wissen_knoten_lesen('n6')['kopf']['verbindungen']), 'annehmen grund, Verbindung verschwunden: veraltet, nichts geschrieben');
+$r = wissen_vorschlaege_einreichen([vs_v('grund', ['n9', 'n10'], 'Ohne Verbindung')], 'claude');
+pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 1 && $r['uebersprungen'][0]['grund'] !== '', 'einreichen grund ohne Verbindung: übersprungen mit Grund');
+// B3: grund für ein Paar, dessen Verbindung schon einen Grund hat (Kopf, beide Richtungen): beim Einreichen übersprungen
+wissen_verbindung_setzen('n9', 'n10', 'reinhard', 'Schon begründet', 'web');
+$r = wissen_vorschlaege_einreichen([vs_v('grund', ['n10', 'n9'], 'Neuer Wortlaut')], 'claude');
+pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 1 && stripos($r['uebersprungen'][0]['grund'], 'schon einen Grund') !== false, 'B3: grund bei Verbindung mit Grund wird beim Einreichen übersprungen');
+// A1: abgelehnter grund sperrt das Paar, auch umgekehrt und mit anderem Wortlaut; offener grund mit anderem Wert ersetzt weiter
+wissen_knoten_anlegen(['titel' => 'Zeta', 'rumpf' => 'z [[eta]]'], 'web');
+wissen_knoten_anlegen(['titel' => 'Eta', 'rumpf' => 'e'], 'web');
+wissen_vorschlaege_einreichen([vs_v('grund', ['zeta', 'eta'], 'Erste Fassung')], 'claude');
+wissen_vorschlag_entscheiden(vs_finde('Erste Fassung')['id'], 'ablehnen', 'web');
+$r = wissen_vorschlaege_einreichen([vs_v('grund', ['eta', 'zeta'], 'Ganz anderer Wortlaut')], 'claude');
+pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 1 && stripos($r['uebersprungen'][0]['grund'], 'abgelehnt') !== false, 'A1: abgelehnter grund kommt für das Paar nicht wieder (b–a, anderer Wortlaut)');
+$r = wissen_vorschlaege_einreichen([vs_v('grund', ['zeta', 'eta'], 'Dritter Wortlaut')], 'analyse');
+pruefe($r['neu'] === 0, 'A1: auch a–b mit neuem Wortlaut');
+// A2: abgelehnter tag kommt in anderer Schreibweise nicht wieder; gespeichert wird die eigene Schreibweise
+wissen_vorschlaege_einreichen([vs_v('tag', ['zeta'], 'Space-Syntax')], 'analyse');
+$tv = vs_finde('Space-Syntax');
+pruefe($tv['wert'] === 'Space-Syntax', 'A2: wert behält die eigene Schreibweise');
+wissen_vorschlag_entscheiden($tv['id'], 'ablehnen', 'web');
+foreach (['space syntax', 'Space  Syntax', 'space_syntax', ' SPACE-syntax '] as $schr) {
+    $r = wissen_vorschlaege_einreichen([vs_v('tag', ['zeta'], $schr)], 'analyse');
+    pruefe($r['neu'] === 0 && count($r['uebersprungen']) === 1, 'A2: abgelehnter tag kommt nicht wieder als „' . $schr . '“');
+}
+// B4: Komma im tag wird beim Einreichen übersprungen
+$r = wissen_vorschlaege_einreichen([vs_v('tag', ['zeta'], 'a, b')], 'analyse');
+pruefe($r['neu'] === 0 && stripos($r['uebersprungen'][0]['grund'], 'Komma') !== false, 'B4: tag mit Komma übersprungen');
+// B1: beschädigte vorschlaege.json wird nicht überschrieben
+$vpfad = $o5 . '/vorschlaege.json';
+$gut = file_get_contents($vpfad);
+file_put_contents($vpfad, '{kaputt');
+pruefe(wirft(function () { wissen_vorschlaege_einreichen([vs_v('tag', ['zeta'], 'frisch')], 'analyse'); }, 500) && file_get_contents($vpfad) === '{kaputt', 'B1: beschädigte Datei: Einreichen verweigert, nichts geschrieben');
+pruefe(wirft(function () { wissen_vorschlag_entscheiden('v_000000000000', 'ablehnen', 'web'); }, 500) && file_get_contents($vpfad) === '{kaputt', 'B1: beschädigte Datei: Entscheiden verweigert');
+pruefe(wissen_vorschlaege() === [], 'B1: Lesen bleibt tolerant');
+file_put_contents($vpfad, $gut);
+// thematisch setzen
+$frei = ['alpha' => [1, 2]];
+wissen_ansicht_frei_mergen($frei);
+$r = wissen_ansicht_thematisch_setzen(['alpha' => [0.5, -1], 'beta' => [3, 4], 'unbekannt' => [1, 1], 'delta' => [9, 9]],
+    [['name' => 'Gruppe A', 'knoten' => ['alpha', 'beta', 'unbekannt']], ['name' => 'Leer', 'knoten' => ['unbekannt']], ['name' => 'Gruppe B', 'knoten' => ['gamma', 'gamma']]]);
+$an = wissen_ansichten();
+pruefe($r === ['knoten' => 2, 'gruppen' => 2] && array_keys($an['thematisch']['positionen']) === ['alpha', 'beta'] && !isset($an['thematisch']['positionen']['delta'])
+    && $an['thematisch']['gruppen'] === [['name' => 'Gruppe A', 'knoten' => ['alpha', 'beta']], ['name' => 'Gruppe B', 'knoten' => ['gamma']]]
+    && $an['frei']['positionen'] === ['alpha' => [1, 2]] && isset($an['thematisch']['erstellt']), 'thematisch setzen: frei unverändert, unbekannte IDs und leere Gruppen entfallen');
+wissen_papierkorb('epsilon', 'web');
+$r = wissen_ansicht_thematisch_setzen(['epsilon' => [1, 1], 'alpha' => [2, 2]], [['name' => 'G', 'knoten' => ['epsilon', 'alpha']]]);
+$an = wissen_ansichten();
+pruefe($r === ['knoten' => 1, 'gruppen' => 1] && array_keys($an['thematisch']['positionen']) === ['alpha'] && $an['thematisch']['gruppen'][0]['knoten'] === ['alpha'], 'thematisch setzen: Knoten im Papierkorb entfällt');
+pruefe(wirft(function () { wissen_ansicht_thematisch_setzen(['alpha' => [1, 'x']], []); }, 400), 'thematisch setzen: ungültige Koordinate 400');
+pruefe(wirft(function () { wissen_ansicht_thematisch_setzen(['alpha' => [1e9, 1]], []); }, 400), 'thematisch setzen: Koordinate außerhalb 400');
+// B6: nur unbekannte IDs oder eine Liste: abgelehnt, alte Ansicht bleibt
+$vorAn = file_get_contents($o5 . '/ansichten.json');
+pruefe(wirft(function () { wissen_ansicht_thematisch_setzen(['unbekannt' => [1, 1]], [['name' => 'X', 'knoten' => ['alpha']]]); }, 400) && $vorAn === file_get_contents($o5 . '/ansichten.json'), 'B6: nur unbekannte IDs: 400, Ansicht unverändert');
+pruefe(wirft(function () { wissen_ansicht_thematisch_setzen([[1, 2], [3, 4]], []); }, 400) && $vorAn === file_get_contents($o5 . '/ansichten.json'), 'B6: Liste als positionen: 400, Ansicht unverändert');
+// B2: unbenannte Gruppe bleibt ohne Namen
+wissen_ansicht_thematisch_setzen(['alpha' => [1, 1]], [['name' => '', 'knoten' => ['alpha']]]);
+pruefe(wissen_ansichten()['thematisch']['gruppen'] === [['name' => '', 'knoten' => ['alpha']]], 'B2: unbenannte Gruppe wird ohne Namen gespeichert');
+// Grenzen
+$viele = []; for ($i = 0; $i < 201; $i++) $viele[] = vs_v('tag', ['alpha'], 't' . $i);
+pruefe(wirft(function () use ($viele) { wissen_vorschlaege_einreichen($viele, 'analyse'); }, 400), 'grenzen: 201 auf einmal 400');
+$offen0 = count(array_filter(wissen_vorschlaege(), function ($v) { return $v['status'] === 'offen'; }));
+for ($blk = 0; $blk < 3; $blk++) {
+    $l = []; for ($i = 0; $i < 200; $i++) $l[] = vs_v('tag', ['alpha'], 'b' . $blk . '_' . $i);
+    if ($offen0 + ($blk + 1) * 200 > 500) break;
+    wissen_vorschlaege_einreichen($l, 'analyse');
+}
+$offen1 = count(array_filter(wissen_vorschlaege(), function ($v) { return $v['status'] === 'offen'; }));
+$l = []; for ($i = 0; $i < 200; $i++) $l[] = vs_v('tag', ['alpha'], 'c_' . $i);
+$vorJson = file_get_contents($o5 . '/vorschlaege.json');
+pruefe(wirft(function () use ($l) { wissen_vorschlaege_einreichen($l, 'analyse'); }, 400) && $vorJson === file_get_contents($o5 . '/vorschlaege.json'), 'grenzen: mehr als 500 offene 400');
+aufraeumen($o5);
 aufraeumen($o4);
+
+// ---- Task 9: Papierkorb löst Verbindungen ----
+function pk_kopf($id) { return wissen_knoten_lesen($id)['kopf']; }
+function pk_ziele($id) { return array_column(isset(pk_kopf($id)['verbindungen']) ? pk_kopf($id)['verbindungen'] : [], 'ziel'); }
+function pk_sicherung($id) {
+    $g = glob(wissen_ordner() . '/papierkorb/*_' . $id . '/geloeste_verbindungen.json');
+    return $g ? json_decode(file_get_contents($g[0]), true) : null;
+}
+function pk_index($id) { foreach (wissen_index() as $e) if ($e['id'] === $id) return $e; return null; }
+$o9 = neuer_ordner();
+$tA = "Reinhards Text A\n\nmit [[b]] im Text.\n";
+wissen_knoten_anlegen(['titel' => 'A', 'rumpf' => $tA, 'verbindungen' => [['ziel' => 'b', 'von' => 'reinhard', 'begruendung' => 'Grund eins']]], 'web');
+wissen_knoten_anlegen(['titel' => 'B', 'rumpf' => 'Text B', 'verbindungen' => [['ziel' => 'a', 'von' => 'claude', 'begruendung' => 'Gegenrichtung'], ['ziel' => 'c', 'von' => 'reinhard', 'begruendung' => '']]], 'web');
+wissen_knoten_anlegen(['titel' => 'C', 'rumpf' => 'Text C'], 'web');
+wissen_knoten_anlegen(['titel' => 'D', 'rumpf' => 'Text D', 'verbindungen' => [['ziel' => 'x_weg', 'von' => 'reinhard', 'begruendung' => 'Altlast']]], 'web');
+wissen_knoten_anlegen(['titel' => 'E', 'rumpf' => 'Text E'], 'web');
+$vor = wissen_knoten_lesen('a');
+$vorschlag = function ($art, array $kn, $wert) { return ['art' => $art, 'knoten' => $kn, 'wert' => $wert, 'begruendung' => 'weil', 'quelle' => 'analyse', 'staerke' => 0.5]; };
+wissen_vorschlaege_einreichen([$vorschlag('tag', ['b'], 'xyz'), $vorschlag('tag', ['c'], 'abc')], 'analyse');
+// unklarer Kopf: E verweist auf b, Zeile unverständlich
+$eRoh = "---\nid: e\ntitel: E\ntyp: idee\nstatus: keim\nverbindungen:\n  - ziel: b\n    von: reinhard\n  seltsam: [: )\n---\nText E\n";
+file_put_contents($o9 . '/knoten/e.md', $eRoh);
+wissen_papierkorb('b', 'web');
+$ka = wissen_knoten_lesen('a');
+pruefe(pk_ziele('a') === [] && $ka['rumpf'] === $vor['rumpf'] && $ka['rumpf'] === $tA, 'papierkorb löst: A hat keinen Eintrag zu B mehr, Rumpf von A ist ===');
+pruefe(wissen_knoten_lesen('a')['stand'] !== $vor['stand'] && pk_kopf('a')['geaendert'] >= $vor['kopf']['geaendert'] && !isset(pk_kopf('a')['verbindungen'][0]), 'papierkorb löst: Kopf von A neu geschrieben (stand geändert, geaendert gesetzt)');
+$si = pk_sicherung('b');
+$sa = array_values(array_filter((array)$si, function ($x) { return $x['knoten'] === 'a'; }));
+pruefe(count($sa) === 1 && $sa[0]['eintrag'] === ['ziel' => 'b', 'von' => 'reinhard', 'begruendung' => 'Grund eins', 'datum' => $vor['kopf']['verbindungen'][0]['datum']], 'papierkorb löst: Sicherung enthält den Eintrag von A');
+pruefe(!in_array('b', pk_index('a')['verbindungen'], true) && !in_array('b', array_column(pk_index('a')['kanten'], 'ziel'), true), 'wikilink [[b]]: Index von A nennt B nicht mehr unter verbindungen, Text unverändert');
+pruefe(!in_array('b', array_column(wissen_nachbarn('a'), 'id'), true), 'papierkorb: B nicht mehr in den Nachbarn von A');
+pruefe(strpos(file_get_contents($o9 . '/protokoll.jsonl'), 'verbindung_geloest_papierkorb') !== false, 'papierkorb löst: Protokollzeile');
+// beide Richtungen: B hatte a->b und b->a; B ist weg, aber auch die Kopfverbindung von B bleibt in seiner Datei im Papierkorb
+$bd = glob($o9 . '/papierkorb/*_b.md')[0];
+pruefe(strpos(file_get_contents($bd), 'Gegenrichtung') !== false, 'papierkorb: eigene Kopf-Verbindungen des gelöschten Knotens bleiben in seiner Datei');
+// Altlast D -> x_weg: bei Papierkorb von C weg und gesichert
+pruefe(count(array_filter((array)$si, function ($x) { return $x['knoten'] === 'd' && $x['eintrag']['ziel'] === 'x_weg'; })) === 1, 'altlast: schon beim Papierkorb von B aufgeräumt und dort gesichert');
+wissen_verbindung_setzen('d', 'x_weg', 'reinhard', 'Altlast', 'web');
+wissen_papierkorb('c', 'web');
+$sc = pk_sicherung('c');
+pruefe(pk_ziele('d') === [] && $sc !== null && count(array_filter($sc, function ($x) { return $x['knoten'] === 'd' && $x['eintrag']['ziel'] === 'x_weg'; })) === 1, 'altlast: D->x_weg beim nächsten Papierkorb entfernt und in der Sicherung von C');
+// offene Vorschläge zu B und zu C sind veraltet
+$vs = wissen_vorschlaege();
+$st = []; foreach ($vs as $v) $st[$v['wert']] = $v;
+pruefe($st['xyz']['status'] === 'veraltet' && $st['xyz']['entschieden'] !== '' && $st['abc']['status'] === 'veraltet', 'offene vorschläge zum gelöschten knoten: veraltet mit entschieden');
+// unklarer Kopf blieb unberührt
+pruefe(file_get_contents($o9 . '/knoten/e.md') === $eRoh, 'unklarer kopf: E Byte für Byte unberührt');
+pruefe(strpos(file_get_contents($o9 . '/protokoll.jsonl'), 'verbindung_nicht_geloest_unklar') !== false, 'unklarer kopf: im Protokoll vermerkt');
+// beschädigte vorschlaege.json: Papierkorb gelingt trotzdem
+wissen_knoten_anlegen(['titel' => 'F', 'rumpf' => 'Text F'], 'web');
+file_put_contents($o9 . '/vorschlaege.json', '{kaputt');
+wissen_papierkorb('f', 'web');
+pruefe(!is_file($o9 . '/knoten/f.md') && file_get_contents($o9 . '/vorschlaege.json') === '{kaputt' && strpos(file_get_contents($o9 . '/protokoll.jsonl'), 'vorschlaege_nicht_bereinigt') !== false, 'kaputte vorschlaege.json: Papierkorb gelingt, Datei unverändert, Protokoll');
+// ohne gelöste Verbindungen keine Sicherungsdatei
+pruefe(glob($o9 . '/papierkorb/*_f/geloeste_verbindungen.json') === [], 'ohne gelöste verbindungen keine Sicherungsdatei');
+// Sicherung scheitert (an der Stelle der Datei steht ein Ordner): nichts wird gelöst, Papierkorb gelingt, Vorschläge werden trotzdem veraltet
+wissen_knoten_anlegen(['titel' => 'G', 'rumpf' => 'Text G'], 'web');
+wissen_knoten_anlegen(['titel' => 'H', 'rumpf' => 'Text H', 'verbindungen' => [['ziel' => 'g', 'von' => 'reinhard', 'begruendung' => 'x']]], 'web');
+file_put_contents($o9 . '/vorschlaege.json', '[]');
+wissen_vorschlaege_einreichen([$vorschlag('tag', ['g'], 'gtag')], 'analyse');
+$hVor = file_get_contents($o9 . '/knoten/h.md');
+for ($t = 0; $t < 4; $t++) @mkdir($o9 . '/papierkorb/' . (new DateTime('+' . $t . ' seconds', new DateTimeZone('Europe/Berlin')))->format('Ymd_His') . '_g/geloeste_verbindungen.json', 0700, true);
+wissen_papierkorb('g', 'web');
+pruefe(!is_file($o9 . '/knoten/g.md') && file_get_contents($o9 . '/knoten/h.md') === $hVor && strpos(file_get_contents($o9 . '/protokoll.jsonl'), 'verbindung_nicht_geloest_sicherung') !== false, 'sicherung scheitert: Papierkorb gelingt, H unverändert, Protokoll');
+$gv = array_values(array_filter(wissen_vorschlaege(), function ($v) { return $v['wert'] === 'gtag'; }))[0];
+pruefe($gv['status'] === 'veraltet', 'sicherung scheitert: Vorschläge werden trotzdem veraltet');
+aufraeumen($o9);
 ende();

@@ -46,3 +46,17 @@ def test_datei_fehlt(tmp_path):
     assert r.returncode == 1
     assert r.stdout == ""
     assert "kopfzeilen.py" in r.stderr
+
+
+def test_schluessel_lesen_funktion(tmp_path, monkeypatch):
+    sys.path.insert(0, str(SKRIPT.parent))
+    import kopfzeilen
+    d = tmp_path / "w.json"
+    d.write_text('{"konnektor_schluessel":" abc "}', encoding="utf-8")
+    monkeypatch.setenv("WISSEN_SCHLUESSEL_DATEI", str(d))
+    assert kopfzeilen.schluessel_lesen() == "abc"
+    d.write_text('{"konnektor_schluessel":""}', encoding="utf-8")
+    import pytest
+    with pytest.raises(RuntimeError) as x:
+        kopfzeilen.schluessel_lesen()
+    assert "abc" not in str(x.value)

@@ -7,7 +7,8 @@ import json, os, sys
 from pathlib import Path
 
 
-def main():
+def schluessel_lesen():
+    """Gibt den Konnektor-Schlüssel zurück. Wirft RuntimeError ohne Schlüssel oder Dateiinhalt im Text, wenn er fehlt oder die Datei unlesbar ist."""
     pfad = os.environ.get("WISSEN_SCHLUESSEL_DATEI") or str(Path.home() / ".entwurfsforschung" / "wissen.json")
     try:
         with open(pfad, encoding="utf-8-sig") as f:   # auch mit BOM (Editor, PowerShell 5.1)
@@ -15,9 +16,17 @@ def main():
         if not isinstance(schluessel, str) or not schluessel.strip():
             raise ValueError
     except Exception:
+        raise RuntimeError("Schlüssel konnte nicht gelesen werden.") from None
+    return schluessel.strip()
+
+
+def main():
+    try:
+        schluessel = schluessel_lesen()
+    except RuntimeError:
         sys.stderr.write("kopfzeilen.py: Schlüssel konnte nicht gelesen werden.\n")
         return 1
-    sys.stdout.write(json.dumps({"Authorization": "Bearer " + schluessel.strip()}, separators=(",", ":")) + "\n")
+    sys.stdout.write(json.dumps({"Authorization": "Bearer " + schluessel}, separators=(",", ":")) + "\n")
     return 0
 
 

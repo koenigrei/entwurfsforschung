@@ -197,37 +197,37 @@ try {
         && !preg_match('/Warning|Notice|Fatal|Deprecated|\.php/i', $r[2]), 'index kaputt: saubere JSON-Antwort ohne PHP-Meldung');
     @unlink($daten . '/index.json');
 
-    // ---- Stufe 2: acht Werkzeuge ----
+    // ---- Stufe 2: Werkzeuge ----
     $wz = function ($name, $args) { return rpc('tools/call', ['name' => $name, 'arguments' => $args === [] ? new stdClass : $args]); };
     $ok = function ($r) { return $r[0] === 200 && isset($r[1]['result']['structuredContent']) && empty($r[1]['result']['isError']); };
     $fehler = function ($r) { return $r[0] === 200 && !empty($r[1]['result']['isError']); };
     $dateien = function () use ($daten) { return array_map('basename', glob($daten . '/knoten/*.md') ?: []); };
 
-    // tools_list_acht
+    // tools_list
     $r = rpc('tools/list');
     $liste = $r[1]['result']['tools'];
     $namen = array_map(function ($t) { return $t['name']; }, $liste);
     sort($namen);
-    pruefe($namen === ['claude_dokument_ablegen', 'eingang_abschliessen', 'knoten_anlegen', 'knoten_ergaenzen', 'knoten_lesen', 'verbindung_setzen', 'wissen_suchen', 'wissen_ueberblick'], 'tools_list_acht: genau 8 Namen');
+    pruefe($namen === ['claude_dokument_ablegen', 'eingang_abschliessen', 'knoten_anlegen', 'knoten_ergaenzen', 'knoten_lesen', 'thematische_ansicht_setzen', 'verbindung_setzen', 'vorschlaege_einreichen', 'vorschlaege_lesen', 'wissen_suchen', 'wissen_ueberblick'], 'tools_list: genau 11 Namen');
     $schemaOk = true; $annOk = true; $titelOk = true;
     foreach ($liste as $t) {
         if (!isset($t['inputSchema']['additionalProperties']) || $t['inputSchema']['additionalProperties'] !== false) $schemaOk = false;
         if (!isset($t['title']) || $t['title'] === '' || !isset($t['description'])) $titelOk = false;
-        $lesend = in_array($t['name'], ['wissen_ueberblick', 'wissen_suchen', 'knoten_lesen'], true);
+        $lesend = in_array($t['name'], ['wissen_ueberblick', 'wissen_suchen', 'knoten_lesen', 'vorschlaege_lesen'], true);
         $a = isset($t['annotations']) ? $t['annotations'] : [];
         if (!isset($a['readOnlyHint']) || $a['readOnlyHint'] !== $lesend || !isset($a['openWorldHint']) || $a['openWorldHint'] !== false) $annOk = false;
         if (!$lesend && (!isset($a['destructiveHint']) || $a['destructiveHint'] !== false || !isset($a['idempotentHint']) || $a['idempotentHint'] !== false)) $annOk = false;
         foreach (isset($t['inputSchema']['properties']['typ']) ? [$t['inputSchema']['properties']['typ']] : [] as $p) if ($p['enum'] !== WISSEN_TYPEN) $schemaOk = false;
     }
-    pruefe($schemaOk, 'tools_list_acht: jedes Schema additionalProperties false, typ mit enum');
-    pruefe($annOk, 'tools_list_acht: readOnlyHint true bei lesen, false bei schreibend, openWorldHint false');
-    pruefe($titelOk, 'tools_list_acht: title und description vorhanden');
+    pruefe($schemaOk, 'tools_list: jedes Schema additionalProperties false, typ mit enum');
+    pruefe($annOk, 'tools_list: readOnlyHint true bei lesen, false bei schreibend, openWorldHint false');
+    pruefe($titelOk, 'tools_list: title und description vorhanden');
     $verb = null;
     foreach ($liste as $t) if ($t['name'] === 'knoten_anlegen') $verb = $t['inputSchema']['properties']['verbindungen']['items'];
-    pruefe($verb !== null && $verb['additionalProperties'] === false && $verb['required'] === ['ziel', 'begruendung'], 'tools_list_acht: verbindungen-Eintrag ziel+begruendung Pflicht, nichts sonst');
+    pruefe($verb !== null && $verb['additionalProperties'] === false && $verb['required'] === ['ziel', 'begruendung'], 'tools_list: verbindungen-Eintrag ziel+begruendung Pflicht, nichts sonst');
     $ein = null;
     foreach ($liste as $t) if ($t['name'] === 'eingang_abschliessen') $ein = $t['inputSchema'];
-    pruefe($ein !== null && in_array('stand', $ein['required'], true) && $ein['properties']['stand']['type'] === 'string', 'tools_list_acht: eingang_abschliessen verlangt stand');
+    pruefe($ein !== null && in_array('stand', $ein['required'], true) && $ein['properties']['stand']['type'] === 'string', 'tools_list: eingang_abschliessen verlangt stand');
 
     // kein_loeschen
     $alle = strtolower(implode(' ', $namen));
@@ -443,6 +443,71 @@ try {
     pruefe($r[0] === 202 && $r[2] === '', 'client_antwort_202: Antwort mit result');
     $r = mcp(json_encode(['jsonrpc' => '2.0', 'id' => 7, 'error' => ['code' => -1, 'message' => 'x']]), ['Authorization: Bearer ' . $TOKEN]);
     pruefe($r[0] === 202 && $r[2] === '', 'client_antwort_202: Antwort mit error');
+
+    // ---- Stufe 3: Vorschläge und thematische Ansicht ----
+    $sa = wissen_knoten_anlegen(['titel' => 'Stufe3 A', 'typ' => 'idee', 'rumpf' => 'a'], 'test')['id'];
+    $sb = wissen_knoten_anlegen(['titel' => 'Stufe3 B', 'typ' => 'idee', 'rumpf' => 'b'], 'test')['id'];
+    $sc = wissen_knoten_anlegen(['titel' => 'Stufe3 C', 'typ' => 'idee', 'rumpf' => 'c'], 'test')['id'];
+    $tl = null;
+    foreach ($liste as $t) $tl[$t['name']] = $t;
+    pruefe(count($liste) === 11 && $tl['vorschlaege_einreichen']['annotations']['readOnlyHint'] === false
+        && $tl['thematische_ansicht_setzen']['annotations']['readOnlyHint'] === false && $tl['vorschlaege_lesen']['annotations']['readOnlyHint'] === true, 'vs: 11 Werkzeuge, Annotationen');
+    $vi = $tl['vorschlaege_einreichen']['inputSchema']['properties']['vorschlaege']['items'];
+    pruefe($vi['additionalProperties'] === false && $vi['required'] === ['art', 'knoten', 'begruendung']
+        && $vi['properties']['quelle']['enum'] === ['analyse', 'claude'], 'vs: Vorschlags-Schema geschlossen, quelle enum');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [], 'zusatz' => 1]);
+    pruefe($fehler($r), 'vs: unbekanntes Argument -> Fehler');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [['art' => 'verbindung', 'knoten' => [$sa, $sb], 'begruendung' => 'x', 'unfug' => 1]]]);
+    pruefe($fehler($r), 'vs: unbekanntes Feld im Vorschlag -> Fehler');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [['art' => 'verbindung', 'knoten' => [$sa, $sb], 'begruendung' => 'x', 'quelle' => 'web']]]);
+    pruefe($fehler($r), 'vs: quelle web -> Fehler');
+    pruefe($fehler($wz('vorschlaege_einreichen', [])) && $fehler($wz('vorschlaege_einreichen', ['vorschlaege' => 'x'])), 'vs: Pflichtargument und Typ geprüft');
+    pruefe(wissen_vorschlaege() === [], 'vs: nach Fehlern nichts geschrieben');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [
+        ['art' => 'verbindung', 'knoten' => [$sa, $sb], 'begruendung' => 'gleiches Thema', 'staerke' => 0.8],
+        ['art' => 'tag', 'knoten' => [$sc], 'wert' => 'Stadt', 'begruendung' => 'passt'],
+        ['art' => 'verbindung', 'knoten' => [$sa, 'gibt_es_nicht'], 'begruendung' => 'kaputt'],
+    ]]);
+    $sc1 = $ok($r) ? $r[1]['result']['structuredContent'] : null;
+    pruefe($sc1 !== null && $sc1['neu'] === 2 && count($sc1['uebersprungen']) === 1 && $sc1['uebersprungen'][0]['index'] === 2, 'vs: einreichen neu 2, Index 2 übersprungen');
+    $gespeichert = wissen_vorschlaege();
+    pruefe(count($gespeichert) === 2 && $gespeichert[0]['quelle'] === 'claude' && $gespeichert[1]['quelle'] === 'claude', 'vs: Standardquelle claude');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [['art' => 'typ', 'knoten' => [$sa], 'wert' => 'konzept', 'begruendung' => 'Analyse', 'quelle' => 'analyse']]]);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['neu'] === 1 && wissen_vorschlaege()[2]['quelle'] === 'analyse', 'vs: quelle analyse im Eintrag überschreibt');
+    $r = $wz('vorschlaege_lesen', []);
+    $l = $ok($r) ? $r[1]['result']['structuredContent'] : null;
+    pruefe($l !== null && count($l['vorschlaege']) === 3 && $l['vorschlaege'][0]['status'] === 'offen', 'vs: lesen Standard offen');
+    pruefe(!isset($l['vorschlaege'][0]['id']) ? false : preg_match('/^v_[0-9a-f]{12}$/', $l['vorschlaege'][0]['id']) === 1, 'vs: lesen liefert IDs');
+    $abg = null;
+    foreach (wissen_vorschlaege() as $v) if ($v['art'] === 'tag') $abg = $v['id'];
+    wissen_vorschlag_entscheiden($abg, 'ablehnen', 'web');
+    $r = $wz('vorschlaege_lesen', ['status' => 'abgelehnt']);
+    pruefe($ok($r) && count($r[1]['result']['structuredContent']['vorschlaege']) === 1 && $r[1]['result']['structuredContent']['vorschlaege'][0]['id'] === $abg, 'vs: lesen status abgelehnt');
+    $r = $wz('vorschlaege_lesen', ['status' => 'alle']);
+    pruefe($ok($r) && count($r[1]['result']['structuredContent']['vorschlaege']) === 3, 'vs: lesen status alle');
+    $r = $wz('vorschlaege_lesen', ['status' => 'offen']);
+    pruefe($ok($r) && count($r[1]['result']['structuredContent']['vorschlaege']) === 2, 'vs: lesen status offen nach Ablehnung');
+    pruefe($fehler($wz('vorschlaege_lesen', ['status' => 'quatsch'])) && $fehler($wz('vorschlaege_lesen', ['x' => 1])), 'vs: lesen ungültiger Status / Argument -> Fehler');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [['art' => 'tag', 'knoten' => [$sc], 'wert' => 'Stadt', 'begruendung' => 'nochmal']]]);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['neu'] === 0 && count($r[1]['result']['structuredContent']['uebersprungen']) === 1, 'vs: Abgelehntes kommt nicht wieder');
+    // thematische Ansicht
+    $frei = ['frei' => ['positionen' => [$sa => [1, 2]]]];
+    wissen_schreibe(wissen_ordner() . '/ansichten.json', wissen_json($frei));
+    $r = $wz('thematische_ansicht_setzen', ['positionen' => [$sa => [0.1, 0.2], $sb => [0.5, 0.6], 'unbekannt' => [1, 1]], 'gruppen' => [['name' => 'Eins', 'knoten' => [$sa, $sb]]]]);
+    pruefe($ok($r) && $r[1]['result']['structuredContent'] === ['knoten' => 2, 'gruppen' => 1], 'ta: Ansicht gesetzt, unbekannte ID verworfen');
+    $an = wissen_ansichten();
+    pruefe(isset($an['thematisch']['positionen'][$sa], $an['thematisch']['gruppen'][0]['name']) && $an['thematisch']['gruppen'][0]['name'] === 'Eins', 'ta: thematisch geschrieben');
+    pruefe($an['frei'] == ['positionen' => [$sa => [1, 2]]], 'ta: frei unberührt');
+    pruefe($fehler($wz('thematische_ansicht_setzen', ['positionen' => [$sa => [0, 0]]])) && $fehler($wz('thematische_ansicht_setzen', ['positionen' => [], 'gruppen' => [], 'frei' => 1]))
+        && $fehler($wz('thematische_ansicht_setzen', ['positionen' => [$sa => 'x'], 'gruppen' => []])) && $fehler($wz('thematische_ansicht_setzen', ['positionen' => 'x', 'gruppen' => []])), 'ta: Pflicht, unbekanntes Argument, Form geprüft');
+    $an = wissen_ansichten();
+    pruefe(count($an['thematisch']['positionen']) === 2, 'ta: Fehler ändern nichts');
+    pruefe($fehler($wz('thematische_ansicht_setzen', ['positionen' => [[0.1, 0.2], [0.5, 0.6]], 'gruppen' => []])) && $fehler($wz('thematische_ansicht_setzen', ['positionen' => ['unbekannt' => [1, 1]], 'gruppen' => []]))
+        && count(wissen_ansichten()['thematisch']['positionen']) === 2, 'ta: Liste oder nur unbekannte IDs abgelehnt, Ansicht bleibt');
+    $r = $wz('thematische_ansicht_setzen', ['positionen' => [$sa => [0.1, 0.2]], 'gruppen' => [['name' => '', 'knoten' => [$sa]]]]);
+    pruefe($ok($r) && wissen_ansichten()['thematisch']['gruppen'][0]['name'] === '', 'ta: unbenannte Gruppe ohne Namen');
+    $r = $wz('vorschlaege_einreichen', ['vorschlaege' => [['art' => 'tag', 'knoten' => [$sc], 'wert' => 'ein, zwei', 'begruendung' => 'Komma']]]);
+    pruefe($ok($r) && $r[1]['result']['structuredContent']['neu'] === 0, 'vs: tag mit Komma übersprungen');
 
     // (l) Protokoll
     $zeilen = file($daten . '/konnektor.log', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);

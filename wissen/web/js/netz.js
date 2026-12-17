@@ -2,11 +2,15 @@
 // Klick hebt Nachbarn hervor, Doppelklick oder zweites Tippen öffnet die Knotenseite. Farben kommen zur Laufzeit aus den CSS-Variablen.
 // „+ verbinden“: erst den einen, dann den anderen Knoten antippen; die Verbindung kommt in den Kopf des ersten Knotens
 // (von: reinhard), ein Grund ist freiwillig. Antippen einer Linie zeigt Herkunft und Grund, gezeichnete und Claudes lassen sich lösen.
+// Chip „Vorschläge“: offene Verbindungsvorschläge als gestrichelte Linien (Klasse nur im Netz, nie gespeichert, keine Verbindung);
+// Antippen zeigt die Begründung mit annehmen/ablehnen. Ansicht „thematisch“: Positionen und Gruppennamen aus der Auswertung,
+// Knoten ohne Position liegen bei ihren Nachbarn (wie neue Knoten in „frei“), nichts davon wird gespeichert.
 // aktualisieren() gleicht das Netz mit einer neuen Übersicht ab, ohne es neu aufzubauen: neue Knoten kommen zu ihren Nachbarn.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
-import { elementeAusIndex, zeitlichePositionen, filtern, TYP_STIL, kanteFinden, wikilinkIds } from './modell.js';
+import { elementeAusIndex, zeitlichePositionen, filtern, TYP_STIL, kanteFinden, wikilinkIds, vorschlagKanten, vorschlagText } from './modell.js';
 import { ansichtSpeichern, verbinden, verbindungLoesen, knoten as knotenLesen } from './api.js';
 import { el } from './dom.js';
+import { titelFunktion } from './vorschlaege.js';
 
 const SPEICHER_RUHE_MS = 1000;
 const NEU_MS = 8000;   // so lange tragen neue Knoten die Markierung „neu“
@@ -38,6 +42,15 @@ function stil(c) {
     { selector: 'edge.nah[von = "claude"]', style: { 'line-color': c.accent } },
     { selector: 'node.quelle', style: { 'border-width': 4, 'border-color': c.accent, 'border-style': 'double' } },
     { selector: 'edge.gezeigt', style: { width: 3, 'line-color': c.accent } },
+    // Vorschläge: gestrichelt in Akzentfarbe (stehen nach den Regeln für nah/gezeigt, damit sie gestrichelt bleiben)
+    { selector: 'edge[vorschlag]', style: { width: 2, 'line-color': c.accent, 'line-style': 'dashed', 'line-dash-pattern': [6, 4], opacity: 0.85 } },
+    { selector: 'edge[vorschlag].gezeigt', style: { width: 3, opacity: 1 } },
+    // Gruppennamen der Ansicht „thematisch“: nur Beschriftung, nicht anklickbar
+    { selector: 'node.gruppe', style: {
+      events: 'no', label: 'data(label)', width: 1, height: 1, 'border-width': 0, 'background-opacity': 0, shape: 'ellipse',
+      'text-valign': 'center', 'text-halign': 'center', 'text-margin-y': 0, 'font-size': 16, 'font-weight': 500, color: c.muted,
+      'text-wrap': 'wrap', 'text-max-width': 220, 'text-opacity': 0.8, 'z-index': 0, 'min-zoomed-font-size': 0,
+    } },
     { selector: 'node.neu', style: { 'border-width': 4, 'border-color': c.accent, 'underlay-color': c.accent, 'underlay-opacity': 0.18, 'underlay-padding': 8, 'underlay-shape': 'ellipse' } },
   ];
   for (const [typ, s] of Object.entries(TYP_STIL)) {
@@ -51,19 +64,22 @@ function gespeichertePositionen(zustand, name) {
   return a && a.positionen && typeof a.positionen === 'object' ? a.positionen : {};
 }
 
-export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
+export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung, beiEntscheidung }) {
   const cytoscape = window.cytoscape;
   if (!fcoseRegistriert && window.cytoscapeFcose) { cytoscape.use(window.cytoscapeFcose); fcoseRegistriert = true; }
   container.replaceChildren();
 
-  const hatThematisch = !!(zustand.ansichten && zustand.ansichten.thematisch);
-  const knopfDaten = [['frei', 'frei'], ['zeitlich', 'zeitlich']].concat(hatThematisch ? [['thematisch', 'thematisch']] : []);
+  const thematischDa = () => !!(zustand.ansichten && zustand.ansichten.thematisch && zustand.ansichten.thematisch.positionen);
+  const knopfDaten = [['frei', 'frei'], ['zeitlich', 'zeitlich'], ['thematisch', 'thematisch']];
   const knoepfe = {};
   const leiste = el('div', { class: 'chips netzleiste', role: 'group', 'aria-label': 'Netzansicht' },
     knopfDaten.map(([name, text]) => (knoepfe[name] = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => ansichtSetzen(name) }, text))));
+  knoepfe.thematisch.hidden = !thematischDa();   // die Auswertung kann später kommen: aktualisieren() zeigt den Chip dann
+  let vorschlaegeAn = false;
+  const vorschlagKnopf = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', hidden: true, onclick: () => vorschlaegeSetzen(!vorschlaegeAn) }, 'Vorschläge');
   const zeichnenKnopf = el('button', { type: 'button', class: 'chip zeichnen', 'aria-pressed': 'false', onclick: () => zeichnenSetzen(!zeichnenAn) }, '+ verbinden');
   const hinweis = el('span', { class: 'netzhinweis', 'aria-live': 'polite' });
-  const kopfzeile = el('div', { class: 'netzkopf' }, leiste, el('div', { class: 'chips netzleiste' }, zeichnenKnopf), hinweis);
+  const kopfzeile = el('div', { class: 'netzkopf' }, leiste, el('div', { class: 'chips netzleiste' }, vorschlagKnopf, zeichnenKnopf), hinweis);
   const flaeche = el('div', { class: 'netzflaeche' });
   const feld = el('div', { class: 'kantenfeld', hidden: true, role: 'group', 'aria-label': 'Verbindung' });
   container.append(kopfzeile, el('div', { class: 'netzrahmen' }, flaeche, feld));
@@ -74,9 +90,11 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     minZoom: 0.1, maxZoom: 3, wheelSensitivity: 0.25, boxSelectionEnabled: false, autoungrabify: false,
   });
   window.__wissen.cy = cy;
+  vorschlagKnopf.hidden = !vorschlagKanten(zustand.vorschlaege, zustand.knoten).length;
 
   let aktuell = '';
   let timer = null;
+  let themaStand = JSON.stringify(zustand.ansichten && zustand.ansichten.thematisch);
 
   function positionenSammeln() {
     const o = {};
@@ -96,15 +114,56 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     timer = setTimeout(speichernJetzt, SPEICHER_RUHE_MS);
   }
 
+  const echte = () => cy.nodes().not('.gruppe');
+
   function preset(positionen) {
-    cy.nodes().forEach((n) => { const p = positionen[n.id()]; if (p) n.position({ x: p[0], y: p[1] }); });
+    echte().forEach((n) => { const p = positionen[n.id()]; if (p) n.position({ x: p[0], y: p[1] }); });
+    cy.fit(undefined, 40);
+  }
+
+  // Ansicht „thematisch“: Knoten mit Position dorthin, Gruppennamen als Beschriftung über dem Schwerpunkt der Gruppe (waagerecht dessen Mitte, senkrecht oberhalb des obersten Knotens, damit sie nichts verdeckt). Knoten ohne
+  // Position kommen in die Nähe ihrer Nachbarn (die schon liegen; Nachbarn, die selbst noch keine Lage haben, folgen in
+  // weiteren Runden), zuletzt in die Mitte aller. Gespeichert wird nichts.
+  function nachbarnOhneVorschlag(n) {
+    return n.connectedEdges().filter((e) => !e.data('vorschlag')).connectedNodes().not(n).not('.gruppe');
+  }
+  function thematischLegen() {
+    cy.nodes('.gruppe').remove();
+    const t = zustand.ansichten && zustand.ansichten.thematisch;
+    const pos = t && t.positionen && typeof t.positionen === 'object' ? t.positionen : {};
+    let offen = echte().filter((n) => !Array.isArray(pos[n.id()]));
+    echte().forEach((n) => { const p = pos[n.id()]; if (Array.isArray(p)) n.position({ x: p[0], y: p[1] }); });
+    const liegt = new Set(echte().filter((n) => Array.isArray(pos[n.id()])).map((n) => n.id()));
+    const mitte = () => {
+      const l = echte().filter((n) => liegt.has(n.id()));
+      if (!l.length) return { x: 0, y: 0 };
+      const bb = l.boundingBox();
+      return { x: (bb.x1 + bb.x2) / 2, y: (bb.y1 + bb.y2) / 2 };
+    };
+    const setzen = (n, c) => { n.position({ x: c.x + (Math.random() - 0.5) * 80, y: c.y + (Math.random() - 0.5) * 80 }); liegt.add(n.id()); };
+    while (offen.length) {
+      const bereit = offen.filter((n) => nachbarnOhneVorschlag(n).some((m) => liegt.has(m.id())));
+      if (!bereit.length) { offen.forEach((n) => setzen(n, mitte())); break; }
+      bereit.forEach((n) => {
+        const nb = nachbarnOhneVorschlag(n).filter((m) => liegt.has(m.id()));
+        const bb = nb.boundingBox();
+        setzen(n, { x: (bb.x1 + bb.x2) / 2, y: (bb.y1 + bb.y2) / 2 });
+      });
+      offen = offen.filter((n) => !liegt.has(n.id()));
+    }
+    (Array.isArray(t && t.gruppen) ? t.gruppen : []).forEach((g, i) => {
+      const mit = echte().filter((n) => Array.isArray(g.knoten) && g.knoten.includes(n.id()));
+      if (!mit.length || typeof g.name !== 'string' || !g.name) return;   // unbenannte Gruppe: keine Beschriftung
+      const bb = mit.boundingBox();
+      cy.add({ data: { id: 'g:' + i, label: g.name, gruppe: true }, classes: 'gruppe', position: { x: (bb.x1 + bb.x2) / 2, y: bb.y1 - 50 }, grabbable: false, selectable: false });
+    });
     cy.fit(undefined, 40);
   }
 
   function freiLegen() {
     const pos = gespeichertePositionen(zustand, 'frei');
-    const mit = cy.nodes().filter((n) => Array.isArray(pos[n.id()]));
-    const ohne = cy.nodes().filter((n) => !Array.isArray(pos[n.id()]));
+    const mit = echte().filter((n) => Array.isArray(pos[n.id()]));
+    const ohne = echte().filter((n) => !Array.isArray(pos[n.id()]));
     mit.forEach((n) => n.position({ x: pos[n.id()][0], y: pos[n.id()][1] }));
     if (!ohne.length) { cy.fit(undefined, 40); return; }
     const optionen = { name: 'fcose', animate: false, randomize: !mit.length, fit: !mit.length, padding: 40, quality: 'default' };
@@ -117,7 +176,7 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
   // Neue Knoten (ohne Lage) bei ihren schon liegenden Nachbarn absetzen; in „frei“ legt fcose sie dann zurecht,
   // die übrigen Knoten bleiben fest. Liegen sie außerhalb des Ausschnitts, zeigt die Ansicht wieder alles.
   function neueLegen(neue) {
-    const alt = cy.nodes().not(neue);
+    const alt = echte().not(neue);
     neue.forEach((n) => {
       const nachbarn = n.neighborhood('node').not(neue);
       const basis = nachbarn.length ? nachbarn : alt;
@@ -139,11 +198,14 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
   }
 
   function aktualisieren(neuIds) {
-    const soll = elementeAusIndex(zustand.knoten);
+    knoepfe.thematisch.hidden = !thematischDa();
+    if (aktuell === 'thematisch' && !thematischDa()) ansichtSetzen('frei');
+    const soll = elementeAusIndex(zustand.knoten).concat(vorschlaegeAn ? vorschlagKanten(zustand.vorschlaege, zustand.knoten) : []);
+    vorschlagKnopf.hidden = !vorschlagKanten(zustand.vorschlaege, zustand.knoten).length;
     const sollIds = new Set(soll.map((e) => e.data.id));
     let neue = cy.collection();
     cy.batch(() => {
-      cy.elements().filter((e) => !sollIds.has(e.id())).remove();
+      cy.elements().filter((e) => !e.hasClass('gruppe') && !sollIds.has(e.id())).remove();
       for (const e of soll) {
         const da = cy.getElementById(e.data.id);
         if (da.empty()) { const n = cy.add(e); if (n.isNode()) neue = neue.union(n); continue; }
@@ -151,6 +213,7 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
         da.data(e.data);
       }
     });
+    if (aktuell === 'thematisch' && JSON.stringify(zustand.ansichten.thematisch) !== themaStand) { themaStand = JSON.stringify(zustand.ansichten.thematisch); thematischLegen(); return; }
     if (!neue.length) return;
     neueLegen(neue);
     const markiert = neue.filter((n) => !neuIds || neuIds.has(n.id()));
@@ -159,20 +222,22 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
   }
 
   function ansichtSetzen(name) {
-    if (!knoepfe[name]) name = 'frei';
+    if (!knoepfe[name] || (name === 'thematisch' && !thematischDa())) name = 'frei';
     if (name === aktuell) return;
     speichernJetzt();
+    cy.nodes('.gruppe').remove();
     aktuell = name;
+    if (name === 'thematisch') themaStand = JSON.stringify(zustand.ansichten.thematisch);
     for (const [n, k] of Object.entries(knoepfe)) k.setAttribute('aria-pressed', String(n === name));
     if (name === 'frei') freiLegen();
     else if (name === 'zeitlich') preset(zeitlichePositionen(zustand.knoten));
-    else preset(gespeichertePositionen(zustand, 'thematisch'));
+    else thematischLegen();
   }
 
   function filterSetzen(f) {
     const treffer = new Set(filtern(zustand.knoten, f || {}).map((k) => k.id));
     const aktiv = !!(f && (f.typ || f.tag || f.status || (f.text || '').trim()));
-    cy.nodes().forEach((n) => n.toggleClass('blass', aktiv && !treffer.has(n.id())));
+    echte().forEach((n) => n.toggleClass('blass', aktiv && !treffer.has(n.id())));
     cy.edges().forEach((e) => e.toggleClass('blass', aktiv && !(treffer.has(e.source().id()) && treffer.has(e.target().id()))));
   }
 
@@ -180,7 +245,7 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     cy.elements().removeClass('blass gewaehlt nah');
     n.addClass('gewaehlt');
     const nachbarn = n.closedNeighborhood();
-    cy.elements().not(nachbarn).addClass('blass');
+    cy.elements().not('.gruppe').not(nachbarn).addClass('blass');
     n.connectedEdges().addClass('nah');
   }
 
@@ -228,6 +293,7 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
   }
 
   function feldSchliessen() {
+    delete feld.dataset.vorschlag;
     feld.hidden = true;
     feld.replaceChildren();
     cy.edges().removeClass('gezeigt');
@@ -259,7 +325,7 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
       eingabe.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); sichern(); } });
       teile.push(el('div', { class: 'kantenzeile' }, eingabe, el('button', { type: 'button', class: 'knopf klein', onclick: sichern }, 'Grund speichern')));
     } else if (von === 'claude') {
-      teile.push(el('p', { class: 'hinweis', text: 'Vorschlag von Claude' }));
+      teile.push(el('p', { class: 'hinweis', text: 'Verbindung von Claude' }));
       if (grund) teile.push(el('p', { class: 'grund', text: grund }));
     } else {
       teile.push(el('p', { class: 'hinweis', text: 'steht im Text von ' + titel(a) }));
@@ -286,6 +352,13 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     }
     knoepfe.append(el('button', { type: 'button', class: 'knopf klein', onclick: feldSchliessen }, 'Schließen'));
     teile.push(knoepfe, status);
+    feldZeigen(teile, kante);
+    const eingabe = feld.querySelector('input');
+    if (fokus && eingabe) eingabe.focus({ preventScroll: true });
+  }
+
+  function feldZeigen(teile, kante) {
+    delete feld.dataset.vorschlag;
     feld.replaceChildren(...teile);
     feld.hidden = false;
     if (feld.scrollIntoView) feld.scrollIntoView({ block: 'nearest' });
@@ -294,8 +367,46 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     const unten = feld.offsetTop + feld.offsetHeight + 16;
     const rechts = feld.offsetLeft + feld.offsetWidth;
     if (bb.y1 < unten && bb.x1 < rechts) cy.animate({ panBy: { x: 0, y: unten - bb.y1 } }, { duration: 200 });
-    const eingabe = feld.querySelector('input');
-    if (fokus && eingabe) eingabe.focus({ preventScroll: true });
+  }
+
+  // ---- Vorschläge im Netz ----
+  function vorschlaegeSetzen(an) {
+    vorschlaegeAn = an;
+    vorschlagKnopf.setAttribute('aria-pressed', String(an));
+    if (!an) { cy.edges('[vorschlag]').remove(); if (!feld.hidden && feld.dataset.vorschlag) feldSchliessen(); return; }
+    cy.add(vorschlagKanten(zustand.vorschlaege, zustand.knoten).filter((e) => cy.$id(e.data.id).empty()));
+    filterSetzen(zustand.filter);
+  }
+
+  function vorschlagFeld(kante) {
+    const v = (zustand.vorschlaege || []).find((x) => x && x.id === kante.data('vorschlag'));
+    if (!v) return;
+    cy.edges().removeClass('gezeigt');
+    kante.addClass('gezeigt');
+    const status = el('p', { class: 'hinweis', 'aria-live': 'polite' });
+    const entscheiden = async (entscheidung) => {
+      for (const b of feld.querySelectorAll('button')) b.disabled = true;
+      const r = beiEntscheidung ? await beiEntscheidung(v, entscheidung) : { fehler: 'Nicht möglich.' };
+      if (r.fehler) { status.textContent = r.fehler; for (const b of feld.querySelectorAll('button')) b.disabled = false; return; }
+      const [a, b] = v.knoten;
+      // Angenommen: die echte Verbindung steht jetzt im Netz (laden() hat abgeglichen); sonst nur die Meldung.
+      if (r.status === 'angenommen' && cy.$id('e:' + a + '>' + b).nonempty()) kanteZeigen(a, b, r.text);
+      else if (r.status === 'angenommen' && cy.$id('e:' + b + '>' + a).nonempty()) kanteZeigen(b, a, r.text);
+      else { feldSchliessen(); hinweis.textContent = r.text; }
+    };
+    const titelVon = titelFunktion(zustand.knoten);
+    const teile = [
+      el('p', { class: 'kantentitel' }, el('b', { text: vorschlagText(v, titelVon) })),
+      el('p', { class: 'grund', text: v.begruendung }),
+      el('p', { class: 'hinweis', text: (v.quelle === 'claude' ? 'Vorschlag von Claude' : 'Vorschlag der Analyse') + (typeof v.staerke === 'number' ? ' · Stärke ' + Math.round(v.staerke * 100) + ' %' : '') }),
+      el('div', { class: 'kantenzeile' },
+        el('button', { type: 'button', class: 'knopf klein haupt', onclick: () => entscheiden('annehmen') }, 'annehmen'),
+        el('button', { type: 'button', class: 'knopf klein', onclick: () => entscheiden('ablehnen') }, 'ablehnen'),
+        el('button', { type: 'button', class: 'knopf klein', onclick: feldSchliessen }, 'Schließen')),
+      status,
+    ];
+    feldZeigen(teile, kante);
+    feld.dataset.vorschlag = v.id;
   }
 
   cy.on('tap', 'node', (ev) => {
@@ -305,7 +416,10 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     else hervorheben(n);
   });
   cy.on('dbltap', 'node', (ev) => { if (!zeichnenAn) beiOeffnen(ev.target.id()); });
-  cy.on('tap', 'edge', (ev) => kanteZeigen(ev.target.source().id(), ev.target.target().id()));
+  cy.on('tap', 'edge', (ev) => {
+    if (ev.target.data('vorschlag')) { if (!zeichnenAn) vorschlagFeld(ev.target); return; }
+    kanteZeigen(ev.target.source().id(), ev.target.target().id());
+  });
   cy.on('tap', (ev) => {
     if (ev.target !== cy) return;
     if (zeichnenAn) { quelleSetzen(null); return; }

@@ -1,5 +1,5 @@
 <?php
-// MCP-Endpunkt (Streamable HTTP, zustandslos, JSON-Antworten) für das Wissensmanagement, Fassung Stufe 2 (acht Werkzeuge).
+// MCP-Endpunkt (Streamable HTTP, zustandslos, JSON-Antworten) für das Wissensmanagement, Fassung Stufe 3 (elf Werkzeuge).
 // Bearer-Schlüssel gegen SHA-256 in ~/wissen/konnektor_schluessel.txt, Origin-Prüfung, Ratenbegrenzung, Protokoll.
 // Weitere Werkzeuge: Eintrag in $WERKZEUGE plus Funktion mcp_<name>(array $args): array. Läuft ab PHP 7.4.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
@@ -184,6 +184,78 @@ $WERKZEUGE = [
         ],
         'annotations' => MCP_SCHREIBEND,
         'aufruf' => 'mcp_eingang_abschliessen',
+    ],
+    'vorschlaege_einreichen' => [
+        'titel' => 'Vorschläge einreichen',
+        'beschreibung' => 'Reicht Vorschläge für die Sammlung ein: art verbindung (zwei Knoten fehlen noch verbunden), grund (Begründung für eine Verbindung ohne Grund, wert = der Grund), '
+            . 'tag (wert = Tag) oder typ (wert = Typ). Jeder Vorschlag braucht eine Begründung (höchstens 1000 Zeichen); staerke 0 bis 1 ist optional. '
+            . 'Nichts wird dadurch geändert: Reinhard nimmt Vorschläge im Netz an oder lehnt sie ab. Höchstens 200 je Aufruf. '
+            . 'Vorschläge, die es schon gibt oder die abgelehnt wurden, werden übersprungen (Liste uebersprungen mit Index und Grund). '
+            . 'Vorher mit vorschlaege_lesen nachsehen, was schon vorliegt. quelle ist claude; nur Ergebnisse der lokalen Auswertung tragen quelle analyse.',
+        'schema' => [
+            'type' => 'object',
+            'properties' => [
+                'vorschlaege' => [
+                    'type' => 'array',
+                    'maxItems' => 200,
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'art' => ['type' => 'string', 'enum' => WISSEN_VS_ARTEN],
+                            'knoten' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Zwei Knoten-IDs bei verbindung und grund, sonst eine'],
+                            'wert' => ['type' => 'string', 'description' => 'Bei tag der Tag, bei typ der Typ, bei grund der Grund'],
+                            'begruendung' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 1000],
+                            'staerke' => ['type' => 'number', 'minimum' => 0, 'maximum' => 1],
+                            'quelle' => ['type' => 'string', 'enum' => WISSEN_VS_QUELLEN],
+                        ],
+                        'required' => ['art', 'knoten', 'begruendung'],
+                        'additionalProperties' => false,
+                    ],
+                ],
+            ],
+            'required' => ['vorschlaege'],
+            'additionalProperties' => false,
+        ],
+        'annotations' => MCP_SCHREIBEND,
+        'aufruf' => 'mcp_vorschlaege_einreichen',
+    ],
+    'vorschlaege_lesen' => [
+        'titel' => 'Vorschläge lesen',
+        'beschreibung' => 'Liest die Vorschläge zur Sammlung, standardmäßig die offenen. Mit status abgelehnt, angenommen, veraltet oder alle erfährt Claude, '
+            . 'was Reinhard schon entschieden hat, und schlägt Abgelehntes nicht noch einmal vor.',
+        'schema' => [
+            'type' => 'object',
+            'properties' => [
+                'status' => ['type' => 'string', 'enum' => ['offen', 'angenommen', 'abgelehnt', 'veraltet', 'alle'], 'default' => 'offen'],
+            ],
+            'additionalProperties' => false,
+        ],
+        'annotations' => MCP_LESEND,
+        'aufruf' => 'mcp_vorschlaege_lesen',
+    ],
+    'thematische_ansicht_setzen' => [
+        'titel' => 'Thematische Ansicht setzen',
+        'beschreibung' => 'Setzt die Ansicht „thematisch“ im Netz: Position [x, y] je Knoten und Themengruppen mit Namen. Ersetzt die bisherige thematische Ansicht; '
+            . 'die freie Anordnung von Reinhard bleibt unberührt. Unbekannte Knoten-IDs werden verworfen.',
+        'schema' => [
+            'type' => 'object',
+            'properties' => [
+                'positionen' => ['type' => 'object', 'description' => 'Knoten-ID -> [x, y]', 'additionalProperties' => ['type' => 'array', 'items' => ['type' => 'number'], 'minItems' => 2, 'maxItems' => 2]],
+                'gruppen' => [
+                    'type' => 'array',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => ['name' => ['type' => 'string', 'maxLength' => 100], 'knoten' => ['type' => 'array', 'items' => ['type' => 'string']]],
+                        'required' => ['name', 'knoten'],
+                        'additionalProperties' => false,
+                    ],
+                ],
+            ],
+            'required' => ['positionen', 'gruppen'],
+            'additionalProperties' => false,
+        ],
+        'annotations' => MCP_SCHREIBEND,
+        'aufruf' => 'mcp_thematische_ansicht_setzen',
     ],
 ];
 
@@ -421,6 +493,46 @@ function mcp_eingang_abschliessen(array $args): array {
         wissen_eingang_abschliessen($id, $felder, $stand, 'konnektor');
     });
     return ['id' => $id, 'link' => mcp_link($id), 'unbekannte_wikilinks' => mcp_unbekannte_wikilinks($felder['zusammenfassung'])];
+}
+
+function mcp_vorschlaege_einreichen(array $args): array {
+    mcp_args($args, ['vorschlaege'], ['vorschlaege']);
+    $liste = $args['vorschlaege'];
+    if (!is_array($liste) || ($liste !== [] && array_keys($liste) !== range(0, count($liste) - 1))) throw new WissenFehler(400, 'vorschlaege muss eine Liste sein');
+    if (count($liste) > WISSEN_VS_MAX_EINREICHEN) throw new WissenFehler(400, 'Höchstens ' . WISSEN_VS_MAX_EINREICHEN . ' Vorschläge auf einmal');
+    $erlaubt = ['art', 'knoten', 'wert', 'begruendung', 'staerke', 'quelle'];
+    foreach ($liste as $i => $v) {
+        if (!is_array($v)) throw new WissenFehler(400, 'Vorschlag ' . $i . ' ist kein Objekt');
+        foreach ($v as $k => $_) {
+            if (!in_array((string)$k, $erlaubt, true)) throw new WissenFehler(400, 'Unbekanntes Argument im Vorschlag ' . $i . ': ' . mb_substr((string)$k, 0, 40));
+        }
+        if (array_key_exists('quelle', $v) && (!is_string($v['quelle']) || !in_array($v['quelle'], WISSEN_VS_QUELLEN, true))) {
+            throw new WissenFehler(400, 'quelle im Vorschlag ' . $i . ' muss analyse oder claude sein');
+        }
+    }
+    return wissen_vorschlaege_einreichen($liste, 'claude');
+}
+
+function mcp_vorschlaege_lesen(array $args): array {
+    mcp_args($args, ['status'], []);
+    $status = mcp_typ($args, 'status', ['offen', 'angenommen', 'abgelehnt', 'veraltet', 'alle']);
+    if ($status === null) $status = 'offen';
+    $aus = [];
+    foreach (wissen_vorschlaege() as $v) if ($status === 'alle' || (isset($v['status']) && $v['status'] === $status)) $aus[] = $v;
+    return ['anzahl' => count($aus), 'vorschlaege' => $aus];
+}
+
+function mcp_thematische_ansicht_setzen(array $args): array {
+    mcp_args($args, ['positionen', 'gruppen'], ['positionen', 'gruppen']);
+    if (!is_array($args['positionen']) || ($args['positionen'] !== [] && array_keys($args['positionen']) === range(0, count($args['positionen']) - 1) && is_array(reset($args['positionen']))))
+        throw new WissenFehler(400, 'positionen muss ein Objekt sein (Knoten-ID: [x, y]), keine Liste');
+    if (!is_array($args['gruppen']) || ($args['gruppen'] !== [] && array_keys($args['gruppen']) !== range(0, count($args['gruppen']) - 1))) throw new WissenFehler(400, 'gruppen muss eine Liste sein');
+    foreach ($args['gruppen'] as $g) {
+        if (!is_array($g)) throw new WissenFehler(400, 'Jede Gruppe braucht name und knoten');
+        foreach ($g as $k => $_) if ($k !== 'name' && $k !== 'knoten') throw new WissenFehler(400, 'Unbekanntes Argument in gruppen: ' . mb_substr((string)$k, 0, 40));
+        if (!isset($g['name']) || !is_string($g['name']) || !isset($g['knoten']) || !is_array($g['knoten'])) throw new WissenFehler(400, 'Jede Gruppe braucht name und knoten');
+    }
+    return wissen_ansicht_thematisch_setzen($args['positionen'], $args['gruppen']);
 }
 
 // ---------------------------------------------------------------------------

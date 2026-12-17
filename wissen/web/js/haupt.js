@@ -1,8 +1,10 @@
 // Einstieg der Oberfläche: Navigation per Hash (#liste, #netz, #k=<id>[&tab=…], #neu=…), Laden der Übersicht, Kopfleiste.
+// Vorschläge: die offenen stehen in zustand.vorschlaege (Navigation „Vorschläge (n)“ nur bei n > 0, Ansicht #vorschlaege immer).
 // Die Übersicht wird regelmäßig neu geholt, solange die Seite sichtbar ist: Knoten aus dem Diktat erscheinen ohne Neuladen.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import * as api from './api.js';
-import { neuLinkLesen, uebersichtVergleichen } from './modell.js';
+import { neuLinkLesen, uebersichtVergleichen, entscheidungText } from './modell.js';
+import { vorschlaegeRendern } from './vorschlaege.js';
 import { listeRendern } from './liste.js';
 import { netzZeigen } from './netz.js';
 import { knotenZeigen, knotenSeiteAktiv, knotenBlockiert, knotenVerlassen } from './knoten.js';
@@ -11,11 +13,11 @@ import { PROJEKT_LINK } from './einstellungen.js';
 
 // suche: Volltext-Treffer des Servers zum Suchtext q ({q, treffer: Map(id -> Ausschnitt)}) oder null.
 // neu: IDs, die beim letzten Nachsehen dazugekommen sind (kurz hervorgehoben).
-const zustand = { knoten: [], ansichten: {}, geladen: false, filter: { typ: '', tag: '', status: '', text: '' }, suche: null, ansicht: '', fehler: '', neu: new Set() };
+const zustand = { knoten: [], ansichten: {}, geladen: false, filter: { typ: '', tag: '', status: '', text: '' }, suche: null, ansicht: '', fehler: '', neu: new Set(), vorschlaege: [], vorschlagMeldung: '' };
 window.__wissen = { zustand, cy: null };
 
 const $ = (id) => document.getElementById(id);
-const ANSICHTEN = ['liste', 'netz', 'knoten'];
+const ANSICHTEN = ['liste', 'netz', 'vorschlaege', 'knoten'];
 
 function hashLesen() {
   const h = location.hash || '';
@@ -23,8 +25,19 @@ function hashLesen() {
   const p = new URLSearchParams(h.slice(1));
   if (p.get('k')) return { ansicht: 'knoten', id: p.get('k'), tab: p.get('tab') || 'notiz' };
   if (h === '#netz') return { ansicht: 'netz' };
+  if (h === '#vorschlaege') return { ansicht: 'vorschlaege' };
   if (h === '#liste') return { ansicht: 'liste' };
   return { ansicht: null };
+}
+
+// Die offenen Vorschläge zur Übersicht d holen (nur wenn es welche gibt). Fehler: die gezeigten bleiben.
+async function vorschlaegeHolen(d) {
+  const n = d && Number.isInteger(d.vorschlaege_offen) ? d.vorschlaege_offen : 0;
+  if (n === 0) return [];
+  try {
+    const v = await api.vorschlaege();
+    return Array.isArray(v && v.vorschlaege) ? v.vorschlaege : zustand.vorschlaege;
+  } catch (e) { return zustand.vorschlaege; }
 }
 
 async function laden() {
@@ -32,6 +45,7 @@ async function laden() {
     const d = await api.uebersicht();
     zustand.knoten = Array.isArray(d.knoten) ? d.knoten : [];
     zustand.ansichten = d.ansichten || {};
+    zustand.vorschlaege = await vorschlaegeHolen(d);
     zustand.fehler = '';
   } catch (e) {
     zustand.fehler = e.message || 'Laden fehlgeschlagen';
@@ -56,8 +70,12 @@ function nachsehen() {
     try { d = await api.uebersicht(); } catch (e) { return false; }
     const knoten = Array.isArray(d && d.knoten) ? d.knoten : [];
     const v = uebersichtVergleichen(zustand.knoten, knoten);
-    if (!v.geaendert && !zustand.fehler) return false;
+    const vorschlaege = await vorschlaegeHolen(d);
+    const themaGeaendert = JSON.stringify(zustand.ansichten && zustand.ansichten.thematisch) !== JSON.stringify(d && d.ansichten && d.ansichten.thematisch);
+    const vorGeaendert = JSON.stringify(zustand.vorschlaege) !== JSON.stringify(vorschlaege);
+    if (!v.geaendert && !themaGeaendert && !vorGeaendert && !zustand.fehler) return false;
     zustand.knoten = knoten;
+    zustand.vorschlaege = vorschlaege;
     // Die eigenen Positionen der Ansicht „frei“ bleiben: sie werden gerade vielleicht noch gespeichert.
     const frei = zustand.ansichten && zustand.ansichten.frei;
     zustand.ansichten = Object.assign({}, (d && d.ansichten) || {}, frei ? { frei } : {});
@@ -81,19 +99,43 @@ function nachsehenBeiRueckkehr() {
 function zeichnen() {
   $('fehler').textContent = zustand.fehler;
   $('fehler').hidden = !zustand.fehler;
-  if (zustand.geladen) listeRendern($('liste'), zustand, zeichnen);
+  if (zustand.geladen) {
+    listeRendern($('liste'), zustand, zeichnen);
+    vorschlaegeRendern($('vorschlaege'), zustand, { beiEntscheidung: vorschlagEntscheiden });
+  }
+  const offen = zustand.vorschlaege.length;
+  $('nav-vorschlaege').textContent = 'Vorschläge (' + offen + ')';
+  $('nav-vorschlaege').hidden = offen === 0;
   netzSicherstellen();
+}
+
+// Entscheidet einen Vorschlag und lädt danach alles neu (Zahl, Netz, Listen). Ergebnis {status, text} oder {fehler}.
+async function vorschlagEntscheiden(v, entscheidung) {
+  let r;
+  try {
+    r = (await api.vorschlagEntscheiden(v.id, entscheidung)).vorschlag;
+  } catch (e) {
+    if (e && (e.konflikt || e.status === 404)) { await laden(); return { fehler: 'Der Vorschlag war schon entschieden.' }; }   // 409 schon entschieden; 404 ein neuerer Lauf hat ihn ersetzt: neu laden
+    return { fehler: 'Entscheiden fehlgeschlagen: ' + ((e && e.message) || 'Fehler') };
+  }
+  const status = r && r.status;
+  const text = entscheidungText(status);
+  zustand.vorschlagMeldung = text;
+  await laden();
+  return { status, text };
 }
 
 let netz = null;
 let netzKnoten = null;
+let netzVorschlaege = null;
 function netzSicherstellen() {
   if (zustand.ansicht !== 'netz' || !zustand.geladen) return;
   const box = $('netz');
-  if (netz && netzKnoten === zustand.knoten) { netz.cy.resize(); netz.filterSetzen(zustand.filter); return; }
+  if (netz && netzKnoten === zustand.knoten && netzVorschlaege === zustand.vorschlaege) { netz.cy.resize(); netz.filterSetzen(zustand.filter); return; }
   if (netz && zustand.knoten.length) {
     // Neue Übersicht bei bestehendem Netz: Knoten und Kanten abgleichen, Ansicht und Positionen bleiben.
     netzKnoten = zustand.knoten;
+    netzVorschlaege = zustand.vorschlaege;
     netz.aktualisieren(zustand.neu);
     netz.cy.resize();
     netz.filterSetzen(zustand.filter);
@@ -101,6 +143,7 @@ function netzSicherstellen() {
   }
   if (netz) { netz.zerstoeren(); netz = null; }
   netzKnoten = zustand.knoten;
+  netzVorschlaege = zustand.vorschlaege;
   if (!zustand.knoten.length) {
     box.replaceChildren();
     const p = document.createElement('p');
@@ -110,7 +153,7 @@ function netzSicherstellen() {
     window.__wissen.cy = null;
     return;
   }
-  netz = netzZeigen(box, zustand, { beiOeffnen: (id) => { location.hash = '#k=' + id; }, beiAenderung: () => laden() });
+  netz = netzZeigen(box, zustand, { beiOeffnen: (id) => { location.hash = '#k=' + id; }, beiAenderung: () => laden(), beiEntscheidung: vorschlagEntscheiden });
 }
 
 let neuOffen = false;
@@ -125,13 +168,14 @@ function route() {
     r = hashLesen();
   }
   zustand.ansicht = r.ansicht;
+  if (r.ansicht !== 'vorschlaege' && zustand.vorschlagMeldung) { zustand.vorschlagMeldung = ''; vorschlaegeRendern($('vorschlaege'), zustand, { beiEntscheidung: vorschlagEntscheiden }); }
   for (const a of ANSICHTEN) $(a).hidden = a !== r.ansicht;
   for (const l of document.querySelectorAll('[data-ansicht]')) {
     if (l.dataset.ansicht === r.ansicht) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
   }
   if (r.ansicht === 'liste' || r.ansicht === 'netz') zurueckZu = r.ansicht;
   if (r.ansicht === 'knoten') {
-    if (!knotenSeiteAktiv(r.id, r.tab)) knotenZeigen($('knoten'), r.id, r.tab, { zustand, bereit, zurueck: zurueckZu, neuLaden: laden });
+    if (!knotenSeiteAktiv(r.id, r.tab)) knotenZeigen($('knoten'), r.id, r.tab, { zustand, bereit, zurueck: zurueckZu, neuLaden: laden, entscheiden: vorschlagEntscheiden });
   } else {
     knotenVerlassen();
   }

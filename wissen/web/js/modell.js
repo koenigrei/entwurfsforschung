@@ -71,6 +71,46 @@ export function kanteFinden(knoten, a, b) {
   return null;
 }
 
+// Gestrichelte Vorschlagskanten für das Netz: offene Vorschläge der Art verbindung zwischen vorhandenen, noch nicht
+// verbundenen Knoten. Sie sind keine Verbindungen (kein Eintrag in der Übersicht) und werden nie gespeichert.
+export function vorschlagKanten(vorschlaege, knoten) {
+  const ids = new Set(liste(knoten).filter((k) => k && typeof k.id === 'string').map((k) => k.id));
+  const aus = [];
+  for (const v of liste(vorschlaege)) {
+    if (!v || v.art !== 'verbindung' || v.status !== 'offen' || typeof v.id !== 'string') continue;
+    const kn = liste(v.knoten);
+    if (kn.length !== 2 || !kn.every((x) => typeof x === 'string' && ids.has(x)) || kn[0] === kn[1]) continue;
+    if (kanteFinden(knoten, kn[0], kn[1])) continue;
+    aus.push({ data: { id: 'v:' + v.id, source: kn[0], target: kn[1], vorschlag: v.id } });
+  }
+  return aus;
+}
+
+// Ein Satz zum Vorschlag. titelVon: Funktion id -> Titel oder Objekt {id: Titel}; fehlt der Titel, steht die ID da.
+export function vorschlagText(v, titelVon) {
+  const t = (id) => {
+    const x = typeof titelVon === 'function' ? titelVon(id)
+      : titelVon && Object.prototype.hasOwnProperty.call(titelVon, id) ? titelVon[id] : '';
+    return typeof x === 'string' && x ? x : id;
+  };
+  const kn = liste(v && v.knoten);
+  const wert = v && typeof v.wert === 'string' ? v.wert : '';
+  switch (v && v.art) {
+    case 'verbindung': return t(kn[0]) + ' und ' + t(kn[1]) + ' verbinden';
+    case 'tag': return 'Tag ‚' + wert + '‘ für ' + t(kn[0]);
+    case 'typ': return 'Typ ‚' + wert + '‘ für ' + t(kn[0]);
+    case 'grund': return 'Grund für ' + t(kn[0]) + ' – ' + t(kn[1]) + ': ' + wert;
+    default: return 'Vorschlag';
+  }
+}
+
+// Meldung nach einer Entscheidung; status: der neue Status des Vorschlags.
+export function entscheidungText(status) {
+  if (status === 'angenommen') return 'Angenommen.';
+  if (status === 'abgelehnt') return 'Abgelehnt.';
+  return 'Der Vorschlag ist veraltet (der Knoten oder die Verbindung hat sich geändert). Es wurde nichts geschrieben.';
+}
+
 export function filtern(knoten, { typ, tag, status, text } = {}) {
   const t = (text || '').trim().toLowerCase();
   const g = (tag || '').trim().toLowerCase();

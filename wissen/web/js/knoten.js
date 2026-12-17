@@ -1,4 +1,5 @@
 // Knotenseite: Kopf (Titel, Typ, Status, Tags, Verweise), Tabs Notiz / Claude / Gespräch, Editor mit Vorschau und Bildern,
+// Vorschläge zum Knoten (annehmen/ablehnen; nach dem Annehmen wird die Seite frisch gelesen, außer es gibt ungespeicherte Änderungen),
 // Verbindungen (eine Liste, beide Richtungen; fehlende Ziele), Konfliktansicht bei 409, Papierkorb mit Bestätigung auf der Seite.
 // Markdown wird nur über DOMPurify.sanitize(marked.parse(…)) zu HTML; alle übrigen Inhalte gehen über textContent bzw. el().
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
@@ -6,6 +7,7 @@ import * as api from './api.js';
 import { TYPEN, STATUS, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel } from './modell.js';
 import { el } from './dom.js';
 import { verkleinern } from './bild.js';
+import { vorschlagZeile } from './vorschlaege.js';
 
 const STATUS_NAME = { keim: 'Keim', in_arbeit: 'in Arbeit', umgesetzt: 'umgesetzt', ruht: 'ruht' };
 const TABS = ['notiz', 'claude', 'gespraech'];
@@ -237,6 +239,28 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
     }
   }
 
+  // ---- Vorschläge zu diesem Knoten ----
+  // Nach dem Annehmen hat der Server den Kopf geändert: ohne offene Bearbeitung liest die Seite neu, sonst bleibt die Bearbeitung
+  // unberührt und ein Hinweis erscheint (das nächste Speichern zeigt dann den üblichen Abgleich bei Konflikt).
+  const vorBox = el('section', { class: 'vorschlaege', 'aria-label': 'Vorschläge' });
+  function vorschlaegeRendern() {
+    const meine = liste(opt.zustand && opt.zustand.vorschlaege).filter((v) => v && v.status === 'offen' && liste(v.knoten).includes(id));
+    const teile = [];
+    if (opt.meldung) teile.push(el('p', { class: 'hinweis', role: 'status', text: opt.meldung }));
+    if (meine.length) {
+      teile.push(el('h2', { class: 'label', text: 'Vorschläge' }));
+      const nachher = (r) => {
+        if (r.status !== 'angenommen') return;
+        if (!dirty()) { knotenZeigen(container, id, s.tab, { ...opt, meldung: r.text }); return; }
+        vorBox.append(el('p', { class: 'meldung', role: 'status',
+          text: 'Der Knoten wurde auf dem Server geändert. Deine ungespeicherten Änderungen bleiben unberührt; beim Speichern erscheint, falls nötig, der Abgleich.' }));
+      };
+      teile.push(el('ul', { class: 'vorschlagliste' }, meine.map((v) => vorschlagZeile(v, titelVon, opt.entscheiden || (async () => ({ fehler: 'Nicht möglich.' })), nachher))));
+    }
+    vorBox.hidden = !teile.length;
+    vorBox.replaceChildren(...teile);
+  }
+
   // ---- Speichern, Änderungen, Konflikt ----
   const formular = () => ({ titel: titel.value.trim(), typ: typ.value, status: status.value, tags: komma(tags.value), verweise: zeilen(verweise.value), rumpf: text.value });
   let basis = JSON.stringify(formular());
@@ -330,7 +354,7 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
   const papierBox = el('div', {});
   function papierkorbFragen() {
     papierBox.replaceChildren(el('div', { class: 'bestaetigung', role: 'alert' },
-      el('p', { text: 'Wirklich in den Papierkorb? Die Datei bleibt auf dem Server erhalten, taucht aber nicht mehr auf.' }),
+      el('p', { text: 'Wirklich in den Papierkorb? Die Datei bleibt auf dem Server erhalten, taucht aber nicht mehr auf. Verbindungen anderer Knoten zu diesem Knoten werden gelöst (gesichert im Papierkorb).' }),
       el('button', { type: 'button', class: 'knopf haupt', onclick: async () => {
         try {
           await api.papierkorb(id);
@@ -354,12 +378,13 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
   }
 
   // ---- Zusammenbau ----
-  container.replaceChildren(rueck, warnBox, ...[unklarBox].filter(Boolean), kopfBox, eingangBox, tabLeiste, konfliktBox, ...TABS.map((t) => panels[t]),
+  container.replaceChildren(rueck, warnBox, ...[unklarBox].filter(Boolean), kopfBox, vorBox, eingangBox, tabLeiste, konfliktBox, ...TABS.map((t) => panels[t]),
     el('div', { class: 'leiste-unten' }, speichernKnopf, stand,
       el('button', { type: 'button', class: 'knopf gefahr', onclick: papierkorbFragen }, 'In den Papierkorb')),
     meldung, papierBox, verbBox);
   tabWaehlen(s.tab, false);
   verweiseRendern();
   verbindungenRendern();
+  vorschlaegeRendern();
   aktiv = { id, dirty, tabWaehlen: (t) => tabWaehlen(t, false), warnen, hash, speichern, abbauen: () => {} };
 }

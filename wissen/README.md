@@ -13,7 +13,7 @@ Knoten als Markdown-Dateien mit Frontmatter in `~/wissen/` auf dem Webspace. Die
   - Der Papierkorb nimmt Datei, Tabs und Bilder mit (`papierkorb/<Zeit>_<id>.md` und `papierkorb/<Zeit>_<id>/{claude,gespraech,medien}`); IDs im Papierkorb werden nicht neu vergeben.
 
 **Konnektor (MCP für Claude)**
-- `konnektor/mcp.php` – wird zu `dienst/wissen/mcp.php`. Zustandsloses JSON-RPC (MCP), Bearer-Schlüssel gegen den SHA-256 in `~/wissen/konnektor_schluessel.txt`, Herkunftsprüfung, Ratenbegrenzung, Protokoll `konnektor.log`. Seit Stufe 2 acht Werkzeuge (Tabelle unten).
+- `konnektor/mcp.php` – wird zu `dienst/wissen/mcp.php`. Zustandsloses JSON-RPC (MCP), Bearer-Schlüssel gegen den SHA-256 in `~/wissen/konnektor_schluessel.txt`, Herkunftsprüfung, Ratenbegrenzung, Protokoll `konnektor.log`. Seit Stufe 2 acht Werkzeuge (Tabelle unten), seit Stufe 3 11 (dazu `vorschlaege_einreichen`, `vorschlaege_lesen`, `thematische_ansicht_setzen`, siehe Abschnitt Stufe 3).
 
   | Werkzeug | Art | Argumente (Pflicht **fett**) | Zweck |
   |---|---|---|---|
@@ -49,7 +49,7 @@ Knoten als Markdown-Dateien mit Frontmatter in `~/wissen/` auf dem Webspace. Die
 
 **Inhalte und Begleittexte**
 - `beispiele/` – drei erfundene Beispielknoten (nur mit `--beispiele` und nur in ein leeres `knoten/`).
-- `projekt_anweisungen.md` (Claude-Projekt, Fassung Stufe 2: Diktat mit Rückfragen, Entwurf, Anlegen nach Ja, Rückfall `#neu=`), `STUFE0_TEST.md` (Probe Stufe 0), `STUFE2_TEST.md` (Abnahme Diktat am Handy), `STAND.md` (Wiedereinstieg).
+- `projekt_anweisungen.md` (Claude-Projekt, Fassung Stufe 3: Diktat, Auswertungsvorschläge lesen mit Rückfragen, Entwurf, Anlegen nach Ja, Rückfall `#neu=`), `STUFE0_TEST.md` (Probe Stufe 0), `STUFE2_TEST.md` (Abnahme Diktat am Handy), `STAND.md` (Wiedereinstieg).
 
 **Tests**
 - `tests/hilfe.php` – Testhilfe: `pruefe`, `ende`, `server_starten`, `frage`.
@@ -93,4 +93,12 @@ Claude Code bindet den Konnektor über `headersHelper` an. Der Schlüssel steht 
 
 Registrieren (Claude Code ≥ 2.1.327, Konfiguration über stdin, nur URL und Helferbefehl):
 `{"type":"http","url":"https://entwurfsforschung.de/dienst/wissen/mcp.php","headersHelper":"python <Pfad>/wissen/werkzeuge/kopfzeilen.py"}` → `claude mcp add-json wissen - --scope user`.
-Prüfen: `claude mcp get wissen` (keine Kopfzeile mit Schlüssel) und in einer neuen Sitzung `/mcp` (8 Werkzeuge). Die Skill `wissensmanagement` (privates Skills-Repo) erklärt künftigen Sitzungen den Ablauf. Test: `python -m pytest -q tests/test_wissen_kopfzeilen.py`.
+Prüfen: `claude mcp get wissen` (keine Kopfzeile mit Schlüssel) und in einer neuen Sitzung `/mcp` (11 Werkzeuge). Die Skill `wissensmanagement` (privates Skills-Repo) erklärt künftigen Sitzungen den Ablauf. Test: `python -m pytest -q tests/test_wissen_kopfzeilen.py`.
+
+## Stufe 3: Auswertung (gebaut, noch nicht hochgeladen)
+
+- Lokales Werkzeug `werkzeuge/wissen.py` mit `einrichten` (Umgebung `.venv`, Python 3.12 über uv), `holen` (eine SSH-Verbindung, ein Commit je Lauf), `analyse` (lokal, druckt nur Zahlen, schreibt `analyse.json` und `entwurf.json`) und `hochladen [--trocken]` (über den Konnektor). Aufruf aus dem Hauptordner: `python wissen/werkzeuge/wissen.py <befehl>`, alle mit `--ziel PFAD`.
+- Konnektor: 11 Werkzeuge, neu `vorschlaege_einreichen`, `vorschlaege_lesen`, `thematische_ansicht_setzen`.
+- Oberfläche: Liste `#vorschlaege` mit Annehmen und Ablehnen, gestrichelte Linien im Netz, Vorschläge auf der Knotenseite, Netzansicht „thematisch“ mit Themengruppen. Vorschläge ändern nichts, bis Reinhard annimmt.
+- Ablauf (Claude liest und begründet): Skill `wissensmanagement`, Abschnitt „Auswertung“.
+- Daten: im lokalen Git-Repo `C:\LocalOnlyData\GitHub\wissen` ohne Remote, nie im Repo `entwurfsforschung`.
