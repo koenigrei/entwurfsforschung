@@ -39,6 +39,8 @@ $kaputt = $aufgabe; $kaputt['paare'][0] = [0, 99]; list($c, $d) = frage('POST', 
 $kaputt = $aufgabe; $kaputt['gene'][0]['id'] = 'x; rm -rf ~'; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400, "Text statt Zahl → 400 ($c)");
 $kaputt = $aufgabe; $kaputt['umriss'] = [[0, 0], [1]]; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'umriss', "Umriss mit kaputtem Punkt → 400 umriss ($c)");
 $kaputt = $aufgabe; $kaputt['fassade_m'] = 9; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'fassade_m', "Fassade 9 m → 400 fassade_m ($c)");
+$kaputt = $aufgabe; $kaputt['aussenlage'] = 2; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'aussenlage', "Außenlage 2 → 400 aussenlage ($c)");
+$kaputt = $aufgabe; $kaputt['gene'][0]['mb'] = 'x'; list($c, $d) = frage('POST', "$url?aktion=start", json_encode($kaputt)); pruefe($c === 400 && $d['feld'] === 'gen', "Gen mit mb als Text → 400 gen ($c)");
 touch($basis . '/daten/AUS'); list($c, $d) = frage('POST', "$url?aktion=start", json_encode($aufgabe)); pruefe($c === 503, "Notschalter → 503 ($c)"); unlink($basis . '/daten/AUS');
 
 $t0 = microtime(true);
@@ -57,6 +59,15 @@ if (!empty($aufgabe['umriss']) && !empty($aufgabe['fassade'])) {
     pruefe(strpos((string)@file_get_contents($basis . "/daten/auftraege/$id/aufgabe.jsonl"), 'fassade_m') === false, 'fassade_m nicht in der Aufgabe');
     do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
     pruefe($c === 200 && $d['status'] === 'fertig', 'mit Fassade fertig nach ' . round(microtime(true) - $t0) . ' s (' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
+    // Regeln n (17.12.2026): aussenlage → --aussenlage hinter --fassade, mb je Gen bleibt in der Aufgabe
+    $mitA = $mitF; $mitA['aussenlage'] = 0.8; $mitA['gene'][0]['mb'] = 1.0; $t0 = microtime(true);
+    list($c, $d) = frage('POST', "$url?aktion=start", json_encode($mitA)); $id = isset($d['id']) ? $d['id'] : '';
+    pruefe($c === 202, "Start mit Außenlage → 202 ($c)");
+    pruefe(trim((string)@file_get_contents($basis . "/daten/auftraege/$id/optionen")) === '--fassade 0.90 --aussenlage 0.80', 'Optionen --fassade 0.90 --aussenlage 0.80 gesetzt');
+    $ag = json_decode(trim((string)@file_get_contents($basis . "/daten/auftraege/$id/aufgabe.jsonl")), true);
+    pruefe(is_array($ag) && !isset($ag['aussenlage']) && isset($ag['gene'][0]['mb']) && $ag['gene'][0]['mb'] == 1.0, 'aussenlage nicht in der Aufgabe, mb am Gen');
+    do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
+    pruefe($c === 200 && $d['status'] === 'fertig', 'mit Außenlage fertig nach ' . round(microtime(true) - $t0) . ' s (' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
 }
 // Haus (15.12.2026): zweites Argument eine Hausaufgabe (KREMLAS hausAufgabe) mit treppen, og und kopplung
 if (isset($argv[2])) {

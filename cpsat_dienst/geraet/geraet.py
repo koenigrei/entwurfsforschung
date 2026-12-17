@@ -214,7 +214,7 @@ class Dienst:
                     p.kill()
 
     # ------------------------------------------------------------------ Rechnen
-    def befehl(self, fassade_m, frist):
+    def befehl(self, fassade_m, frist, aussenlage=0):
         e = self.e
         # Löserzeit innerhalb der Frist des Servers: 15 s Reserve für Start von Python/OR-Tools und Abgabe (Windows braucht ~5 s)
         zeit_max = max(10, min(float(e['zeit_max']), frist - 15))
@@ -227,6 +227,8 @@ class Dienst:
             b += ['--param', p_kv]
         if fassade_m and 0 < float(fassade_m) <= 3:
             b += ['--fassade', f'{float(fassade_m):.2f}']
+            if aussenlage and 0 < float(aussenlage) <= 1:   # Regeln n (17.12.2026): Balkon mit der Längsseite an der Fassade, nur mit Fassade
+                b += ['--aussenlage', f'{float(aussenlage):.2f}']
         return b
 
     def rechnen(self, auftrag):
@@ -244,7 +246,7 @@ class Dienst:
                 flags = subprocess.CREATE_NO_WINDOW | (subprocess.BELOW_NORMAL_PRIORITY_CLASS if self.e['niedrige_prioritaet'] else 0)
             vor = (lambda: os.nice(10)) if os.name != 'nt' and self.e['niedrige_prioritaet'] else None
             with open(ordner / 'log.txt', 'w', encoding='utf-8') as log:
-                p = subprocess.Popen(self.befehl(auftrag.get('fassade_m', 0), frist), cwd=ordner, stdout=log, stderr=subprocess.STDOUT,
+                p = subprocess.Popen(self.befehl(auftrag.get('fassade_m', 0), frist, auftrag.get('aussenlage', 0)), cwd=ordner, stdout=log, stderr=subprocess.STDOUT,
                                      stdin=subprocess.DEVNULL, creationflags=flags, preexec_fn=vor)
                 with self.sperre:
                     self.laufend[id_] = p
@@ -306,8 +308,8 @@ class Dienst:
             auftrag = a.get('auftrag')
             if not auftrag:
                 continue
-            LOG.info('%s: geholt (%s Räume, Fassade %s m)', auftrag.get('id'), len((auftrag.get('aufgabe') or {}).get('raeume', [])),
-                     auftrag.get('fassade_m'))
+            LOG.info('%s: geholt (%s Räume, Fassade %s m, Außenlage %s)', auftrag.get('id'), len((auftrag.get('aufgabe') or {}).get('raeume', [])),
+                     auftrag.get('fassade_m'), auftrag.get('aussenlage', 0))
             with self.sperre:
                 self.laufend[auftrag['id']] = None   # Platz belegen, bevor der Faden startet
             t = threading.Thread(target=self.rechnen, args=(auftrag,), daemon=True)

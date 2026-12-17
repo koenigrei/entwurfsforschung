@@ -20,7 +20,7 @@
 // darauf, abgeholt zu werden. Holt ihn niemand, meldet das Gerät einen Fehler oder bleibt sein Puls länger als PULS_FRIST aus,
 // rechnet der Server ihn wie bisher selbst (angestoßen von der nächsten Statusabfrage der App). Liefert das Gerät danach doch,
 // gilt seine Lösung und die Rechnung auf dem Server wird beendet.
-// POST api.php?aktion=holen&warte=<s>   → {"auftrag": null | {"id", "aufgabe", "fassade_m", "frist_s"}} (wartet bis zu WARTE_MAX s)
+// POST api.php?aktion=holen&warte=<s>   → {"auftrag": null | {"id", "aufgabe", "fassade_m", "aussenlage", "frist_s"}} (wartet bis zu WARTE_MAX s)
 // POST api.php?aktion=puls  {"ids": […]} → {"beenden": […]} (laufende Aufträge des Geräts; abgebrochene oder fremd beendete zurück)
 // POST api.php?aktion=abgeben&id=<id>  {"ergebnis": {…erste Zeile von loesung.jsonl…}} oder {"fehler": "…"}
 //
@@ -105,6 +105,7 @@ function aufgabe_pruefen($a, $mit_og = true) {
         if (!is_array($g) || !isset($g['id'], $g['r']) || !is_int($g['id']) || !is_int($g['r']) || $g['id'] < 0 || $g['id'] > 999 || $g['r'] < 0 || $g['r'] >= $nr) return 'gen';
         $e = ['id' => $g['id'], 'r' => $g['r'], 'bd' => isset($g['bd']) ? (bool)$g['bd'] : true, 'tr' => !empty($g['tr'])];   // bd fehlt = wahr wie in cpsat.py
         if (isset($g['an'])) { if (!is_int($g['an']) || $g['an'] < 0 || $g['an'] > 999) return 'gen'; $e['an'] = $g['an']; }
+        if (isset($g['mb'])) { if (!zahl_ok($g['mb'], 0, 50)) return 'gen'; $e['mb'] = $g['mb']; }   // Regeln n (17.12.2026): Mindestbreite je Teil
         $gene[] = $e;
     }
     $plan = [];
@@ -138,6 +139,9 @@ function aufgabe_pruefen($a, $mit_og = true) {
     }
     $fassade_m = 0.0;
     if (isset($a['fassade_m']) && $a['fassade_m'] !== null) { if (!zahl_ok($a['fassade_m'], 0, 3)) return 'fassade_m'; $fassade_m = (float)$a['fassade_m']; }
+    // Regeln n (17.12.2026): aussenlage > 0 (Anteil, App 0,8) – jeder Außenraum liegt mit der Längsseite an der Fassade (cpsat.py --aussenlage, nur mit fassade_m)
+    $aussenlage = 0.0;
+    if (isset($a['aussenlage']) && $a['aussenlage'] !== null) { if (!zahl_ok($a['aussenlage'], 0, 1)) return 'aussenlage'; $aussenlage = (float)$a['aussenlage']; }
     // Häuser (15.12.2026): Treppen mit Zugangskante (Podest davor), das OG als zweite Aufgabe im selben Format und die Kopplung
     // [EG-Gen, OG-Gen] von Treppe und Luftraum über dem Hof; cpsat.py löst beide Geschosse in einem Modell
     $kanten = ['x0', 'x1', 'y0', 'y1'];
@@ -155,12 +159,12 @@ function aufgabe_pruefen($a, $mit_og = true) {
     }
     $aus = ['px_m' => $a['px_m'], 'breite' => $a['breite'], 'hoehe' => $a['hoehe'], 'wand' => $a['wand'], 'tuer' => $a['tuer'],
             'eingang' => $eingang, 'hindernis' => $hindernis, 'schraeg' => !empty($a['schraeg']), 'fest' => $fest,
-            'raeume' => $raeume, 'paare' => $paare, 'gene' => $gene, 'plan' => $plan, 'umriss' => $umriss, 'fassade' => $fassade, 'fassade_m' => $fassade_m];
+            'raeume' => $raeume, 'paare' => $paare, 'gene' => $gene, 'plan' => $plan, 'umriss' => $umriss, 'fassade' => $fassade, 'fassade_m' => $fassade_m, 'aussenlage' => $aussenlage];
     if ($treppen) $aus['treppen'] = $treppen;
     if ($mit_og && isset($a['og']) && $a['og'] !== null) {
         $og = aufgabe_pruefen($a['og'], false);
         if (!is_array($og)) return 'og.' . $og;
-        unset($og['fassade_m']);
+        unset($og['fassade_m'], $og['aussenlage']);
         if (!isset($a['kopplung']) || !liste_ok($a['kopplung'], 8)) return 'kopplung';
         $kopplung = []; $eg_ids = array_column($gene, 'id'); $og_ids = array_column($og['gene'], 'id');
         foreach ($a['kopplung'] as $k) {
@@ -241,7 +245,7 @@ function lokal_starten($basis, $d) {
     if (!$h) return false;
     fclose($h);
     $opt = trim((string)@file_get_contents($d . '/optionen'));
-    $fassade_opt = preg_match('/^--fassade \d+\.\d{2}$/', $opt) ? ' ' . $opt : '';
+    $fassade_opt = preg_match('/^--fassade \d+\.\d{2}( --aussenlage \d\.\d{2})?$/', $opt) ? ' ' . $opt : '';
     // Hintergrundprozess, losgelöst von der Anfrage (setsid), niedrige Priorität, Speicher 3 GB, harte Laufzeitgrenze
     // Ein Worker ohne LP-Relaxation (linearization_level:0): Grundrissstudie Runde E3e, 7.12.2026 (Prüfteil 93,6 → 96,1 % mit KREMLAS)
     // Bei bewiesener Unlösbarkeit Nachrechnung mit 10 cm Überstand (--rueckfall ueberstand=0.1): Runde E3f, 7.12.2026 (Prüfteil 96,1 → 96,4 %)
@@ -402,8 +406,9 @@ if ($aktion === 'holen' || $aktion === 'puls' || $aktion === 'abgeben') {
             fwrite($h, $name); fclose($h);
             $a = json_decode((string)@file_get_contents($d . '/aufgabe.jsonl'), true);
             $opt = trim((string)@file_get_contents($d . '/optionen'));
-            $fm = preg_match('/^--fassade (\d+\.\d{2})$/', $opt, $m) ? (float)$m[1] : 0.0;
-            antwort(200, ['auftrag' => ['id' => basename($d), 'aufgabe' => $a, 'fassade_m' => $fm, 'frist_s' => max(10, LAUFZEIT_GERAET - 10 - (time() - $s))]]);
+            $ok = preg_match('/^--fassade (\d+\.\d{2})(?: --aussenlage (\d\.\d{2}))?$/', $opt, $m);
+            $fm = $ok ? (float)$m[1] : 0.0; $al = ($ok && isset($m[2])) ? (float)$m[2] : 0.0;
+            antwort(200, ['auftrag' => ['id' => basename($d), 'aufgabe' => $a, 'fassade_m' => $fm, 'aussenlage' => $al, 'frist_s' => max(10, LAUFZEIT_GERAET - 10 - (time() - $s))]]);
         }
         if ($pause || microtime(true) >= $ende) antwort(200, ['auftrag' => null, 'pause' => $pause]);
         usleep(250000);
@@ -468,7 +473,8 @@ $d = $basis . '/auftraege/' . $id;
 if (!mkdir($d, 0700)) antwort(500, ['fehler' => 'ordner']);
 $a['id'] = $id;
 $fassade_opt = ($a['fassade_m'] > 0 && $a['umriss'] && $a['fassade']) ? '--fassade ' . sprintf('%.2F', $a['fassade_m']) : '';   // B3c: nur mit Umriss und Fassade
-unset($a['fassade_m']);
+if ($fassade_opt !== '' && $a['aussenlage'] > 0) $fassade_opt .= ' --aussenlage ' . sprintf('%.2F', $a['aussenlage']);   // Regeln n (17.12.2026)
+unset($a['fassade_m'], $a['aussenlage']);
 file_put_contents($d . '/aufgabe.jsonl', json_encode($a) . "\n");
 if ($fassade_opt !== '') file_put_contents($d . '/optionen', $fassade_opt);   // zusätzliche Optionen des Laufs (auch für das Gerät)
 touch($d . '/start');
