@@ -184,3 +184,14 @@ test('kanteFinden: findet die Verbindung in beiden Richtungen', () => {
   assert.deepEqual(kanteFinden(kn, 'b', 'a'), { von: 'a', ziel: 'b' });
   assert.equal(kanteFinden(kn, 'a', 'c'), null);
 });
+
+test('elementeAusIndex: beide Richtungen ergeben eine Kante, die gezeichnete gewinnt', () => {
+  const el = elementeAusIndex([
+    k('a', { verbindungen: ['b'] }),
+    k('b', { verbindungen: ['a'], kanten: [{ ziel: 'a', von: 'reinhard', begruendung: 'x' }] }),
+  ]);
+  const kanten = el.filter((e) => e.data.source);
+  assert.equal(kanten.length, 1);
+  assert.equal(kanten[0].data.id, 'e:b>a');
+  assert.equal(kanten[0].data.von, 'hand');
+});

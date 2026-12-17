@@ -24,7 +24,10 @@ export function elementeAusIndex(knoten) {
   const knotenEl = alle.map((k) => ({
     data: { id: k.id, label: k.titel || k.id, typ: k.typ, status: k.status, bearbeitet: k.bearbeitet !== false },
   }));
-  const gesehen = new Set();
+  // Verbindungen gelten in beide Richtungen: je Knotenpaar eine Kante. Stehen beide Richtungen, gewinnt die
+  // aussagekräftigere (gezeichnet vor Claude vor nur im Text), bei Gleichstand die zuerst gefundene.
+  const rang = (d) => (d.von === 'hand' ? 2 : d.von === 'claude' ? 1 : 0);
+  const paare = new Map();
   const kanten = [];
   for (const k of alle) {
     const vonClaude = new Set(liste(k.von_claude));
@@ -32,14 +35,15 @@ export function elementeAusIndex(knoten) {
     for (const ziel of liste(k.verbindungen)) {
       if (!ids.has(ziel) || ziel === k.id) continue;
       const id = k.id + '>' + ziel;
-      if (gesehen.has(id)) continue;
-      gesehen.add(id);
+      const paar = k.id < ziel ? k.id + '|' + ziel : ziel + '|' + k.id;
       const data = { id: 'e:' + id, source: k.id, target: ziel };
       // von: 'claude' (Vorschlag), 'hand' (im Netz gezeichnet oder von Hand im Kopf), fehlt: nur im Text verlinkt.
       const x = kopf.get(ziel);
       if (x) { data.von = x.von === 'claude' ? 'claude' : 'hand'; data.grund = typeof x.begruendung === 'string' ? x.begruendung : ''; }
       else if (vonClaude.has(ziel)) data.von = 'claude';
-      kanten.push({ data });
+      const vorher = paare.get(paar);
+      if (vorher === undefined) { paare.set(paar, kanten.length); kanten.push({ data }); }
+      else if (rang(data) > rang(kanten[vorher].data)) kanten[vorher] = { data };
     }
   }
   return knotenEl.concat(kanten);

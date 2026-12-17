@@ -28,15 +28,16 @@ function stil(c) {
     } },
     { selector: 'node[status = "keim"]', style: { 'border-style': 'dashed' } },
     { selector: 'node[status = "ruht"]', style: { opacity: 0.45 } },
-    { selector: 'edge', style: { width: 1, 'line-color': c.muted, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'target-arrow-color': c.muted, 'arrow-scale': 0.7 } },
-    { selector: 'edge[von = "claude"]', style: { 'line-color': c.accent, 'target-arrow-color': c.accent } },
-    { selector: 'edge[von = "hand"]', style: { width: 1.5, 'line-color': c.ink, 'target-arrow-color': c.ink } },
+    // Verbindungen gelten in beide Richtungen: Linien ohne Pfeil.
+    { selector: 'edge', style: { width: 1, 'line-color': c.muted, 'curve-style': 'bezier' } },
+    { selector: 'edge[von = "claude"]', style: { 'line-color': c.accent } },
+    { selector: 'edge[von = "hand"]', style: { width: 1.5, 'line-color': c.ink } },
     { selector: '.blass', style: { opacity: 0.12 } },
     { selector: 'node.gewaehlt', style: { 'border-width': 4, 'border-color': c.accent } },
-    { selector: 'edge.nah', style: { width: 2, 'line-color': c.ink, 'target-arrow-color': c.ink } },
-    { selector: 'edge.nah[von = "claude"]', style: { 'line-color': c.accent, 'target-arrow-color': c.accent } },
+    { selector: 'edge.nah', style: { width: 2, 'line-color': c.ink } },
+    { selector: 'edge.nah[von = "claude"]', style: { 'line-color': c.accent } },
     { selector: 'node.quelle', style: { 'border-width': 4, 'border-color': c.accent, 'border-style': 'double' } },
-    { selector: 'edge.gezeigt', style: { width: 3, 'line-color': c.accent, 'target-arrow-color': c.accent } },
+    { selector: 'edge.gezeigt', style: { width: 3, 'line-color': c.accent } },
     { selector: 'node.neu', style: { 'border-width': 4, 'border-color': c.accent, 'underlay-color': c.accent, 'underlay-opacity': 0.18, 'underlay-padding': 8, 'underlay-shape': 'ellipse' } },
   ];
   for (const [typ, s] of Object.entries(TYP_STIL)) {
@@ -241,7 +242,7 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
     const grund = kante.data('grund') || '';
     const status = el('p', { class: 'hinweis', 'aria-live': 'polite', text: meldung || '' });
     const teile = [
-      el('p', { class: 'kantentitel' }, el('b', { text: titel(a) }), ' → ', el('b', { text: titel(b) })),
+      el('p', { class: 'kantentitel' }, el('b', { text: titel(a) }), ' – ', el('b', { text: titel(b) })),
     ];
     if (von === 'hand') {
       teile.push(el('p', { class: 'hinweis', text: 'von dir gezeichnet' }));
@@ -250,7 +251,8 @@ export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
         try {
           await verbinden(a, b, eingabe.value);
           kante.data('grund', eingabe.value.trim());
-          status.textContent = 'Grund gespeichert.';
+          feldSchliessen();
+          hinweis.textContent = 'Grund gespeichert.';
           aenderung();
         } catch (e) { status.textContent = 'Speichern fehlgeschlagen: ' + (e.message || 'Fehler'); }
       };

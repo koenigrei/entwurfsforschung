@@ -1,5 +1,5 @@
 // Knotenseite: Kopf (Titel, Typ, Status, Tags, Verweise), Tabs Notiz / Claude / Gespräch, Editor mit Vorschau und Bildern,
-// Verbindungen (ausgehend, eingehend, fehlende Ziele), Konfliktansicht bei 409, Papierkorb mit Bestätigung auf der Seite.
+// Verbindungen (eine Liste, beide Richtungen; fehlende Ziele), Konfliktansicht bei 409, Papierkorb mit Bestätigung auf der Seite.
 // Markdown wird nur über DOMPurify.sanitize(marked.parse(…)) zu HTML; alle übrigen Inhalte gehen über textContent bzw. el().
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import * as api from './api.js';
@@ -215,12 +215,14 @@ export async function knotenZeigen(container, id, tab, opt = {}) {
         el('button', { type: 'button', class: 'knopf klein', onclick: () => loesen(v.ziel) }, 'lösen')));
     }
     for (const z of imText) aus.append(el('li', {}, knotenLink(z), el('span', { class: 'grund', text: 'im Text' })));
-    const ein = el('ul', { class: 'eingehend' }, s.eingehend.map((z) => el('li', {}, knotenLink(z))));
-    verbBox.replaceChildren(
-      el('h2', { class: 'label', text: 'Ausgehende Verbindungen' }),
-      aus.children.length ? aus : el('p', { class: 'leer', text: 'Keine.' }),
-      el('h2', { class: 'label', text: 'Eingehende Verbindungen' }),
-      ein.children.length ? ein : el('p', { class: 'leer', text: 'Keine.' }), verbMeldung);
+    // Verbindungen gelten in beide Richtungen: eine Liste. Was beim anderen Knoten eingetragen ist, wird dort gelöst.
+    const hier = new Set([...inListe, ...imText]);
+    const ein = el('ul', { class: 'eingehend' }, s.eingehend.filter((z) => !hier.has(z)).map((z) => el('li', {}, knotenLink(z),
+      el('span', { class: 'grund', text: 'dort eingetragen' }))));
+    const leer = !aus.children.length && !ein.children.length;
+    verbBox.replaceChildren(...[el('h2', { class: 'label', text: 'Verbindungen' }),
+      aus.children.length ? aus : null, ein.children.length ? ein : null,
+      leer ? el('p', { class: 'leer', text: 'Keine.' }) : null, verbMeldung].filter(Boolean));
   }
   async function loesen(ziel) {
     verbMeldung.textContent = '';

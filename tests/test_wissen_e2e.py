@@ -912,6 +912,8 @@ def test_verbinden_zeichnen_mit_grund(umgebung, seite):
     grund.fill("gleiche Quelle")
     grund.press("Enter")
     seite.wait_for_function("() => window.__wissen.cy.$id('e:alpha>gamma').data('grund') === 'gleiche Quelle'")
+    grund.wait_for(state="hidden")   # nach dem Speichern schließt sich das Feld
+    seite.get_by_text("Grund gespeichert.").wait_for()
     assert "gleiche Quelle" in umgebung.knoten_datei("alpha")
     assert seite.evaluate("window.__wissen.cy.$id('e:alpha>gamma').data('von')") == "hand"
     assert "gleiche Quelle" not in umgebung.knoten_datei("alpha").split("---")[-1]   # nicht im Text
@@ -977,4 +979,16 @@ def test_claude_kante_antippen_zeigt_grund(umgebung, seite):
     seite.get_by_text("beide über Sichtbarkeit").wait_for()
     seite.get_by_role("button", name="Schließen").click()
     seite.get_by_text("Vorschlag von Claude").wait_for(state="hidden")
+    assert seite.fehler == []
+
+
+def test_netz_ohne_pfeile_und_knotenseite_eine_liste(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    assert seite.evaluate("window.__wissen.cy.$id('e:beta>alpha').style('target-arrow-shape')") == "none"
+    seite.goto(umgebung.seite + "#k=alpha")
+    box = seite.locator(".verbindungen")
+    box.get_by_text("Beta").wait_for()
+    assert box.get_by_text("dort eingetragen").count() == 1
+    assert box.locator("h2").count() == 1   # eine Liste statt ausgehend/eingehend
+    assert "null" not in box.inner_text()
     assert seite.fehler == []
