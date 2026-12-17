@@ -926,12 +926,12 @@ INHALT = "".join([
               + f'<h3 class="unter">{L("Seit dem 12.12.2026: alle Fußwege", "Since 12 Dec 2026: all footpaths")}</h3>'
               + P("Das bereinigte Netz ließ nach seiner Regel aber auch Feldwege, Zufahrten und Gehsteige weg. Ein Test zeigte, was dadurch fehlte: Im Median waren "
                   "53 % der Punktpaare, die in OpenStreetMap zu Fuß verbunden sind, im Netz gar nicht oder nur über Umwege verbunden. Seit dem 12.12.2026 rechnen die App "
-                  "und Artikel B deshalb auf dem neutralen Fußwegegraphen GN. Er enthält alle Wege, die man zu Fuß gehen kann. Damit eine Straße, die in vielen Stücken "
+                  "und Artikel B deshalb auf dem neutralen Fußwegegraphen GN. Er enthält alle Wege, die man zu Fuß gehen kann; Gehsteige gehen dabei in der Straßenlinie auf. Damit eine Straße, die in vielen Stücken "
                   "gezeichnet ist, nicht mehrfach zählt, bekommt jedes Stück ein Gewicht. Die Regeln standen vorab fest. Auf GN fehlen im Median nur 0,22 % der Verbindungen. "
                   "Für die Studie zu Wahl und Raum und für den Nachbau bleibt das bereinigte Netz die Grundlage.",
                   "By its rule, however, the cleaned network also dropped field tracks, driveways and pavements. A test showed what was missing as a result: in the median, "
                   "53 % of the point pairs that are connected on foot in OpenStreetMap were not connected in the network at all or only by detours. Since 12 Dec 2026 the app "
-                  "and article B therefore compute on the neutral pedestrian graph GN. It contains every path one can walk. So that a street drawn in many pieces does not count "
+                  "and article B therefore compute on the neutral pedestrian graph GN. It contains every path one can walk; pavements merge into the street line. So that a street drawn in many pieces does not count "
                   "several times, every piece gets a weight. The rules were fixed in advance. On GN only 0.22 % of the connections are missing in the median. "
                   "For the study of voting and space and for the rebuilding, the cleaned network remains the basis.")
               + '<div class="zwei oben"><div>'
