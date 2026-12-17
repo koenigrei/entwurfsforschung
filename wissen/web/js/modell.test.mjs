@@ -2,7 +2,7 @@
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPEN, TYP_STIL, elementeAusIndex, filtern, suchFiltern, alleTags, zuletzt, zeitlichePositionen, neuLinkBauen, neuLinkLesen, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel } from './modell.js';
+import { TYPEN, TYP_STIL, elementeAusIndex, filtern, suchFiltern, alleTags, zuletzt, zeitlichePositionen, neuLinkBauen, neuLinkLesen, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel, uebersichtVergleichen } from './modell.js';
 
 const k = (id, extra = {}) => ({ id, titel: id, typ: 'idee', status: 'keim', tags: [], verbindungen: [], erstellt: '2026-12-01T10:00', geaendert: '2026-12-01T10:00', kurz: '', ...extra });
 
@@ -135,4 +135,27 @@ test('suchFiltern: Volltext-Treffer des Servers zählen nur zum passenden Suchte
 
 test('alleTags: eindeutig, sortiert, nur Texte', () => {
   assert.deepEqual(alleTags([k('a', { tags: ['raum', 'Graph'] }), k('b', { tags: ['raum', 3, null, ' '] }), k('c', { tags: 'kein' }), null]), ['Graph', 'raum']);
+});
+
+test('uebersichtVergleichen: gleiche Übersicht ist keine Änderung', () => {
+  const a = [k('a'), k('b', { verbindungen: ['a'] })];
+  const r = uebersichtVergleichen(a, JSON.parse(JSON.stringify(a)));
+  assert.equal(r.geaendert, false);
+  assert.deepEqual(r.neu, []);
+});
+
+test('uebersichtVergleichen: neuer Knoten wird gemeldet', () => {
+  const r = uebersichtVergleichen([k('a')], [k('a'), k('b')]);
+  assert.equal(r.geaendert, true);
+  assert.deepEqual(r.neu, ['b']);
+});
+
+test('uebersichtVergleichen: geänderter oder entfernter Knoten ist Änderung ohne neue IDs', () => {
+  assert.deepEqual(uebersichtVergleichen([k('a')], [k('a', { titel: 'anders' })]), { geaendert: true, neu: [] });
+  assert.deepEqual(uebersichtVergleichen([k('a'), k('b')], [k('a')]), { geaendert: true, neu: [] });
+});
+
+test('uebersichtVergleichen: Unsinn vom Server zählt als leere Liste', () => {
+  assert.deepEqual(uebersichtVergleichen([], null), { geaendert: false, neu: [] });
+  assert.deepEqual(uebersichtVergleichen([k('a')], undefined), { geaendert: true, neu: [] });
 });

@@ -52,7 +52,7 @@ export function listeRendern(box, zustand, beiFilter) {
   const fund = zustand.suche && zustand.suche.q === q ? zustand.suche.treffer : null;
   box.append(el('div', { class: 'zeilen' }, treffer.map((k) => {
     const text = (fund && fund.get(k.id)) || k.kurz;
-    return el('a', { class: 'zeile', href: '#k=' + k.id },
+    return el('a', { class: zustand.neu && zustand.neu.has(k.id) ? 'zeile neu' : 'zeile', href: '#k=' + k.id },
       el('span', { class: 'titel', text: k.titel || k.id }),
       el('span', { class: 'meta' }, typMarke(k.typ), el('span', { class: 'status', text: STATUS_NAME[k.status] || k.status }),
         k.bearbeitet === false ? el('span', { class: 'status', text: 'unbearbeitet' }) : null,

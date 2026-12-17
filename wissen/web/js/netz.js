@@ -1,11 +1,13 @@
 // Netzansicht mit Cytoscape: Ansicht „frei“ (gespeicherte Positionen, fcose für neue Knoten), „zeitlich“, „thematisch“ (falls vorhanden).
 // Klick hebt Nachbarn hervor, Doppelklick oder zweites Tippen öffnet die Knotenseite. Farben kommen zur Laufzeit aus den CSS-Variablen.
+// aktualisieren() gleicht das Netz mit einer neuen Übersicht ab, ohne es neu aufzubauen: neue Knoten kommen zu ihren Nachbarn.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import { elementeAusIndex, zeitlichePositionen, filtern, TYP_STIL } from './modell.js';
 import { ansichtSpeichern } from './api.js';
 import { el } from './dom.js';
 
 const SPEICHER_RUHE_MS = 1000;
+const NEU_MS = 8000;   // so lange tragen neue Knoten die Markierung „neu“
 let fcoseRegistriert = false;
 
 function farben() {
@@ -30,6 +32,7 @@ function stil(c) {
     { selector: 'node.gewaehlt', style: { 'border-width': 4, 'border-color': c.accent } },
     { selector: 'edge.nah', style: { width: 2, 'line-color': c.ink, 'target-arrow-color': c.ink } },
     { selector: 'edge.nah[von = "claude"]', style: { 'line-color': c.accent, 'target-arrow-color': c.accent } },
+    { selector: 'node.neu', style: { 'border-width': 4, 'border-color': c.accent, 'underlay-color': c.accent, 'underlay-opacity': 0.18, 'underlay-padding': 8, 'underlay-shape': 'ellipse' } },
   ];
   for (const [typ, s] of Object.entries(TYP_STIL)) {
     regeln.push({ selector: 'node[typ = "' + typ + '"]', style: { shape: s.form, 'border-color': s.farbe } });
@@ -100,6 +103,50 @@ export function netzZeigen(container, zustand, { beiOeffnen }) {
     lauf.run();
   }
 
+  // Neue Knoten (ohne Lage) bei ihren schon liegenden Nachbarn absetzen; in „frei“ legt fcose sie dann zurecht,
+  // die übrigen Knoten bleiben fest. Liegen sie außerhalb des Ausschnitts, zeigt die Ansicht wieder alles.
+  function neueLegen(neue) {
+    const alt = cy.nodes().not(neue);
+    neue.forEach((n) => {
+      const nachbarn = n.neighborhood('node').not(neue);
+      const basis = nachbarn.length ? nachbarn : alt;
+      const bb = basis.length ? basis.boundingBox() : { x1: 0, x2: 0, y1: 0, y2: 0 };
+      n.position({ x: (bb.x1 + bb.x2) / 2 + (Math.random() - 0.5) * 80, y: (bb.y1 + bb.y2) / 2 + (Math.random() - 0.5) * 80 });
+    });
+    const zeigen = () => {
+      const e = cy.extent();
+      const draussen = neue.some((n) => { const p = n.position(); return p.x < e.x1 || p.x > e.x2 || p.y < e.y1 || p.y > e.y2; });
+      if (draussen) cy.animate({ fit: { eles: cy.nodes(), padding: 40 } }, { duration: 300 });
+    };
+    if (aktuell === 'zeitlich') { preset(zeitlichePositionen(zustand.knoten)); return; }
+    if (aktuell !== 'frei') { zeigen(); return; }
+    const optionen = { name: 'fcose', animate: false, randomize: !alt.length, fit: !alt.length, padding: 40, quality: 'default' };
+    if (alt.length) optionen.fixedNodeConstraint = alt.map((n) => ({ nodeId: n.id(), position: { x: n.position('x'), y: n.position('y') } }));
+    const lauf = cy.layout(optionen);
+    lauf.one('layoutstop', () => { if (alt.length) zeigen(); if (aktuell === 'frei') speichernSpaeter(); });
+    lauf.run();
+  }
+
+  function aktualisieren(neuIds) {
+    const soll = elementeAusIndex(zustand.knoten);
+    const sollIds = new Set(soll.map((e) => e.data.id));
+    let neue = cy.collection();
+    cy.batch(() => {
+      cy.elements().filter((e) => !sollIds.has(e.id())).remove();
+      for (const e of soll) {
+        const da = cy.getElementById(e.data.id);
+        if (da.empty()) { const n = cy.add(e); if (n.isNode()) neue = neue.union(n); continue; }
+        if (da.isEdge() && !e.data.von && da.data('von')) da.removeData('von');
+        da.data(e.data);
+      }
+    });
+    if (!neue.length) return;
+    neueLegen(neue);
+    const markiert = neue.filter((n) => !neuIds || neuIds.has(n.id()));
+    markiert.addClass('neu');
+    setTimeout(() => { if (!cy.destroyed()) markiert.removeClass('neu'); }, NEU_MS);
+  }
+
   function ansichtSetzen(name) {
     if (!knoepfe[name]) name = 'frei';
     if (name === aktuell) return;
@@ -146,7 +193,7 @@ export function netzZeigen(container, zustand, { beiOeffnen }) {
   ansichtSetzen('frei');
   filterSetzen(zustand.filter);
   return {
-    cy, ansichtSetzen, filterSetzen,
+    cy, ansichtSetzen, filterSetzen, aktualisieren,
     zerstoeren() { speichernJetzt(); if (dunkel.removeEventListener) dunkel.removeEventListener('change', beiSchema); cy.destroy(); },
   };
 }

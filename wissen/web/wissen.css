@@ -37,6 +37,10 @@ main { padding-top: 8px; padding-bottom: 48px; min-height: 50vh; }
 .zeile { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
 .zeile:hover .titel, .zeile:focus-visible .titel { color: var(--accent); }
 .zeile:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* Neu dazugekommen (Diktat, anderes Gerät): kurz hervorgehoben, ohne Bewegung bei reduzierter Bewegung */
+.zeile.neu { animation: neu-aufleuchten 6s ease-out; }
+@keyframes neu-aufleuchten { from { background: color-mix(in srgb, var(--accent) 16%, transparent); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .zeile.neu { animation: none; box-shadow: inset 3px 0 0 var(--accent); } }
 .titel { font-weight: 500; font-size: 18px; }
 .meta { grid-column: 2; grid-row: 1; display: flex; gap: 14px; align-items: baseline; justify-content: flex-end; font: 400 12px/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
 .kurz { grid-column: 1 / -1; color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

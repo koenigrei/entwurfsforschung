@@ -41,6 +41,18 @@ export function elementeAusIndex(knoten) {
   return knotenEl.concat(kanten);
 }
 
+// Vergleicht die gezeigte Übersicht mit einer neu geladenen: geaendert, wenn sich irgendein Eintrag unterscheidet;
+// neu: IDs, die bisher nicht da waren (in der Reihenfolge der neuen Übersicht).
+export function uebersichtVergleichen(alt, neu) {
+  const a = liste(alt);
+  const n = liste(neu);
+  const bekannt = new Set(a.map((k) => k && k.id));
+  return {
+    geaendert: JSON.stringify(a) !== JSON.stringify(n),
+    neu: n.filter((k) => k && typeof k.id === 'string' && !bekannt.has(k.id)).map((k) => k.id),
+  };
+}
+
 export function filtern(knoten, { typ, tag, status, text } = {}) {
   const t = (text || '').trim().toLowerCase();
   const g = (tag || '').trim().toLowerCase();

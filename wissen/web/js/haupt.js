@@ -1,7 +1,8 @@
 // Einstieg der Oberfläche: Navigation per Hash (#liste, #netz, #k=<id>[&tab=…], #neu=…), Laden der Übersicht, Kopfleiste.
+// Die Übersicht wird regelmäßig neu geholt, solange die Seite sichtbar ist: Knoten aus dem Diktat erscheinen ohne Neuladen.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import * as api from './api.js';
-import { neuLinkLesen } from './modell.js';
+import { neuLinkLesen, uebersichtVergleichen } from './modell.js';
 import { listeRendern } from './liste.js';
 import { netzZeigen } from './netz.js';
 import { knotenZeigen, knotenSeiteAktiv, knotenBlockiert, knotenVerlassen } from './knoten.js';
@@ -9,7 +10,8 @@ import { schnellnotiz, neuVorschau } from './notieren.js';
 import { PROJEKT_LINK } from './einstellungen.js';
 
 // suche: Volltext-Treffer des Servers zum Suchtext q ({q, treffer: Map(id -> Ausschnitt)}) oder null.
-const zustand = { knoten: [], ansichten: {}, geladen: false, filter: { typ: '', tag: '', status: '', text: '' }, suche: null, ansicht: '', fehler: '' };
+// neu: IDs, die beim letzten Nachsehen dazugekommen sind (kurz hervorgehoben).
+const zustand = { knoten: [], ansichten: {}, geladen: false, filter: { typ: '', tag: '', status: '', text: '' }, suche: null, ansicht: '', fehler: '', neu: new Set() };
 window.__wissen = { zustand, cy: null };
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +40,44 @@ async function laden() {
   zeichnen();
 }
 
+// Nachsehen: holt die Übersicht still und zeichnet nur, wenn sich etwas geändert hat. Fehler (kurz offline,
+// Anmeldung abgelaufen) bleiben still; die gezeigten Daten gelten weiter. Ergebnis: true, wenn neu gezeichnet wurde.
+const NACHSEHEN_MS = 20000;
+const HERVORHEBEN_MS = 8000;
+let nachsehenLaeuft = null;
+let zuletztNachgesehen = 0;
+let neuZeit = null;
+function nachsehen() {
+  if (!zustand.geladen) return Promise.resolve(false);
+  if (nachsehenLaeuft) return nachsehenLaeuft;
+  zuletztNachgesehen = Date.now();
+  nachsehenLaeuft = (async () => {
+    let d;
+    try { d = await api.uebersicht(); } catch (e) { return false; }
+    const knoten = Array.isArray(d && d.knoten) ? d.knoten : [];
+    const v = uebersichtVergleichen(zustand.knoten, knoten);
+    if (!v.geaendert && !zustand.fehler) return false;
+    zustand.knoten = knoten;
+    // Die eigenen Positionen der Ansicht „frei“ bleiben: sie werden gerade vielleicht noch gespeichert.
+    const frei = zustand.ansichten && zustand.ansichten.frei;
+    zustand.ansichten = Object.assign({}, (d && d.ansichten) || {}, frei ? { frei } : {});
+    zustand.fehler = '';
+    zustand.neu = new Set(v.neu);
+    clearTimeout(neuZeit);
+    if (v.neu.length) neuZeit = setTimeout(() => { zustand.neu = new Set(); }, HERVORHEBEN_MS);
+    zeichnen();
+    return true;
+  })().finally(() => { nachsehenLaeuft = null; });
+  return nachsehenLaeuft;
+}
+window.__wissen.nachsehen = nachsehen;
+
+function sichtbar() { return document.visibilityState !== 'hidden'; }
+function nachsehenBeiRueckkehr() {
+  // Zurück in den Tab oder das Fenster (etwa vom Claude-Chat): sofort, aber nicht mehrmals in drei Sekunden.
+  if (sichtbar() && Date.now() - zuletztNachgesehen > 3000) nachsehen();
+}
+
 function zeichnen() {
   $('fehler').textContent = zustand.fehler;
   $('fehler').hidden = !zustand.fehler;
@@ -51,6 +91,14 @@ function netzSicherstellen() {
   if (zustand.ansicht !== 'netz' || !zustand.geladen) return;
   const box = $('netz');
   if (netz && netzKnoten === zustand.knoten) { netz.cy.resize(); netz.filterSetzen(zustand.filter); return; }
+  if (netz && zustand.knoten.length) {
+    // Neue Übersicht bei bestehendem Netz: Knoten und Kanten abgleichen, Ansicht und Positionen bleiben.
+    netzKnoten = zustand.knoten;
+    netz.aktualisieren(zustand.neu);
+    netz.cy.resize();
+    netz.filterSetzen(zustand.filter);
+    return;
+  }
   if (netz) { netz.zerstoeren(); netz = null; }
   netzKnoten = zustand.knoten;
   if (!zustand.knoten.length) {
@@ -142,6 +190,9 @@ function start() {
   window.addEventListener('hashchange', route);
   bereit = laden();
   route();
+  setInterval(() => { if (sichtbar()) nachsehen(); }, NACHSEHEN_MS);
+  document.addEventListener('visibilitychange', nachsehenBeiRueckkehr);
+  window.addEventListener('focus', nachsehenBeiRueckkehr);
 }
 
 start();

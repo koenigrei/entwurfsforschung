@@ -821,3 +821,70 @@ def test_konflikt_nach_ergaenzung(umgebung, seite):
     assert "Meine Fassung hier" in k.locator(".spalte").nth(0).inner_text()
     assert "Claudes Ergänzung" in k.locator(".spalte").nth(1).inner_text()
     assert "Claudes Ergänzung" in umgebung.knoten_datei(id)
+
+
+# --- Aktualisierung ohne Neuladen (Knoten, die der Konnektor oder ein anderes Gerät anlegt) ---
+
+def test_neuer_knoten_erscheint_in_liste(umgebung, seite):
+    knoten_php(umgebung, "Erster", "eins")
+    seite.goto(umgebung.seite + "#liste")
+    seite.locator("#liste .zeile", has_text="Erster").wait_for()
+    knoten_php(umgebung, "Aus dem Diktat", "zwei")
+    assert seite.evaluate("window.__wissen.nachsehen()") is True
+    zeile = seite.locator("#liste .zeile", has_text="Aus dem Diktat")
+    zeile.wait_for()
+    assert "neu" in zeile.get_attribute("class")
+    assert seite.evaluate("window.__wissen.nachsehen()") is False   # nichts Neues: keine zweite Änderung
+    assert seite.fehler == []
+
+
+def test_neuer_knoten_erscheint_im_netz_ohne_neuaufbau(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    seite.wait_for_timeout(1500)   # erstes Layout gespeichert
+    vorher = seite.evaluate("() => { window.__altesNetz = window.__wissen.cy; const o = {};"
+                            " window.__wissen.cy.nodes().forEach((n) => { o[n.id()] = n.position(); }); return o; }")
+    id = knoten_php(umgebung, "Delta", "baut auf [[alpha]] auf")
+    seite.evaluate("window.dispatchEvent(new Event('focus'))")   # zurück ins Fenster: sofort nachsehen
+    seite.wait_for_function("(id) => window.__wissen.cy.$id(id).nonempty()", arg=id)
+    assert seite.evaluate("window.__wissen.cy === window.__altesNetz")   # kein Neuaufbau, Ansicht bleibt
+    assert seite.evaluate("window.__wissen.cy.nodes().length") == 4
+    assert seite.evaluate("(id) => window.__wissen.cy.$id('e:' + id + '>alpha').nonempty()", id)
+    assert seite.evaluate("(id) => window.__wissen.cy.$id(id).hasClass('neu')", id)
+    nachher = seite.evaluate("() => { const o = {}; window.__wissen.cy.nodes().forEach((n) => { o[n.id()] = n.position(); }); return o; }")
+    for k, p in vorher.items():
+        assert round(nachher[k]["x"]) == round(p["x"]) and round(nachher[k]["y"]) == round(p["y"]), k
+    seite.wait_for_timeout(1500)   # die Lage des neuen Knotens wird gespeichert
+    pos = seite.evaluate("fetch('api.php?aktion=uebersicht').then((r) => r.json()).then((d) => d.ansichten.frei.positionen)")
+    assert id in pos
+    assert seite.fehler == []
+
+
+def test_geaenderter_titel_und_entfernter_knoten_im_netz(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    php_lib(umgebung, 'wissen_papierkorb("gamma", "web");')
+    assert seite.evaluate("window.__wissen.nachsehen()") is True
+    seite.wait_for_function("() => window.__wissen.cy.$id('gamma').empty()")
+    assert seite.evaluate("window.__wissen.cy.edges().length") == 1   # gamma>beta ist mit gamma verschwunden
+    assert seite.fehler == []
+
+
+def test_nachsehen_laesst_offene_bearbeitung_stehen(umgebung, seite):
+    id = knoten_php(umgebung, "Offen", "alt")
+    seite.goto(umgebung.seite + "#k=" + id)
+    seite.get_by_label("Text der Notiz").fill("halb geschrieben")
+    knoten_php(umgebung, "Anderswo angelegt", "neu")
+    assert seite.evaluate("window.__wissen.nachsehen()") is True
+    assert seite.evaluate("location.hash").startswith("#k=" + id)
+    assert seite.get_by_label("Text der Notiz").input_value() == "halb geschrieben"
+    assert seite.evaluate("window.__wissen.zustand.knoten.length") == 2
+    assert seite.fehler == []
+
+
+def test_nachsehen_ohne_netz_fehler_bleibt_still(umgebung, seite):
+    knoten_php(umgebung, "Da", "eins")
+    seite.goto(umgebung.seite + "#liste")
+    seite.locator("#liste .zeile", has_text="Da").wait_for()
+    seite.route("**/api.php?aktion=uebersicht*", lambda r: r.abort())
+    assert seite.evaluate("window.__wissen.nachsehen()") is False
+    assert seite.locator("#fehler").is_hidden()   # kurzer Ausfall: keine Fehlermeldung, die Liste bleibt
+    assert seite.locator("#liste .zeile", has_text="Da").count() == 1
