@@ -888,3 +888,93 @@ def test_nachsehen_ohne_netz_fehler_bleibt_still(umgebung, seite):
     assert seite.evaluate("window.__wissen.nachsehen()") is False
     assert seite.locator("#fehler").is_hidden()   # kurzer Ausfall: keine Fehlermeldung, die Liste bleibt
     assert seite.locator("#liste .zeile", has_text="Da").count() == 1
+
+
+# --- Verbindungen im Netz zeichnen ---
+
+def tippen(seite, id):
+    seite.evaluate("(id) => window.__wissen.cy.$id(id).emit('tap')", id)
+
+
+def test_verbinden_zeichnen_mit_grund(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    knopf = seite.get_by_role("button", name="+ verbinden")
+    knopf.click()
+    assert knopf.get_attribute("aria-pressed") == "true"
+    seite.get_by_text("Ersten Knoten wählen").wait_for()
+    tippen(seite, "alpha")
+    seite.get_by_text("Zweiten Knoten wählen").wait_for()
+    tippen(seite, "gamma")
+    seite.wait_for_function("() => window.__wissen.cy.$id('e:alpha>gamma').nonempty()")
+    grund = seite.get_by_label("Warum? (optional)")
+    grund.wait_for()
+    assert '"von":"reinhard"' in umgebung.knoten_datei("alpha")
+    grund.fill("gleiche Quelle")
+    grund.press("Enter")
+    seite.wait_for_function("() => window.__wissen.cy.$id('e:alpha>gamma').data('grund') === 'gleiche Quelle'")
+    assert "gleiche Quelle" in umgebung.knoten_datei("alpha")
+    assert seite.evaluate("window.__wissen.cy.$id('e:alpha>gamma').data('von')") == "hand"
+    assert "gleiche Quelle" not in umgebung.knoten_datei("alpha").split("---")[-1]   # nicht im Text
+    assert knopf.get_attribute("aria-pressed") == "true"   # weiterzeichnen möglich
+    seite.keyboard.press("Escape")
+    seite.keyboard.press("Escape")
+    assert knopf.get_attribute("aria-pressed") == "false"
+    assert seite.fehler == []
+
+
+def test_verbinden_vorhandene_verbindung(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    vorher = umgebung.knoten_datei("alpha")
+    seite.get_by_role("button", name="+ verbinden").click()
+    tippen(seite, "alpha")
+    tippen(seite, "beta")   # beta verweist im Text schon auf alpha
+    seite.get_by_text("Diese Verbindung gibt es schon.").wait_for()
+    seite.get_by_text("steht im Text von Beta").wait_for()
+    assert umgebung.knoten_datei("alpha") == vorher
+    assert seite.evaluate("window.__wissen.cy.edges().length") == 2
+    assert seite.fehler == []
+
+
+def test_verbinden_gleicher_knoten_hebt_auswahl_auf(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    seite.get_by_role("button", name="+ verbinden").click()
+    tippen(seite, "alpha")
+    tippen(seite, "alpha")
+    seite.get_by_text("Ersten Knoten wählen").wait_for()
+    assert '"von":"reinhard"' not in umgebung.knoten_datei("alpha")
+    assert seite.evaluate("location.hash") == "#netz"   # zweites Tippen öffnet im Zeichenmodus keine Knotenseite
+
+
+def test_gezeichnete_verbindung_loesen(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    seite.get_by_role("button", name="+ verbinden").click()
+    tippen(seite, "alpha")
+    tippen(seite, "gamma")
+    seite.get_by_label("Warum? (optional)").wait_for()
+    seite.get_by_role("button", name="Verbindung lösen").click()
+    seite.wait_for_function("() => window.__wissen.cy.$id('e:alpha>gamma').empty()")
+    assert '"von":"reinhard"' not in umgebung.knoten_datei("alpha")
+    assert seite.fehler == []
+
+
+def test_kante_aus_text_antippen(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    seite.evaluate("window.__wissen.cy.$id('e:beta>alpha').emit('tap')")
+    seite.get_by_text("steht im Text von Beta").wait_for()
+    assert seite.get_by_role("button", name="Verbindung lösen").count() == 0
+    seite.get_by_role("link", name="Zum Text von Beta").click()
+    seite.wait_for_function("() => location.hash.startsWith('#k=beta')")
+    assert seite.fehler == []
+
+
+def test_claude_kante_antippen_zeigt_grund(umgebung, seite):
+    netz_drei_knoten(seite, umgebung)
+    php_lib(umgebung, 'wissen_verbindung_setzen("gamma", "alpha", "claude", "beide über Sichtbarkeit", "mcp");')
+    seite.evaluate("window.__wissen.nachsehen()")
+    seite.wait_for_function("() => window.__wissen.cy.$id('e:gamma>alpha').nonempty()")
+    seite.evaluate("window.__wissen.cy.$id('e:gamma>alpha').emit('tap')")
+    seite.get_by_text("Vorschlag von Claude").wait_for()
+    seite.get_by_text("beide über Sichtbarkeit").wait_for()
+    seite.get_by_role("button", name="Schließen").click()
+    seite.get_by_text("Vorschlag von Claude").wait_for(state="hidden")
+    assert seite.fehler == []

@@ -381,6 +381,11 @@ pruefe(wissen_juengst_angelegt('Frisch Angelegt', 'Der Inhalt', 15) === ['id' =>
 $ie = wissen_index_eintrag('x', ['verbindungen' => [['ziel' => 'p', 'von' => 'claude'], ['ziel' => 'q', 'von' => 'web'], ['ziel' => 'p', 'von' => 'claude'], ['ziel' => 'r', 'von' => 'claude']]], 'siehe [[s]]');
 pruefe($ie['von_claude'] === ['p', 'r'], 'index_von_claude');
 pruefe(wissen_index_eintrag('y', [], '')['von_claude'] === [], 'index_von_claude: leer');
+
+// index_kanten: Verbindungen aus dem Kopf mit Herkunft und Grund (Text-Links nicht), je Ziel einmal
+$ie = wissen_index_eintrag('x', ['verbindungen' => [['ziel' => 'p', 'von' => 'claude', 'begruendung' => 'gleiche Methode'], ['ziel' => 'q', 'von' => 'reinhard'], ['ziel' => 'p', 'von' => 'web'], 'kaputt']], 'siehe [[s]]');
+pruefe($ie['kanten'] === [['ziel' => 'p', 'von' => 'claude', 'begruendung' => 'gleiche Methode'], ['ziel' => 'q', 'von' => 'reinhard', 'begruendung' => '']], 'index_kanten');
+pruefe(wissen_index_eintrag('y', [], '')['kanten'] === [], 'index_kanten: leer');
 // fm_flussliste_raute_unklar
 $fr = wissen_fm_lesen("---\ntitel: T\ntags: [a #b]\n---\nR");
 pruefe($fr['unklar'] === ['tags: [a #b]'], 'fm_flussliste_raute_unklar: gemeldet');

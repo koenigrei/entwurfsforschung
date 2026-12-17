@@ -142,6 +142,9 @@ function api_post($aktion) {
     switch ($aktion) {
         case 'anlegen': return api_anlegen($d);
         case 'speichern': return api_speichern($d);
+        case 'verbinden':
+            $grund = array_key_exists('begruendung', $d) ? $d['begruendung'] : '';
+            return ['stand' => wissen_verbindung_zeichnen(api_text($d, 'id', 'id'), api_text($d, 'ziel', 'ziel'), $grund)];
         case 'verbindung_loesen':
             return ['stand' => wissen_verbindung_loesen(api_text($d, 'id', 'id'), api_text($d, 'ziel', 'ziel'), api_text($d, 'stand', 'stand'), 'web')];
         case 'ansicht':

@@ -1,9 +1,11 @@
 // Netzansicht mit Cytoscape: Ansicht „frei“ (gespeicherte Positionen, fcose für neue Knoten), „zeitlich“, „thematisch“ (falls vorhanden).
 // Klick hebt Nachbarn hervor, Doppelklick oder zweites Tippen öffnet die Knotenseite. Farben kommen zur Laufzeit aus den CSS-Variablen.
+// „+ verbinden“: erst den einen, dann den anderen Knoten antippen; die Verbindung kommt in den Kopf des ersten Knotens
+// (von: reinhard), ein Grund ist freiwillig. Antippen einer Linie zeigt Herkunft und Grund, gezeichnete und Claudes lassen sich lösen.
 // aktualisieren() gleicht das Netz mit einer neuen Übersicht ab, ohne es neu aufzubauen: neue Knoten kommen zu ihren Nachbarn.
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
-import { elementeAusIndex, zeitlichePositionen, filtern, TYP_STIL } from './modell.js';
-import { ansichtSpeichern } from './api.js';
+import { elementeAusIndex, zeitlichePositionen, filtern, TYP_STIL, kanteFinden, wikilinkIds } from './modell.js';
+import { ansichtSpeichern, verbinden, verbindungLoesen, knoten as knotenLesen } from './api.js';
 import { el } from './dom.js';
 
 const SPEICHER_RUHE_MS = 1000;
@@ -28,10 +30,13 @@ function stil(c) {
     { selector: 'node[status = "ruht"]', style: { opacity: 0.45 } },
     { selector: 'edge', style: { width: 1, 'line-color': c.muted, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'target-arrow-color': c.muted, 'arrow-scale': 0.7 } },
     { selector: 'edge[von = "claude"]', style: { 'line-color': c.accent, 'target-arrow-color': c.accent } },
+    { selector: 'edge[von = "hand"]', style: { width: 1.5, 'line-color': c.ink, 'target-arrow-color': c.ink } },
     { selector: '.blass', style: { opacity: 0.12 } },
     { selector: 'node.gewaehlt', style: { 'border-width': 4, 'border-color': c.accent } },
     { selector: 'edge.nah', style: { width: 2, 'line-color': c.ink, 'target-arrow-color': c.ink } },
     { selector: 'edge.nah[von = "claude"]', style: { 'line-color': c.accent, 'target-arrow-color': c.accent } },
+    { selector: 'node.quelle', style: { 'border-width': 4, 'border-color': c.accent, 'border-style': 'double' } },
+    { selector: 'edge.gezeigt', style: { width: 3, 'line-color': c.accent, 'target-arrow-color': c.accent } },
     { selector: 'node.neu', style: { 'border-width': 4, 'border-color': c.accent, 'underlay-color': c.accent, 'underlay-opacity': 0.18, 'underlay-padding': 8, 'underlay-shape': 'ellipse' } },
   ];
   for (const [typ, s] of Object.entries(TYP_STIL)) {
@@ -45,7 +50,7 @@ function gespeichertePositionen(zustand, name) {
   return a && a.positionen && typeof a.positionen === 'object' ? a.positionen : {};
 }
 
-export function netzZeigen(container, zustand, { beiOeffnen }) {
+export function netzZeigen(container, zustand, { beiOeffnen, beiAenderung }) {
   const cytoscape = window.cytoscape;
   if (!fcoseRegistriert && window.cytoscapeFcose) { cytoscape.use(window.cytoscapeFcose); fcoseRegistriert = true; }
   container.replaceChildren();
@@ -55,8 +60,13 @@ export function netzZeigen(container, zustand, { beiOeffnen }) {
   const knoepfe = {};
   const leiste = el('div', { class: 'chips netzleiste', role: 'group', 'aria-label': 'Netzansicht' },
     knopfDaten.map(([name, text]) => (knoepfe[name] = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => ansichtSetzen(name) }, text))));
+  const zeichnenKnopf = el('button', { type: 'button', class: 'chip zeichnen', 'aria-pressed': 'false', onclick: () => zeichnenSetzen(!zeichnenAn) }, '+ verbinden');
+  const hinweis = el('span', { class: 'netzhinweis', 'aria-live': 'polite' });
+  const kopfzeile = el('div', { class: 'netzkopf' }, leiste, el('div', { class: 'chips netzleiste' }, zeichnenKnopf), hinweis);
   const flaeche = el('div', { class: 'netzflaeche' });
-  container.append(leiste, flaeche);
+  const feld = el('div', { class: 'kantenfeld', hidden: true, role: 'group', 'aria-label': 'Verbindung' });
+  container.append(kopfzeile, el('div', { class: 'netzrahmen' }, flaeche, feld));
+  const aenderung = () => (beiAenderung ? Promise.resolve(beiAenderung()) : Promise.resolve());
 
   const cy = cytoscape({
     container: flaeche, elements: elementeAusIndex(zustand.knoten), style: stil(farben()),
@@ -173,14 +183,130 @@ export function netzZeigen(container, zustand, { beiOeffnen }) {
     n.connectedEdges().addClass('nah');
   }
 
+  // ---- Verbindungen zeichnen und ansehen ----
+  let zeichnenAn = false;
+  let quelle = null;
+  const titel = (id) => { const n = cy.$id(id); return n.nonempty() ? n.data('label') : id; };
+
+  function zeichnenSetzen(an) {
+    zeichnenAn = an;
+    zeichnenKnopf.setAttribute('aria-pressed', String(an));
+    quelleSetzen(null);
+    if (!an) hinweis.textContent = '';
+  }
+  function quelleSetzen(n) {
+    if (quelle) quelle.removeClass('quelle');
+    quelle = n;
+    if (n) n.addClass('quelle');
+    if (zeichnenAn) hinweis.textContent = n ? 'Zweiten Knoten wählen (zu „' + n.data('label') + '“)' : 'Ersten Knoten wählen';
+  }
+  function beiTaste(ev) {
+    if (ev.key !== 'Escape') return;
+    if (!feld.hidden) { feldSchliessen(); return; }
+    if (zeichnenAn) zeichnenSetzen(false);
+  }
+  document.addEventListener('keydown', beiTaste);
+
+  async function zeichnenAuf(n) {
+    if (!quelle) { quelleSetzen(n); return; }
+    if (quelle.id() === n.id()) { quelleSetzen(null); return; }
+    const a = quelle.id();
+    const b = n.id();
+    quelleSetzen(null);
+    const da = kanteFinden(zustand.knoten, a, b);
+    if (da) { kanteZeigen(da.von, da.ziel, 'Diese Verbindung gibt es schon.'); return; }
+    try {
+      await verbinden(a, b, '');
+    } catch (e) {
+      hinweis.textContent = 'Verbinden fehlgeschlagen: ' + (e.message || 'Fehler');
+      return;
+    }
+    if (cy.$id('e:' + a + '>' + b).empty()) cy.add({ data: { id: 'e:' + a + '>' + b, source: a, target: b, von: 'hand', grund: '' } });
+    kanteZeigen(a, b, 'Verbunden.', true);
+    aenderung();
+  }
+
+  function feldSchliessen() {
+    feld.hidden = true;
+    feld.replaceChildren();
+    cy.edges().removeClass('gezeigt');
+  }
+
+  // Herkunft: hand (gezeichnet oder im Kopf), claude (Vorschlag), sonst nur im Text der Quelle verlinkt.
+  function kanteZeigen(a, b, meldung, fokus) {
+    const kante = cy.$id('e:' + a + '>' + b);
+    cy.edges().removeClass('gezeigt');
+    kante.addClass('gezeigt');
+    const von = kante.data('von');
+    const grund = kante.data('grund') || '';
+    const status = el('p', { class: 'hinweis', 'aria-live': 'polite', text: meldung || '' });
+    const teile = [
+      el('p', { class: 'kantentitel' }, el('b', { text: titel(a) }), ' → ', el('b', { text: titel(b) })),
+    ];
+    if (von === 'hand') {
+      teile.push(el('p', { class: 'hinweis', text: 'von dir gezeichnet' }));
+      const eingabe = el('input', { type: 'text', class: 'grundfeld', maxlength: '1000', value: grund, 'aria-label': 'Warum? (optional)', placeholder: 'Warum? (optional)' });
+      const sichern = async () => {
+        try {
+          await verbinden(a, b, eingabe.value);
+          kante.data('grund', eingabe.value.trim());
+          status.textContent = 'Grund gespeichert.';
+          aenderung();
+        } catch (e) { status.textContent = 'Speichern fehlgeschlagen: ' + (e.message || 'Fehler'); }
+      };
+      eingabe.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); sichern(); } });
+      teile.push(el('div', { class: 'kantenzeile' }, eingabe, el('button', { type: 'button', class: 'knopf klein', onclick: sichern }, 'Grund speichern')));
+    } else if (von === 'claude') {
+      teile.push(el('p', { class: 'hinweis', text: 'Vorschlag von Claude' }));
+      if (grund) teile.push(el('p', { class: 'grund', text: grund }));
+    } else {
+      teile.push(el('p', { class: 'hinweis', text: 'steht im Text von ' + titel(a) }));
+    }
+    const knoepfe = el('div', { class: 'kantenzeile' });
+    if (von === 'hand' || von === 'claude') {
+      knoepfe.append(el('button', { type: 'button', class: 'knopf klein gefahr', onclick: async () => {
+        try {
+          const k = await knotenLesen(a);
+          await verbindungLoesen(a, b, k.stand);
+          if (wikilinkIds(k.rumpf || '').includes(b)) {
+            kante.removeData('von'); kante.removeData('grund');
+            kanteZeigen(a, b, 'Gelöst. Die Verbindung steht aber auch im Text und bleibt deshalb.');
+          } else {
+            kante.remove();
+            feldSchliessen();
+            hinweis.textContent = 'Verbindung gelöst.';
+          }
+          aenderung();
+        } catch (e) { status.textContent = 'Lösen fehlgeschlagen: ' + (e.message || (e.konflikt ? 'der Knoten wurde gerade geändert' : 'Fehler')); }
+      } }, 'Verbindung lösen'));
+    } else {
+      knoepfe.append(el('a', { class: 'knopf klein', href: '#k=' + a }, 'Zum Text von ' + titel(a)));
+    }
+    knoepfe.append(el('button', { type: 'button', class: 'knopf klein', onclick: feldSchliessen }, 'Schließen'));
+    teile.push(knoepfe, status);
+    feld.replaceChildren(...teile);
+    feld.hidden = false;
+    if (feld.scrollIntoView) feld.scrollIntoView({ block: 'nearest' });
+    // Liegt die Verbindung (samt Knoten) unter dem Feld, das Netz so weit nach unten schieben, dass sie frei wird.
+    const bb = kante.union(kante.connectedNodes()).renderedBoundingBox();
+    const unten = feld.offsetTop + feld.offsetHeight + 16;
+    const rechts = feld.offsetLeft + feld.offsetWidth;
+    if (bb.y1 < unten && bb.x1 < rechts) cy.animate({ panBy: { x: 0, y: unten - bb.y1 } }, { duration: 200 });
+    const eingabe = feld.querySelector('input');
+    if (fokus && eingabe) eingabe.focus({ preventScroll: true });
+  }
+
   cy.on('tap', 'node', (ev) => {
     const n = ev.target;
+    if (zeichnenAn) { zeichnenAuf(n); return; }
     if (n.hasClass('gewaehlt')) beiOeffnen(n.id());
     else hervorheben(n);
   });
-  cy.on('dbltap', 'node', (ev) => beiOeffnen(ev.target.id()));
+  cy.on('dbltap', 'node', (ev) => { if (!zeichnenAn) beiOeffnen(ev.target.id()); });
+  cy.on('tap', 'edge', (ev) => kanteZeigen(ev.target.source().id(), ev.target.target().id()));
   cy.on('tap', (ev) => {
     if (ev.target !== cy) return;
+    if (zeichnenAn) { quelleSetzen(null); return; }
     cy.elements().removeClass('blass gewaehlt nah');
     filterSetzen(zustand.filter);
   });
@@ -194,6 +320,6 @@ export function netzZeigen(container, zustand, { beiOeffnen }) {
   filterSetzen(zustand.filter);
   return {
     cy, ansichtSetzen, filterSetzen, aktualisieren,
-    zerstoeren() { speichernJetzt(); if (dunkel.removeEventListener) dunkel.removeEventListener('change', beiSchema); cy.destroy(); },
+    zerstoeren() { speichernJetzt(); document.removeEventListener('keydown', beiTaste); if (dunkel.removeEventListener) dunkel.removeEventListener('change', beiSchema); cy.destroy(); },
   };
 }

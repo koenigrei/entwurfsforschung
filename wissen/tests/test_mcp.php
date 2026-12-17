@@ -190,7 +190,7 @@ try {
     pruefe($r[0] === 200 && is_array($r[1]) && stripos((string)kopfzeile($r[3], 'Content-Type'), 'application/json') === 0, 'auth: Accept mit text/event-stream liefert JSON');
 
     // Handbearbeiteter, kaputter Index: saubere JSON-Antwort ohne PHP-Warnungstext
-    file_put_contents($daten . '/index.json', json_encode([['id' => 'ohne_titel'], 'quatsch', ['id' => 'x', 'tags' => 'kein_array']]));
+    file_put_contents($daten . '/index.json', json_encode([['id' => 'ohne_titel', 'kanten' => []], 'quatsch', ['id' => 'x', 'tags' => 'kein_array']]));
     touch($daten . '/index.json', time() + 5);
     $r = rpc('tools/call', ['name' => 'wissen_ueberblick', 'arguments' => new stdClass]);
     pruefe($r[0] === 200 && is_array($r[1]) && $r[1]['result']['structuredContent']['anzahl'] === 2

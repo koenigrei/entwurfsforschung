@@ -8,16 +8,22 @@ Stand: 13.12.2026 (Stufe 0 bestanden, Stufe 1 live und in main; Stufe 2 in Arbei
 ## Was es gibt
 
 - Bibliothek `gemeinsam/wissen_lib.php` mit Tests in `tests/`.
-- Konnektor `konnektor/mcp.php`, live unter `https://entwurfsforschung.de/dienst/wissen/mcp.php`. Live ist noch ein Werkzeug (`wissen_ueberblick`), im Zweig `wissen-stufe2` sind es acht (siehe unten). Drei erfundene Beispielknoten in `beispiele/`.
-- Oberfläche `web/` (Liste, Netz, Knotenseite, Schnellnotiz, Bilder) und `web/api.php`, live unter `https://entwurfsforschung.de/intern/wissen/` (Basic Auth). Kachel „Wissensmanagement“ auf `intern/`. Sicherung der alten Startseite: `intern/index.html.vor_wissen` auf dem Server.
+- Konnektor `konnektor/mcp.php`, live unter `https://entwurfsforschung.de/dienst/wissen/mcp.php`. Live mit acht Werkzeugen (siehe Stufe 2). Drei erfundene Beispielknoten in `beispiele/`.
+- Oberfläche `web/` (Liste, Netz mit Zeichnen von Verbindungen, Knotenseite, Schnellnotiz, Bilder; aktualisiert sich selbst) und `web/api.php`, live unter `https://entwurfsforschung.de/intern/wissen/` (Basic Auth). Kachel „Wissensmanagement“ auf `intern/`. Sicherung der alten Startseite: `intern/index.html.vor_wissen` auf dem Server.
 - Hochladeskript `werkzeuge/hochladen.py` (eine SSH-Verbindung pro Lauf) und `werkzeuge/schluessel.py`.
 - Der Konnektor-Schlüssel liegt in `%USERPROFILE%\.entwurfsforschung\wissen.json` (Feld `konnektor_schluessel`). Er steht nie im Repo.
 
 ## Stand der Arbeit
 
-### Stufe 2 (Diktat), in Arbeit
+### Nach Stufe 2 (17.12.2026)
 
-Plan: `_prozess/konzepte/2026-12-13_Wissensmanagement/PLAN_stufe2.md` im Repo Planungsgrundlagen. Gearbeitet wird im Worktree `entwurfsforschung_wissen2`, Zweig `wissen-stufe2`. Nichts davon ist hochgeladen.
+- Selbst-Aktualisierung: Die Seite holt die Übersicht alle 20 s, solange sie sichtbar ist, und sofort bei Rückkehr in Tab oder Fenster. Gezeichnet wird nur bei Änderung; das Netz wird abgeglichen statt neu aufgebaut (neue Knoten bei ihren Nachbarn, die übrigen bleiben liegen), neue Knoten leuchten kurz auf. Fehler beim Nachsehen bleiben still, offene Bearbeitung bleibt unberührt.
+- Verbindungen zeichnen: Knopf „+ verbinden“ in der Netzleiste, dann zwei Knoten antippen. Die Verbindung kommt in den Kopf des ersten Knotens (`von: reinhard`, Grund freiwillig, Aktion `verbinden` in `api.php`), nie in den Text. Antippen einer Linie zeigt Herkunft (gezeichnet, Vorschlag von Claude, im Text) und Grund; gezeichnete und Claudes Verbindungen lassen sich dort lösen, Text-Verbindungen führen zum Text. Gezeichnete Linien sind dunkel, Claudes in Akzentfarbe, reine Text-Links grau. Der Index trägt dafür je Knoten `kanten` (Ziel, Herkunft, Grund); ein älterer Index ohne dieses Feld wird neu aufgebaut.
+- Für Stufe 3 vorgesehen: Verbindungen ohne Grund finden und Gründe als Vorschlag in den Claude-Tab legen.
+
+### Stufe 2 (Diktat), abgeschlossen
+
+Plan: `_prozess/konzepte/2026-12-13_Wissensmanagement/PLAN_stufe2.md` im Repo Planungsgrundlagen. Live seit 13.12.2026, von Reinhard am 17.12.2026 mit einem diktierten Knoten abgenommen.
 
 - Task 1, fertig: Bibliothek kann ergänzen (`## Ergänzung aus dem Chat`), Eingang abschließen (Urnotiz unter `## Ursprüngliche Notiz`, sonst 409), Nachbarn lesen, fehlende Ziele finden, Doppelanlegen erkennen; Index kennt Claude-Kanten.
 - Task 2, fertig: Konnektor mit acht Werkzeugen (`wissen_ueberblick`, `wissen_suchen`, `knoten_lesen`, `knoten_anlegen`, `knoten_ergaenzen`, `verbindung_setzen`, `claude_dokument_ablegen`, `eingang_abschliessen`). Unbekannte Ziele werden abgelehnt, ein zweites `knoten_anlegen` liefert `doppelt: true`, eine Verbindung von Reinhard wird nie überschrieben (`vorhanden: true`).
@@ -25,7 +31,7 @@ Plan: `_prozess/konzepte/2026-12-13_Wissensmanagement/PLAN_stufe2.md` im Repo Pl
 - Task 4, fertig: `projekt_anweisungen.md` in der Fassung Stufe 2 (Diktat: Überblick, Spiegeln, höchstens zwei Rückfragen, Entwurf, Anlegen erst nach Ja mit Gespräch, Rückfall `#neu=` nur mit Code-Werkzeug) und `STUFE2_TEST.md` (Abnahme am Handy, Teile A bis E).
 - Task 5, fertig: Claude Code über `werkzeuge/kopfzeilen.py` (headersHelper) angebunden, Skill `wissensmanagement`.
 - 13.12.2026, Nachbesserung nach der Abschlussprüfung: Doppelschutz vergleicht den ganzen Text (gleicher Titel, anderer Text: Fehler mit Hinweis auf `knoten_ergaenzen`), `eingang_abschliessen` verlangt den `stand` aus `knoten_lesen`, ungültige und fehlende IDs in einer Meldung, `unbekannte_wikilinks`, Ergänzungen zusätzlich im Claude-Tab, Projektanweisungen und Skill angepasst. Bericht: `.superpowers/sdd/PLAN_stufe2/final-fix-report.md` (nur im Worktree).
-- Offen: Task 6 (hochladen, Prüfung, Abnahme durch Reinhard nach `STUFE2_TEST.md`). Erst nach dem Hochladen die neuen Projektanweisungen in claude.ai einsetzen.
+- Task 6, fertig: hochgeladen und geprüft; Abnahme durch Reinhard am 17.12.2026.
 
 ### Stufe 0 und 1
 

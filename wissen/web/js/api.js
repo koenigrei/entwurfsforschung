@@ -23,6 +23,7 @@ export const knoten = (id) => lesen({ aktion: 'knoten', id });
 export const suche = (q, typ, tag) => lesen({ aktion: 'suche', q: q || '', typ: typ || '', tag: tag || '' });
 export const anlegen = (felder) => schreiben({ aktion: 'anlegen', ...felder });
 export const speichern = (id, kopf, rumpf, stand) => schreiben({ aktion: 'speichern', id, kopf, rumpf, stand });
+export const verbinden = (id, ziel, begruendung) => schreiben({ aktion: 'verbinden', id, ziel, begruendung: begruendung || '' });
 export const verbindungLoesen = (id, ziel, stand) => schreiben({ aktion: 'verbindung_loesen', id, ziel, stand });
 export const ansichtSpeichern = (positionen) => schreiben({ aktion: 'ansicht', name: 'frei', positionen });
 export const papierkorb = (id) => schreiben({ aktion: 'papierkorb', id });

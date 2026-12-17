@@ -195,6 +195,35 @@ try {
             && stripos((string)kopfzeile($r[3], 'X-Robots-Tag'), 'noindex') === 0, 'k: Schutzkopfzeilen Antwort ' . $i);
     }
 
+    // (v) Verbindung zeichnen: von reinhard, Grund optional, erneut mit Grund ersetzt sie; Ziel muss existieren
+    $va = post(['aktion' => 'anlegen', 'titel' => 'Verbinden A'])[1]['id'];
+    $vb = post(['aktion' => 'anlegen', 'titel' => 'Verbinden B'])[1]['id'];
+    $r = post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => $vb]);
+    pruefe($r[0] === 200 && isset($r[1]['stand']), 'v: verbinden liefert stand ' . $r[0] . ' ' . $r[2]);
+    $u = get('aktion=uebersicht');
+    $e = array_values(array_filter($u[1]['knoten'], function ($k) use ($va) { return $k['id'] === $va; }))[0];
+    pruefe(in_array($vb, $e['verbindungen'], true) && $e['kanten'] === [['ziel' => $vb, 'von' => 'reinhard', 'begruendung' => '']], 'v: Kante im Index, von reinhard');
+    $r = post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => $vb, 'begruendung' => 'gleiche Frage']);
+    $u = get('aktion=uebersicht');
+    $e = array_values(array_filter($u[1]['knoten'], function ($k) use ($va) { return $k['id'] === $va; }))[0];
+    pruefe($r[0] === 200 && $e['kanten'] === [['ziel' => $vb, 'von' => 'reinhard', 'begruendung' => 'gleiche Frage']], 'v: Grund nachgetragen, keine zweite Kante');
+    pruefe(strpos(file_get_contents($daten . '/knoten/' . $va . '.md'), 'gleiche Frage') !== false, 'v: Grund im Kopf der Datei');
+    pruefe(post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => 'gibt_es_nicht'])[0] === 404, 'v: fehlendes Ziel 404');
+    pruefe(post(['aktion' => 'verbinden', 'id' => 'gibt_es_nicht', 'ziel' => $va])[0] === 404, 'v: fehlende Quelle 404');
+    pruefe(post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => $va])[0] === 400, 'v: mit sich selbst 400');
+    pruefe(post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => $vb, 'begruendung' => ['x']])[0] === 400, 'v: Grund kein Text 400');
+    pruefe(post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => $vb], [])[0] === 403, 'v: ohne X-Wissen 403');
+    pruefe(post(['aktion' => 'verbinden', 'id' => $va, 'ziel' => $vb], ['X-Wissen: 1'], $gast['url'] . '/intern/wissen/api.php')[0] === 403, 'v: gast 403');
+
+    // (w) alter Index ohne „kanten“ wird neu aufgebaut
+    $alt = json_decode(file_get_contents($daten . '/index.json'), true);
+    foreach ($alt as &$x) unset($x['kanten']);
+    unset($x);
+    file_put_contents($daten . '/index.json', json_encode($alt));
+    touch($daten . '/index.json', time() + 5);
+    $u = get('aktion=uebersicht');
+    pruefe($u[0] === 200 && isset($u[1]['knoten'][0]['kanten']), 'w: alter Index ohne kanten neu aufgebaut');
+
     // Robustheit: Ausnahme der Bibliothek leakt keinen Pfad
     rename($daten . '/index.json', $daten . '/index.json.weg');
     mkdir($daten . '/index.json');   // Verzeichnis statt Datei: Schreiben scheitert mit RuntimeException

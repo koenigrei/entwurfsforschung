@@ -110,7 +110,7 @@ function netzSicherstellen() {
     window.__wissen.cy = null;
     return;
   }
-  netz = netzZeigen(box, zustand, { beiOeffnen: (id) => { location.hash = '#k=' + id; } });
+  netz = netzZeigen(box, zustand, { beiOeffnen: (id) => { location.hash = '#k=' + id; }, beiAenderung: () => laden() });
 }
 
 let neuOffen = false;

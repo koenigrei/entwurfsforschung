@@ -420,6 +420,19 @@ function wissen_von_claude($kopf) {
     return $z;
 }
 
+// Verbindungen aus dem Kopf mit Herkunft und Grund, je Ziel die erste (für Linienfarbe und Grund im Netz).
+function wissen_kanten($kopf) {
+    $aus = [];
+    $gesehen = [];
+    foreach (isset($kopf['verbindungen']) && is_array($kopf['verbindungen']) ? $kopf['verbindungen'] : [] as $v) {
+        if (!is_array($v) || !isset($v['ziel']) || !is_string($v['ziel']) || isset($gesehen[$v['ziel']])) continue;
+        $gesehen[$v['ziel']] = true;
+        $aus[] = ['ziel' => $v['ziel'], 'von' => isset($v['von']) && is_string($v['von']) ? $v['von'] : '',
+            'begruendung' => isset($v['begruendung']) && is_string($v['begruendung']) ? $v['begruendung'] : ''];
+    }
+    return $aus;
+}
+
 function wissen_index_eintrag($id, $kopf, $rumpf) {
     $str = function ($k, $std) use ($kopf) { return isset($kopf[$k]) && is_string($kopf[$k]) ? $kopf[$k] : $std; };
     return [
@@ -430,6 +443,7 @@ function wissen_index_eintrag($id, $kopf, $rumpf) {
         'tags' => isset($kopf['tags']) && is_array($kopf['tags']) ? array_values($kopf['tags']) : [],
         'verbindungen' => wissen_ziele($kopf, $rumpf),
         'von_claude' => wissen_von_claude($kopf),
+        'kanten' => wissen_kanten($kopf),
         'erstellt' => $str('erstellt', ''),
         'geaendert' => $str('geaendert', ''),
         'bearbeitet' => isset($kopf['bearbeitet']) ? (bool)$kopf['bearbeitet'] : true,
@@ -465,7 +479,8 @@ function wissen_index() {
         if (!$veraltet) {
             $liste = json_decode((string)file_get_contents($ip), true);
             // Andere Anzahl als Dateien: in derselben Sekunde außerhalb der App gelöscht oder hinzugefügt.
-            if (is_array($liste) && count($liste) === count(wissen_ids())) return $liste;
+            // Einträge ohne „kanten“ stammen aus einer älteren Fassung: neu aufbauen.
+            if (is_array($liste) && count($liste) === count(wissen_ids()) && (!$liste || (is_array($liste[0]) && array_key_exists('kanten', $liste[0])))) return $liste;
         }
         $liste = [];
         foreach (wissen_ids() as $id) {
@@ -600,6 +615,17 @@ function wissen_verbindung_setzen($id, $ziel, $von, $begruendung, $quelle) {
         $kopf['verbindungen'] = $liste;
         return wissen_kopf_ablegen($id, $kopf, $k['rumpf'], $quelle, 'verbinden');
     });
+}
+
+// Von Reinhard im Netz gezeichnet: Quelle und Ziel müssen existieren, keine Verbindung mit sich selbst.
+// Erneut gezeichnet (etwa mit Grund) ersetzt sie die bisherige Verbindung zum selben Ziel.
+function wissen_verbindung_zeichnen($id, $ziel, $begruendung) {
+    wissen_id_pruefen($id);
+    wissen_id_pruefen($ziel);
+    if ($id === $ziel) throw new WissenFehler(400, 'Ein Knoten kann nicht mit sich selbst verbunden werden');
+    if (!is_string($begruendung)) throw new WissenFehler(400, 'Grund muss Text sein');
+    if (wissen_fehlende([$id, $ziel])) throw new WissenFehler(404, 'Knoten nicht gefunden');
+    return wissen_verbindung_setzen($id, $ziel, 'reinhard', trim($begruendung), 'web');
 }
 
 function wissen_verbindung_loesen($id, $ziel, $stand, $quelle) {

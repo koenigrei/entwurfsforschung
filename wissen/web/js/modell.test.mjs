@@ -2,7 +2,7 @@
 // Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · 13.12.2026 · CC BY 4.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPEN, TYP_STIL, elementeAusIndex, filtern, suchFiltern, alleTags, zuletzt, zeitlichePositionen, neuLinkBauen, neuLinkLesen, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel, uebersichtVergleichen } from './modell.js';
+import { TYPEN, TYP_STIL, elementeAusIndex, filtern, suchFiltern, alleTags, zuletzt, zeitlichePositionen, neuLinkBauen, neuLinkLesen, medienPfade, wikilinkIds, wikilinksZuMarkdown, verweisZiel, uebersichtVergleichen, kanteFinden } from './modell.js';
 
 const k = (id, extra = {}) => ({ id, titel: id, typ: 'idee', status: 'keim', tags: [], verbindungen: [], erstellt: '2026-12-01T10:00', geaendert: '2026-12-01T10:00', kurz: '', ...extra });
 
@@ -158,4 +158,29 @@ test('uebersichtVergleichen: geänderter oder entfernter Knoten ist Änderung oh
 test('uebersichtVergleichen: Unsinn vom Server zählt als leere Liste', () => {
   assert.deepEqual(uebersichtVergleichen([], null), { geaendert: false, neu: [] });
   assert.deepEqual(uebersichtVergleichen([k('a')], undefined), { geaendert: true, neu: [] });
+});
+
+test('elementeAusIndex: Herkunft und Grund der Kante aus kanten', () => {
+  const el = elementeAusIndex([
+    k('a', { verbindungen: ['b', 'c', 'd'], von_claude: ['b'], kanten: [{ ziel: 'b', von: 'claude', begruendung: 'ähnlich' }, { ziel: 'c', von: 'reinhard', begruendung: '' }] }),
+    k('b'), k('c'), k('d'),
+  ]);
+  const kante = (z) => el.find((e) => e.data.id === 'e:a>' + z).data;
+  assert.equal(kante('b').von, 'claude');
+  assert.equal(kante('b').grund, 'ähnlich');
+  assert.equal(kante('c').von, 'hand');
+  assert.equal(kante('c').grund, '');
+  assert.equal(kante('d').von, undefined);   // nur im Text
+});
+
+test('elementeAusIndex: alter Index ohne kanten nutzt von_claude', () => {
+  const el = elementeAusIndex([k('a', { verbindungen: ['b'], von_claude: ['b'] }), k('b')]);
+  assert.equal(el.find((e) => e.data.id === 'e:a>b').data.von, 'claude');
+});
+
+test('kanteFinden: findet die Verbindung in beiden Richtungen', () => {
+  const kn = [k('a', { verbindungen: ['b'] }), k('b'), k('c')];
+  assert.deepEqual(kanteFinden(kn, 'a', 'b'), { von: 'a', ziel: 'b' });
+  assert.deepEqual(kanteFinden(kn, 'b', 'a'), { von: 'a', ziel: 'b' });
+  assert.equal(kanteFinden(kn, 'a', 'c'), null);
 });

@@ -28,13 +28,17 @@ export function elementeAusIndex(knoten) {
   const kanten = [];
   for (const k of alle) {
     const vonClaude = new Set(liste(k.von_claude));
+    const kopf = new Map(liste(k.kanten).filter((x) => x && typeof x.ziel === 'string').map((x) => [x.ziel, x]));
     for (const ziel of liste(k.verbindungen)) {
       if (!ids.has(ziel) || ziel === k.id) continue;
       const id = k.id + '>' + ziel;
       if (gesehen.has(id)) continue;
       gesehen.add(id);
       const data = { id: 'e:' + id, source: k.id, target: ziel };
-      if (vonClaude.has(ziel)) data.von = 'claude';
+      // von: 'claude' (Vorschlag), 'hand' (im Netz gezeichnet oder von Hand im Kopf), fehlt: nur im Text verlinkt.
+      const x = kopf.get(ziel);
+      if (x) { data.von = x.von === 'claude' ? 'claude' : 'hand'; data.grund = typeof x.begruendung === 'string' ? x.begruendung : ''; }
+      else if (vonClaude.has(ziel)) data.von = 'claude';
       kanten.push({ data });
     }
   }
@@ -51,6 +55,16 @@ export function uebersichtVergleichen(alt, neu) {
     geaendert: JSON.stringify(a) !== JSON.stringify(n),
     neu: n.filter((k) => k && typeof k.id === 'string' && !bekannt.has(k.id)).map((k) => k.id),
   };
+}
+
+// Die bestehende Verbindung zwischen a und b in einer der beiden Richtungen ({von, ziel}) oder null.
+export function kanteFinden(knoten, a, b) {
+  const kn = liste(knoten);
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const k = kn.find((e) => e && e.id === x);
+    if (k && liste(k.verbindungen).includes(y)) return { von: x, ziel: y };
+  }
+  return null;
 }
 
 export function filtern(knoten, { typ, tag, status, text } = {}) {
