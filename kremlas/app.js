@@ -671,7 +671,12 @@
      Breiten von h darüber; beide mit den Parametern aussenlage (Balkon mit der Längsseite an der Fassade) und schmal (kein schmaler Arm
      an beschnittenen Raumteilen). Die Prüfung ohne Original zählt Balkon und Breiten in Stufe 1. Mit ?regeln=b3c wie bis zum 16.12.2026. */
   const BW_N = !!BW_F && !/[?&]regeln=b3c\b/.test(location.search) && !!Modell.FASSUNGEN[BW_F + "_n"];
-  const BW_K1 = BW_N ? "_n" : "_g", BW_K2 = BW_N ? "_nh" : "_h", BW_REGLER = BW_N ? { aussenlage: BW.AUSSENLAGE, schmal: true } : {};
+  /* Regeln n2 (neu, 18.12.2026, nach dem Vergleich A1 der Grundrissstudie; vorerst nur mit ?regeln=n2): dieselben Regeln, aber die Suche hält
+     ihre Zeit auch innerhalb eines Schritts ein (Frist, schneller Test schmaler Arme), und der Dienst bekommt die Außenlage auch ohne
+     Fassade und zählt fast achsparallele Fassadenkanten mit (n2 in der Aufgabe) – sonst verwarf die Prüfung seine Lösungen. */
+  const BW_N2 = BW_N && /[?&]regeln=n2\b/.test(location.search);
+  const BW_K1 = BW_N ? "_n" : "_g", BW_K2 = BW_N ? "_nh" : "_h", BW_REGLER = BW_N ? Object.assign({ aussenlage: BW.AUSSENLAGE, schmal: true }, BW_N2 ? { n2: true } : {}) : {};
+  const bwFrist = o => BW_N2 ? Object.assign({}, o, { bis: Date.now() + ZEIT_MAX }) : o;   // n2: Frist der Suche (ms wie Date.now())
   const bewohnbarAn = () => !!(BW_F && $("l-bewohnbar") && $("l-bewohnbar").checked);
   let bwStand = null;
   if ($("l-bewohnbar") && !BW_F) $("l-bewohnbar").closest("label").hidden = true;
@@ -742,7 +747,7 @@
   function bwKette2() {
     const B0 = bwStand.basis; bwStand.kette = 2; bwStand.karten1 = karten.slice();
     const p = Object.assign({}, B0.param, { fassung: BW_F + BW_K2 }, BW_REGLER);
-    suche = { anzahl: B0.n, haus: false, t0: performance.now(), param: p, serverJa: B0.serverJa && !bwStand.server, server: null, bw: true, kette: 2, S: Modell.sucheNeu(p, Zufall.zufall, B0.opt) };
+    suche = { anzahl: B0.n, haus: false, t0: performance.now(), param: p, serverJa: B0.serverJa && !bwStand.server, server: null, bw: true, kette: 2, S: Modell.sucheNeu(p, Zufall.zufall, bwFrist(B0.opt)) };
     $("l-suche").disabled = true; $("l-stopp").disabled = false;
     takt();
   }
@@ -768,7 +773,9 @@
     };
     let aufgabe;
     // Haus (15.12.2026): beide Geschosse in einer Aufgabe, der Dienst hält Treppe und Luftraum deckungsgleich und legt das Podest vor die Treppe
-    try { aufgabe = zS.og ? Modell.hausAufgabe(zS, ind) : Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; if (mitF && BW_N) aufgabe.aussenlage = BW.AUSSENLAGE; } catch (e) { fertig("fehler"); return; }
+    try { aufgabe = zS.og ? Modell.hausAufgabe(zS, ind) : Modell.aufgabeVon(zS, ind); if (mitF) aufgabe.fassade_m = BW.FASSADE_M; if (mitF && BW_N) aufgabe.aussenlage = BW.AUSSENLAGE;
+      if (S.bw && BW_N2) { aufgabe.n2 = true; aufgabe.aussenlage = BW.AUSSENLAGE; }   // n2: Außenlage auch ohne Fassade
+    } catch (e) { fertig("fehler"); return; }
     fetch(DIENST + "?aktion=start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aufgabe) })
       .then(r => r.json().then(d => ({ code: r.status, d })))
       .then(({ code, d }) => {
@@ -785,7 +792,8 @@
             const sek = e.sekunden != null ? Math.round(e.sekunden) : Math.round((performance.now() - server.t0) / 1000);
             if (e.status !== "fertig" || !e.rechtecke) return fertig(e.status === "fertig" ? "unloesbar" : "fehler", sek);
             const T = zS.og ? Modell.hausAusLoesung(zS, ind, e.rechtecke, e.og_rechtecke, Zufall.zufall(7), 800)
-              : Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? Object.assign({ funktion: true, fassadeM: BW.FASSADE_M }, BW_REGLER) : null);
+              : Modell.trefferAusLoesung(zS, ind, e.rechtecke, Zufall.zufall(7), wand, 800, mitF ? Object.assign({ funktion: true, fassadeM: BW.FASSADE_M }, BW_REGLER)
+                : S.bw && BW_N2 ? Object.assign({ funktion: false }, BW_REGLER) : null);
             if (!T) return fertig("ungueltig", sek);
             T.sek = sek; T.fassade = mitF; T.ort = server.ort && server.ort.de !== "wartet auf das Rechengerät" ? server.ort : null; if (S.bw) { T.kette = S.kette; bwPruefen(T); }
             if (suche && suche.server === nr) suche.S.treffer.push(T);
@@ -880,7 +888,7 @@
     serverAbbrechen(); server = null; serverNr++; serverHinweis = null;   // Antworten einer früheren Anfrage nicht mehr annehmen
     const opt = { anzahl: n, saat: SIM.saat, ziel: Math.max(n + 2, Math.ceil(n * 1.5)), laeufe: 400, ...(mitVorbild(z) && +p.naehe > 0 ? { generationen: 400 } : { generationen: 100, versuche: 2400 }) };   // freie Suche: Läufe zu 100 Generationen, 2.400 Reparaturversuche (Grundrissstudie 6.12.2026, Runde D3: 88,8 statt 74,5 % gültig auf dem Prüfteil)
     const ps = bw ? Object.assign({}, p, { fassung: BW_F + BW_K1 }, BW_REGLER) : p;  // Bewohnbarkeit: Kette 1 sucht mit Programm g bzw. n (Regeln n, 16.12.2026)
-    suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: ps, serverJa: serverMoeglich(z), server: null, bw, kette: 1, S: Modell.sucheNeu(ps, Zufall.zufall, opt) };
+    suche = { anzahl: n, haus: haus(z), t0: performance.now(), param: ps, serverJa: serverMoeglich(z), server: null, bw, kette: 1, S: Modell.sucheNeu(ps, Zufall.zufall, bw ? bwFrist(opt) : opt) };
     bwStand = bw ? { kette: 1, server: false, basis: { n, param: p, opt, serverJa: serverMoeglich(z) }, karten1: null, fertig: false, gestoppt: false } : null;
     schluessel = schluesselVon(p); karten = []; gewaehlt = -1; zeichneKarten();
     $("l-suche").disabled = true; $("l-stopp").disabled = false;

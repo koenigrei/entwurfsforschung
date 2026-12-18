@@ -68,6 +68,15 @@ if (!empty($aufgabe['umriss']) && !empty($aufgabe['fassade'])) {
     pruefe(is_array($ag) && !isset($ag['aussenlage']) && isset($ag['gene'][0]['mb']) && $ag['gene'][0]['mb'] == 1.0, 'aussenlage nicht in der Aufgabe, mb am Gen');
     do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
     pruefe($c === 200 && $d['status'] === 'fertig', 'mit Außenlage fertig nach ' . round(microtime(true) - $t0) . ' s (' . (isset($d['ergebnis']) ? $d['ergebnis'] : '') . ')');
+    // Regeln n2 (18.12.2026): ohne Fassade, Außenlage und n2 bleiben in der Aufgabe (cpsat.py liest sie dort), keine Optionen
+    $n2 = $aufgabe; $n2['aussenlage'] = 0.8; $n2['n2'] = true; $t0 = microtime(true);
+    list($c, $d) = frage('POST', "$url?aktion=start", json_encode($n2)); $id = isset($d['id']) ? $d['id'] : '';
+    pruefe($c === 202, "Start n2 ohne Fassade → 202 ($c)");
+    pruefe(!is_file($basis . "/daten/auftraege/$id/optionen"), 'n2 ohne Fassade: keine Optionen');
+    $ag = json_decode(trim((string)@file_get_contents($basis . "/daten/auftraege/$id/aufgabe.jsonl")), true);
+    pruefe(is_array($ag) && !empty($ag['n2']) && isset($ag['aussenlage']) && $ag['aussenlage'] == 0.8, 'n2 und aussenlage in der Aufgabe');
+    do { sleep(2); list($c, $d) = frage('GET', "$url?aktion=status&id=$id"); } while ($c === 200 && $d['status'] === 'laeuft' && microtime(true) - $t0 < 340);
+    pruefe($c === 200 && $d['status'] === 'fertig', 'n2 fertig nach ' . round(microtime(true) - $t0) . ' s');
 }
 // Haus (15.12.2026): zweites Argument eine Hausaufgabe (KREMLAS hausAufgabe) mit treppen, og und kopplung
 if (isset($argv[2])) {

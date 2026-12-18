@@ -161,6 +161,9 @@ function aufgabe_pruefen($a, $mit_og = true) {
             'eingang' => $eingang, 'hindernis' => $hindernis, 'schraeg' => !empty($a['schraeg']), 'fest' => $fest,
             'raeume' => $raeume, 'paare' => $paare, 'gene' => $gene, 'plan' => $plan, 'umriss' => $umriss, 'fassade' => $fassade, 'fassade_m' => $fassade_m, 'aussenlage' => $aussenlage];
     if ($treppen) $aus['treppen'] = $treppen;
+    // Regeln n2 (18.12.2026): n2 = true – cpsat.py nimmt die Außenlage aus der Aufgabe (auch ohne Fassade) und zählt fast achsparallele
+    // Fassadenkanten (gemessene Pläne) für Fassade und Außenlage mit; ohne n2 alles wie bisher
+    if (!empty($a['n2'])) $aus['n2'] = true;
     if ($mit_og && isset($a['og']) && $a['og'] !== null) {
         $og = aufgabe_pruefen($a['og'], false);
         if (!is_array($og)) return 'og.' . $og;
@@ -474,7 +477,7 @@ if (!mkdir($d, 0700)) antwort(500, ['fehler' => 'ordner']);
 $a['id'] = $id;
 $fassade_opt = ($a['fassade_m'] > 0 && $a['umriss'] && $a['fassade']) ? '--fassade ' . sprintf('%.2F', $a['fassade_m']) : '';   // B3c: nur mit Umriss und Fassade
 if ($fassade_opt !== '' && $a['aussenlage'] > 0) $fassade_opt .= ' --aussenlage ' . sprintf('%.2F', $a['aussenlage']);   // Regeln n (17.12.2026)
-unset($a['fassade_m'], $a['aussenlage']);
+unset($a['fassade_m']); if (empty($a['n2'])) unset($a['aussenlage']);   // n2: Außenlage bleibt in der Aufgabe (cpsat.py liest sie dort)
 file_put_contents($d . '/aufgabe.jsonl', json_encode($a) . "\n");
 if ($fassade_opt !== '') file_put_contents($d . '/optionen', $fassade_opt);   // zusätzliche Optionen des Laufs (auch für das Gerät)
 touch($d . '/start');
