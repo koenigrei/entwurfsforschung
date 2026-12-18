@@ -671,6 +671,7 @@ def bauen(alt="/"):
 
     # ---------------------------------------------------------------- Publikationen (publikationen/, Wunsch Reinhard 5.12.2026)
     npub = publikationen(vorlage, alt, Q)
+    vorab_verzeichnis(vorlage, alt)                                    # publikationen/vorab/: eingefrorene Festlegungen (18.12.2026)
 
     # ---------------------------------------------------------------- Podcasts (podcasts/, Wunsch Reinhard 12.12.2026)
     npod = podcasts(vorlage, alt)
@@ -729,6 +730,10 @@ PUB_DUNKEL_JS = 'var dk=true;try{dk=localStorage.getItem("entwurfsforschung-them
 # Erklärseiten folgen ohne Einstellung sonst dem Betriebssystem; wie die Website gilt dunkel als Grundeinstellung
 PUB_ERKL_THEMA = '<style>:root:not([data-theme=light]){color-scheme:dark}</style>'
 
+
+# Hinweis unter den Kacheln auf das Verzeichnis der Vorab-Festlegungen (18.12.2026)
+PUB_VORAB_LINK = ('<p class="mono" style="max-width:1400px;margin:1.5em auto 3em;padding:0 24px"><a href="vorab/">'
+                  + zwei("Vorab-Festlegungen und Prüfsummen →", "Pre-registrations and checksums →") + '</a></p>')
 
 PUB_KACHEL_CSS = ("<style>/* Publikationen (Reinhard 7.12.2026): Bilder und Text durchgehend oben bündig (DE und EN), Vorschautext immer drei Zeilen hoch */"
                   "#publikationen .karte .bild{flex:none;align-items:flex-start;height:276px;box-sizing:border-box}"
@@ -834,6 +839,87 @@ def pub_angekuendigt(p):
     return p["id"] + "/"
 
 
+VORAB_ART = {"pre-registration": ("Vorab-Festlegung", "Pre-registration"), "addendum": ("Ergänzung der Vorab-Festlegung", "Addendum"),
+             "protocol": ("Eingefrorenes Protokoll", "Frozen protocol")}
+
+
+def vorab_verzeichnis(vorlage, alt):
+    """publikationen/vorab/ (Wunsch Reinhard König 18.12.2026): alle öffentlichen eingefrorenen Vorab-Festlegungen und Protokolle mit
+    Prüfsummen, Kopie und Internet-Archive-Aufnahme. Quelle ist das Register freezes.json im GitLab-Projekt infau/lab-projects/register;
+    vorab.json hier ist dessen öffentlicher Teil aus „freeze.py export“ des Handbuchs (nie von Hand ändern)."""
+    V = json.load(open(os.path.join(HIER, "vorab.json"), encoding="utf-8"))
+    if "freeze.py export" not in V.get("about", ""):
+        sys.exit("vorab.json: nicht aus freeze.py export – bitte mit dem Werkzeug des Handbuchs erzeugen")
+    P = {p["id"]: p for p in json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"]}
+    esc = html.escape
+
+    def eintrag(e, en):
+        art = VORAB_ART[e["kind"]][1 if en else 0]
+        t = e["title"]["en"] if en or not e["title"].get("de") else e["title"]["de"]
+        p = P.get(e.get("website_id", ""))
+        papier = ""
+        if p:
+            name = p.get("anzeige", p["titel"])["en" if en else "de"]
+            nr = (f'InfAU Working Paper {p["nummer"]} · ' if p.get("nummer") else "")
+            papier = f'<p class="vorab-papier">{nr}<a href="../{esc(p["id"])}/">{esc(name)}</a></p>'
+        kopie = {}
+        for c in e["copies"]:
+            kopie[c["url"].rsplit("/", 1)[-1]] = c
+        zeilen = ""
+        for d in e["files"]:
+            n = d["path"].rsplit("/", 1)[-1]
+            c = kopie.get(n)
+            links = ""
+            if c:
+                links = f' · <a href="{esc(c["url"])}">{"file" if en else "Datei"}</a>'
+                if c.get("archive"):
+                    links += f' · <a href="{esc(c["archive"])}">Internet Archive</a>'
+            zeilen += f'<li><code>{esc(n)}</code>{links}<br><code class="vorab-hash">{d["sha256"]}</code></li>'
+        datum = e["date"]
+        if not en:
+            j, m, t_ = datum.split("-"); datum = f"{int(t_)}.{int(m)}.{j}"
+        return (f'<section class="vorab-eintrag"><p class="mono">{datum} · {esc(art)}</p><h3>{esc(t)}</h3>{papier}'
+                f'<ul class="vorab-dateien">{zeilen}</ul></section>')
+
+    css = ("<style>.vorab-eintrag{border-top:1px solid var(--line);padding:1em 0 .4em}.vorab-eintrag h3{margin:.2em 0 .3em}"
+           ".vorab-papier{margin:.2em 0 .5em}.vorab-dateien{list-style:none;padding:0;margin:0}.vorab-dateien li{margin:.45em 0}"
+           ".vorab-hash{font-size:.85em;overflow-wrap:anywhere;word-break:break-all;opacity:.85}</style>")
+    stand = V.get("exported", "")
+    j, m, t_ = stand.split("-") if stand else ("", "", "")
+    de = (css + "<p>Bevor wir rechnen, legen wir fest, was geprüft wird: Hypothesen, Regeln und Schwellen. Diese <b>Vorab-Festlegung</b> "
+          "wird eingefroren. Ihre <b>Prüfsumme</b> (SHA-256) ist ein Fingerabdruck der Datei: Ändert sich auch nur ein Zeichen, "
+          "ergibt sich eine ganz andere Zahl. Die Aufnahme im <b>Internet Archive</b> zeigt unabhängig von uns, seit wann die Datei "
+          "so vorliegt. So lässt sich nachprüfen, dass die Festlegung vor den Ergebnissen stand und danach nicht angepasst wurde. "
+          "Abweichungen nach dem Einfrieren nennt jedes Arbeitspapier offen.</p>"
+          "<p><b>Selbst nachprüfen:</b> Datei laden und die Prüfsumme berechnen, unter Linux <code>sha256sum VORAB.md</code>, "
+          "unter macOS <code>shasum -a 256 VORAB.md</code>, unter Windows <code>certutil -hashfile VORAB.md SHA256</code>. "
+          "Das Ergebnis muss mit der Zahl unten übereinstimmen. Die Prüfsummen gelten für die Dateien, wie sie auf dem Server liegen "
+          "(Unix-Zeilenenden). Das Internet Archive liefert manche Kopien gepackt aus; entpackt sind sie gleich.</p>"
+          "<p>Die Liste entsteht aus dem Register der Arbeitspapiere der Professur (GitLab-Projekt infau/lab-projects/register). "
+          "Ein Eintrag wird nie geändert, nur um Kopien ergänzt. Interne Festlegungen ohne Freigabe zur Veröffentlichung stehen nur dort."
+          + (f" Stand: {int(t_)}.{int(m)}.{j}." if stand else "") + "</p>"
+          + "".join(eintrag(e, False) for e in V["entries"]))
+    en = (css + "<p>Before we compute anything, we fix what will be tested: hypotheses, rules and thresholds. This <b>pre-registration</b> "
+          "is frozen. Its <b>checksum</b> (SHA-256) is a fingerprint of the file: if a single character changes, the number is completely "
+          "different. The snapshot in the <b>Internet Archive</b> shows, independently of us, since when the file has existed in this form. "
+          "Anyone can thus check that the rules were fixed before the results and not adjusted afterwards. Every working paper reports "
+          "deviations after freezing openly.</p>"
+          "<p><b>Check it yourself:</b> download the file and compute the checksum, on Linux <code>sha256sum VORAB.md</code>, on macOS "
+          "<code>shasum -a 256 VORAB.md</code>, on Windows <code>certutil -hashfile VORAB.md SHA256</code>. The result must equal the number "
+          "below. The checksums apply to the files as they are on the server (Unix line endings). The Internet Archive serves some copies "
+          "packed; unpacked they are identical.</p>"
+          "<p>The list is generated from the register of the chair's working papers (GitLab project infau/lab-projects/register). An entry "
+          "is never changed, only copies are added. Internal freezes not approved for publication are listed only there."
+          + (f" As of {stand}." if stand else "") + "</p>"
+          + "".join(eintrag(e, True) for e in V["entries"]))
+    k = {"titel": {"de": "Vorab-Festlegungen und Prüfsummen", "en": "Pre-registrations and checksums"},
+         "kategorie": {"de": "Verzeichnis", "en": "Register"}, "jahr": "2026", "autoren": "R. König · Claude"}
+    seite(vorlage, os.path.join(SITE, "publikationen", "vorab", "index.html"),
+          artikel(k, de, "../../", eltern=("Publikationen", "Publications"), eltern_href="../", inhalt_en=en), "../../",
+          "Vorab-Festlegungen · Entwurfsforschung", "publikationen", alt)
+    return len(V["entries"])
+
+
 def publikationen(vorlage, alt, Q):
     """Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie Startseite und Archiv,
     nur Preprints und Artikel: keine Dokumentationen (die sammelt lab/doku/), kein Quellcode, keine Datensätze (Reinhard 5.12.2026). Daten aus publikationen.json, Kachel öffnet
@@ -873,7 +959,8 @@ def publikationen(vorlage, alt, Q):
     vorab_css = ("<style>" + ",".join(f'#publikationen .karte img[src*="/pub_{i}.webp"]' for i in vorab)
                  + "{width:auto;height:auto;outline:2px dotted #f08a24;outline-offset:4px}</style>") if vorab else ""
     seite(vorlage, os.path.join(SITE, "publikationen", "index.html"),
-          PUB_KACHEL_CSS + vorab_css + FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False)),
+          PUB_KACHEL_CSS + vorab_css + FILTER.format(id="publikationen", folge='<option value="folge" data-t="reihenfolge">Reihenfolge</option>', daten=json.dumps({"projekte": karten}, ensure_ascii=False))
+          + PUB_VORAB_LINK,
           "../", "Publikationen · Entwurfsforschung", "publikationen", alt)
     return len(karten)
 
