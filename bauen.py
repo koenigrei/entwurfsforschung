@@ -817,6 +817,7 @@ def pub_angekuendigt(p):
     # Zenodo-DOIs anderer veröffentlichter Einträge dürfen genannt werden (Hinweis auf ein erschienenes Teilpapier, 16.12.2026),
     # jede andere Zenodo-DOI hieße: das angekündigte Papier ist schon erschienen
     fremd = {q["doi"] for q in json.load(open(os.path.join(HIER, "publikationen.json"), encoding="utf-8"))["publikationen"] if q.get("doi") and q["id"] != p["id"]}
+    fremd |= set(p.get("zitierte_dois", []))   # ausdrücklich als Quelle zitierte Zenodo-DOIs, z. B. Datensätze (18.12.2026)
     eigene = set(re.findall(r"doi\.org/(10\.5281/[\w.]+)", t)) - fremd
     if t.count("<body>") != 1 or eigene:
         sys.exit(f"publikationen.json {p['id']}: Erklärseite hat nicht genau ein <body> oder nennt schon eine eigene Zenodo-DOI {sorted(eigene)}")

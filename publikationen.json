@@ -2,6 +2,33 @@
  "hinweis": "Sammelseite publikationen/ (Wunsch Reinhard König 5.12.2026): alle Publikationen des KI Lab als Kacheln wie auf der Startseite, nur als Preprint oder Artikel veröffentlichte Publikationen – keine Dokumentationen (die stehen unter lab/doku/), kein Quellcode, keine Datensätze (Wunsch Reinhard 5.12.2026). Kachel öffnet die HTML-Fassung unter publikationen/<id>/ („html“, Pfad in Planungsgrundlagen; Band oben mit Zenodo-Link, „nummer“/„version“ = InfAU Working Paper; „beilagen“ = weitere HTML-Dateien daneben), ohne „html“ führt sie zur DOI (Reinhard 7.12.2026). „kennung“ + „quelle“: Titel und DOI müssen mit dem PUB-Eintrag dieser Datei in Planungsgrundlagen übereinstimmen (bauen.py prüft). Kachelbild bilder/pub_<id>.png aus publikationsbilder.py („pdf“ = erste Seite, „bild_quelle“ + „ausschnitt“ = Bildausschnitt). Sortierung „Reihenfolge“: neueste zuerst. bauen.py stellt Einträge ohne „nummer“ (angekündigt) nach vorn und sortiert dann nach „nummer“ (InfAU WP) absteigend, bei Gleichstand nach „datum“; die Reihenfolge in dieser Datei spielt keine Rolle (Reinhard 7.12.2026). Angekündigte Arbeitspapiere (Reinhard 7.12.2026): „angekuendigt“: true, Kategorie „Arbeitspapier in Vorbereitung“, keine DOI; die Kachel öffnet die Erklärseite publikationen_erklaerung/<id>/ (Konzept zur Diskussion), das Band oben nennt „in Vorbereitung“ statt Zenodo. „anzeige“ {de, en}: Titel auf der Kachel je Sprache (Reinhard 7.12.2026). „titel“ bleibt der Originaltitel des Papers (Prüfung gegen PUB); fehlt „anzeige“, zeigt die Kachel „titel“.",
  "publikationen": [
   {
+   "id": "floorplan-conjectures",
+   "angekuendigt": true,
+   "titel": {
+    "de": "Which apartment-plan patterns exceed constraint-based baselines?",
+    "en": "Which apartment-plan patterns exceed constraint-based baselines?"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Arbeitspapier in Vorbereitung",
+    "en": "Working paper in preparation"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-18",
+   "vorschau": {
+    "de": "Wir vergleichen echte Wohnungsgrundrisse Aufgabe für Aufgabe mit Varianten, die drei Verfahren für denselben Umriss und dieselbe Raumliste erzeugen. Muster, die in echten Plänen deutlich häufiger sind, kommen als prüfbare Vermutungen in einen Katalog.",
+    "en": "We compare real apartment plans task by task with variants that three methods generate for the same outline and room list. Patterns that are clearly more frequent in real plans enter a catalogue as testable conjectures."
+   },
+   "pdf": "_prozess/konzepte/2026-12-18_Vermutungskatalog/deckblatt/vermutungen.pdf",
+   "anzeige": {
+    "de": "Welche Muster in Wohnungsgrundrissen gehen über Umriss und Raumprogramm hinaus?",
+    "en": "Which apartment-plan patterns exceed constraint-based baselines?"
+   },
+   "zitierte_dois": [
+    "10.5281/zenodo.7788422"
+   ]
+  },
+  {
    "id": "afd-schrumpfung",
    "kennung": "A",
    "quelle": "Apps/kleinstaedte/publikationen.py",
