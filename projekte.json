@@ -24,6 +24,33 @@
    "anfang": true
   },
   {
+   "id": "entwurfsgraph",
+   "titel": {
+    "de": "Entwurfsgraph",
+    "en": "Design Graph"
+   },
+   "autoren": "R. König · Claude",
+   "kategorie": {
+    "de": "Entwurfsprozess",
+    "en": "Design process"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-19",
+   "vorschau": {
+    "de": "Ein Entwurfsprozess als Graph: Ausgangslage und austauschbares Wissen speisen Regeln, Filter schicken zurück, Bewerter messen. Darunter stehen die Varianten, am Ende eine begründete Auswahl. Erster Prototyp am Beispiel Gartenatelier, mit dem Wissen „Gartenatelier“ oder „Griechischer Tempel“.",
+    "en": "A design process as a graph: context and exchangeable knowledge feed rules, filters send back, evaluators measure. Below are the variants, at the end a reasoned choice. First prototype using the garden studio as an example, with the knowledge “garden studio” or “Greek temple”."
+   },
+   "ziel": "lab/entwurfsgraph/",
+   "start": "entwurfsgraph.html",
+   "methode": "Apps/entwurfsgraph/METHODE.md",
+   "dateien": {
+    "entwurfsgraph.html": "Apps/entwurfsgraph/dist/entwurfsgraph.html",
+    "Entwurfsgraph_Quellcode.zip": "Apps/entwurfsgraph/dist/Entwurfsgraph_Quellcode.zip"
+   },
+   "quellcode": "Entwurfsgraph_Quellcode.zip",
+   "zweite": true
+  },
+  {
    "id": "design-explorer",
    "titel": {
     "de": "Design Explorer",
