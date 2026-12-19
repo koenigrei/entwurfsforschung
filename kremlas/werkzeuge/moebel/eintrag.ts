@@ -15,10 +15,11 @@ const round3 = (p: Pt): Pt => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] *
 const STOERUNG: ((p: Pt) => Pt)[] = [p => round3(rotate(p, 0.7)), p => [p[0] + 0.0007, p[1] - 0.0007]];
 
 /** Dichte Suche und Maßstab nach echten Wohnungen (19.12.2026), nur wenn die Anfrage sie verlangt */
-const dicht = (req: any) => ({ ...(req.denseSearch ? { denseSearch: true } : {}), ...(req.compactStandard ? { compactStandard: true } : {}) });
+const dicht = (req: any) => ({ ...(req.denseSearch ? { denseSearch: true } : {}), ...(req.compactStandard ? { compactStandard: true } : {}), ...(req.keepWays ? { keepWays: true } : {}) });
 
 function gestoert(req: any, f: (p: Pt) => Pt) {
-  return { rooms: req.rooms.map((r: any) => ({ ...r, polygon: r.polygon.map((p: Pt) => f(p)), ...(r.doors ? { doors: r.doors.map((p: Pt) => f(p)) } : {}), ...(r.windows ? { windows: r.windows.map((p: Pt) => f(p)) } : {}) })),
+  return { rooms: req.rooms.map((r: any) => ({ ...r, polygon: r.polygon.map((p: Pt) => f(p)), ...(r.doors ? { doors: r.doors.map((p: Pt) => f(p)) } : {}), ...(r.windows ? { windows: r.windows.map((p: Pt) => f(p)) } : {}),
+      ...(r.access ? { access: r.access.map((S: Pt[][]) => S.map(s => s.map(p => f(p)))) } : {}) })),
     doors: req.doors?.map((d: Pt) => f(d)), aptType: req.aptType, flexibleKitchen: req.flexibleKitchen, doorSwingArc: req.doorSwingArc, ...dicht(req) };
 }
 

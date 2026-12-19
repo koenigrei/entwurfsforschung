@@ -467,7 +467,7 @@
     // moebel2: jeder Raum nennt seine eigenen Türen (sonst zählt der Furnisher jede Tür, die näher als 0,4 m am Raum liegt)
     if (moebel2) rooms.forEach((r, k) => { r.doors = [...wahl.fest.filter(f => f.raum === k).map(f => f.p), ...wahl.paare.filter(w => w.raeume.includes(k)).map(w => aufRand(w.p, r.polygon))]; });
     const schlaf = Object.values(namen).filter(n => n === "Bedroom" || n.startsWith("Children")).length;
-    return { anfrage: Object.assign({ id, rooms, doors, aptType: Math.max(1, Math.min(4, schlaf)), doorSwingArc: true }, moebel2 ? { denseSearch: true, compactStandard: true, tuerwahl: wahl } : {}), index };
+    return { anfrage: Object.assign({ id, rooms, doors, aptType: Math.max(1, Math.min(4, schlaf)), doorSwingArc: true }, moebel2 ? { denseSearch: true, compactStandard: true, keepWays: true, tuerwahl: wahl } : {}), index };
   }
 
   /* ---------------------------------------------------------------- Dienstprüfung */
