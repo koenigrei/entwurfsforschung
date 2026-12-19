@@ -692,7 +692,7 @@
      ihre Zeit auch innerhalb eines Schritts ein (Frist, schneller Test schmaler Arme), und der Dienst bekommt die Außenlage auch ohne
      Fassade und zählt fast achsparallele Fassadenkanten mit (n2 in der Aufgabe) – sonst verwarf die Prüfung seine Lösungen. */
   const BW_N2 = BW_N && /[?&]regeln=n2\b/.test(location.search);
-  const BW_K1 = BW_N ? "_n" : "_g", BW_K2 = BW_N ? "_nh" : "_h", BW_REGLER = BW_N ? Object.assign({ aussenlage: BW.AUSSENLAGE, schmal: true }, BW_N2 ? { n2: true } : {}) : {};
+  const BW_K1 = BW_N2 ? "_n2" : BW_N ? "_n" : "_g", BW_K2 = BW_N2 ? "_n2h" : BW_N ? "_nh" : "_h", BW_REGLER = BW_N ? Object.assign({ aussenlage: BW.AUSSENLAGE, schmal: true }, BW_N2 ? { n2: true } : {}) : {};
   const bwFrist = o => BW_N2 ? Object.assign({}, o, { bis: Date.now() + ZEIT_MAX }) : o;   // n2: Frist der Suche (ms wie Date.now())
   const bewohnbarAn = () => !!(BW_F && $("l-bewohnbar") && $("l-bewohnbar").checked);
   let bwStand = null;
@@ -733,6 +733,7 @@
     n(p.stufe1.unerreicht || [], "unerreichbar", "unreachable");
     if (p.stufe1.aussenlage) n(p.stufe1.aussenlage.fehlt, "Balkon quer zur Fassade", "balcony end-on to the façade");   // Regeln n
     if (p.stufe1.breiten) n(p.stufe1.breiten.fehlt, "zu schmal", "too narrow");
+    if (p.stufe1.schacht) n(p.stufe1.schacht.fehlt, "Schacht zu groß", "shaft too large");   // Regeln n2
     const e = T.bw.erg, leer = !e ? [] : e.error ? null : p.index.filter((r, i) => !(e.rooms[i] && e.rooms[i].furnished && !e.rooms[i].error));
     if (leer === null) { kurz.push(text({ de: "Möbel ?", en: "furniture ?" })); lang.push(text({ de: "Möblierung gescheitert", en: "furnishing failed" })); }
     else n(leer, "ohne Möbel", "unfurnished");

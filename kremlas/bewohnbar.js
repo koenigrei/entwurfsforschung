@@ -32,7 +32,7 @@
   /* ---------------------------------------------------------------- Programme g und h */
   /** {Raum: neue Mindestbreite} nach Regel g bzw. h (b3.py neue_mb) */
   function mindestNeu(prog, regel) {
-    if (regel === "n") return breitenN(prog).neu;
+    if (regel === "n" || regel === "n2") return breitenN(prog, regel === "n2").neu;
     const R = prog.raeume, m = {};
     if (regel === "h") R.forEach((x, r) => { if (RAUM_ZIEL[x[0]] != null && !opt(x).fest && !opt(x).aussen) m[r] = RAUM_ZIEL[x[0]]; });
     const baeder = R.map((x, r) => r).filter(r => R[r][0] === "Bad").sort((a, b) => R[b][2] - R[a][2]);
@@ -53,9 +53,12 @@
      Bäder behalten die Zielbreiten der Regel g, kein Wert sinkt unter den bisherigen. Feste Räume, Außenräume und Treppen bleiben.
      Die Werte sind eine Voreinstellung für Wohnungen (Raumart über Eigenschaften, Küche über den Namen), kein Teil des Modells. */
   const BREITE_N = { fassade: 2.0, kueche: 1.5, neben: 1.0 }, KUECHE = new Set(["Küche"]);
+  /* Regeln n2 (19.12.2026, Reinhard König: „Balkon mindestens 1,0 m tief reicht“): Außenräume mindestens 1,0 m tief, höchstens wie im Original. */
+  const BALKON_TIEFE = 1.0;
   /** Regelbreite der Raumart oder null (Raum bleibt) */
-  function regelBreite(x) {
+  function regelBreite(x, n2) {
     const o = opt(x);
+    if (n2 && o.aussen && !o.fest) return BALKON_TIEFE;
     if (o.fest || o.aussen || o.treppe || x[0] === "Treppe") return null;
     return o.fassade ? BREITE_N.fassade : KUECHE.has(x[0]) ? BREITE_N.kueche : BREITE_N.neben;
   }
@@ -67,11 +70,11 @@
   }
   /** Programm n mit Befund: {neu: {Raum: Mindestbreite}, teile: {Raum: [Mindestbreite je Teil]}, gekappt: [{r, name, regel, original}],
       teileGekappt: [{r, k, name, regel, original}]} – gekappt: Hauptteil im Original schmaler als die Regel; teileGekappt: weitere Teile */
-  function breitenN(prog) {
+  function breitenN(prog, n2) {
     const R = prog.raeume, neu = {}, teile = {}, gekappt = [], teileGekappt = [], bad = mindestNeu(prog, "g"), wand = (prog.feld && prog.feld.wand) || 0;
     const r3 = v => Math.round(v * 1000) / 1000;
     R.forEach((x, r) => {
-      const z = regelBreite(x); if (z == null) return;
+      const z = regelBreite(x, n2); if (z == null) return;
       const alt = x[3] || 0, V = prog.vorbild && prog.vorbild[r], T = opt(x).teile;
       const jeTeil = V && V.length > 1 && T && T.length === V.length;
       // Original je Teil (mit Teilen) bzw. breiteste Stelle des Raums (ohne)
@@ -92,8 +95,8 @@
       heben g und h nur den Hauptteil an. */
   function programmMit(prog, regel) {
     const p = JSON.parse(JSON.stringify(prog));
-    if (regel === "n") {
-      const b = breitenN(prog);
+    if (regel === "n" || regel === "n2") {
+      const b = breitenN(prog, regel === "n2");
       for (const r in b.neu) p.raeume[r][3] = b.neu[r];
       for (const r in b.teile) p.raeume[r][4] = Object.assign({}, p.raeume[r][4] || {}, { mbTeile: b.teile[r] });
       return p;
@@ -346,16 +349,30 @@
   /** Breitenregel n ohne Original: Räume mit ≥ SCHMAL_M2 mehr schmaler Fläche als derselbe Raum im Vorbild (höchstens Original);
       schmal = schmaler als die lichte Mindestbreite des Hauptteils (Programm n) plus Wand. {je: {Raum: [schmale Fläche, im Vorbild] in m²},
       fehlt: [Räume]} */
-  function breitenPruefen(prog, R) {
-    const B = breitenN(prog), wand = (prog.feld && prog.feld.wand) || 0, je = {}, fehlt = [];
+  function breitenPruefen(prog, R, n2) {
+    const B = breitenN(prog, n2), wand = (prog.feld && prog.feld.wand) || 0, je = {}, fehlt = [];
     prog.raeume.forEach((x, r) => {
-      if (regelBreite(x) == null || !R[r]) return;
+      if (regelBreite(x, n2) == null || !R[r]) return;
       // Räume aus Teilen: gemessen mit der Breite des Hauptteils; so viel schmale Fläche wie im Vorbild ist erlaubt (Nischen, Teile)
       const W = B.teile[r], mb = W ? W[0] : B.neu[r] != null ? B.neu[r] : (x[3] || 0); if (!(mb > 0)) return;
       const f = Math.round(schmalFlaeche(R[r], mb + wand) * 100) / 100; if (f < SCHMAL_M2 - EPS) { je[r] = [f, 0]; return; }
       const V = prog.vorbild && prog.vorbild[r], R0 = V && V.length ? raeumeVon(V.map(q => ({ r, x1: q[0], y1: q[1], x2: q[2], y2: q[3] })))[r] : null;
       const erlaubt = R0 ? Math.round(schmalFlaeche(R0, mb + wand) * 100) / 100 : 0;
       je[r] = [f, erlaubt]; if (f >= erlaubt + SCHMAL_M2 - EPS) fehlt.push(r);
+    });
+    return { je, fehlt };
+  }
+  /** Schächte (Regeln n2, 19.12.2026, Reinhard König: „vermutlich selten über 1 qm“; in 518 echten Geschossen sind 97 % von 848 Schächten
+      höchstens 1 m² groß): ein fester Raum ohne Treppe ist höchstens 1 m² groß, oder so groß wie im Original, wenn er dort größer ist
+      (Spiel 10 %). {je: {Raum: [Fläche, erlaubt] in m²}, fehlt: [Räume]} */
+  const SCHACHT_M2 = 1.0;
+  function schachtPruefen(prog, R) {
+    const je = {}, fehlt = [];
+    prog.raeume.forEach((x, r) => {
+      const o = opt(x); if (!o.fest || o.treppe || o.aussen || x[0] === "Treppe" || x[1] === "Open to sky" || !R[r]) return;
+      const V = (prog.vorbild && prog.vorbild[r]) || [], im = V.reduce((s, q) => s + (q[2] - q[0]) * (q[3] - q[1]), 0);
+      const f = R[r].teile.reduce((s, t) => s + t.flaeche, 0), erlaubt = 1.1 * Math.max(SCHACHT_M2, im, x[2] || 0);
+      je[r] = [Math.round(f * 100) / 100, Math.round(erlaubt * 100) / 100]; if (f > erlaubt + EPS) fehlt.push(r);
     });
     return { je, fehlt };
   }
@@ -477,11 +494,12 @@
     const a = anfrage(id, prog, K, zusatz, R, regeln === "n2");
     // Regeln n (16.12.2026): Außenraum mit der Längsseite an der Fassade und Breite nach Raumart zählen in Stufe 1; ohne regeln wie bisher
     // Regeln n2 (19.12.2026): wie n, dazu die bessere Möblierung (anfrage, moebel2)
-    if (regeln === "n" || regeln === "n2") { s1.aussenlage = aussenlagePruefen(prog, K, R); s1.breiten = breitenPruefen(prog, R);
-      s1.ok = s1.ok && !s1.aussenlage.fehlt.length && !s1.breiten.fehlt.length; }
+    if (regeln === "n" || regeln === "n2") { s1.aussenlage = aussenlagePruefen(prog, K, R); s1.breiten = breitenPruefen(prog, R, regeln === "n2");
+      if (regeln === "n2") s1.schacht = schachtPruefen(prog, R);
+      s1.ok = s1.ok && !s1.aussenlage.fehlt.length && !s1.breiten.fehlt.length && !(s1.schacht && s1.schacht.fehlt.length); }
     return { stufe1: s1, bad, anfrage: a.anfrage, index: a.index,
       m1: s1.fassade.fehlt.length + (s1.eingang === false ? 1 : 0) + (s1.unerreicht ? s1.unerreicht.length : 0) +
-          (s1.aussenlage ? s1.aussenlage.fehlt.length : 0) + (s1.breiten ? s1.breiten.fehlt.length : 0) };
+          (s1.aussenlage ? s1.aussenlage.fehlt.length : 0) + (s1.breiten ? s1.breiten.fehlt.length : 0) + (s1.schacht ? s1.schacht.fehlt.length : 0) };
   }
   /** Räume ohne Möbel (Antwort des Furnishers; Fehler der ganzen Wohnung = 99 wie in der Studie) */
   const moebelLeer = erg => !erg ? 0 : erg.error ? 99 : (erg.rooms || []).filter(x => !(x.furnished && !x.error)).length;
@@ -495,6 +513,6 @@
   }
 
   return { RAUM_ZIEL, ZIEL, G_FLAECHE, ABZUG, FASSADE_M, BREITE_N, AUSSENLAGE, mindestNeu, programmMit, regelBreite, breiteOriginal, breitenN,
-           breitenPruefen, aussenlagePruefen, raeumeVon, breite, wand, stufe1, badDienst, badBreiten,
+           breitenPruefen, aussenlagePruefen, schachtPruefen, raeumeVon, breite, wand, stufe1, badDienst, badBreiten,
            anfrage, bereinige, aufRand, pruefe, pruefeGanz, moebelLeer, maengel, besser };
 });

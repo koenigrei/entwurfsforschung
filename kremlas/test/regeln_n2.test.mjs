@@ -48,3 +48,43 @@ test("trefferAusLoesung: Regler n2 wirkt nur während der Umwandlung; Ablehnung 
   const A = M.LETZTE_ABLEHNUNG; assert.ok(A && A.vorher && A.nachher);
   assert.ok(A.vorher.flaeche > 0 || A.vorher.breite > 0, "zu kleine Räume als Grund");
 });
+
+/* ---- Balkon und Schacht (19.12.2026, Reinhard König nach der Durchsicht von 58 Plänen) ---- */
+// 8 × 6 m: Zimmer links, Schacht 0,6 × 0,8 m (fest) oben in der Mitte, Küche rechts, Balkon unten
+const SCH = { titel: "t", feld: { b: 8, h: 6, umriss: [[0, 0], [8, 0], [8, 6], [0, 6]], kanten: ["innen", "innen", "fassade", "innen"], wand: 0 }, paare: [[0, 2], [0, 3]],
+  raeume: [["Zimmer", "Room", 18, 2, { fassade: true }], ["Schacht", "Shaft", 0.48, 0.3, { fest: true }], ["Küche", "Kitchen", 16, 1.5, null], ["Balkon", "Balcony", 7.2, 0.5, { aussen: true }]],
+  vorbild: [[[0, 0, 4, 4.8]], [[4, 0, 4.6, 0.8]], [[4.6, 0, 8, 4.8]], [[0, 4.8, 8, 6]]] };
+
+test("n2: Balkon mindestens 1,0 m tief, höchstens wie im Original; mit n unverändert", () => {
+  assert.equal(BW.programmMit(SCH, "n2").raeume[3][3], 1.0); assert.equal(BW.programmMit(SCH, "n").raeume[3][3], 0.5);
+  const schmal = JSON.parse(JSON.stringify(SCH)); schmal.vorbild[3] = [[0, 5.2, 8, 6]];
+  assert.equal(BW.programmMit(schmal, "n2").raeume[3][3], 0.8, "Original 0,8 m: die Regel ist nie strenger");
+  const plan = [{ r: 0, x1: 0, y1: 0, x2: 4, y2: 5.2 }, { r: 2, x1: 4, y1: 0, x2: 8, y2: 5.2 }, { r: 3, x1: 0, y1: 5.2, x2: 8, y2: 6 }], R = BW.raeumeVon(plan);
+  assert.deepEqual(BW.breitenPruefen(SCH, R, true).fehlt, [3], "0,8 m tiefer Balkon, Original 1,2 m");
+  assert.deepEqual(BW.breitenPruefen(SCH, R).fehlt, [], "Regeln n prüfen den Balkon nicht");
+  assert.deepEqual(BW.breitenPruefen(schmal, R, true).fehlt, []);
+});
+
+test("n2: Schacht höchstens 1 m² oder so groß wie im Original", () => {
+  const mit = (w, h) => BW.raeumeVon([{ r: 1, x1: 4, y1: 0, x2: 4 + w, y2: h }]);
+  assert.deepEqual(BW.schachtPruefen(SCH, mit(1, 1)).fehlt, []); assert.deepEqual(BW.schachtPruefen(SCH, mit(1, 2)).fehlt, [1]);
+  const gross = JSON.parse(JSON.stringify(SCH)); gross.vorbild[1] = [[4, 0, 5, 2]]; assert.deepEqual(BW.schachtPruefen(gross, mit(1, 2)).fehlt, []);
+  const p = BW.pruefe("t", SCH, null, {}, [{ r: 1, x1: 4, y1: 0, x2: 5, y2: 2 }], "n"); assert.equal(p.stufe1.schacht, undefined, "nur mit n2");
+});
+
+test("n2: der Schacht wächst nicht, Nischen daneben gehen an die Nachbarn; mit n wächst er wie bisher", () => {
+  const f = "t_schacht"; M.registriere({ programme: { [f]: SCH }, fassungen: { [f]: Object.assign({}, M.FASSUNGEN[F], { programm: f }) } });
+  const plan = n2 => {
+    const z = M.erzeuge(param(f, Object.assign({ n2 }, N)), zufall(1)), k = M.PX_M;
+    const ort = { 0: [0, 0, 4, 4.8], 1: [4, 0.2, 4.6, 1.0], 2: [4.8, 0, 8, 4.8], 3: [0, 4.8, 8, 6] };   // über und rechts neben dem Schacht bleibt ein Streifen
+    const g = z.eltern[0].g.filter(q => q.id in ort).map(q => { const [a, b, c, d] = ort[q.id]; return Object.assign({}, q, { x: (a + c) / 2 * k, y: (b + d) / 2 * k, w: (c - a) * k, h: (d - b) * k, a: (c - a) * (d - b) * k * k }); });
+    const R = M.grundriss({ g }, 300, M.TEILE_PX), m2 = q => (q.x2 - q.x1) * (q.y2 - q.y1) / k / k;
+    return { schacht: m2(R.find(q => q.id === 1)), leer: 48 - R.reduce((s, q) => s + m2(q), 0), R };
+  };
+  const n = plan(false), n2 = plan(true);
+  assert.ok(n.schacht > 1, `mit n schluckt er die Restfläche (${n.schacht.toFixed(2)} m²)`);
+  assert.ok(Math.abs(n2.schacht - 0.48) < 0.01, `mit n2 bleibt er ${n2.schacht.toFixed(2)} m² groß`);
+  assert.ok(n2.leer < 0.3, `kaum Restfläche (${n2.leer.toFixed(2)} m²)`);
+  for (const a of n2.R) for (const b of n2.R) if (a.id < b.id) assert.ok(Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1) < 1 || Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) < 1, "keine Überlappung");
+  M.erzeuge(param(F + "_n", N), zufall(1));
+});

@@ -993,6 +993,7 @@
       (höchstens 4 px je Durchgang, Reihenfolge wechselnd), bis sie sich etwa in der Mitte treffen. Überlappungen bleiben, wie sie sind. Ergebnis: Rechtecke {id, x1, y1, x2, y2}. */
   function grundriss(ind, durchgaenge, teile) {
     const R = ind.g.map(g => ({ id: g.id, r: g.r == null ? g.id : g.r, x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g), tr: !!g.tr, zg: g.zg, zh: g.zh, fp: !!(g.tr || g.fp) }));
+    if (N2) for (const r of R) if (FEST.has(r.id) && !r.fp) { r.fp = true; r.schacht = true; }   // Regeln n2 (19.12.2026): feste Räume (Schacht) behalten ihre Größe, statt Restflächen zu schlucken
     for (const r of R) {
       if (r.fp) {                                                        // Treppe, Luftraum (neu, 25.11.2026): ins Feld schieben statt beschneiden – sie wachsen nicht und verlören sonst Fläche
         const dx = r.x1 < 0 ? -r.x1 : r.x2 > BREITE ? BREITE - r.x2 : 0, dy = r.y1 < 0 ? -r.y1 : r.y2 > HOEHE ? HOEHE - r.y2 : 0;
@@ -1061,6 +1062,7 @@
       if (!bewegt) break;
     }
     if (TASCHEN && R.some(r => r.fp)) taschenFuellen(R, ind);
+    if (N2 && R.some(r => r.schacht)) nischenFuellen(R);
     if (UMRISS) schraegWachsen(R);
     if (UMRISS) for (const r of R) {                                      // neu (Umriss): an schrägen Kanten beschneiden → Vieleck poly
       const P = klippe(UMRISS, r.x1, r.y1, r.x2, r.y2), a = vielFlaeche(P);
@@ -1145,6 +1147,44 @@
         while (R.some(u => u.id === neu)) neu++;
         R.push(Object.assign(T, { id: neu++, r: best.r, an: best.q.id, zusatz: true, tr: false, fp: false }));
         gefunden = true;
+      }
+      if (!gefunden) break;
+    }
+  }
+
+  /** Nischen neben festen Räumen (Regeln n2, 19.12.2026, Reinhard König: Schächte sind selten größer als 1 m²): Ein Schacht wächst nicht, der
+      leere Streifen zwischen ihm und dem nächsten Raum oder dem Rand geht an den Raum, der die Seite des Streifens (fast) ganz berührt. Der
+      Raum wird dort nur tiefer oder länger, es entsteht kein Arm; deshalb gilt für den Streifen keine eigene Mindestbreite (nische). Bei
+      mehreren gewinnt die längste Berührung. Streifen unter 5 cm bleiben (Wandstärke). */
+  function nischenFuellen(R) {
+    const mindest = 0.05 * PX_M, frei = [...R, ...HINDERNIS_R]; let neu = 1 + Math.max(1000, ...R.map(q => q.id));
+    for (let runde = 0; runde < 4; runde++) {
+      let gefunden = false;
+      for (const F of R.filter(r => r.schacht)) for (let seite = 0; seite < 4; seite++) {
+        const waag = seite % 2 === 1, lo0 = waag ? F.y1 : F.x1, hi0 = waag ? F.y2 : F.x2, kante = [F.y1, F.x2, F.y2, F.x1][seite], nach = seite === 0 || seite === 3 ? -1 : 1;
+        const tiefe = (lo, hi) => { let d = nach > 0 ? (waag ? BREITE : HOEHE) - kante : kante;
+          for (const q of frei) { if (q === F) continue;
+            if (Math.min(hi, waag ? q.y2 : q.x2) - Math.max(lo, waag ? q.y1 : q.x1) <= 0.5) continue;
+            const a1 = waag ? q.x1 : q.y1, a2 = waag ? q.x2 : q.y2;
+            if (nach > 0) { if (a2 > kante + 0.5) d = Math.min(d, Math.max(0, a1 - kante)); } else if (a1 < kante - 0.5) d = Math.min(d, Math.max(0, kante - a2)); }
+          return d; };
+        // die Seite an den Ecken der Räume teilen: jeder Abschnitt hat seine eigene Tiefe
+        const S = [...new Set([lo0, hi0, ...frei.flatMap(q => (waag ? [q.y1, q.y2] : [q.x1, q.x2])).filter(v => v > lo0 + 0.5 && v < hi0 - 0.5)])].sort((a, b) => a - b);
+        for (let i = 0; i + 1 < S.length; i++) {
+          const lo = S[i], hi = S[i + 1], d = tiefe(lo, hi); if (d < mindest || hi - lo < mindest) continue;
+          const a = nach > 0 ? kante : kante - d, T = waag ? { x1: a, x2: a + d, y1: lo, y2: hi } : { x1: lo, x2: hi, y1: a, y2: a + d };
+          let best = null;
+          for (const q of R) {
+            if (q.fp) continue;
+            const ox = Math.min(T.x2, q.x2) - Math.max(T.x1, q.x1), oy = Math.min(T.y2, q.y2) - Math.max(T.y1, q.y1);
+            const senk = Math.abs(q.x1 - T.x2) <= 1 || Math.abs(q.x2 - T.x1) <= 1, waa = Math.abs(q.y1 - T.y2) <= 1 || Math.abs(q.y2 - T.y1) <= 1;
+            const l = senk && oy > 0 ? oy : waa && ox > 0 ? ox : 0, ganz = senk && oy > 0 ? T.y2 - T.y1 : T.x2 - T.x1;
+            if (l >= 0.9 * ganz && (!best || l > best.l + 0.5)) best = { q, l };
+          }
+          if (!best) continue;
+          const t = Object.assign(T, { id: neu++, r: best.q.r, an: best.q.id, zusatz: true, nische: true, tr: false, fp: false });
+          R.push(t); frei.push(t); gefunden = true;
+        }
       }
       if (!gefunden) break;
     }
@@ -1254,7 +1294,7 @@
     const TN = teilNummern(R), mbR = q => mbTeil(P, q.r, q.zusatz ? null : TN.get(q.id)), schmalGezaehlt = new Set();   // neu (16.12.2026): Mindestbreite je Teil
     for (const r of R) {
       const w = (Math.min(r.x2 - r.x1, r.y2 - r.y1) - (WAND && !(P[r.r][4] || {}).fest ? WAND : 0)) / PX_M, mb = mbR(r);   // neu (Wand): lichte Breite
-      let db = Math.max(0, mb - w);
+      let db = r.nische ? 0 : Math.max(0, mb - w);
       if (SCHMAL && r.poly && mb > 0 && !schmalGezaehlt.has(r.r)) {       // neu (16.12.2026): Raum mit beschnittenem Teil, einmal je Raum
         schmalGezaehlt.add(r.r);
         const ue = schmalUeber(programm, P, r.r, R.filter(q => q.r === r.r));
@@ -1284,7 +1324,7 @@
     }
     // L-Räume: Hauptteil und Schenkel berühren sich auf mindestens der Mindestbreite und liegen an einem Ende bündig
     for (const S of R) {
-      if (S.r === S.id) continue;
+      if (S.r === S.id || S.nische) continue;
       const gS = ind.g.find(g => g.id === S.id), anker = S.zusatz ? S.an : gS && gS.an != null ? gS.an : S.r;   // Restfläche (zusatz): hängt am Nachbarteil
       const H = R.find(q => q.id === anker); if (!H) continue;
       const mb = mbR(S) * PX_M;

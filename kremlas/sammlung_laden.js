@@ -31,7 +31,8 @@
   /** Eintrag als Fassung „ks_<id>“ aufnehmen; Regler (federRunden, starr, cluster …) aus der Fassung des Stapellaufs.
       Haus (zwei Geschosse, seit 28.11.2026): programm_og als „ks_<id>_og“, die Fassung bekommt og (das OG läuft versteckt mit, wie bei Siza).
       Bewohnbarkeit (B3c, 10.12.2026): mit bw (bewohnbar.js) zusätzlich versteckt „ks_<id>_g“ und „ks_<id>_h“ = dasselbe Programm mit den
-      Mindestbreiten der Regeln g und h (nur Wohnungen); Regeln n (16.12.2026): dazu „ks_<id>_n“ (Programm n) und „ks_<id>_nh“ (n, darüber h) */
+      Mindestbreiten der Regeln g und h (nur Wohnungen); Regeln n (16.12.2026): dazu „ks_<id>_n“ (Programm n) und „ks_<id>_nh“ (n, darüber h);
+      Regeln n2 (19.12.2026): „ks_<id>_n2“ und „ks_<id>_n2h“ (dazu Außenräume mindestens 1,0 m tief) */
   function registriere(M, id, e, bw) {
     const f = fassungVon(id), prog = Object.assign({}, e.programm);
     if (!prog.titel) prog.titel = e.titel || id;
@@ -41,8 +42,8 @@
     if (e.programm_og) { programme[f + "_og"] = Object.assign({ titel: prog.titel + " · OG", titel_en: prog.titel_en + " · UF" }, e.programm_og); fassung.og = f + "_og"; }
     else delete fassung.og;
     const fassungen = { [f]: fassung };
-    if (bw && !e.programm_og) for (const r of ["g", "h", "n", "nh"]) {
-      programme[f + "_" + r] = r === "nh" ? bw.programmMit(bw.programmMit(prog, "n"), "h") : bw.programmMit(prog, r);
+    if (bw && !e.programm_og) for (const r of ["g", "h", "n", "nh", "n2", "n2h"]) {
+      programme[f + "_" + r] = r === "nh" || r === "n2h" ? bw.programmMit(bw.programmMit(prog, r.slice(0, -1)), "h") : bw.programmMit(prog, r);
       fassungen[f + "_" + r] = Object.assign({}, fassung, { programm: f + "_" + r, versteckt: true });
     }
     M.registriere({ programme, fassungen });
