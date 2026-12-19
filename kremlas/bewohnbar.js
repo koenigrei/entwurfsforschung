@@ -410,7 +410,8 @@
   /** moebel2 (Regeln n2, 19.12.2026): dichte Suche des Furnishers für Räume, die sonst leer bleiben, und Türen auf der geraden gemeinsamen
       Wand: Grundlage ist die Mitte des längsten geraden Stücks (wie Modell.tueren sie zeichnet; die Mitte der um eine Raumecke laufenden
       Berührung lag bei 4 % der Türen auf der Ecke). tuerwahl nennt dem Furnisher je Paar die geraden Stücke, auf denen er die Tür
-      verschieben darf, wenn ein Raum sonst leer bleibt (moebel.js). Ohne moebel2 alles wie bisher. */
+      verschieben darf, wenn ein Raum sonst leer bleibt (moebel.js). Dazu der Maßstab nach echten Wohnungen (compactStandard): kleinere
+      Möbel, Bad- und WC-Stücke als letzter Ersatz, gemessen an echten Schweizer Wohnungen. Ohne moebel2 alles wie bisher. */
   function anfrage(id, prog, kanten, zusatz, R, moebel2) {
     const P = prog.raeume, U = prog.feld.umriss || [];
     const linien = fassadeSegmente(prog, kanten).slice();
@@ -463,8 +464,10 @@
       }
       for (const r of [a, b]) { const k = index.indexOf(r); if (k >= 0) doors.push(aufRand(c, rooms[k].polygon)); }
     }
+    // moebel2: jeder Raum nennt seine eigenen Türen (sonst zählt der Furnisher jede Tür, die näher als 0,4 m am Raum liegt)
+    if (moebel2) rooms.forEach((r, k) => { r.doors = [...wahl.fest.filter(f => f.raum === k).map(f => f.p), ...wahl.paare.filter(w => w.raeume.includes(k)).map(w => aufRand(w.p, r.polygon))]; });
     const schlaf = Object.values(namen).filter(n => n === "Bedroom" || n.startsWith("Children")).length;
-    return { anfrage: Object.assign({ id, rooms, doors, aptType: Math.max(1, Math.min(4, schlaf)), doorSwingArc: true }, moebel2 ? { denseSearch: true, tuerwahl: wahl } : {}), index };
+    return { anfrage: Object.assign({ id, rooms, doors, aptType: Math.max(1, Math.min(4, schlaf)), doorSwingArc: true }, moebel2 ? { denseSearch: true, compactStandard: true, tuerwahl: wahl } : {}), index };
   }
 
   /* ---------------------------------------------------------------- Dienstprüfung */

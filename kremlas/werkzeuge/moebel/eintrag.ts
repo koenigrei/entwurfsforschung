@@ -14,11 +14,11 @@ const rotate = (p: Pt, deg: number): Pt => { const r = deg * Math.PI / 180, c = 
 const round3 = (p: Pt): Pt => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000];
 const STOERUNG: ((p: Pt) => Pt)[] = [p => round3(rotate(p, 0.7)), p => [p[0] + 0.0007, p[1] - 0.0007]];
 
-/** Dichte Suche und kleinerer Maßstab (19.12.2026), nur wenn die Anfrage sie verlangt */
-const dicht = (req: any) => ({ ...(req.denseSearch ? { denseSearch: true } : {}), ...(req.oneSizeSmaller ? { oneSizeSmaller: true } : {}) });
+/** Dichte Suche und Maßstab nach echten Wohnungen (19.12.2026), nur wenn die Anfrage sie verlangt */
+const dicht = (req: any) => ({ ...(req.denseSearch ? { denseSearch: true } : {}), ...(req.compactStandard ? { compactStandard: true } : {}) });
 
 function gestoert(req: any, f: (p: Pt) => Pt) {
-  return { rooms: req.rooms.map((r: any) => ({ ...r, polygon: r.polygon.map((p: Pt) => f(p)), ...(r.windows ? { windows: r.windows.map((p: Pt) => f(p)) } : {}) })),
+  return { rooms: req.rooms.map((r: any) => ({ ...r, polygon: r.polygon.map((p: Pt) => f(p)), ...(r.doors ? { doors: r.doors.map((p: Pt) => f(p)) } : {}), ...(r.windows ? { windows: r.windows.map((p: Pt) => f(p)) } : {}) })),
     doors: req.doors?.map((d: Pt) => f(d)), aptType: req.aptType, flexibleKitchen: req.flexibleKitchen, doorSwingArc: req.doorSwingArc, ...dicht(req) };
 }
 
@@ -63,10 +63,25 @@ function senkrecht(w: any, p: Pt): boolean {
 function tuerenRuecken(req: any, erg: any, geometrie: boolean) {
   const W = req.tuerwahl, n = W.paare.length;
   let P: Pt[] = W.paare.map((w: any) => w.p);
-  const ausgabe = (e: any) => Object.assign(e, { tueren: W.paare.map((w: any, i: number) => ({ paar: w.paar, p: round3(P[i]), ...(weit(P[i], w.p) > 0.01 ? { gerueckt: true, senkrecht: senkrecht(w, P[i]) } : {}) })) });
+  // Türblatt so, wie die Möblierung des Raums es braucht, in den die Tür aufgeht (paar[1], sonst paar[0]): angel = Seite des Bands
+  // entlang der Wand (1: größere Koordinate), breit (m), aussen = schlägt aus dem Raum heraus auf
+  const blatt = (e: any, w: any, p: Pt) => {
+    const k = w.raeume[w.raeume.length - 1], B = k === undefined ? [] : e.rooms[k].tuerblatt || [];
+    const b = B.filter((x: any) => weit(x.p, p) < 0.3).sort((x: any, y: any) => weit(x.p, p) - weit(y.p, p))[0];
+    if (!b) return {};
+    const s = senkrecht(w, p) ? 1 : 0;
+    return { angel: b.band[s] > b.p[s] ? 1 : -1, breit: b.breit, ...(b.aussen ? { aussen: true } : {}) };
+  };
+  const ausgabe = (e: any) => {
+    const t = W.paare.map((w: any, i: number) => ({ paar: w.paar, p: round3(P[i]), ...(weit(P[i], w.p) > 0.01 ? { gerueckt: true } : {}), senkrecht: senkrecht(w, P[i]), ...blatt(e, w, P[i]) }));
+    e.rooms.forEach((r: any) => delete r.tuerblatt);
+    return Object.assign(e, { tueren: t });
+  };
   if (erg.error) return erg;
   const voll = (e: any) => e.rooms.map((r: any) => !!(r.furnished && !r.error));
-  const tueren = (lage: Pt[]): Pt[] => [...W.fest.map((f: any) => f.p), ...W.paare.flatMap((w: any, i: number) => w.raeume.map((k: number) => aufRand(lage[i], req.rooms[k].polygon)))];
+  // jeder Raum bekommt nur seine eigenen Türen (nicht die der Nachbarn, die nah an seiner Wand liegen)
+  const mitTueren = (lage: Pt[]) => req.rooms.map((r: any, k: number) => ({ ...r, doors: [...W.fest.filter((f: any) => f.raum === k).map((f: any) => f.p),
+    ...W.paare.flatMap((w: any, i: number) => (w.raeume.includes(k) ? [aufRand(lage[i], r.polygon)] : []))] }));
   // Räume mit offener Küche hängen zusammen (Furnisher): immer gemeinsam rechnen
   const offen = req.rooms.some((r: any) => r.open) ? req.rooms.map((r: any, k: number) => (r.name === "Kitchen" || r.name === "Living room" ? k : -1)).filter((k: number) => k >= 0) : [];
   const frei = (i: number, q: Pt, lage: Pt[]) => {                     // Abstand zu den anderen Türen derselben Räume
@@ -84,8 +99,8 @@ function tuerenRuecken(req: any, erg: any, geometrie: boolean) {
       hier++; alle++;
       const K = new Set<number>([r, ...geaendert.flatMap(i => W.paare[i].raeume as number[])]);
       if (offen.some((k: number) => K.has(k))) offen.forEach((k: number) => K.add(k));
-      const L = [...K].sort((a, b) => a - b), d = tueren(lage);
-      const rechne = (T: number[]) => furnishApartment({ rooms: T.map(k => req.rooms[k]), doors: d, aptType: req.aptType, flexibleKitchen: req.flexibleKitchen, doorSwingArc: req.doorSwingArc, ...dicht(req) } as any).rooms.map((x: any) => !!(x.furnished && !x.error));
+      const L = [...K].sort((a, b) => a - b), d = mitTueren(lage);
+      const rechne = (T: number[]) => furnishApartment({ rooms: T.map(k => d[k]), aptType: req.aptType, flexibleKitchen: req.flexibleKitchen, doorSwingArc: req.doorSwingArc, ...dicht(req) } as any).rooms.map((x: any) => !!(x.furnished && !x.error));
       try {
         if (!offen.includes(r) && L.length > 1 && !rechne([r])[0]) return false;      // erst der leere Raum allein, dann mit den Nachbarn
         const g = rechne(L);
@@ -107,7 +122,7 @@ function tuerenRuecken(req: any, erg: any, geometrie: boolean) {
     if (neu) { P = neu; f = f.slice(); f[r] = true; bewegt = true; }
   }
   if (!bewegt || !n) return ausgabe(erg);
-  const e2 = moebliereEinmal({ ...req, doors: tueren(P) }, geometrie), z = (e: any) => voll(e).filter((x: boolean) => !x).length;
+  const e2 = moebliereEinmal({ ...req, rooms: mitTueren(P) }, geometrie), z = (e: any) => voll(e).filter((x: boolean) => !x).length;
   if (e2.error || z(e2) >= z(erg)) { P = W.paare.map((w: any) => w.p); return ausgabe(erg); }
   return ausgabe(e2);
 }
@@ -140,6 +155,8 @@ function moebliereEinmal(req: any, geometrie = false): any {
     }
     const rooms = merged.map(({ room, recovered }: any) => ({
       name: room.name, score: room.score, furnished: room.furnished, ...(room.error ? { error: room.error } : {}), ...(recovered ? { recovered } : {}),
+      ...(req.tuerwahl ? { tuerblatt: room.doors.map((d: any) => ({ p: [(d.rect[0][0] + d.rect[1][0]) / 2, (d.rect[0][1] + d.rect[1][1]) / 2], band: d.rect[d.hingeAtIndex], breit: d.width, ...(d.outward ? { aussen: true } : {}) })) } : {}),
+      ...(room.fallback ? { ersatz: room.fallback.id } : {}), ...(room.shared ? { ohne: room.shared } : {}),
       ...(geometrie ? { steps: room.steps.map((s: any) => ({ furnitureName: s.furnitureName, geometry: s.geometry })) } : {}) }));
     return { id: req.id, aptType: res0.aptType, apartment: apartmentSummaryOf(req.rooms, merged.map((m: any) => m.room)), rooms };
   } catch (err: any) {

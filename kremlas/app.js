@@ -146,8 +146,9 @@
   function tuerenGerueckt(T, lage) {
     if (!lage) return T;
     const k = Modell.PX_M;
-    return T.map(t => { const l = lage.find(q => q.gerueckt && q.paar[0] === t.a && q.paar[1] === t.b);
-      return l && !t.treppe ? Object.assign({}, t, { x: l.p[0] * k, y: l.p[1] * k, senkrecht: l.senkrecht }) : t; });
+    return T.map(t => { const l = lage.find(q => q.paar[0] === t.a && q.paar[1] === t.b);
+      if (!l || t.treppe) return t;                                    // dazu Anschlag, Breite und Aufschlagrichtung, mit denen die Möblierung geprüft ist
+      return Object.assign({}, t, l.gerueckt ? { x: l.p[0] * k, y: l.p[1] * k, senkrecht: l.senkrecht } : {}, l.angel && (l.gerueckt || l.senkrecht === t.senkrecht) ? { angel: l.angel, aussen: l.aussen, l: l.breit * k } : {}); });
   }
   const tuerLage = (z, p, b, ebene) => { if (!(MOEBEL_N2 && p.moebel && z.programm && window.KremlasMoebel && window.KremlasBewohnbar)) return p;
     const e = moebelFuer(z, b, ebene); return e && e.erg && e.erg.tueren ? Object.assign({}, p, { tuerLage: e.erg.tueren }) : p; };
@@ -193,7 +194,13 @@
       ctx.stroke();
       if (t.treppe) continue;                                          // Treppe: offener Zugang über die ganze Breite, kein Türblatt
       ctx.strokeStyle = F.tinte; ctx.lineWidth = 1.2 * F.px; ctx.beginPath();
-      if (t.senkrecht) {
+      if (t.angel && t.senkrecht) {                                    // Regeln n2: Anschlag aus der Möblierung
+        const s = (ziel[0] >= t.x ? 1 : -1) * (t.aussen ? -1 : 1), y0 = t.y + t.angel * h, e = t.angel > 0 ? -Math.PI / 2 : Math.PI / 2;
+        ctx.moveTo(t.x, y0); ctx.lineTo(t.x + s * t.l, y0); ctx.arc(t.x, y0, t.l, s > 0 ? 0 : Math.PI, e, (s > 0) === (t.angel > 0));
+      } else if (t.angel) {
+        const s = (ziel[1] >= t.y ? 1 : -1) * (t.aussen ? -1 : 1), x0 = t.x + t.angel * h, e = t.angel > 0 ? Math.PI : 0;
+        ctx.moveTo(x0, t.y); ctx.lineTo(x0, t.y + s * t.l); ctx.arc(x0, t.y, t.l, s * Math.PI / 2, e, (s > 0) !== (t.angel > 0));
+      } else if (t.senkrecht) {
         const s = ziel[0] >= t.x ? 1 : -1, y0 = t.y - h;               // Angel oben, Blatt in den Zielraum
         ctx.moveTo(t.x, y0); ctx.lineTo(t.x + s * t.l, y0);
         ctx.moveTo(t.x + s * t.l, y0); ctx.arc(t.x, y0, t.l, s > 0 ? 0 : Math.PI, Math.PI / 2, s < 0);
