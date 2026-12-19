@@ -26,7 +26,7 @@
   {
    "id": "entwurfsgraph",
    "titel": {
-    "de": "Entwurfsgraph",
+    "de": "Design Graph",
     "en": "Design Graph"
    },
    "autoren": "R. König · Claude",
@@ -37,8 +37,8 @@
    "jahr": 2026,
    "datum": "2026-12-19",
    "vorschau": {
-    "de": "Ein Entwurfsprozess als Graph: Ausgangslage und austauschbares Wissen speisen Regeln, Filter schicken zurück, Bewerter messen. Darunter stehen die Varianten, am Ende eine begründete Auswahl. Erster Prototyp am Beispiel Gartenatelier, mit dem Wissen „Gartenatelier“ oder „Griechischer Tempel“.",
-    "en": "A design process as a graph: context and exchangeable knowledge feed rules, filters send back, evaluators measure. Below are the variants, at the end a reasoned choice. First prototype using the garden studio as an example, with the knowledge “garden studio” or “Greek temple”."
+    "de": "Ein Entwurfsprozess als Graph: Ausgangslage und Wissen speisen Regeln, Filter schicken zurück, Bewerter messen. Die Wissensknoten „Gartenatelier“ und „Griechischer Tempel“ lassen sich frei mit den Regeln verbinden. Darunter stehen die Varianten, am Ende eine begründete Auswahl. Prototyp am Beispiel Gartenatelier.",
+    "en": "A design process as a graph: context and knowledge feed rules, filters send back, evaluators measure. The knowledge nodes “garden studio” and “Greek temple” can be wired freely to the rules. Below are the variants, at the end a reasoned choice. Prototype using the garden studio as an example."
    },
    "ziel": "lab/entwurfsgraph/",
    "start": "entwurfsgraph.html",
