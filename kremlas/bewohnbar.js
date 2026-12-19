@@ -204,6 +204,21 @@
     }
     const [i, , t1] = s.teile[s.teile.length - 1], a = ring[i], b = ring[(i + 1) % n]; return [a[0] + t1 * (b[0] - a[0]), a[1] + t1 * (b[1] - a[1])];
   }
+  /** Gerade Stücke der Ränder von P in einer Zone, längstes zuerst: [[Anfang, Ende]] (an Ecken geteilt, kollineare Teile verbunden) */
+  function geradeStuecke(P, zone) {
+    const aus = [];
+    for (const t of P.teile) for (const ring of [t.aussen, ...t.loecher]) for (const s of ringStuecke(ring, zone)) {
+      let cur = null;
+      for (const [i, t0, t1] of s.teile) {
+        const p = ring[i], q = ring[(i + 1) % ring.length], bei = t => [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])], A = bei(t0), E = bei(t1), L = laenge(A, E);
+        if (L < 1e-6) continue;
+        const d = [(E[0] - A[0]) / L, (E[1] - A[1]) / L];
+        if (cur && Math.abs(cur.d[0] * d[1] - cur.d[1] * d[0]) < 0.05 && cur.d[0] * d[0] + cur.d[1] * d[1] > 0) cur.e = E;
+        else { cur = { a: A, e: E, d }; aus.push(cur); }
+      }
+    }
+    return aus.map(x => [x.a, x.e]).sort((x, y) => laenge(...y) - laenge(...x));
+  }
   const zoneGehrung = (stuecke, sp) => ({ gehrung: stuecke.map(C => gross(C, sp)) });
   /** Länge der längsten gemeinsamen Wand: Außenring(e) von P in der um sp vergrößerten Form Q (bewohnbar.py wand) */
   function wand(P, Qst, sp) {
@@ -392,7 +407,11 @@
   }
   /** Anfrage {id, rooms, doors, aptType, doorSwingArc} und index (Raum je Eintrag in rooms). zusatz: {baeder: [Wanne/Dusche je Bad des
       Originals, größtes zuerst: "Bathtube" | "Shower" | null], kuecheOffen: [Räume]} – aus dem Original, je Grundriss der Sammlung vorberechnet */
-  function anfrage(id, prog, kanten, zusatz, R) {
+  /** moebel2 (Regeln n2, 19.12.2026): dichte Suche des Furnishers für Räume, die sonst leer bleiben, und Türen auf der geraden gemeinsamen
+      Wand: Grundlage ist die Mitte des längsten geraden Stücks (wie Modell.tueren sie zeichnet; die Mitte der um eine Raumecke laufenden
+      Berührung lag bei 4 % der Türen auf der Ecke). tuerwahl nennt dem Furnisher je Paar die geraden Stücke, auf denen er die Tür
+      verschieben darf, wenn ein Raum sonst leer bleibt (moebel.js). Ohne moebel2 alles wie bisher. */
+  function anfrage(id, prog, kanten, zusatz, R, moebel2) {
     const P = prog.raeume, U = prog.feld.umriss || [];
     const linien = fassadeSegmente(prog, kanten).slice();
     P.forEach((x, r) => { if (opt(x).aussen && R[r]) for (const t of R[r].teile) for (const ring of [t.aussen, ...t.loecher]) ring.forEach((a, i) => linien.push([a, ring[(i + 1) % ring.length]])); });
@@ -424,11 +443,11 @@
       if (prefer[r]) raum.prefer = prefer[r];
       rooms.push(raum); index.push(r);
     }
-    const doors = [], ein = prog.feld.eingang;
+    const doors = [], ein = prog.feld.eingang, wahl = { fest: [], paare: [] };
     for (const [a, b] of prog.paare) {
       if (a === -1 || b === -1) {
         const r = b === -1 ? a : b, k = index.indexOf(r);
-        if (k >= 0 && ein) doors.push(aufRand([(ein[0] + ein[2]) / 2, (ein[1] + ein[3]) / 2], rooms[k].polygon));
+        if (k >= 0 && ein) { const q = aufRand([(ein[0] + ein[2]) / 2, (ein[1] + ein[3]) / 2], rooms[k].polygon); doors.push(q); wahl.fest.push({ raum: k, p: q }); }
         continue;
       }
       if (!R[a] || !R[b]) continue;
@@ -436,20 +455,26 @@
       let best = null, ring = null;
       for (const t of R[a].teile) for (const rg of [t.aussen, ...t.loecher]) for (const s of ringStuecke(rg, z)) if (!best || s.len > best.len) { best = s; ring = rg; }
       if (!best || best.len <= 0) continue;
-      const c = mitte(ring, best);
+      let c = mitte(ring, best);
+      if (moebel2) {
+        const st = geradeStuecke(R[a], z);
+        if (st.length) c = [(st[0][0][0] + st[0][1][0]) / 2, (st[0][0][1] + st[0][1][1]) / 2];
+        wahl.paare.push({ paar: [a, b], raeume: [a, b].map(r => index.indexOf(r)).filter(k => k >= 0), p: c.map(r3), stuecke: st.map(s => s.map(q => q.map(r3))) });
+      }
       for (const r of [a, b]) { const k = index.indexOf(r); if (k >= 0) doors.push(aufRand(c, rooms[k].polygon)); }
     }
     const schlaf = Object.values(namen).filter(n => n === "Bedroom" || n.startsWith("Children")).length;
-    return { anfrage: { id, rooms, doors, aptType: Math.max(1, Math.min(4, schlaf)), doorSwingArc: true }, index };
+    return { anfrage: Object.assign({ id, rooms, doors, aptType: Math.max(1, Math.min(4, schlaf)), doorSwingArc: true }, moebel2 ? { denseSearch: true, tuerwahl: wahl } : {}), index };
   }
 
   /* ---------------------------------------------------------------- Dienstprüfung */
   /** Prüfung eines Plans ohne Möblierung: Stufe 1, Badregel, Anfrage an den Furnisher. plan: [{r, x1, y1, x2, y2, poly?}] in m */
   function pruefe(id, prog, kanten, zusatz, plan, regeln) {
     const K = kanten || prog.feld.kanten || [], R = raeumeVon(plan), s1 = stufe1(prog, K, R), bad = badDienst(prog, R);
-    const a = anfrage(id, prog, K, zusatz, R);
+    const a = anfrage(id, prog, K, zusatz, R, regeln === "n2");
     // Regeln n (16.12.2026): Außenraum mit der Längsseite an der Fassade und Breite nach Raumart zählen in Stufe 1; ohne regeln wie bisher
-    if (regeln === "n") { s1.aussenlage = aussenlagePruefen(prog, K, R); s1.breiten = breitenPruefen(prog, R);
+    // Regeln n2 (19.12.2026): wie n, dazu die bessere Möblierung (anfrage, moebel2)
+    if (regeln === "n" || regeln === "n2") { s1.aussenlage = aussenlagePruefen(prog, K, R); s1.breiten = breitenPruefen(prog, R);
       s1.ok = s1.ok && !s1.aussenlage.fehlt.length && !s1.breiten.fehlt.length; }
     return { stufe1: s1, bad, anfrage: a.anfrage, index: a.index,
       m1: s1.fassade.fehlt.length + (s1.eingang === false ? 1 : 0) + (s1.unerreicht ? s1.unerreicht.length : 0) +

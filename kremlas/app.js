@@ -141,8 +141,18 @@
     }
     ctx.restore();
   }
+  const MOEBEL_N2 = /[?&]regeln=n2\b/.test(location.search);             // bessere Möblierung (19.12.2026), vorerst nur mit ?regeln=n2
+  /** Türen, die die Möblierung entlang der gemeinsamen Wand verschoben hat (Regeln n2, 19.12.2026; moebel.js tueren), an ihrer neuen Stelle */
+  function tuerenGerueckt(T, lage) {
+    if (!lage) return T;
+    const k = Modell.PX_M;
+    return T.map(t => { const l = lage.find(q => q.gerueckt && q.paar[0] === t.a && q.paar[1] === t.b);
+      return l && !t.treppe ? Object.assign({}, t, { x: l.p[0] * k, y: l.p[1] * k, senkrecht: l.senkrecht }) : t; });
+  }
+  const tuerLage = (z, p, b, ebene) => { if (!(MOEBEL_N2 && p.moebel && z.programm && window.KremlasMoebel && window.KremlasBewohnbar)) return p;
+    const e = moebelFuer(z, b, ebene); return e && e.erg && e.erg.tueren ? Object.assign({}, p, { tuerLage: e.erg.tueren }) : p; };
   function zeichnePlan(ctx, z, p, F, b) {
-    const R = planVon(z, b), T = Modell.tueren(R, z.paare, Modell.TUER_PX), wand = Math.max(3 * F.px, Modell.WAND || 0), W = pruefungVon(z, b);
+    const R = planVon(z, b), T = tuerenGerueckt(Modell.tueren(R, z.paare, Modell.TUER_PX), p && p.tuerLage), wand = Math.max(3 * F.px, Modell.WAND || 0), W = pruefungVon(z, b);
     // Restflächen schraffiert: erst alles grau, dann die Räume darüber (mit Umriss nur innerhalb, außen Papier)
     if (Modell.UMRISS) { ctx.fillStyle = F.dunkel ? F.flaeche : F.papier; ctx.fillRect(0, 0, B, H); }
     ctx.save(); if (Modell.UMRISS) { umrissPfad(ctx); ctx.clip(); }
@@ -411,7 +421,7 @@
     if (!K || K.schl !== schl) { moebelKand[ebene] = { schl, seit: jetzt }; setTimeout(() => window.SIM && SIM.zeichne(), 450); return null; }
     if (jetzt - K.seit < 400 || moebelAktiv) return null;               // erst rechnen, wenn der Plan ruht; immer nur eine Rechnung
     let a;
-    try { const { prog, kanten } = moebelProgramm(z, R), BWm = window.KremlasBewohnbar; a = BWm.anfrage("kremlas", prog, kanten, null, BWm.raeumeVon(plan)).anfrage; }
+    try { const { prog, kanten } = moebelProgramm(z, R), BWm = window.KremlasBewohnbar; a = BWm.anfrage("kremlas", prog, kanten, null, BWm.raeumeVon(plan), MOEBEL_N2).anfrage; }
     catch (x) { console.warn("Möblierung:", x); const f = { fehler: String(x) }; moebelErg.set(schl, f); moebelStand[ebene] = f; return null; }
     if (!a.rooms.length) { const f = { erg: null, anfrage: a }; moebelErg.set(schl, f); moebelStand[ebene] = f; return f; }
     moebelAktiv = schl; moebelErg.set(schl, "rechnet");
@@ -516,12 +526,12 @@
       auswahlGrundriss(z, p);
       zeichneVorbildPlan(z, p, F, b);
       if (p.plan) {
-        zeichnePlan(ctx, z, p, F, b); if (p.moebel) moebelEbene(ctx, z, F, b, "eg"); if (p.vorbild && mitVorbild(z)) zeichneVorbild(ctx, z, F, b); if (p.topo) zeichneNachbarn(ctx, z, p, F, G); rahmen(ctx, F, 6);
+        zeichnePlan(ctx, z, tuerLage(z, p, b, "eg"), F, b); if (p.moebel) moebelEbene(ctx, z, F, b, "eg"); if (p.vorbild && mitVorbild(z)) zeichneVorbild(ctx, z, F, b); if (p.topo) zeichneNachbarn(ctx, z, p, F, G); rahmen(ctx, F, 6);
         if (haus(z)) {                                                   // Haus (neu): Obergeschoss rechts daneben, Treppe und Hof aus dem EG
           const O = z.og, bo = b.og || Modell.beste(O);
           ctx.fillStyle = F.dunkel ? F.flaeche : F.papier; ctx.fillRect(B, 0, GESCHOSS + B, hoeheVon(z)); ctx.fillRect(0, H, B, UNTERSCHRIFT);
           ctx.save(); ctx.translate(B + GESCHOSS, 0);
-          imOG(z, bo, () => { zeichnePlan(ctx, O, p, F, bo); if (p.moebel) moebelEbene(ctx, O, F, bo, "og"); if (p.vorbild) zeichneVorbild(ctx, O, F, bo); if (p.topo) zeichneNachbarn(ctx, O, p, F, bo.g); rahmen(ctx, F, 6); });
+          imOG(z, bo, () => { zeichnePlan(ctx, O, tuerLage(O, p, bo, "og"), F, bo); if (p.moebel) moebelEbene(ctx, O, F, bo, "og"); if (p.vorbild) zeichneVorbild(ctx, O, F, bo); if (p.topo) zeichneNachbarn(ctx, O, p, F, bo.g); rahmen(ctx, F, 6); });
           ctx.restore();
           geschossNamen(ctx, F);
         }
@@ -698,7 +708,7 @@
     feld(window.SIM && SIM.zustand);
     const k = Modell.PX_M, m3 = v => +(v / k).toFixed(3), P0 = Modell.PROGRAMME[BW_F], Z = BW_SA.pruefung || {};
     const plan = (T.plan || Modell.grundriss(T.ind, 300, Modell.TEILE_PX)).map(q => Object.assign({ r: q.r, x1: m3(q.x1), y1: m3(q.y1), x2: m3(q.x2), y2: m3(q.y2) }, q.poly ? { poly: q.poly.map(([x, y]) => [m3(x), m3(y)]) } : {}));
-    try { const p = BW.pruefe(BW_SA.id, P0, Z.k || P0.feld.kanten, { baeder: Z.b || [], kuecheOffen: Z.o || [] }, plan, BW_N ? "n" : undefined); T.bw = { p }; }
+    try { const p = BW.pruefe(BW_SA.id, P0, Z.k || P0.feld.kanten, { baeder: Z.b || [], kuecheOffen: Z.o || [] }, plan, BW_N2 ? "n2" : BW_N ? "n" : undefined); T.bw = { p }; }
     catch (e) { console.warn("Dienstprüfung:", e); T.bw = { p: null, maengel: [99, 99] }; return T.bw; }
     if (!T.bw.p.anfrage.rooms.length) { T.bw.maengel = BW.maengel(T.bw.p, null); return T.bw; }
     moebliereSpaeter(T.bw.p.anfrage).then(erg => { T.bw.erg = erg; T.bw.maengel = BW.maengel(T.bw.p, erg); zeichneKarten(); bwWeiter(); });
@@ -817,7 +827,7 @@
       c.style.width = w + "px"; c.style.height = Math.round(H * k) + "px"; c.width = Math.round(w * dpr); c.height = Math.round(H * k * dpr);
       const ctx = c.getContext("2d"); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
       const zk = { programm: T.programm, paare: T.paare, mindest: true }, Fk = Object.assign({}, F, { px: 1 / k * 0.75 });
-      zeichnePlan(ctx, zk, {}, Fk, T.ind);
+      zeichnePlan(ctx, zk, { tuerLage: T.bw && T.bw.erg && T.bw.erg.tueren }, Fk, T.ind);
       if (T.bw && T.bw.erg) zeichneMoebel(ctx, T, F, 0.6 / k);
       rahmen(ctx, F, 6);
       if (T.og) imFeld(Modell.PROGRAMME[T.og.programm].feld || null, T.og.fest, () => { ctx.save(); ctx.translate(B + GESCHOSS, 0); zeichnePlan(ctx, { programm: T.og.programm, paare: T.og.paare, mindest: true }, {}, Fk, T.og.ind); rahmen(ctx, F, 6); ctx.restore(); }, window.SIM && SIM.zustand);
