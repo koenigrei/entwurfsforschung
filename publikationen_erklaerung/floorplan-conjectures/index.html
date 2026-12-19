@@ -186,8 +186,8 @@ footer p{max-width:90ch}
     <figcaption><span lang="de">B = Bad, S = Schlafzimmer. Blau umrandet: Bad und Schlafzimmer haben eine gemeinsame Wand. Schema mit erfundenen Plänen, keine Messwerte.</span><span lang="en">B = bathroom, S = sleeping room. Blue frame: bathroom and bedroom share a wall. Schematic with invented plans, no measurements.</span></figcaption>
   </figure>
   <p class="klein" style="margin-top:14px" id="bt"></p>
-  <p class="klein" lang="de">Warum drei Verfahren? Jeder Generator hat eigene Vorlieben. Ein einziger Vergleich würde dessen Eigenheiten mit dem Entwerfen verwechseln. Sind sich die Verfahren uneinig, wird das berichtet und nicht zugunsten des schönsten Ergebnisses aufgelöst.</p>
-  <p class="klein" lang="en">Why three methods? Every generator has its own preferences. A single comparison would mistake its quirks for design. If the methods disagree, this is reported, not resolved in favour of the nicest result.</p>
+  <p class="klein" lang="de">Warum drei Verfahren? Jeder Generator hat eigene Vorlieben. Ein einziger Vergleich würde dessen Eigenheiten mit dem Entwerfen verwechseln. Das Urteil stützt sich auf die beiden Generatoren B2 und B3; B1 steht nur beschreibend daneben. Sind sich die Verfahren uneinig, wird das berichtet und nicht zugunsten des schönsten Ergebnisses aufgelöst.</p>
+  <p class="klein" lang="en">Why three methods? Every generator has its own preferences. A single comparison would mistake its quirks for design. The verdict rests on the two generators B2 and B3; B1 is shown for description only. If the methods disagree, this is reported, not resolved in favour of the nicest result.</p>
 </div></section>
 
 <section class="band" id="einstufung"><div class="wrap">
@@ -203,16 +203,16 @@ footer p{max-width:90ch}
   <figure class="tafel breit">
     <svg class="breit" id="achse" viewBox="0 0 640 140" role="img" aria-label="Achse in Prozentpunkten / axis in percentage points"></svg>
     <div class="urteil" id="su"></div>
-    <figcaption><span lang="de">d = Anteil in echten Plänen minus Anteil in den Varianten, in Prozentpunkten. Grau hinterlegt: ±5 Punkte. Gestrichelt: ±10 Punkte. Beispielwerte, keine Messwerte.</span><span lang="en">d = share in real plans minus share in the variants, in percentage points. Grey area: ±5 points. Dashed: ±10 points. Example values, not measurements.</span></figcaption>
+    <figcaption><span lang="de">d = Anteil in echten Plänen minus Anteil in den Varianten, in Prozentpunkten. Grau hinterlegt: ±10 Punkte. Beispielwerte, keine Messwerte.</span><span lang="en">d = share in real plans minus share in the variants, in percentage points. Grey area: ±10 points. Example values, not measurements.</span></figcaption>
   </figure>
   <div class="status">
-    <div class="s1"><b lang="de">mehr als im Vergleich</b><b lang="en">observed excess</b><span lang="de">Band ganz über null und mindestens +10 Punkte</span><span lang="en">band entirely above zero and at least +10 points</span></div>
-    <div><b lang="de">gleich wie im Vergleich</b><b lang="en">baseline-equivalent</b><span lang="de">Band ganz innerhalb von ±5 Punkten</span><span lang="en">band entirely within ±5 points</span></div>
-    <div class="s3"><b lang="de">seltener als im Vergleich</b><b lang="en">observed deficit</b><span lang="de">Band ganz unter null und höchstens −10 Punkte</span><span lang="en">band entirely below zero and at most −10 points</span></div>
+    <div class="s1"><b lang="de">mehr als im Vergleich</b><b lang="en">observed excess</b><span lang="de">Band ganz über +10 Punkten</span><span lang="en">band entirely above +10 points</span></div>
+    <div><b lang="de">gleich wie im Vergleich</b><b lang="en">baseline-equivalent</b><span lang="de">Band ganz innerhalb von ±10 Punkten</span><span lang="en">band entirely within ±10 points</span></div>
+    <div class="s3"><b lang="de">seltener als im Vergleich</b><b lang="en">observed deficit</b><span lang="de">Band ganz unter −10 Punkten</span><span lang="en">band entirely below −10 points</span></div>
     <div><b lang="de">nicht entscheidbar</b><b lang="en">inconclusive</b><span lang="de">alles andere; steht so im Katalog</span><span lang="en">everything else; listed as such</span></div>
   </div>
-  <p class="klein" style="margin-top:14px" lang="de">Weil viele Vermutungen gleichzeitig geprüft werden, gibt es zusätzlich eine Fehlerkontrolle über alle (Benjamini und Hochberg, 5 %). Die Schwellen 10 und 5 sind Vorgaben, die ein Probelauf noch prüft. Begründung für 10: Eine Regel, die in eine Ausschreibung gehört, sollte mindestens jede zehnte Wohnung anders machen.</p>
-  <p class="klein" style="margin-top:14px" lang="en">Because many conjectures are tested at once, there is an additional error control over all of them (Benjamini and Hochberg, 5 %). The margins 10 and 5 are defaults that a pilot run will check. Reason for 10: a rule that belongs in a design brief should change at least one apartment in ten.</p>
+  <p class="klein" style="margin-top:14px" lang="de">Weil viele Vermutungen gleichzeitig geprüft werden, gibt es zusätzlich eine Fehlerkontrolle über alle (Benjamini und Hochberg, 5 %). Für alle Stufen gilt dieselbe Schwelle von 10 Punkten. Begründung: Eine Regel, die in eine Ausschreibung gehört, sollte mindestens jede zehnte Wohnung anders machen.</p>
+  <p class="klein" style="margin-top:14px" lang="en">Because many conjectures are tested at once, there is an additional error control over all of them (Benjamini and Hochberg, 5 %). The same margin of 10 points applies to all statuses. Reason: a rule that belongs in a design brief should change at least one apartment in ten.</p>
 </div></section>
 
 <section class="band" id="grenzen"><div class="wrap">
@@ -424,7 +424,7 @@ const frei=(r,lo,span)=>{let rs=[[0,0,120,80]];
     const neu=w>=h?[[x,y,w*t,h],[x+w*t,y,w*(1-t),h]]:[[x,y,w,h*t],[x,y+h*t,w,h*(1-t)]];rs.splice(i,1,...neu)}
   const ord=rs.map((q,i)=>[q[2]*q[3],i]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);
   return {r:rs,bad:ord[0],sch:ord[ord.length-2-Math.floor(r()*2)]}};
-const VAR={b1:{f:b1,seed:3,de:'B1 behält die Wände des echten Plans und verteilt nur die Bezeichnungen neu: „Bad“ auf einen der kleinen Räume, „Schlafen“ auf einen der großen. Schnell und durchschaubar; prüft, wo Räume liegen, nicht ihre Form.',en:'B1 keeps the walls of the real plan and only reassigns the labels: "bathroom" to one of the small rooms, "bedroom" to one of the large ones. Fast and transparent; tests where rooms are, not their shape.'},
+const VAR={b1:{f:b1,seed:3,de:'B1 behält die Wände des echten Plans und verteilt nur die Bezeichnungen neu: „Bad“ auf einen der kleinen Räume, „Schlafen“ auf einen der großen. Schnell und durchschaubar; prüft, wo Räume liegen, nicht ihre Form. B1 dient nur der Beschreibung; das Urteil stützt sich auf B2 und B3.',en:'B1 keeps the walls of the real plan and only reassigns the labels: "bathroom" to one of the small rooms, "bedroom" to one of the large ones. Fast and transparent; tests where rooms are, not their shape. B1 is for description only; the verdict rests on B2 and B3.'},
  b2:{f:r=>frei(r,.35,.3),seed:11,de:'B2 ist der evolutionäre Generator KREMLAS, ohne Faustregeln und mit freier Suche. Er packt die Räume der Raumliste neu in den Umriss.',en:'B2 is the evolutionary generator KREMLAS, without rules of thumb and with free search. It packs the rooms of the room list anew into the outline.'},
  b3:{f:r=>frei(r,.28,.44),seed:29,de:'B3 ist ein Constraint-Löser (CP-SAT) mit zufälliger Suche, der mehrere verschiedene gültige Lösungen je Aufgabe liefert.',en:'B3 is a constraint solver (CP-SAT) with randomised search that returns several different valid solutions per task.'}};
 
@@ -455,12 +455,12 @@ function zeigeStand(){const sv=document.getElementById('stand');if(!sv)return;sv
 document.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('click',()=>{aktB=x.dataset.b;zeigeStand()}));
 
 const X=v=>320+v*7;
-const S={mehr:[18,9,27,'<b>Mehr als im Vergleich.</b> Das ganze Band liegt über null, und der Wert erreicht mindestens +10 Punkte. Das Muster ist ein Kandidat für eine Vorliebe des Entwerfens – oder für einen Zwang, den die Aufgabe nicht kennt.','<b>Observed excess.</b> The whole band lies above zero and the value reaches at least +10 points. The pattern is a candidate for a design preference – or for a constraint the task does not know.'],
- gleich:[1,-3,4,'<b>Gleich wie im Vergleich.</b> Das ganze Band liegt innerhalb von ±5 Punkten. Unter den genannten Bedingungen entsteht das Muster ohnehin etwa gleich oft. Ein Generator braucht dafür keine eigene Regel.','<b>Baseline-equivalent.</b> The whole band lies within ±5 points. Under the stated conditions the pattern arises about as often anyway. A generator needs no separate rule for it.'],
- weniger:[-16,-24,-8,'<b>Seltener als im Vergleich.</b> Das ganze Band liegt unter null, mindestens 10 Punkte. Architekten vermeiden etwas, das die Aufgabe oft hergäbe.','<b>Observed deficit.</b> The whole band lies below zero, by at least 10 points. Architects avoid something the task would often allow.'],
- offen:[6,-4,16,'<b>Nicht entscheidbar.</b> Das Band ist zu breit: Es schließt null nicht aus, reicht aber über ±5 hinaus. So steht es dann auch im Katalog.','<b>Inconclusive.</b> The band is too wide: it does not exclude zero but reaches beyond ±5. That is how the catalogue lists it.']};
+const S={mehr:[22,13,31,'<b>Mehr als im Vergleich.</b> Das ganze Band liegt über +10 Punkten. Das Muster ist ein Kandidat für eine Vorliebe des Entwerfens – oder für einen Zwang, den die Aufgabe nicht kennt.','<b>Observed excess.</b> The whole band lies above +10 points. The pattern is a candidate for a design preference – or for a constraint the task does not know.'],
+ gleich:[1,-3,4,'<b>Gleich wie im Vergleich.</b> Das ganze Band liegt innerhalb von ±10 Punkten. Unter den genannten Bedingungen entsteht das Muster ohnehin etwa gleich oft. Ein Generator braucht dafür keine eigene Regel.','<b>Baseline-equivalent.</b> The whole band lies within ±10 points. Under the stated conditions the pattern arises about as often anyway. A generator needs no separate rule for it.'],
+ weniger:[-21,-29,-13,'<b>Seltener als im Vergleich.</b> Das ganze Band liegt unter −10 Punkten. Architekten vermeiden etwas, das die Aufgabe oft hergäbe.','<b>Observed deficit.</b> The whole band lies below −10 points. Architects avoid something the task would often allow.'],
+ offen:[6,-4,16,'<b>Nicht entscheidbar.</b> Das Band ist zu breit: Es liegt teils innerhalb von ±10 Punkten, teils darüber. So steht es dann auch im Katalog.','<b>Inconclusive.</b> The band is too wide: part of it lies within ±10 points, part of it above. That is how the catalogue lists it.']};
 function zeigeS(){const ac=document.getElementById('achse');if(!ac)return;ac.textContent='';const k=aktS;const [p,lo,hi,de,en]=S[k];
-  el(ac,'rect',{x:X(-5),y:20,width:X(5)-X(-5),height:80,fill:'var(--room)'});
+  el(ac,'rect',{x:X(-10),y:20,width:X(10)-X(-10),height:80,fill:'var(--room)'});
   [-10,10].forEach(v=>el(ac,'line',{x1:X(v),y1:20,x2:X(v),y2:100,stroke:'var(--grey)','stroke-dasharray':'4 3'}));
   el(ac,'line',{x1:X(-40),y1:100,x2:X(40),y2:100,stroke:'var(--ink)','stroke-width':1});
   el(ac,'line',{x1:X(0),y1:16,x2:X(0),y2:104,stroke:'var(--ink)','stroke-width':1.2});
