@@ -878,7 +878,9 @@ def vorab_verzeichnis(vorlage, alt):
         datum = e["date"]
         if not en:
             j, m, t_ = datum.split("-"); datum = f"{int(t_)}.{int(m)}.{j}"
-        return (f'<section class="vorab-eintrag"><p class="mono">{datum} · {esc(art)}</p><h3>{esc(t)}</h3>{papier}'
+        merk = e.get("remark", {}).get("en" if en else "de", "")       # Hinweis für Leser, z. B. „erst nach den Ergebnissen öffentlich“ (20.12.2026)
+        merk = f'<p class="vorab-papier">{esc(merk)}</p>' if merk else ""
+        return (f'<section class="vorab-eintrag"><p class="mono">{datum} · {esc(art)}</p><h3>{esc(t)}</h3>{papier}{merk}'
                 f'<ul class="vorab-dateien">{zeilen}</ul></section>')
 
     css = ("<style>.vorab-eintrag{border-top:1px solid var(--line);padding:1em 0 .4em}.vorab-eintrag h3{margin:.2em 0 .3em}"
@@ -896,7 +898,7 @@ def vorab_verzeichnis(vorlage, alt):
           "Das Ergebnis muss mit der Zahl unten übereinstimmen. Die Prüfsummen gelten für die Dateien, wie sie auf dem Server liegen "
           "(Unix-Zeilenenden). Das Internet Archive liefert manche Kopien gepackt aus; entpackt sind sie gleich.</p>"
           "<p>Die Liste entsteht aus dem Register der Arbeitspapiere der Professur (GitLab-Projekt infau/lab-projects/register). "
-          "Ein Eintrag wird nie geändert, nur um Kopien ergänzt. Interne Festlegungen ohne Freigabe zur Veröffentlichung stehen nur dort."
+          "Festgelegtes wird in einem Eintrag nie geändert; es kommen nur Kopien oder Hinweise dazu. Interne Festlegungen ohne Freigabe zur Veröffentlichung stehen nur dort."
           + (f" Stand: {int(t_)}.{int(m)}.{j}." if stand else "") + "</p>"
           + "".join(eintrag(e, False) for e in V["entries"]))
     en = (css + "<p>Before we compute anything, we fix what will be tested: hypotheses, rules and thresholds. This <b>pre-registration</b> "
@@ -908,8 +910,8 @@ def vorab_verzeichnis(vorlage, alt):
           "<code>shasum -a 256 VORAB.md</code>, on Windows <code>certutil -hashfile VORAB.md SHA256</code>. The result must equal the number "
           "below. The checksums apply to the files as they are on the server (Unix line endings). The Internet Archive serves some copies "
           "packed; unpacked they are identical.</p>"
-          "<p>The list is generated from the register of the chair's working papers (GitLab project infau/lab-projects/register). An entry "
-          "is never changed, only copies are added. Internal freezes not approved for publication are listed only there."
+          "<p>The list is generated from the register of the chair's working papers (GitLab project infau/lab-projects/register). What an "
+          "entry fixes is never changed; only copies or remarks are added. Internal freezes not approved for publication are listed only there."
           + (f" As of {stand}." if stand else "") + "</p>"
           + "".join(eintrag(e, True) for e in V["entries"]))
     k = {"titel": {"de": "Vorab-Festlegungen und Prüfsummen", "en": "Pre-registrations and checksums"},

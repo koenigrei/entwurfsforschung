@@ -4,6 +4,10 @@
   {
    "id": "floorplan-conjectures",
    "angekuendigt": true,
+   "entwurf": {
+    "de": "Erste Ergebnisse · noch ohne DOI",
+    "en": "First results · no DOI yet"
+   },
    "titel": {
     "de": "Which apartment-plan patterns exceed constraint-based baselines?",
     "en": "Which apartment-plan patterns exceed constraint-based baselines?"
@@ -16,8 +20,8 @@
    "jahr": 2026,
    "datum": "2026-12-18",
    "vorschau": {
-    "de": "Wir vergleichen echte Wohnungsgrundrisse Aufgabe für Aufgabe mit Varianten, die drei Verfahren für denselben Umriss und dieselbe Raumliste erzeugen. Muster, die in echten Plänen deutlich häufiger sind, kommen als prüfbare Vermutungen in einen Katalog.",
-    "en": "We compare real apartment plans task by task with variants that three methods generate for the same outline and room list. Patterns that are clearly more frequent in real plans enter a catalogue as testable conjectures."
+    "de": "Echte Wohnungsgrundrisse im Vergleich mit Varianten, die Computer für denselben Umriss und dieselbe Raumliste erzeugen. Von 29 Vermutungen treffen 19 auf echte Wohnungen deutlich häufiger zu.",
+    "en": "Real apartment plans compared with variants that computers generate for the same outline and room list. Of 29 conjectures, 19 hold clearly more often for real flats."
    },
    "pdf": "_prozess/konzepte/2026-12-18_Vermutungskatalog/deckblatt/vermutungen.pdf",
    "anzeige": {
