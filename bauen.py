@@ -790,6 +790,8 @@ def pub_html(p, Q):
         for n in os.listdir(erkl):
             if n != "index.html" and os.path.isfile(os.path.join(erkl, n)) and not n.endswith(".md"):
                 shutil.copy2(os.path.join(erkl, n), os.path.join(d, n))
+            elif n == "vorab" and os.path.isdir(os.path.join(erkl, n)):   # eingefrorene Vorab-Festlegung bleibt nach der Veröffentlichung erreichbar (21.12.2026)
+                shutil.copytree(os.path.join(erkl, n), os.path.join(d, n), dirs_exist_ok=True)
         seiten.append(("index.html", os.path.join(erkl, "index.html"), zur_liste,
                        [("artikel.html", {"de": "Artikel lesen", "en": "Read the article"})]))
     for datei, quelle, zurueck, bl in seiten:
