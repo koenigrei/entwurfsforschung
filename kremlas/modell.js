@@ -46,6 +46,15 @@
               Rechteck (sonst bleibt ein schmaler Arm neben einer Ecke des Umrisses unbemerkt); erlaubt ist so viel schmale Fläche wie
               im Vorbild desselben Raums (höchstens Original) */
   let AUSSENLAGE = 0, SCHMAL = false;
+  /* Regeln n2 (neu, 18.12.2026, nach dem Vergleich A1 der Grundrissstudie): Parameter „n2“ (nur mit ihm wirksam, sonst alles wie n).
+     ZEIT     die Suche hält ihre Frist (Option bis von sucheNeu, ms wie Date.now()) auch innerhalb einer Generation ein: Nachbessern,
+              Wände verschieben und Flächenausgleich am Ende eines Laufs brechen ab, wenn die Frist erreicht ist. In A1 überzog die
+              Suche mit Regeln n bei 707 von 739 Läufen ihr Budget, weil ein einziger Schritt (2.400 Reparaturversuche, jede mit der
+              Rasterprüfung schmaler Arme) über 100 s dauern konnte.
+     CACHE    schmalFlaeche merkt sich ihr Ergebnis je Form (gleiches Ergebnis, nur schneller; in der Reparatur ändern sich je Versuch
+              nur ein oder zwei Räume). */
+  let N2 = false, FRIST = Infinity, LETZTE_ABLEHNUNG = null;
+  const fristUm = () => FRIST !== Infinity && Date.now() >= FRIST;
   let FASSADE_M = 1.1;                                                 // gemeinsame Kante mit der Fassade für ein Fenster (wie die Tür: 0,9 + 0,2 m); Parameter fassadeM (Grundrissstudie B3b/B3c: 0,9 m)
 
   /** Fassungen: Ablauf (RunAdjust oder RunTopo) und Voreinstellungen der Regler.
@@ -762,7 +771,7 @@
     const p = Object.assign({}, STANDARD, param), F = FASSUNGEN[p.fassung] || FASSUNGEN.einpassung;
     const prog = F.programm || null, nR = prog ? PROGRAMME[prog].raeume.length : Math.max(2, Math.round(p.raeume)), mu = Math.max(1, Math.round(p.mu));
     setzeFeld(feldVon(prog));                                            // neu: Feld je Programm (Vorbilder), sonst 500 × 430
-    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; FASSADE_M = p.fassadeM != null ? +p.fassadeM : 1.1; DREH90 = !!p.dreh90; KNAPP = !!p.knapp; AUSSENLAGE = +p.aussenlage || 0; SCHMAL = !!p.schmal;
+    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; FASSADE_M = p.fassadeM != null ? +p.fassadeM : 1.1; DREH90 = !!p.dreh90; KNAPP = !!p.knapp; AUSSENLAGE = +p.aussenlage || 0; SCHMAL = !!p.schmal; N2 = !!p.n2;
     const L = prog && p.mindest ? lRaeume(prog, p.lform) : [];
     const Tg = prog ? geneListe(nR, new Array(nR).fill(0), prog, L) : [], n = prog ? Tg.length : nR;   // n = Gene (Räume + Teile)
     const sym = prog ? symmetrieGene(prog, Tg) : null, fest = prog ? festGene(prog, Tg) : null;
@@ -964,7 +973,7 @@
   function schritt(z, param) {
     setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
     const p = Object.assign({}, STANDARD, param);
-    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; FASSADE_M = p.fassadeM != null ? +p.fassadeM : 1.1; DREH90 = !!p.dreh90; KNAPP = !!p.knapp; AUSSENLAGE = +p.aussenlage || 0; SCHMAL = !!p.schmal;
+    NAEHE = +p.naehe || 0; TASCHEN = !!p.taschen; FUNKTION = !!p.funktion; FASSADE_M = p.fassadeM != null ? +p.fassadeM : 1.1; DREH90 = !!p.dreh90; KNAPP = !!p.knapp; AUSSENLAGE = +p.aussenlage || 0; SCHMAL = !!p.schmal; N2 = !!p.n2;
     z.rlap = p.rlap;
     if (z.ablauf === "topologie") generationTopologie(z, p); else generationEinpassung(z, p);
     z.t++;
@@ -984,6 +993,7 @@
       (höchstens 4 px je Durchgang, Reihenfolge wechselnd), bis sie sich etwa in der Mitte treffen. Überlappungen bleiben, wie sie sind. Ergebnis: Rechtecke {id, x1, y1, x2, y2}. */
   function grundriss(ind, durchgaenge, teile) {
     const R = ind.g.map(g => ({ id: g.id, r: g.r == null ? g.id : g.r, x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g), tr: !!g.tr, zg: g.zg, zh: g.zh, fp: !!(g.tr || g.fp) }));
+    if (N2) for (const r of R) if (FEST.has(r.id) && !r.fp) { r.fp = true; r.schacht = true; }   // Regeln n2 (19.12.2026): feste Räume (Schacht) behalten ihre Größe, statt Restflächen zu schlucken
     for (const r of R) {
       if (r.fp) {                                                        // Treppe, Luftraum (neu, 25.11.2026): ins Feld schieben statt beschneiden – sie wachsen nicht und verlören sonst Fläche
         const dx = r.x1 < 0 ? -r.x1 : r.x2 > BREITE ? BREITE - r.x2 : 0, dy = r.y1 < 0 ? -r.y1 : r.y2 > HOEHE ? HOEHE - r.y2 : 0;
@@ -1052,6 +1062,7 @@
       if (!bewegt) break;
     }
     if (TASCHEN && R.some(r => r.fp)) taschenFuellen(R, ind);
+    if (N2 && R.some(r => r.schacht)) nischenFuellen(R);
     if (UMRISS) schraegWachsen(R);
     if (UMRISS) for (const r of R) {                                      // neu (Umriss): an schrägen Kanten beschneiden → Vieleck poly
       const P = klippe(UMRISS, r.x1, r.y1, r.x2, r.y2), a = vielFlaeche(P);
@@ -1136,6 +1147,44 @@
         while (R.some(u => u.id === neu)) neu++;
         R.push(Object.assign(T, { id: neu++, r: best.r, an: best.q.id, zusatz: true, tr: false, fp: false }));
         gefunden = true;
+      }
+      if (!gefunden) break;
+    }
+  }
+
+  /** Nischen neben festen Räumen (Regeln n2, 19.12.2026, Reinhard König: Schächte sind selten größer als 1 m²): Ein Schacht wächst nicht, der
+      leere Streifen zwischen ihm und dem nächsten Raum oder dem Rand geht an den Raum, der die Seite des Streifens (fast) ganz berührt. Der
+      Raum wird dort nur tiefer oder länger, es entsteht kein Arm; deshalb gilt für den Streifen keine eigene Mindestbreite (nische). Bei
+      mehreren gewinnt die längste Berührung. Streifen unter 5 cm bleiben (Wandstärke). */
+  function nischenFuellen(R) {
+    const mindest = 0.05 * PX_M, frei = [...R, ...HINDERNIS_R]; let neu = 1 + Math.max(1000, ...R.map(q => q.id));
+    for (let runde = 0; runde < 4; runde++) {
+      let gefunden = false;
+      for (const F of R.filter(r => r.schacht)) for (let seite = 0; seite < 4; seite++) {
+        const waag = seite % 2 === 1, lo0 = waag ? F.y1 : F.x1, hi0 = waag ? F.y2 : F.x2, kante = [F.y1, F.x2, F.y2, F.x1][seite], nach = seite === 0 || seite === 3 ? -1 : 1;
+        const tiefe = (lo, hi) => { let d = nach > 0 ? (waag ? BREITE : HOEHE) - kante : kante;
+          for (const q of frei) { if (q === F) continue;
+            if (Math.min(hi, waag ? q.y2 : q.x2) - Math.max(lo, waag ? q.y1 : q.x1) <= 0.5) continue;
+            const a1 = waag ? q.x1 : q.y1, a2 = waag ? q.x2 : q.y2;
+            if (nach > 0) { if (a2 > kante + 0.5) d = Math.min(d, Math.max(0, a1 - kante)); } else if (a1 < kante - 0.5) d = Math.min(d, Math.max(0, kante - a2)); }
+          return d; };
+        // die Seite an den Ecken der Räume teilen: jeder Abschnitt hat seine eigene Tiefe
+        const S = [...new Set([lo0, hi0, ...frei.flatMap(q => (waag ? [q.y1, q.y2] : [q.x1, q.x2])).filter(v => v > lo0 + 0.5 && v < hi0 - 0.5)])].sort((a, b) => a - b);
+        for (let i = 0; i + 1 < S.length; i++) {
+          const lo = S[i], hi = S[i + 1], d = tiefe(lo, hi); if (d < mindest || hi - lo < mindest) continue;
+          const a = nach > 0 ? kante : kante - d, T = waag ? { x1: a, x2: a + d, y1: lo, y2: hi } : { x1: lo, x2: hi, y1: a, y2: a + d };
+          let best = null;
+          for (const q of R) {
+            if (q.fp) continue;
+            const ox = Math.min(T.x2, q.x2) - Math.max(T.x1, q.x1), oy = Math.min(T.y2, q.y2) - Math.max(T.y1, q.y1);
+            const senk = Math.abs(q.x1 - T.x2) <= 1 || Math.abs(q.x2 - T.x1) <= 1, waa = Math.abs(q.y1 - T.y2) <= 1 || Math.abs(q.y2 - T.y1) <= 1;
+            const l = senk && oy > 0 ? oy : waa && ox > 0 ? ox : 0, ganz = senk && oy > 0 ? T.y2 - T.y1 : T.x2 - T.x1;
+            if (l >= 0.9 * ganz && (!best || l > best.l + 0.5)) best = { q, l };
+          }
+          if (!best) continue;
+          const t = Object.assign(T, { id: neu++, r: best.q.r, an: best.q.id, zusatz: true, nische: true, tr: false, fp: false });
+          R.push(t); frei.push(t); gefunden = true;
+        }
       }
       if (!gefunden) break;
     }
@@ -1245,7 +1294,7 @@
     const TN = teilNummern(R), mbR = q => mbTeil(P, q.r, q.zusatz ? null : TN.get(q.id)), schmalGezaehlt = new Set();   // neu (16.12.2026): Mindestbreite je Teil
     for (const r of R) {
       const w = (Math.min(r.x2 - r.x1, r.y2 - r.y1) - (WAND && !(P[r.r][4] || {}).fest ? WAND : 0)) / PX_M, mb = mbR(r);   // neu (Wand): lichte Breite
-      let db = Math.max(0, mb - w);
+      let db = r.nische ? 0 : Math.max(0, mb - w);
       if (SCHMAL && r.poly && mb > 0 && !schmalGezaehlt.has(r.r)) {       // neu (16.12.2026): Raum mit beschnittenem Teil, einmal je Raum
         schmalGezaehlt.add(r.r);
         const ue = schmalUeber(programm, P, r.r, R.filter(q => q.r === r.r));
@@ -1275,7 +1324,7 @@
     }
     // L-Räume: Hauptteil und Schenkel berühren sich auf mindestens der Mindestbreite und liegen an einem Ende bündig
     for (const S of R) {
-      if (S.r === S.id) continue;
+      if (S.r === S.id || S.nische) continue;
       const gS = ind.g.find(g => g.id === S.id), anker = S.zusatz ? S.an : gS && gS.an != null ? gS.an : S.r;   // Restfläche (zusatz): hängt am Nachbarteil
       const H = R.find(q => q.id === anker); if (!H) continue;
       const mb = mbR(S) * PX_M;
@@ -1364,7 +1413,16 @@
       Quadrat der Seite s (px); was wegfällt, ist schmaler als s; davon zählt nur, was selbst mindestens 0,3 m tief ist (zweite Öffnung),
       damit flache Nischen und Versprünge des Umrisses keine Mängel werden (neu, 16.12.2026, Parameter schmal; auf etwa eine Rasterweite
       genau, zugunsten des Plans) */
+  const SCHMAL_CACHE = new Map();
   function schmalFlaeche(Pv0, s) {
+    if (!N2) return schmalFlaecheRechnen(Pv0, s);
+    const L0 = typeof Pv0[0][0] === "number" ? [Pv0] : Pv0;
+    const key = PX_M + "|" + s + "|" + L0.map(Pv => Pv.map(p => p[0].toFixed(3) + "," + p[1].toFixed(3)).join(";")).join("/");
+    let v = SCHMAL_CACHE.get(key);
+    if (v === undefined) { if (SCHMAL_CACHE.size > 50000) SCHMAL_CACHE.clear(); v = schmalFlaecheRechnen(Pv0, s); SCHMAL_CACHE.set(key, v); }
+    return v;
+  }
+  function schmalFlaecheRechnen(Pv0, s) {
     const L0 = typeof Pv0[0][0] === "number" ? [Pv0] : Pv0, alle = L0.flat();
     const h = 0.05 * PX_M, xs = alle.map(p => p[0]), ys = alle.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
     const nx = Math.max(1, Math.ceil((Math.max(...xs) - x0) / h)), ny = Math.max(1, Math.ceil((Math.max(...ys) - y0) / h)), A = new Uint8Array(nx * ny);
@@ -1431,7 +1489,7 @@
   }
   function wandSchieben(ind, paare, programm, zufall, versuche, weiter) {
     let R = grundriss(ind, 300, TEILE_PX).map(q => Object.assign({}, q)), w = planPruefung(planAlsInd(R, ind), paare, programm);
-    for (let v = 0; v < versuche && (weiter || !w.gueltig); v++) {
+    for (let v = 0; v < versuche && (weiter || !w.gueltig) && !fristUm(); v++) {
       const q = R[zufall.ganz(R.length)], seite = zufall.ganz(4), d = (zufall() * 2 - 1) * PX_M * (0.6 * (1 - v / versuche) + 0.05);
       if (FEST.has(q.id) || q.fp) continue;
       const C = kanteSchieben(R, q, seite, d);
@@ -1452,7 +1510,7 @@
     const P = PROGRAMME[programm].raeume;
     let R = grundriss(ind, 300, TEILE_PX).map(q => Object.assign({}, q)), w = planPruefung(planAlsInd(R, ind), paare, programm);
     const wert = wv => wv.f3 - (wv.aehnlich == null ? 0 : NAEHE * 20 * (1 - wv.aehnlich));   // Gültigkeit zuerst: ohne den Nähe-Anteil (neu, 25.11.2026)
-    for (let n = 0; n < (runden || 10) && !w.gueltig; n++) {
+    for (let n = 0; n < (runden || 10) && !w.gueltig && !fristUm(); n++) {
       const klein = [...new Set(w.raeume.filter(x => x.zuKlein).map(x => x.raum))];
       if (!klein.length) break;
       let best = null;
@@ -1491,7 +1549,7 @@
     // weiter (Rekonstruktion): auch einen gültigen Plan weiter verbessern; angenommen wird nur, was gültig bleibt und f3 (mit Nähe) senkt
     let best = kopie(ind), w = planPruefung(best, paare, programm);
     const mitTreppe = ind.g.some(g => g.tr && g.zg);
-    for (let v = 0; v < versuche && (weiter || !w.gueltig); v++) {
+    for (let v = 0; v < versuche && (weiter || !w.gueltig) && !fristUm(); v++) {
       const c = kopie(best), g = c.g[zufall.ganz(c.g.length)], s = 20 * (1 - v / versuche) + 2, art = zufall.ganz(mitTreppe ? 4 : 3);
       if (art === 0) g.x += (zufall() * 2 - 1) * s; else if (art === 1) g.y += (zufall() * 2 - 1) * s; else if (art === 2) setzeBreite(g, g.w + (zufall() * 2 - 1) * s); else treppeZugang(c, paare, 1, zufall);   // Treppe (neu): an den Zugang legen
       formen(c, starr);
@@ -1726,8 +1784,13 @@
     if (S.treffer.length >= S.ziel || (S.treffer.length && S.doppelt >= 2 * (S.o.anzahl || 1))) S.fertig = true;
   }
   function sucheWeiter(S, budget) {
+    FRIST = S.param.n2 && S.o.bis ? +S.o.bis : Infinity;                 // Regeln n2: Frist auch innerhalb eines Schritts
+    try { return sucheWeiterIn(S, budget); } finally { FRIST = Infinity; }
+  }
+  function sucheWeiterIn(S, budget) {
     let rest = budget;
     while (!S.fertig && rest > 0) {
+      if (fristUm()) { S.zeitAus = true; break; }
       if (+S.param.wettlauf > 1) { rest--; wettlaufSchritt(S); continue; }   // Kandidat E1
       if (!S.lauf) {
         if (S.laeufe >= S.o.laeufe) { S.fertig = true; break; }
@@ -1828,14 +1891,14 @@
       Original (bewohnbar.js, Regeln n) zeigt den Arm als Mangel „zu schmal“. Der Dienst kennt diese Bedingung nicht; im Vergleich auf
       100 Wohnungen des Prüfteils verwarf sie sonst 30 seiner Lösungen. */
   function trefferAusLoesung(z, ind, rechtecke, zufall, wand, versuche, regler) {
-    const alt = [FUNKTION, FASSADE_M, AUSSENLAGE, SCHMAL];
+    const alt = [FUNKTION, FASSADE_M, AUSSENLAGE, SCHMAL, N2];
     if (regler) { FUNKTION = !!regler.funktion; FASSADE_M = regler.fassadeM != null ? +regler.fassadeM : 1.1;
-      AUSSENLAGE = +regler.aussenlage || 0; SCHMAL = !!regler.schmal; }   // Regeln n auch für Lösungen des Dienstes
+      AUSSENLAGE = +regler.aussenlage || 0; SCHMAL = !!regler.schmal; N2 = !!regler.n2; }   // Regeln n auch für Lösungen des Dienstes
     try {
       const T = ausLoesung(z, ind, rechtecke, zufall, wand, versuche);
       if (T || !SCHMAL) return T;
       SCHMAL = false; return ausLoesung(z, ind, rechtecke, zufall, wand, versuche);
-    } finally { [FUNKTION, FASSADE_M, AUSSENLAGE, SCHMAL] = alt; }
+    } finally { [FUNKTION, FASSADE_M, AUSSENLAGE, SCHMAL, N2] = alt; }
   }
   function ausLoesung(z, ind, rechtecke, zufall, wand, versuche) {
     setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
@@ -1844,8 +1907,15 @@
       const w = q.x2 - q.x1, h = q.y2 - q.y1; return Object.assign(c, { x: (q.x1 + q.x2) / 2, y: (q.y1 + q.y2) / 2, w, h, a: w * h, vx: 0, vy: 0 }); });
     let e = Object.assign(kopie(ind), { g }); fixiere(e, z.fest);
     let w = planPruefung(e, z.paare, z.programm, 300);
+    const w0 = w;
     if (!w.gueltig && wand) { const r = wandSchieben(e, z.paare, z.programm, zufall, versuche || 800); if (r.wert.gueltig) { e = r.ind; w = r.wert; } }
-    if (!w.gueltig) return null;
+    if (!w.gueltig) {                                                     // Diagnose (neu, 18.12.2026): woran die Lösung scheiterte
+      const kurz = x => ({ fehlt: x.fehlt, tuer: +x.tuer.toFixed(3), breite: +x.breite.toFixed(3), flaeche: +x.flaeche.toFixed(3), ue: +x.ue.toFixed(3), lform: +x.lform.toFixed(3),
+        treppe: +x.treppe.toFixed(3), funk: +(x.funk || 0).toFixed(3), aus: +(x.aus || 0).toFixed(3), schmal: SCHMAL,
+        zuSchmal: x.raeume.filter(q => q.zuSchmal).map(q => [q.raum, +q.breite.toFixed(3), q.mb]), zuKlein: [...new Set(x.raeume.filter(q => q.zuKlein).map(q => q.raum))] });
+      LETZTE_ABLEHNUNG = { vorher: kurz(w0), nachher: kurz(w) };
+      return null;
+    }
     bewerte(e); e.fd = distanzen(e, z.paare, z.rlap); e.f3 = w.f3;
     return { saat: 0, t: z.t, ind: e, eltern: z.eltern.map(kopie), wert: w, plan: grundriss(e, 300, TEILE_PX), nachgebessert: false,
              programm: z.programm, paare: z.paare.map(q => q.slice()), og: null, quelle: "cpsat" };
@@ -1901,7 +1971,7 @@
   function loslassen(z) { z.gesperrt = -1; }
 
   const M = { get BREITE() { return BREITE; }, get HOEHE() { return HOEHE; }, get PX_M() { return PX_M; }, get TUER_PX() { return TUER_PX; }, get TEILE_PX() { return TEILE_PX; },
-           setzeFeld, registriere, aehnlichkeit, impfe, klippe, vielFlaeche, streckeIn, streckeT, funktionsmass, aussenmass, mbTeil, teilNummern, schmalFlaeche, get AUSSENLAGE() { return AUSSENLAGE; }, get SCHMAL() { return SCHMAL; }, get UMRISS() { return UMRISS; }, get HINDERNIS() { return HINDERNIS; }, get FASSADE() { return FASSADE; }, get EINGANG() { return EINGANG; }, get ANSCHLUSS() { return ANSCHLUSS; }, get WAND() { return WAND; }, symmetrisiere, fixiere, PROGRAMME, flaechen, FASSUNGEN, REGLER, STANDARD, rundeBank, normal, gen, kopie, kollision, schnittRechteck, ueberlappung,
+           setzeFeld, registriere, aehnlichkeit, impfe, klippe, vielFlaeche, streckeIn, streckeT, funktionsmass, aussenmass, mbTeil, teilNummern, schmalFlaeche, get AUSSENLAGE() { return AUSSENLAGE; }, get LETZTE_ABLEHNUNG() { return LETZTE_ABLEHNUNG; }, get SCHMAL() { return SCHMAL; }, get UMRISS() { return UMRISS; }, get HINDERNIS() { return HINDERNIS; }, get FASSADE() { return FASSADE; }, get EINGANG() { return EINGANG; }, get ANSCHLUSS() { return ANSCHLUSS; }, get WAND() { return WAND; }, symmetrisiere, fixiere, PROGRAMME, flaechen, FASSUNGEN, REGLER, STANDARD, rundeBank, normal, gen, kopie, kollision, schnittRechteck, ueberlappung,
            setzeBreite, setzeBreite50, pruefeRand, proportion, abstossen, entwickle, verschiebe, variiereGroesse, variiereGroesseVoll,
            inversion, kreuzung, nachbarn, ringAbstand, zusatzAbstand, zusatzUeberlappung, paarDistanz, distanzen, erfuellt,
            federVektor, federn, aussen, grundriss, tueren, planPruefung, nachbessern, planAbstand, waehleVerschiedene,
