@@ -9,8 +9,8 @@
     "en": "First results · no DOI yet"
    },
    "titel": {
-    "de": "Which apartment-plan patterns exceed constraint-based baselines?",
-    "en": "Which apartment-plan patterns exceed constraint-based baselines?"
+    "de": "Automated testing of claims about apartment floor plans",
+    "en": "Automated testing of claims about apartment floor plans"
    },
    "autoren": "R. König",
    "kategorie": {
@@ -25,8 +25,8 @@
    },
    "pdf": "_prozess/konzepte/2026-12-18_Vermutungskatalog/deckblatt/vermutungen.pdf",
    "anzeige": {
-    "de": "Welche Muster in Wohnungsgrundrissen gehen über Umriss und Raumprogramm hinaus?",
-    "en": "Which apartment-plan patterns exceed constraint-based baselines?"
+    "de": "Vermutungen über Wohnungsgrundrisse automatisch geprüft",
+    "en": "Automated testing of claims about apartment floor plans"
    },
    "zitierte_dois": [
     "10.5281/zenodo.7788422"
