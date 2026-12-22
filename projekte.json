@@ -45,6 +45,7 @@
    "methode": "Apps/entwurfsgraph/METHODE.md",
    "dateien": {
     "entwurfsgraph.html": "Apps/entwurfsgraph/dist/entwurfsgraph.html",
+    "lecorbusier.html": "Apps/entwurfsgraph/dist/lecorbusier.html",
     "Entwurfsgraph_Quellcode.zip": "Apps/entwurfsgraph/dist/Entwurfsgraph_Quellcode.zip"
    },
    "quellcode": "Entwurfsgraph_Quellcode.zip",
