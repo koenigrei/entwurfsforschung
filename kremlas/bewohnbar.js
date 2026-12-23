@@ -522,7 +522,13 @@
     return Object.assign(p, { moebel: erg, maengel: maengel(p, erg) });
   }
 
+  /** Haus (23.12.2026, wie haus_n2.cjs der Sammlung): Programme der Prüfung je Geschoss – der Ersatz-Wohnraum der Möblierung gilt nur,
+      wenn das ganze Haus keinen Wohnraum hat, und dann nur im Eingangsgeschoss */
+  function hausProgramme(eg, og) {
+    const o = x => x[4] || {}, wohn = [eg, og].some(p => p.raeume.some(x => WOHNEN.has(TYP[x[0]]) && !o(x).fest && !o(x).aussen));
+    return { eg: Object.assign({}, eg, { wohnErsatz: !wohn }), og: Object.assign({}, og, { wohnErsatz: false }) };
+  }
   return { RAUM_ZIEL, ZIEL, G_FLAECHE, ABZUG, FASSADE_M, BREITE_N, AUSSENLAGE, mindestNeu, programmMit, regelBreite, breiteOriginal, breitenN,
            breitenPruefen, aussenlagePruefen, schachtPruefen, raeumeVon, breite, wand, stufe1, badDienst, badBreiten,
-           anfrage, bereinige, aufRand, pruefe, pruefeGanz, moebelLeer, maengel, besser };
+           anfrage, bereinige, aufRand, pruefe, pruefeGanz, moebelLeer, maengel, besser, hausProgramme };
 });

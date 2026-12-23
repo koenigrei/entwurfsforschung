@@ -54,3 +54,48 @@ test("Luftraum eines Hauses (Void) zählt nicht als Schacht, ein Schacht weiterh
   const s = BW.schachtPruefen(P, R([[0, 0, 0, 3, 3], [1, 2, 0, 4, 1], [2, 3, 1, 6, 4]]));
   assert.deepEqual(s.fehlt, [1]); assert.ok(!("0" in s.je));
 });
+
+// Web-App, Tab Sammlung, Hausmodus mit n2 (23.12.2026): Haus sd021dc35fd4 aus Swiss Dwellings (CC BY 4.0) wie live, mit den Prüfdaten je Geschoss
+const M = require("../modell.js"), K = require("../sammlung_laden.js"), { zufall } = require("../../simulationen/_gemeinsam/zufall.js");
+const HB = require("./sammlung_haus_n2_beispiel.json"), HID = "sd021dc35fd4", HE = HB[HID], HP = HB.pruefung[HID];
+
+test("Haus mit Bewohnbarkeit: jede Fassung der Regeln hat ihr Obergeschoss mit denselben Regeln", () => {
+  const f = K.registriere(M, HID, HE, BW);
+  for (const r of ["g", "h", "n", "nh", "n2", "n2h"]) {
+    assert.equal(M.FASSUNGEN[f + "_" + r].og, f + "_og_" + r);
+    assert.deepEqual(M.PROGRAMME[f + "_og_" + r], r === "nh" || r === "n2h" ? BW.programmMit(BW.programmMit(M.PROGRAMME[f + "_og"], r.slice(0, -1)), "h") : BW.programmMit(M.PROGRAMME[f + "_og"], r));
+    assert.ok(M.FASSUNGEN[f + "_og_" + r], "versteckte Fassung des OG");
+  }
+});
+
+// Ohne Gene sind die Pläne nur angenähert (die Räume wachsen aus den Rechtecken des Plans weiter, wie bei eingeschossigen Einträgen ohne Gene):
+// beide Geschosse gültig, dieselben Räume, das Obergeschoss (Treppe fest) auf 0,3 m genau, das Eingangsgeschoss auf 1,0 m
+test("Haus ohne Gene im Eintrag: Obergeschoss aus dem Plan, beide Geschosse gültig, Pläne nahe am Lauf", () => {
+  const f = K.registriere(M, HID, HE, BW);
+  assert.equal(HE.ergebnis.og.gene, null);
+  const p = Object.assign({}, M.STANDARD, ...M.REGLER.map(k => ({ [k]: M.FASSUNGEN[f][k] })), { fassung: f, naehe: 0, knapp: true, dreh90: true });
+  const z = K.startZustand(M, p, HE.ergebnis.plan, zufall, 1, HE.ergebnis.gueltig, HE.ergebnis.gene, HE.ergebnis.og);
+  const b = z.eltern[0];
+  assert.ok(b.og && b.og.g.length, "Obergeschoss aus dem Plan");
+  const PL = K.hausPlan(M, b, { ind: b.og, fest: HE.ergebnis.og.fest }, f + "_n2", true);
+  const huelle = L => { const h = {}; for (const q of L.filter(q => !q.z)) { const a = h[q.r] || [1e9, 1e9, -1e9, -1e9]; h[q.r] = [Math.min(a[0], q.x1), Math.min(a[1], q.y1), Math.max(a[2], q.x2), Math.max(a[3], q.y2)]; } return h; };
+  for (const [neu, alt, tol] of [[PL.eg, HE.ergebnis.plan, 1.0], [PL.og, HE.ergebnis.og.plan, 0.3]]) {
+    const a = huelle(neu), c = huelle(alt);
+    assert.deepEqual(Object.keys(a).sort(), Object.keys(c).sort());
+    for (const r in a) a[r].forEach((v, i) => assert.ok(Math.abs(v - c[r][i]) < tol, `Raum ${r}: ${a[r]} statt ${c[r]}`));
+  }
+  M.setzeFeld(M.PROGRAMME[f].feld); M.setzeFest(null);
+  assert.equal(M.planPruefung(b, z.paare, f, 300).gueltig, true, "Eingangsgeschoss gültig");
+  const PO = M.PROGRAMME[f + "_og"]; M.setzeFeld(PO.feld); M.setzeFest(HE.ergebnis.og.fest);
+  assert.equal(M.planPruefung(b.og, PO.paare, f + "_og", 300).gueltig, true, "Obergeschoss gültig");
+  M.setzeFeld(null); M.setzeFest(null);
+});
+
+test("Haus: Prüfung je Geschoss mit den Hausprogrammen ergibt dasselbe wie der Lauf der Sammlung (n2 bestanden)", () => {
+  const f = K.registriere(M, HID, HE, BW), PP = BW.hausProgramme(M.PROGRAMME[f], M.PROGRAMME[f + "_og"]);
+  assert.equal(PP.og.wohnErsatz, false);
+  const zu = d => ({ baeder: d.b, kuecheOffen: d.o });
+  const UE = BW.pruefeGanz(HID, PP.eg, HP.eg.k, zu(HP.eg), HE.ergebnis.plan, false, "n2");
+  const UO = BW.pruefeGanz(HID + "_og", PP.og, HP.og.k, zu(HP.og), HE.ergebnis.og.plan, false, "n2");
+  assert.deepEqual([UE.maengel[0] + UO.maengel[0], UE.maengel[1] + UO.maengel[1]], [0, 0]);
+});
