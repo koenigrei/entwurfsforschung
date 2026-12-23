@@ -288,7 +288,17 @@
     }
     const erreicht = new Set(start), offenL = [...start];
     while (offenL.length) { const a = offenL.pop(); for (const b of innenR) if (!erreicht.has(b) && wand(R[a], R[b].stuecke, sp) >= tuer - EPS) { erreicht.add(b); offenL.push(b); } }
-    const unerreicht = start.size ? innenR.filter(r => !erreicht.has(r)) : null;
+    let unerreicht = start.size ? innenR.filter(r => !erreicht.has(r)) : null;
+    /* Haus (neu, 23.12.2026, Reinhard König: n2 auch für zweigeschossige Wohnungen): Räume mit opt.treppe verbinden die Geschosse.
+       Im Geschoss mit Wohnungstür muss die Treppe von ihr aus erreichbar sein; im Geschoss ohne Wohnungstür ist die Treppe der Zugang,
+       von dem aus jeder Raum erreichbar sein muss. Programme ohne opt.treppe (alle eingeschossigen) bleiben unverändert. */
+    const st = P.map((x, r) => r).filter(r => R[r] && opt(P[r]).treppe);
+    const anTreppe = (r, s) => wand(R[r], R[s].stuecke, sp) >= tuer - EPS;
+    if (st.length && !ein) {
+      const s0 = innenR.filter(r => st.some(s => anTreppe(r, s))), er = new Set(s0), of = [...s0];
+      while (of.length) { const a = of.pop(); for (const b of innenR) if (!er.has(b) && wand(R[a], R[b].stuecke, sp) >= tuer - EPS) { er.add(b); of.push(b); } }
+      unerreicht = innenR.filter(r => !er.has(r));
+    } else if (st.length && unerreicht) unerreicht = unerreicht.concat(st.filter(s => ![...erreicht].some(r => anTreppe(r, s))));
     return { fassade: { je, fehlt }, essen_ueber: essenUeber, eingang, unerreicht, ok: !fehlt.length && eingang !== false && !(unerreicht && unerreicht.length) };
   }
 
@@ -369,7 +379,7 @@
   function schachtPruefen(prog, R) {
     const je = {}, fehlt = [];
     prog.raeume.forEach((x, r) => {
-      const o = opt(x); if (!o.fest || o.treppe || o.aussen || x[0] === "Treppe" || x[1] === "Open to sky" || !R[r]) return;
+      const o = opt(x); if (!o.fest || o.treppe || o.aussen || x[0] === "Treppe" || x[1] === "Open to sky" || x[1] === "Void" || !R[r]) return;   // Void: Luftraum eines Hauses (haus.py), kein Schacht (23.12.2026)
       const V = (prog.vorbild && prog.vorbild[r]) || [], im = V.reduce((s, q) => s + (q[2] - q[0]) * (q[3] - q[1]), 0);
       const f = R[r].teile.reduce((s, t) => s + t.flaeche, 0), erlaubt = 1.1 * Math.max(SCHACHT_M2, im, x[2] || 0);
       je[r] = [Math.round(f * 100) / 100, Math.round(erlaubt * 100) / 100]; if (f > erlaubt + EPS) fehlt.push(r);
@@ -438,7 +448,7 @@
     const ids = Object.keys(typ).map(Number), m2 = r => P[r][2], namen = {};
     let wohn = ids.filter(r => WOHNEN.has(typ[r]));
     const zim = ids.filter(r => ZIMMER.has(typ[r]) && m2(r) >= 6).sort((a, b) => m2(b) - m2(a) || a - b);
-    if (!wohn.length && zim.length > 1) wohn = [zim.shift()];
+    if (!wohn.length && zim.length > 1 && prog.wohnErsatz !== false) wohn = [zim.shift()];   // Haus (23.12.2026): kein Ersatz, wenn das andere Geschoss einen Wohnraum hat
     for (const r of wohn) namen[r] = "Living room";
     zim.forEach((r, n) => { namen[r] = n === 0 || n > 4 ? "Bedroom" : `Children ${n}`; });
     const ob = (zusatz && zusatz.baeder) || [], prefer = {};

@@ -1939,14 +1939,14 @@
   }
   /** Lösung einer Hausaufgabe zurück: EG wie trefferAusLoesung (erst ohne, dann mit Wände verschieben), dann das OG mit Treppe und
       Luftraum aus dem Plan dieses EG. Ergebnis ein Treffer mit og wie aus der Suche (quelle "cpsat") oder null. */
-  function hausAusLoesung(z, ind, rechtecke, ogRechtecke, zufall, versuche) {
-    const T = trefferAusLoesung(z, ind, rechtecke, zufall, false, versuche) || trefferAusLoesung(z, ind, rechtecke, zufall, true, versuche);
+  function hausAusLoesung(z, ind, rechtecke, ogRechtecke, zufall, versuche, regler) {   // regler (23.12.2026): wie bei trefferAusLoesung, für beide Geschosse
+    const T = trefferAusLoesung(z, ind, rechtecke, zufall, false, versuche, regler) || trefferAusLoesung(z, ind, rechtecke, zufall, true, versuche, regler);
     if (!T || !ogRechtecke) return null;
     const O = z.og, fest = ogFest(z, T.ind);
     setzeFeld(O.feld); FEST = new Set(fest.map(f => f[0]));
     const io = kopie(ind.og); fixiere(io, fest);
     const zO = { feld: O.feld, fest, programm: O.programm, paare: O.paare, eltern: O.eltern, t: z.t, rlap: O.rlap };
-    const TO = trefferAusLoesung(zO, io, ogRechtecke, zufall, false, versuche) || trefferAusLoesung(zO, io, ogRechtecke, zufall, true, versuche);
+    const TO = trefferAusLoesung(zO, io, ogRechtecke, zufall, false, versuche, regler) || trefferAusLoesung(zO, io, ogRechtecke, zufall, true, versuche, regler);
     setzeFeld(z.feld); FEST = new Set((z.fest || []).map(f => f[0]));
     if (!TO) return null;
     T.og = { ind: TO.ind, wert: TO.wert, fest, eltern: O.eltern.map(kopie), plan: TO.plan, programm: O.programm, paare: O.paare.map(q => q.slice()), t: z.t };
@@ -1975,7 +1975,7 @@
            setzeBreite, setzeBreite50, pruefeRand, proportion, abstossen, entwickle, verschiebe, variiereGroesse, variiereGroesseVoll,
            inversion, kreuzung, nachbarn, ringAbstand, zusatzAbstand, zusatzUeberlappung, paarDistanz, distanzen, erfuellt,
            federVektor, federn, aussen, grundriss, tueren, planPruefung, nachbessern, planAbstand, waehleVerschiedene,
-           sucheNeu, sucheWeiter, zustandAusTreffer, ogPassend, setzeGrammatik: g => { GRAMMATIK = g || null; }, kanteSchieben, planAlsInd, wandSchieben, rechteck: g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) }), get FEST() { return FEST; }, kopple, treppeVon, flaecheAusgleichen, setzeAusgleich: v => { AUSGLEICH = !!v; }, setzeTaschen: v => { TASCHEN = !!v; }, setzeFest: f => { FEST = new Set((f || []).map(q => q[0])); }, lMoeglich, lRaeume, variiereAnteil, startPopulation, erzeuge, schritt, aendere, beste, ziehe, loslassen, aufgabeVon, trefferAusLoesung, hausAufgabe, hausAusLoesung };
+           sucheNeu, sucheWeiter, zustandAusTreffer, ogPassend, setzeGrammatik: g => { GRAMMATIK = g || null; }, kanteSchieben, planAlsInd, wandSchieben, rechteck: g => ({ x1: links(g), y1: oben(g), x2: rechts(g), y2: unten(g) }), get FEST() { return FEST; }, kopple, treppeVon, flaecheAusgleichen, setzeAusgleich: v => { AUSGLEICH = !!v; }, setzeTaschen: v => { TASCHEN = !!v; }, setzeFest: f => { FEST = new Set((f || []).map(q => q[0])); }, lMoeglich, lRaeume, variiereAnteil, startPopulation, erzeuge, schritt, aendere, beste, ziehe, loslassen, aufgabeVon, trefferAusLoesung, hausAufgabe, ogFest, hausAusLoesung };
   if (typeof globalThis !== "undefined" && globalThis.KREMLAS_VORBILDER) for (const D of Object.values(globalThis.KREMLAS_VORBILDER)) registriere(D);
   return M;
 });
