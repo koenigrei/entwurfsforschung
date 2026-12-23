@@ -5,15 +5,15 @@
 <script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Worum es geht: Erfüllt ein Grundrissgenerator strenge Nutzungsregeln auch bei neuen Wohnungen? · Grundrissstudie (in Vorbereitung)</title>
+<title>Worum es geht: Zeichnet ein Grundrissgenerator benutzbare Pläne für echte Wohnungen? · InfAU Working Paper 2026-07</title>
 <link rel="stylesheet" href="../../schrift/geist.css">
 <style>
-/* VOICE  ruhig und genau, einfache Sprache, für Planer und Nachbarfächer
-   IDEA   ein Prüfstand mit bewiesener Lösung: Hält der Generator auf Wohnungen, die er nie gesehen hat, was er auf den Entwicklungswohnungen schaffte?
-   PICTURE Wohnung → Aufgabe → Suche → Löser → Regelprüfung; Trichter der Aufgaben; Balken je Zimmerzahl; Urteil des Architekten
-   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für die weiteren Schweizer Aufgaben und Bestandenes, Grau für die Referenz, Zinnober für Verstöße
+/* VOICE  ruhig und genau, einfache Sprache, für Architektinnen und Planer
+   IDEA   ein Prüfstand mit bekannter Lösung: Findet die veröffentlichte Fassung von KREMLAS für echte Wohnungen einen Plan, der alle Regeln erfüllt?
+   PICTURE Wohnung → Aufgabe → KREMLAS + Löser → Regelprüfung → Nachprüfung; Balken je Zimmerzahl; Gründe für das Scheitern
+   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Schweizer Aufgaben und Bestandenes, Grau für die Referenz, Türkis für Finnland, Zinnober für Mängel
    TYPE   Geist 300/600 + Geist Mono für Kennungen */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--blue2:light-dark(#d9dbfb,#23255a);--red:light-dark(#c8410b,#ff8a5c);--redSoft:light-dark(#fdeee6,#2e150b);--teal:light-dark(#1f7f72,#5fcfbd);--grey:light-dark(#9a9aa3,#6c6c74)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#6e6e78,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f4f4f7,#0f0f12);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#ececfd,#16173a);--red:light-dark(#c8410b,#ff8a5c);--teal:light-dark(#1f7f72,#5fcfbd);--grey:light-dark(#9a9aa3,#6c6c74)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 html[lang=de] [lang=en]:not(html){display:none!important}
@@ -33,7 +33,7 @@ p{margin:0 0 12px;max-width:70ch}
 .mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px}
 .meta{color:var(--muted);font-size:14px}
 .klein{font-size:14px;color:var(--muted)}
-.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
 .sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
 .sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
@@ -46,40 +46,32 @@ nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--
 nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
 nav.scroll a:hover{color:var(--ink)}
 .zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.etikett{display:inline-block;border:1px solid var(--muted);color:var(--muted);border-radius:999px;padding:1px 10px;font-size:13px;margin-bottom:10px}
-/* Einfach erklärt */
 .kurz{border:1.5px solid var(--blue);border-radius:12px;padding:clamp(16px,2.4vw,24px)}
 .kurz .mono{color:var(--blue);display:block;margin-bottom:8px}
 .kurz p{font-size:17px;line-height:1.55;color:var(--ink)}
 .kurz p:last-child{margin-bottom:0}
 figure{margin:0}
 figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
-figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.45;max-width:80ch}
-/* Ablauf */
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.45}
 .chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px;margin-top:8px}
 .node{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);font-size:14px;line-height:1.4;color:var(--ink2)}
 .node b{display:block;font-weight:600;font-size:15.5px;margin-bottom:3px;color:var(--ink)}
 .node.ziel{background:transparent;border:1.5px solid var(--blue)}
+.node.nach{background:transparent;border:1.5px dashed var(--grey)}
 .arr{color:var(--muted);font-size:22px;align-self:center;text-align:center}
 .notiz{margin-top:12px;border:1px dashed var(--grey);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--ink2);max-width:90ch}
-/* Balken */
-.rows{display:grid;gap:9px;margin-top:6px}
-.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;font-size:15px}
 .bar{height:13px;background:var(--soft);border-radius:7px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--blue);border-radius:7px}
 .bar span.g{background:var(--grey)}
 .bar span.t{background:var(--teal)}
-.bar span.r{background:var(--red)}
-.row .w{font-size:14px;color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.row .lab small{display:block;color:var(--muted);font-size:13px}
-.gruppe{font-size:13px;color:var(--muted);font-weight:600;margin:16px 0 2px}
-.gruppe:first-child{margin-top:0}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:8px 0 10px}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{display:inline-block;width:22px;height:8px;border-radius:4px;background:var(--blue)}
 .leg i.g{background:var(--grey)}
 .leg i.t{background:var(--teal)}
-/* Zimmer-Balken */
+.leg i.m{background:var(--red)}
+.leg i.k{background:var(--ink2)}
+.leg i.b{background:var(--line)}
 .zimmer{display:grid;gap:12px;margin-top:8px}
 .zr{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:center}
 .zr .z{font-size:15px;font-weight:600}
@@ -87,496 +79,369 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.45;m
 .drei .l{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:8px;align-items:center}
 .drei .bar{height:10px}
 .drei .w{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-/* Gestapelter Balken */
 .stapel{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 8px;border:1px solid var(--line)}
 .stapel span{display:block;height:100%}
 .stapel .m{background:var(--red)}
-.stapel .k{background:var(--grey)}
 .stapel .a{background:var(--blue)}
-.stapel .b{background:var(--teal)}
-.leg i.m{background:var(--red)}
-.leg i.k{background:var(--grey)}
-.leg i.b{background:var(--teal)}
-/* Urteil */
-.urteil{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;border:1.5px solid var(--blue);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin-top:8px}
-.urteil .zahl{font-size:clamp(40px,5.6vw,66px);font-weight:300;line-height:1;letter-spacing:-.03em;white-space:nowrap}
-.urteil .zahl small{display:block;font-size:14px;letter-spacing:0;color:var(--muted);margin-top:6px;white-space:normal;max-width:16em}
-.urteil h3{font-size:20px}
-.urteil p{color:var(--ink2);margin-bottom:6px}
-.urteil.nein{border-color:var(--red)}
-.zahl3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:14px;margin:18px 0}
+.stapel .t{background:var(--teal)}
+.stapel .g{background:var(--grey)}
+.stapel .k{background:var(--ink2)}
+.stapel .b{background:var(--line)}
+.zahl3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px;margin:18px 0}
 .zahl3 div{border-top:3px solid var(--blue);padding-top:8px}
 .zahl3 div.g{border-top-color:var(--grey)}
-.zahl3 strong{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums}
+.zahl3 div.t{border-top-color:var(--teal)}
+.zahl3 strong{display:block;font-size:clamp(30px,4.4vw,44px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums;margin-bottom:6px}
 .zahl3 span{font-size:14px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
 .card{border:1px solid var(--line);border-radius:10px;padding:16px}
-.card.kern{border:1.5px solid var(--blue)}
 .card .mono{color:var(--muted);display:block;margin-bottom:4px}
-.card.kern .mono{color:var(--blue)}
 .card p{font-size:15px;color:var(--ink2);margin:6px 0 0}
-.card p b{color:var(--ink)}
 .regel{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;background:var(--soft);max-width:90ch}
-.regel ul{margin:6px 0 0;padding-left:18px}
-.regel li{margin:4px 0}
 ul.plain{padding-left:18px;margin:6px 0}
 ul.plain li{margin:6px 0;color:var(--ink2);max-width:80ch}
 ul.plain li b{color:var(--ink)}
 .quellen li{font-size:15px}
-.pruefsumme{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;word-break:break-all;color:var(--ink2)}
 .unter{margin-top:30px}
-.plan-punkt{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:16px 0;max-width:86ch}
+.beispiel{max-width:780px;margin-top:18px}
+.plan-punkt{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:18px 0;max-width:86ch}
 .plan-punkt h3{margin:2px 0 4px}
 .plan-punkt p{color:var(--ink2);margin:4px 0 0}
 .plan-punkt .mono{color:var(--blue)}
-.plan-punkt .nicht{color:var(--ink2)}
 .plan-punkt .nicht b{color:var(--red);font-weight:600}
 footer{padding:28px max(5vw,16px) 40px;color:var(--muted);font-size:14px}
 footer p{max-width:90ch}
-.beispiel{max-width:780px;margin-top:18px}
 @media(max-width:1000px){.chain{grid-template-columns:minmax(0,1fr)}.chain .arr{transform:rotate(90deg);justify-self:center}}
-@media(max-width:860px){.zwei{grid-template-columns:minmax(0,1fr)}.urteil{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:620px){.row{grid-template-columns:minmax(0,1fr) 6em}.row .lab{grid-column:1/-1}.zr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.zr{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header class="band">
   <div class="wrap">
     <div class="kopfzeile">
-      <span class="meta"><span lang="de">Worum es geht</span><span lang="en">What it is about</span></span>
+      <span class="meta"><span lang="de">Worum es geht · InfAU Working Paper No. 2026-07 · Version 1.0 · 23.12.2026</span><span lang="en">What it is about · InfAU Working Paper No. 2026-07 · Version 1.0 · 23 Dec 2026</span></span>
       <div class="sprache" role="group" aria-label="Sprache / language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
     </div>
-    <h1><span lang="de">Erfüllt ein Grundrissgenerator strenge Nutzungsregeln auch bei Wohnungen, an denen er nicht entwickelt wurde?</span><span lang="en">Does a floor plan generator meet strict usability rules on flats it was not developed on?</span></h1>
-    <p class="lead" lang="de">Eine vorab festgelegte Prüfung der Grundrisssoftware KREMLAS mit exaktem Löser an 5.071 Schweizer Wohnungen, die bei der Entwicklung keine Rolle spielten, an 998 finnischen Plänen und mit einer Blindprüfung der Regeln durch einen Architekten.</p>
-    <p class="lead" lang="en">A pre-registered test of the floor plan software KREMLAS with an exact solver on 5,071 Swiss flats that played no part in its development, on 998 Finnish plans, and with a blinded architect’s audit of the rules.</p>
-    <p class="meta" lang="de">InfAU Working Paper in Vorbereitung · Manuskript Fassung 1.0 · Dezember 2026<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur Informatik in der Architektur und Urbanistik</p>
-    <p class="meta" lang="en">InfAU Working Paper in preparation · manuscript version 1.0 · December 2026<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
+    <h1><span lang="de">Zeichnet ein Grundrissgenerator für echte Wohnungen Pläne, die grundlegende Nutzungsregeln erfüllen?</span><span lang="en">Does a floor plan generator draw plans for real flats that meet basic rules for everyday use?</span></h1>
+    <p class="lead" lang="de">Die Grundrisssoftware KREMLAS bekam für 5.071 Schweizer Wohnungen nur Umriss, Eingang und Raumliste. Bei gleicher Mischung von Ein- bis Fünfzimmerwohnungen fand sie für <b>rund 70 von 100</b> einen Plan, der alle Regeln des Prüfprogramms erfüllte, etwa so oft wie bei den Wohnungen, an denen sie verbessert wurde. Bei 998 finnischen Wohnungen waren es <b>rund 80 von 100</b>.</p>
+    <p class="lead" lang="en">The floor plan software KREMLAS was given only the outline, entrance and room list of 5,071 Swiss flats. At the same mix of one- to five-room flats, it found a plan that met every rule of the checking program for <b>about 70 in 100</b>, about as often as for the flats on which it had been improved. For 998 Finnish flats it was <b>about 80 in 100</b>.</p>
+    <p class="meta" lang="de">Artikel (englisch): <i>Improving an evolutionary floor plan generator and testing it on existing flats. KREMLAS, developed and tested on Swiss Dwellings plans, with a second test on Finnish CubiCasa5K plans</i><br>Arbeitspapier (Preprint), veröffentlicht am 23.12.2026; nicht von Fachleuten außerhalb begutachtet.<br>Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar, Professur für Informatik in der Architektur und Urbanistik</p>
+    <p class="meta" lang="en">Article: <i>Improving an evolutionary floor plan generator and testing it on existing flats. KREMLAS, developed and tested on Swiss Dwellings plans, with a second test on Finnish CubiCasa5K plans</i><br>Working paper (preprint), published on 23 Dec 2026; not reviewed by outside experts.<br>Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar, Chair for Informatics in Architecture and Urbanism</p>
     <div class="knoepfe">
-      <a class="knopf" href="https://gitlab.uni-weimar.de/cora4753/grundrissstudie"><span lang="de">Code und Daten auf GitLab ↗</span><span lang="en">Code and data on GitLab ↗</span></a>
-      <a class="knopf" href="../../lab/grundrissstudie/kremlas/"><span lang="de">KREMLAS ausprobieren (Web-App)</span><span lang="en">Try KREMLAS (web app)</span></a>
+      <a class="knopf" href="artikel.html"><span lang="de">Artikel lesen</span><span lang="en">Read the article</span></a>
+      <a class="knopf" href="https://doi.org/10.5281/zenodo.25566243"><span lang="de">Auf Zenodo: PDF, Zitieren ↗</span><span lang="en">On Zenodo: PDF, cite ↗</span></a>
+      <a class="knopf" href="https://gitlab.uni-weimar.de/cora4753/grundrissstudie/-/tree/wp-2026-07-v1.0"><span lang="de">Code und Daten zum Nachrechnen ↗</span><span lang="en">Code and data to recompute ↗</span></a>
+      <a class="knopf" href="https://entwurfsforschung.de/lab/grundrissstudie/sammlung.html"><span lang="de">Grundrisssammlung: Bestand und KREMLAS ↗</span><span lang="en">Plan collection: existing and KREMLAS ↗</span></a>
     </div>
-    <p class="vorab" lang="de">Vorab-Festlegung (Prüfplan, eingefroren am 11. Dezember 2026): <a href="vorab/PREREG.md">English (verbindlich)</a> · <a href="vorab/PREREG.de.md">Deutsch (Übersetzung)</a> · <a href="vorab/PREREG.sha256">Prüfsumme SHA-256</a></p>
-    <p class="vorab" lang="en">Pre-registration (test plan, frozen on 11 December 2026): <a href="vorab/PREREG.md">English (binding)</a> · <a href="vorab/PREREG.de.md">German (translation)</a> · <a href="vorab/PREREG.sha256">SHA-256 checksum</a></p>
+    <p class="vorab" lang="de">Vorab-Festlegungen (englisch, verbindlich): <a href="vorab/PREREG.md">PREREG.md</a> (11.12.2026, <a href="vorab/PREREG.de.md">deutsche Übersetzung</a>) · <a href="vorab/PREREG_A1.md">PREREG_A1.md</a> (18.12.2026) · <a href="vorab/PREREG_A2.md">PREREG_A2.md</a> (19.12.2026)</p>
+    <p class="vorab" lang="en">Pre-registrations (binding): <a href="vorab/PREREG.md">PREREG.md</a> (11 Dec 2026, <a href="vorab/PREREG.de.md">German translation</a>) · <a href="vorab/PREREG_A1.md">PREREG_A1.md</a> (18 Dec 2026) · <a href="vorab/PREREG_A2.md">PREREG_A2.md</a> (19 Dec 2026)</p>
   </div>
 </header>
 <nav class="scroll" aria-label="Abschnitte / sections">
   <a href="#kurz"><span lang="de">Einfach erklärt</span><span lang="en">In plain words</span></a>
   <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
   <a href="#bild"><span lang="de">Das Bild</span><span lang="en">The picture</span></a>
-  <a href="#fragen"><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></a>
+  <a href="#regeln"><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></a>
   <a href="#ergebnis"><span lang="de">Was herauskam</span><span lang="en">Results</span></a>
   <a href="#lesen"><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></a>
   <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limitations</span></a>
-  <a href="#daten"><span lang="de">Daten</span><span lang="en">Data</span></a>
-  <a href="#planung"><span lang="de">Planung</span><span lang="en">Planning</span></a>
+  <a href="#daten"><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></a>
+  <a href="#planung"><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What follows for planning?</span></a>
 </nav>
 
 <section class="band" id="kurz"><div class="wrap zwei">
   <div class="kurz">
     <span class="mono" lang="de">Einfach erklärt</span><span class="mono" lang="en">In plain words</span>
-    <p lang="de">Ein Programm soll für eine echte Wohnung aus Umriss, Eingang und Raumliste einen neuen Grundriss zeichnen. Der Plan muss strenge Regeln erfüllen: Tageslicht für die Zimmer, Anschluss an den Eingang, Platz für Möbel, ausreichend breite Bäder. Entwickelt wurde das Programm an rund 1.000 Schweizer Wohnungen; danach wurde es an 5.071 weiteren Wohnungen geprüft, die bei der Entwicklung keine Rolle spielten. Bei gleicher Mischung von Ein- bis Fünfzimmerwohnungen erhielten rund 72 von 100 weiteren Wohnungen einen Plan, der alle Regeln erfüllte, bei den Wohnungen aus der Entwicklung rund 70 von 100: Das Programm schneidet etwa gleich gut ab, bewiesen ist gleiche Leistung damit aber nicht. Und ein Plan, der alle Regeln erfüllt, ist noch kein guter Entwurf: Eine nachträgliche Prüfung fand bei etwa der Hälfte solcher Pläne einen zu schmalen Eingang, Flur oder Raum oder einen falsch liegenden Balkon, den die Regeln nicht erkennen; in einer Blindprüfung hielt der Autor viele Pläne für benutzbar, die die Regeln ablehnten.</p>
-    <p lang="en">A program is asked to draw a new floor plan for a real flat from its outline, entrance and list of rooms. The plan has to meet strict rules: daylight for the rooms, a connection to the entrance, space for furniture, bathrooms wide enough. The program was developed on about 1,000 Swiss flats; it was then tested on 5,071 additional flats that played no part in its development. At the same mix of one- to five-room flats, about 72 in 100 of the additional flats received a plan that passed every rule, against about 70 in 100 of the flats used during development: the program does about as well, but this does not prove equal performance. And a plan that passes every rule is not yet a good design: a later check found an entrance, hall or room too narrow to use or a misplaced balcony in about half of such plans, which the rules do not detect; in a blinded audit, the author considered many plans usable that the rules rejected.</p>
+    <p lang="de">Ein Programm bekommt von einer echten Wohnung nur den Umriss, den Eingang und die Liste der Räume und soll daraus einen neuen Grundriss zeichnen. Ein Prüfprogramm kontrolliert dann: Liegen die Räume, die Tageslicht brauchen, an einer Außenwand? Ist jeder Raum mit dem Eingang verbunden? Passen die Möbel? Sind Bäder, Flure und Zimmer breit genug, und liegen Balkone tief genug am Freien?</p>
+    <p lang="de">Die Software KREMLAS wurde in mehreren Schritten an rund 1.250 Schweizer Wohnungen verbessert. Die veröffentlichte Fassung vom 21. Dezember 2026 fand für rund 70 von 100 weiteren Schweizer Wohnungen einen Plan, der alle Regeln erfüllte, etwa so oft wie bei den Wohnungen aus der Entwicklung, und für rund 80 von 100 finnischen Wohnungen. Scheiterte sie, war meist ein Raum an einer Stelle zu schmal. Und „bestanden“ heißt nur, dass das Prüfprogramm keinen Mangel fand: Bei rund 15 von 100 bestandenen Plänen fand eine Nachprüfung Mängel, meist zu wenig Platz hinter der Wohnungstür.</p>
+    <p lang="en">A program is given only the outline, the entrance and the list of rooms of a real flat and has to draw a new floor plan from them. A checking program then tests: do the rooms that need daylight lie on an exterior wall? Is every room connected to the entrance? Does the furniture fit? Are bathrooms, halls and rooms wide enough, and are balconies deep enough and on the open air?</p>
+    <p lang="en">The software KREMLAS was improved in several steps on about 1,250 Swiss flats. The released version of 21 December 2026 found a plan that met every rule for about 70 in 100 further Swiss flats, about as often as for the flats used in development, and for about 80 in 100 Finnish flats. Where it failed, a space was usually too narrow in one place. And “passed” only means that the checking program found no defect: in about 15 in 100 of the passing plans a further check found problems, most often too little space behind the front door.</p>
   </div>
   <figure>
     <img src="titelbild.webp" width="1600" height="1067" lang="de" alt="Raster aus 54 Schweizer Grundrissen, jeder in einem eigenen Feld; ähnliche Grundrisse liegen nebeneinander">
     <img src="titelbild.webp" width="1600" height="1067" lang="en" alt="Grid of 54 Swiss floor plans, each in its own cell; similar layouts lie next to each other">
-    <figcaption lang="de">Titelbild des Artikels: Mitte einer selbstorganisierenden Karte von 12.980 Wohnungen aus Swiss Dwellings: ähnliche Grundrisse liegen nebeneinander. Daten: Swiss Dwellings, CC BY 4.0</figcaption>
-    <figcaption lang="en">Cover image of the article: centre of a self-organising map of 12,980 flats from Swiss Dwellings: similar layouts lie side by side. Data: Swiss Dwellings, CC BY 4.0</figcaption>
+    <figcaption lang="de">Titelbild des Artikels. Bestehende Pläne, keine erzeugten: Ausschnitt einer Karte, die ähnliche Grundrisse nebeneinander legt (selbstorganisierende Karte), gebildet aus 12.980 Wohnungen von Swiss Dwellings. Daten: Swiss Dwellings, CC BY 4.0.</figcaption>
+    <figcaption lang="en">Cover image of the article. Existing plans, not generated ones: detail of a map that groups similar floor plans (a self-organising map), built from 12,980 Swiss Dwellings flats. Data: Swiss Dwellings, CC BY 4.0.</figcaption>
   </figure>
 </div></section>
 
-<section class="band" id="warum"><div class="wrap zwei">
-  <div>
-    <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
-    <p lang="de">Programme, die für einen Umriss und eine Raumliste Grundrisse vorschlagen, kommen aus der Forschung in die Praxis. Für eine Architektin in einer frühen Machbarkeitsstudie nützen sie nur, wenn der Plan funktioniert: Das Schlafzimmer hat eine Fensterwand, ins Bad passt eine Wanne, die Wohnungstür liegt am Treppenhaus, und die Möbel passen hinein. Viele Studien fragen aber, wie echt oder wie abwechslungsreich die Pläne aussehen, oder wie oft sie die eigenen geometrischen Regeln des Programms erfüllen. Unter ihren Testaufgaben können auch solche sein, die gar keine Lösung haben.</p>
-    <p lang="en">Software that proposes floor plans for a given outline and list of rooms is moving from research into practice. For an architect in an early feasibility study it is useful only if the proposed plan works: the bedroom has a window wall, the bathroom can take a bathtub, the front door sits where the staircase is and the furniture fits. Many studies, however, ask how realistic or varied the plans are, or how often they meet the program’s own geometric rules. Their test tasks may include some that have no solution at all.</p>
-    <p lang="de">Dazu kommt ein zweites Problem. Die hier geprüfte Software wurde in vielen Runden an rund tausend Schweizer Wohnungen verbessert. Sie könnte deshalb nur bei diesen Wohnungen gut funktionieren. Die Studie fragt: Hält sie ihren Erfolg auch bei Wohnungen, an denen sie nie gelaufen ist?</p>
-    <p lang="en">There is a second problem. The software tested here was improved over many rounds on about a thousand Swiss flats. It might therefore work well only for these flats. The study asks: does it keep its success on flats it has never been run on?</p>
-  </div>
-  <div>
-    <h3 lang="de">Was die strenge Regelprüfung verlangt</h3>
-    <h3 lang="en">What the strict rule check requires</h3>
-    <p lang="de">Der Plan muss zuerst geometrisch gültig sein: Jede geforderte Türverbindung passt, keine Räume überlappen, Flächen und Mindestbreiten stimmen. Dazu kommen Regeln für die Nutzung:</p>
-    <p lang="en">The plan must first be geometrically valid: every required door connection fits, spaces do not overlap, and areas and minimum widths are met. On top of that come usability rules:</p>
-    <ul class="plain" lang="de">
-      <li><b>Außenwand.</b> Jeder Raum, der Tageslicht braucht, berührt eine Außenwand auf mindestens 0,9 m.</li>
-      <li><b>Eingang und Zugang.</b> Jeder Raum ist über eine Kette angrenzender Räume mit dem Eingang verbunden; jede gemeinsame Wand auf dem Weg ist mindestens eine Tür breit. Das sind <i>mögliche</i> Türen, kein Nachweis, dass es sie gibt.</li>
-      <li><b>Möblierung.</b> Ein eigenes Möblierungsprogramm versucht, feste Möbel zu stellen: Sofa und Esstisch im Wohnraum, Bett und Schrank in Zimmern ab 6 m², Wanne oder Dusche, WC und Waschbecken im Bad, eine Küchenzeile in der Küche.</li>
-      <li><b>Badbreite.</b> Ein Bad muss mindestens 1,70 m breit sein, ein zweites mindestens 1,20 m, wo die Fläche des Bades das zulässt (nach dem Schweizer Wohnungs-Bewertungs-System WBS).</li>
-    </ul>
-    <ul class="plain" lang="en">
-      <li><b>Exterior wall.</b> Every space that needs daylight touches an exterior wall over at least 0.9 m.</li>
-      <li><b>Entrance and access.</b> Every space is linked to the entrance through a chain of adjoining spaces, and each shared wall along the way is at least a door wide. These are <i>possible</i> doors, not proof that they exist.</li>
-      <li><b>Furnishing.</b> A separate furnishing program tries to place a fixed set of furniture: sofa and dining table in the living room, bed and wardrobe in rooms of at least 6 m², bathtub or shower, toilet and washbasin in bathrooms, a kitchen unit in the kitchen.</li>
-      <li><b>Bathroom width.</b> One bathroom must be at least 1.70 m wide and a second at least 1.20 m, where the bathroom’s area allows it (adapted from the Swiss housing evaluation system WBS).</li>
-    </ul>
-  </div>
+<section class="band" id="warum"><div class="wrap">
+  <h2><span lang="de">Warum die Frage zählt</span><span lang="en">Why the question matters</span></h2>
+  <p lang="de">Programme, die für einen Umriss und eine Raumliste Grundrisse vorschlagen, kommen aus der Forschung in die Praxis. Für eine Architektin in einer frühen Machbarkeitsstudie nützen sie nur, wenn der Plan funktioniert: Das Schlafzimmer hat eine Fensterwand, ins Bad passt eine Wanne, die Wohnungstür liegt am Treppenhaus, und die Möbel passen hinein. Viele Studien fragen aber vor allem, wie echt oder abwechslungsreich die Pläne aussehen. Und unter ihren Testaufgaben können solche sein, die gar keine Lösung haben; ein Fehlschlag sagt dann nicht, ob die Software oder die Aufgabe schuld war.</p>
+  <p lang="de">Hier ist das anders: Jede Aufgabe stammt aus einer echten Wohnung, deren Plan zeigt, dass die Räume hineinpassen. Und weil die Software an Schweizer Wohnungen verbessert wurde, fragt die Studie, ob sie auch bei Wohnungen hält, die bei der Entwicklung keine Rolle spielten.</p>
+  <p lang="en">Software that proposes floor plans for a given outline and list of rooms is moving from research into practice. For an architect in an early feasibility study it is useful only if the plan works: the bedroom has a window wall, the bathroom can take a bathtub, the front door sits where the staircase is and the furniture fits. Many studies, however, mainly ask how realistic or varied the plans look. Their test tasks may also include some that have no solution at all; a failure then does not show whether the software or the task was the reason.</p>
+  <p lang="en">Here it is different: every task comes from a real flat whose plan shows that the rooms can fit. And because the software was improved on Swiss flats, the study asks whether it holds up on flats that played no part in its development.</p>
 </div></section>
 
 <section class="band" id="bild"><div class="wrap">
   <h2><span lang="de">Das Bild der Studie: Aufgaben mit bekannter Lösung</span><span lang="en">The picture of the study: tasks with a known solution</span></h2>
-  <p class="q" lang="de">Jede Aufgabe stammt aus einer echten Wohnung. Ihr Originalplan zeigt, dass die Räume hineinpassen. Die Software muss ohne ihn einen neuen Plan finden, und die Regelprüfung entscheidet.</p>
-  <p class="q" lang="en">Every task comes from a real flat. Its original plan shows that the rooms can fit. The software has to find a new plan without it, and the rule check decides.</p>
-  <div class="chain" role="img" lang="de" aria-label="Ablauf: Wohnung, Aufgabe, Suche mit KREMLAS, exakter Löser, strenge Regelprüfung">
-    <div class="node"><b>Wohnung aus dem Bestand</b>Ihr Plan wird in die Form der Software übersetzt: der <b style="display:inline;font-size:inherit">übersetzte Originalplan</b>.</div>
+  <p class="q" lang="de">Der Originalplan zeigt, dass es eine Lösung gibt. Die Software muss ohne ihn einen neuen Plan finden, und das Prüfprogramm entscheidet.</p>
+  <p class="q" lang="en">The original plan shows that a solution exists. The software has to find a new plan without it, and the checking program decides.</p>
+  <div class="chain" role="img" lang="de" aria-label="Ablauf: echte Wohnung, Aufgabe, KREMLAS und exakter Löser, Regelprüfung, Nachprüfung">
+    <div class="node"><b>Echte Wohnung</b>Ihr Plan wird in die Form der Software übersetzt: der <i>übersetzte Originalplan</i>.</div>
     <span class="arr" aria-hidden="true">→</span>
     <div class="node"><b>Aufgabe</b>Umriss mit Außenwänden, Eingang, Räume mit Fläche und Mindestbreite, geforderte Türen. Wo die Räume liegen, ist offen.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node"><b>KREMLAS sucht</b>eine Anordnung der Räume, mit einem genetischen Algorithmus: Lösungen werden variiert und neu kombiniert.</div>
+    <div class="node"><b>KREMLAS und Löser</b>Eine evolutionäre Suche ordnet die Räume an; wo sie scheitert, berechnet ein exakter Löser Lage und Größe.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node"><b>Exakter Löser</b>Wo die Suche scheitert, berechnet er Lage und Größe der Räume (CP-SAT aus Google OR-Tools).</div>
+    <div class="node ziel"><b>Regelprüfung</b>Bestanden oder nicht. Eine Aufgabe ohne Plan zählt als nicht bestanden.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node ziel"><b>Strenge Regelprüfung</b>Bestanden oder nicht. Eine Aufgabe ohne Plan gilt als nicht bestanden.</div>
+    <div class="node nach"><b>Nachprüfung</b>Bestandene Pläne werden zusätzlich auf Mängel geprüft, die die Regeln nicht erfassen.</div>
   </div>
-  <div class="chain" role="img" lang="en" aria-label="Process: flat, task, search with KREMLAS, exact solver, strict rule check">
-    <div class="node"><b>Existing flat</b>Its plan is converted into the software’s form: the <b style="display:inline;font-size:inherit">translated original plan</b>.</div>
+  <div class="chain" role="img" lang="en" aria-label="Process: real flat, task, KREMLAS and exact solver, rule check, later check">
+    <div class="node"><b>Real flat</b>Its plan is converted into the software’s form: the <i>translated original plan</i>.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node"><b>Task</b>Outline with exterior walls, entrance, spaces with area and minimum width, required doors. Where the rooms go is left open.</div>
+    <div class="node"><b>Task (brief)</b>Outline with exterior walls, entrance, spaces with area and minimum width, required doors. Where the rooms go is left open.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node"><b>KREMLAS searches</b>for an arrangement of the rooms, with a genetic algorithm that varies and recombines candidate solutions.</div>
+    <div class="node"><b>KREMLAS and solver</b>An evolutionary search arranges the rooms; where it fails, an exact solver calculates positions and sizes.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node"><b>Exact solver</b>Where the search fails, it calculates room positions and sizes (CP-SAT of Google OR-Tools).</div>
+    <div class="node ziel"><b>Rule check</b>Pass or fail. A task without a plan counts as failed.</div>
     <span class="arr" aria-hidden="true">→</span>
-    <div class="node ziel"><b>Strict rule check</b>Pass or fail. A task without a plan counts as failed.</div>
+    <div class="node nach"><b>Later check</b>Passing plans are also checked for defects the rules miss.</div>
   </div>
-  <p class="notiz" lang="de">Hat der erste Plan Regelverstöße, läuft ein zweiter Anlauf; behalten wird der Plan mit weniger Verstößen. Die Software nutzt also dieselben Regeln, um zwischen ihren Plänen zu wählen, an denen sie gemessen wird.</p>
-  <p class="notiz" lang="en">If the first plan has rule failures, a second generation sequence runs, and the plan with fewer rule failures is kept. The software thus uses the same rules to choose between its plans as those it is scored on.</p>
-
-  <div class="zwei unter">
-    <div>
-      <h3 lang="de">Welche Wohnungen geprüft wurden</h3>
-      <h3 lang="en">Which flats were tested</h3>
-      <p lang="de">Aus Swiss Dwellings ließen sich 8.991 Wohnungen in Aufgaben übersetzen: eingeschossig, mit rechtwinkligen Räumen. Zugelassen sind Aufgaben, deren übersetzter Originalplan geometrisch gültig ist, die Regeln für Außenwand und Zugang erfüllt und einen bekannten Eingang hat. Davon wurden alle Ein- bis Fünfzimmerwohnungen geprüft, die nie in einer Entwicklungsrunde oder einem Probelauf benutzt worden waren: die <b>weiteren Schweizer Aufgaben</b>. Verglichen werden sie mit den <b>Referenzaufgaben</b>, den Wohnungen aus der Entwicklung.</p>
-      <p lang="en">From Swiss Dwellings, 8,991 flats could be translated into tasks: single-storey flats with right-angled rooms. Eligible are tasks whose translated original plan is geometrically valid, passes the exterior-wall and access rules and has a known entrance. Of these, all one- to five-room flats that were never used in a development round or a trial run were tested: the <b>unused Swiss tasks</b>. They are compared with the <b>reference tasks</b>, the flats used during development.</p>
-      <p lang="de">Die <b>finnischen Aufgaben</b> stammen aus dem Datensatz CubiCasa5K. Dort fehlen Angaben zu Geschossen, die Außenwände werden allein aus dem Plan erkannt, und Raumprogramm und Möbel folgen Schweizer Regeln. Das ist ein eigenes Prüfverfahren, nicht dieselbe Messung in einem zweiten Land.</p>
-      <p lang="en">The <b>Finnish tasks</b> come from the CubiCasa5K data set. It has no storey data, so exterior walls are identified from the plan alone, and room requirements and furniture follow Swiss rules. This is a test procedure of its own, not the same measurement in a second country.</p>
-    </div>
-    <div>
-      <div class="rows" role="img" lang="de" aria-label="Auswahl der Aufgaben, Schweiz und Finnland">
-        <div class="gruppe">Swiss Dwellings</div>
-        <div class="row"><span class="lab">verschiedene Wohnungen der Sammlung</span><span class="bar"><span class="g" style="width:100%"></span></span><span class="w">12.980</span></div>
-        <div class="row"><span class="lab">in Aufgaben übersetzt</span><span class="bar"><span class="g" style="width:69.27%"></span></span><span class="w">8.991</span></div>
-        <div class="row"><span class="lab">Originalplan geometrisch gültig</span><span class="bar"><span class="g" style="width:59.75%"></span></span><span class="w">7.755</span></div>
-        <div class="row"><span class="lab">zugelassen</span><span class="bar"><span class="g" style="width:47.13%"></span></span><span class="w">6.117</span></div>
-        <div class="row"><span class="lab">Referenzaufgaben<small>aus der Entwicklung, 1–5 Zimmer</small></span><span class="bar"><span class="g" style="width:7.72%"></span></span><span class="w">1.002</span></div>
-        <div class="row"><span class="lab"><b>weitere Schweizer Aufgaben</b><small>nie benutzt, 1–5 Zimmer</small></span><span class="bar"><span style="width:39.07%"></span></span><span class="w"><b>5.071</b></span></div>
-        <div class="gruppe">CubiCasa5K (Finnland)</div>
-        <div class="row"><span class="lab">in Aufgaben übersetzt</span><span class="bar"><span class="g" style="width:23.27%"></span></span><span class="w">3.020</span></div>
-        <div class="row"><span class="lab">Originalplan geometrisch gültig</span><span class="bar"><span class="g" style="width:14.11%"></span></span><span class="w">1.832</span></div>
-        <div class="row"><span class="lab">zugelassen</span><span class="bar"><span class="g" style="width:7.80%"></span></span><span class="w">1.013</span></div>
-        <div class="row"><span class="lab"><b>finnische Aufgaben</b><small>1–5 Zimmer</small></span><span class="bar"><span class="t" style="width:7.69%"></span></span><span class="w"><b>998</b></span></div>
-      </div>
-      <div class="rows" role="img" lang="en" aria-label="Selection of tasks, Switzerland and Finland">
-        <div class="gruppe">Swiss Dwellings</div>
-        <div class="row"><span class="lab">distinct flats of the collection</span><span class="bar"><span class="g" style="width:100%"></span></span><span class="w">12,980</span></div>
-        <div class="row"><span class="lab">translated into tasks</span><span class="bar"><span class="g" style="width:69.27%"></span></span><span class="w">8,991</span></div>
-        <div class="row"><span class="lab">original plan geometrically valid</span><span class="bar"><span class="g" style="width:59.75%"></span></span><span class="w">7,755</span></div>
-        <div class="row"><span class="lab">eligible</span><span class="bar"><span class="g" style="width:47.13%"></span></span><span class="w">6,117</span></div>
-        <div class="row"><span class="lab">reference tasks<small>used in development, 1–5 rooms</small></span><span class="bar"><span class="g" style="width:7.72%"></span></span><span class="w">1,002</span></div>
-        <div class="row"><span class="lab"><b>unused Swiss tasks</b><small>never used, 1–5 rooms</small></span><span class="bar"><span style="width:39.07%"></span></span><span class="w"><b>5,071</b></span></div>
-        <div class="gruppe">CubiCasa5K (Finland)</div>
-        <div class="row"><span class="lab">translated into tasks</span><span class="bar"><span class="g" style="width:23.27%"></span></span><span class="w">3,020</span></div>
-        <div class="row"><span class="lab">original plan geometrically valid</span><span class="bar"><span class="g" style="width:14.11%"></span></span><span class="w">1,832</span></div>
-        <div class="row"><span class="lab">eligible</span><span class="bar"><span class="g" style="width:7.80%"></span></span><span class="w">1,013</span></div>
-        <div class="row"><span class="lab"><b>Finnish tasks</b><small>1–5 rooms</small></span><span class="bar"><span class="t" style="width:7.69%"></span></span><span class="w"><b>998</b></span></div>
-      </div>
-      <p class="klein" style="margin-top:10px" lang="de">Zahlen aus der Tabelle zur Auswahl der Aufgaben im Artikel. Balkenlänge im Verhältnis zur Sammlung.</p>
-      <p class="klein" style="margin-top:10px" lang="en">Numbers from the article’s table on the selection of tasks. Bar length relative to the collection.</p>
-    </div>
-  </div>
+  <p class="notiz" lang="de"><b>Evolutionäre Suche</b> heißt: Das Programm erzeugt viele Lösungen, verändert und kombiniert sie und behält die besseren. Der <b>exakte Löser</b> (CP-SAT aus Google OR-Tools) rechnet für eine gegebene Anordnung Lage und Größe der Räume aus oder stoppt ohne Lösung. Findet die Software mit den neuen Regeln keinen Plan, versucht sie es einmal mit den früheren, weniger strengen Regeln (<b>Rückfall</b>). Die Software nutzt dieselben Regeln, um zwischen ihren Plänen zu wählen, an denen sie gemessen wird.</p>
+  <p class="notiz" lang="en">An <b>evolutionary search</b> generates many candidate solutions, varies and recombines them and keeps the better ones. The <b>exact solver</b> (CP-SAT of Google OR-Tools) calculates room positions and sizes for a given arrangement, or stops without a solution. If the software finds no plan with the newer rules, it runs once more with the earlier, less strict rules (the <b>last resort</b>). The software uses the same rules to choose between its plans as those on which it is scored.</p>
 </div></section>
 
-<section class="band" id="fragen"><div class="wrap">
-  <h2><span lang="de">Was geprüft wurde: vier Schritte, vorab festgelegt</span><span lang="en">What was tested: four steps, set out in advance</span></h2>
-  <div class="grid" lang="de">
-    <div class="card"><span class="mono">Schritt 1 · beschreibend</span><h3>Half die frühere Planwahl?</h3><p>In den Entwicklungsrunden behielt das Rechenprogramm von bis zu drei gültigen Plänen den, der dem Original am ähnlichsten war. Das könnte die früheren Ergebnisse geschönt haben. Schritt 1 vergleicht beide Arten zu wählen; alle neuen Messungen wählen ohne Blick auf das Original.</p></div>
-    <div class="card kern"><span class="mono">Schritt 2 · Hauptfrage</span><h3>Hält die Bestehensquote?</h3><p>Liegt der Anteil bestandener Aufgaben bei den weiteren Schweizer Aufgaben um weniger als 5 Prozentpunkte unter dem der Referenzaufgaben?</p></div>
-    <div class="card"><span class="mono">Schritt 3 · Nebenfrage</span><h3>Und bei finnischen Plänen?</h3><p>Dieselbe Frage für die finnischen Aufgaben, unter ihrem eigenen Prüfverfahren.</p></div>
-    <div class="card"><span class="mono">Schritt 4 · beschreibend</span><h3>Sehen Regeln und Architekt dasselbe?</h3><p>Der Autor, Architekt, beurteilte ausgewählte Pläne, ohne zu wissen, ob sie original oder erzeugt waren und ob sie die Regeln bestanden hatten.</p></div>
-  </div>
-  <div class="grid" lang="en">
-    <div class="card"><span class="mono">Step 1 · descriptive</span><h3>Did the earlier choice of plan help?</h3><p>In the development rounds, the program that ran them kept, of up to three valid candidate plans, the one most similar to the original. This may have made earlier results look better. Step 1 compares both ways of choosing; all new measurements choose without looking at the original.</p></div>
-    <div class="card kern"><span class="mono">Step 2 · main question</span><h3>Is the pass rate retained?</h3><p>Is the share of passing tasks among the unused Swiss tasks lower than among the reference tasks by less than 5 percentage points?</p></div>
-    <div class="card"><span class="mono">Step 3 · secondary question</span><h3>And on Finnish plans?</h3><p>The same question for the Finnish tasks, under their own test procedure.</p></div>
-    <div class="card"><span class="mono">Step 4 · descriptive</span><h3>Do the rules and an architect agree?</h3><p>The author, an architect, assessed selected plans without knowing whether they were original or generated, or whether they had passed the rules.</p></div>
-  </div>
-  <div class="regel" lang="de"><b>Vergleich und Entscheidungsregel.</b> Die Gruppen enthalten unterschiedlich viele Ein- bis Fünfzimmerwohnungen. Damit Gleiches mit Gleichem verglichen wird, wird jede Quote <b>auf die Zimmermischung der Referenzaufgaben umgerechnet</b>; dort hat jede Zimmerzahl etwa 200 Aufgaben. Für den Unterschied der beiden Quoten, in <b>Prozentpunkten</b>, wird ein <b>Unsicherheitsbereich</b> (95-%-Intervall) berechnet: Er zeigt, wie stark das Ergebnis schwanken könnte, wenn andere Wohnungen ausgewählt worden wären. Vorab festgelegt war:
-    <ul>
-      <li><b>gehalten</b>, wenn der ganze Bereich über −5 Prozentpunkten liegt: Ein Abfall ist kleiner als diese Grenze. Das beweist keine gleiche Quote.</li>
-      <li><b>Abfall zu groß</b>, wenn der ganze Bereich unter −5 Prozentpunkten liegt.</li>
-      <li><b>unentschieden</b> in allen anderen Fällen.</li>
+<section class="band" id="regeln"><div class="wrap zwei">
+  <div>
+    <h2><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></h2>
+    <p lang="de">Ein Plan <b>besteht</b>, wenn er geometrisch gültig ist (keine Überlappungen, Flächen, Mindestbreiten und geforderte Türen stimmen) und das Prüfprogramm keinen Verstoß gegen diese Regeln findet:</p>
+    <p lang="en">A plan <b>passes</b> if it is geometrically valid (no overlaps; areas, minimum widths and required doors are met) and the checking program finds no failure of these rules:</p>
+    <ul class="plain" lang="de">
+      <li><b>Außenwand.</b> Jeder Raum, der Tageslicht braucht, berührt eine Außenwand auf mindestens 0,9 m.</li>
+      <li><b>Eingang und Zugang.</b> Jeder Raum ist über eine Kette angrenzender Räume mit dem Eingang verbunden, jede Wand auf dem Weg mindestens eine Tür breit. Das sind <i>mögliche</i> Türen, kein Nachweis, dass es sie gibt.</li>
+      <li><b>Möbel.</b> Ein eigenes Möblierungsprogramm muss feste Möbel stellen können: Sofa und Esstisch im Wohnraum, Bett und Schrank in Zimmern ab 6 m², Wanne oder Dusche, WC und Waschbecken im Bad, eine Küchenzeile.</li>
+      <li><b>Bad.</b> Ein Bad mindestens 1,70 m breit, ein zweites mindestens 1,20 m, wo die Fläche das zulässt (nach dem Schweizer Wohnungs-Bewertungs-System WBS).</li>
+      <li><b>Breite im Lichten.</b> Kein Raum darf an einer Stelle schmaler sein als seine Mindestbreite; „im Lichten“ heißt zwischen den Wandoberflächen. Kleine Abweichungen und Stellen, die schon im Originalplan so schmal sind, sind erlaubt.</li>
+      <li><b>Balkon und Schacht.</b> Ein Balkon, eine Loggia oder Terrasse liegt mit mindestens 80 % seiner langen Seite am Freien und ist mindestens 1,0 m tief; ein Schacht hat höchstens etwa 1 m², außer das Original ist anders.</li>
     </ul>
-    Der Prüfplan wurde am 11. Dezember 2026 eingefroren. Bis dahin lagen die Ergebnisse in geschlossenen Dateien, die weder der Autor noch die Auswertung öffnete; die festgelegte Auswertung lief einmal, am 13. Dezember.</div>
-  <div class="regel" lang="en"><b>Comparison and decision rule.</b> The groups contain different mixes of one- to five-room flats. To compare like with like, each rate is <b>adjusted to the reference room mix</b>; there, each room count has about 200 tasks. For the difference between the two rates, in <b>percentage points</b>, a 95 % <b>uncertainty range</b> is calculated: it shows how much the result could vary if other flats had been selected. Set in advance:
-    <ul>
-      <li><b>retained</b> if the whole range lies above −5 percentage points: any drop is smaller than this limit. This does not prove equal rates.</li>
-      <li><b>shortfall</b> if the whole range lies below −5 percentage points.</li>
-      <li><b>inconclusive</b> otherwise.</li>
+    <ul class="plain" lang="en">
+      <li><b>Exterior wall.</b> Every space that needs daylight touches an exterior wall over at least 0.9 m.</li>
+      <li><b>Entrance and access.</b> Every space is linked to the entrance through a chain of adjoining spaces, each shared wall along the way at least a door wide. These are <i>possible</i> doors, not proof that they exist.</li>
+      <li><b>Furnishing.</b> A separate furnishing program must be able to place a fixed set of furniture: sofa and dining table in the living room, bed and wardrobe in rooms of at least 6 m², bathtub or shower, toilet and washbasin in bathrooms, a kitchen unit.</li>
+      <li><b>Bathroom width.</b> One bathroom at least 1.70 m wide, a second at least 1.20 m, where the area allows it (adapted from the Swiss housing evaluation system WBS).</li>
+      <li><b>Minimum clear width.</b> No space may be narrower than its clear width in one place; “clear” means between the wall surfaces. Small deviations, and places that are already this narrow in the original plan, are allowed.</li>
+      <li><b>Balcony and shaft.</b> A balcony, loggia or terrace lies on the open air along at least 80 % of its long side and is at least 1.0 m deep; a shaft has at most about 1 m², unless the original differs.</li>
     </ul>
-    The test plan was frozen on 11 December 2026. Until then, the results were kept in closed files that neither the author nor the analysis opened; the analysis set out in advance ran once, on 13 December.</div>
+    <p class="klein" lang="de">Im Artikel heißen diese Regeln zusammen „rules n2“. Nicht geprüft werden der tatsächliche Tageslichteinfall, die Proportionen der Räume und Bauvorschriften.</p>
+    <p class="klein" lang="en">In the article these rules together are called “rules n2”. Actual daylight, room proportions and building regulations are not tested.</p>
+  </div>
+  <div>
+    <h3 lang="de">Drei Gruppen von Wohnungen</h3>
+    <h3 lang="en">Three groups of flats</h3>
+    <ul class="plain" lang="de">
+      <li><b>Referenzaufgaben:</b> 1.002 Schweizer Wohnungen mit ein bis fünf Zimmern aus der Entwicklung.</li>
+      <li><b>Weitere Schweizer Aufgaben:</b> 5.071 Wohnungen aus derselben Sammlung (Swiss Dwellings), die keine Entwicklungsrunde benutzt hatte.</li>
+      <li><b>Finnische Aufgaben:</b> 998 Wohnungen aus dem Datensatz CubiCasa5K. Dort fehlen Angaben zu Geschossen, die Außenwände werden allein aus dem Plan erkannt, und Raumprogramm und Möbel folgen Schweizer Regeln. Das ist ein eigenes Prüfverfahren, nicht dieselbe Messung in einem zweiten Land.</li>
+    </ul>
+    <ul class="plain" lang="en">
+      <li><b>Reference tasks:</b> 1,002 Swiss flats with one to five rooms, used during development.</li>
+      <li><b>Unused Swiss tasks:</b> 5,071 flats from the same collection (Swiss Dwellings) that no development round had used.</li>
+      <li><b>Finnish tasks:</b> 998 flats from the CubiCasa5K data set. It has no storey data, so exterior walls are identified from the plan alone, and room requirements and furniture follow Swiss rules. This is a test procedure of its own, not the same measurement in a second country.</li>
+    </ul>
+    <div class="regel" lang="de"><b>Gleiches mit Gleichem vergleichen.</b> Größere Wohnungen bestehen seltener, und die Gruppen enthalten unterschiedlich viele davon. Deshalb wird jede Quote auf die Zimmermischung der Referenz umgerechnet: etwa gleich viele Ein- bis Fünfzimmerwohnungen. Zu jeder Quote gehört ein <b>Unsicherheitsbereich</b> (95-%-Intervall): wie stark das Ergebnis schwanken könnte, wenn andere Wohnungen ausgewählt worden wären. Ein <b>Prozentpunkt</b> ist eine bestandene Aufgabe mehr oder weniger je 100 Aufgaben.</div>
+    <div class="regel" lang="en"><b>Comparing like with like.</b> Larger flats pass less often, and the groups contain different numbers of them. Each rate is therefore adjusted to the room mix of the reference tasks: about equal numbers of one- to five-room flats. Each rate comes with an <b>uncertainty range</b> (95 % interval): how much the result could vary if other flats had been selected. One <b>percentage point</b> means one passing task more or fewer in every 100 tasks.</div>
+  </div>
 </div></section>
 
 <section class="band" id="ergebnis"><div class="wrap">
   <h2><span lang="de">Was herauskam</span><span lang="en">What came out</span></h2>
-  <span class="etikett" lang="de">Schritt 2 · Hauptfrage</span><span class="etikett" lang="en">Step 2 · main question</span>
-  <div class="urteil">
-    <div class="zahl"><span lang="de">+2,1</span><span lang="en">+2.1</span><small lang="de">Prozentpunkte Unterschied, Unsicherheitsbereich −1,2 bis +5,4</small><small lang="en">percentage points difference, uncertainty range −1.2 to +5.4</small></div>
-    <div lang="de">
-      <h3>Gehalten: Die Quote sinkt bei weiteren Wohnungen nicht über die Grenze.</h3>
-      <p>Nach Umrechnung auf die Zimmermischung der Referenz erhielten <b>71,7 %</b> der weiteren Schweizer Aufgaben einen Plan, der die strenge Regelprüfung bestand, gegenüber <b>69,7 %</b> der Referenzaufgaben. Der Unsicherheitsbereich reicht von einer etwas niedrigeren bis zu einer höheren Quote bei den weiteren Aufgaben. Auch sein unteres Ende liegt über der Grenze von −5 Prozentpunkten. Damit ist die Bedingung erfüllt; gleiche Leistung ist damit nicht bewiesen.</p>
-    </div>
-    <div lang="en">
-      <h3>Retained: on additional flats the rate does not drop beyond the limit.</h3>
-      <p>After adjustment to the reference room mix, <b>71.7 %</b> of the unused Swiss tasks received a plan that passed the strict rule check, against <b>69.7 %</b> of the reference tasks. The uncertainty range runs from a slightly lower to a higher rate on the unused tasks. Even its lower end lies above the limit of −5 percentage points. The requirement is therefore met; this does not prove equal performance.</p>
-    </div>
+  <p lang="de">Anteil der Aufgaben, für die die veröffentlichte Fassung einen Plan lieferte, der alle Regeln erfüllte, umgerechnet auf die Zimmermischung der Referenz:</p>
+  <p lang="en">Share of tasks for which the released version delivered a plan that met every rule, adjusted to the reference room mix:</p>
+  <div class="zahl3" lang="de">
+    <div><strong>69,7 %</strong><span>weitere Schweizer Aufgaben<br>Unsicherheitsbereich 67,5 bis 71,9 %</span></div>
+    <div class="g"><strong>71,5 %</strong><span>Referenzaufgaben aus der Entwicklung<br>Unsicherheitsbereich 68,8 bis 74,1 %</span></div>
+    <div class="t"><strong>80,3 %</strong><span>finnische Aufgaben<br>Unsicherheitsbereich 76,7 bis 83,8 %</span></div>
   </div>
-  <div class="zwei unter">
+  <div class="zahl3" lang="en">
+    <div><strong>69.7 %</strong><span>unused Swiss tasks<br>uncertainty range 67.5 to 71.9 %</span></div>
+    <div class="g"><strong>71.5 %</strong><span>reference tasks used in development<br>uncertainty range 68.8 to 74.1 %</span></div>
+    <div class="t"><strong>80.3 %</strong><span>Finnish tasks<br>uncertainty range 76.7 to 83.8 %</span></div>
+  </div>
+  <div class="zwei">
     <div>
-      <p lang="de"><b>Direkt gezählt</b>, ohne Umrechnung, bestanden 3.999 von 5.071 weiteren Schweizer Aufgaben (78,9 %). Der Anteil ist höher, weil unter ihnen mehr Zwei- und Dreizimmerwohnungen sind, die öfter bestehen.</p>
-      <p lang="en"><b>Counted directly</b>, without adjusting the room mix, 3,999 of 5,071 unused Swiss tasks passed (78.9 %). This share is higher because the unused tasks include more two- and three-room flats, which pass more often.</p>
-      <p lang="de"><b>Größere Wohnungen bestehen seltener.</b> Ab zwei Zimmern sinkt die Quote mit der Zimmerzahl: bei den weiteren Schweizer Aufgaben von 90 % bei zwei Zimmern auf 64 % bei vier und 48 % bei fünf.</p>
-      <p lang="en"><b>Larger flats pass less often.</b> From two rooms upward, pass rates fall as the number of rooms rises: among the unused Swiss tasks, from 90 % for two rooms to 64 % for four and 48 % for five.</p>
-      <p lang="de"><b>Geometrisch gültig waren beide Gruppen fast gleich oft:</b> Einen geometrisch gültigen Plan erhielten 93,3 % der weiteren Schweizer Aufgaben und 93,9 % der Referenzaufgaben. Die zusätzlichen Vergleiche des Artikels (etwa nur Gebäude, aus denen nie eine Aufgabe benutzt wurde) zeigen in dieselbe Richtung, ohne eigene Entscheidung.</p>
-      <p lang="en"><b>Geometric validity alone was almost the same in both groups:</b> 93.3 % of the unused Swiss tasks and 93.9 % of the reference tasks received a geometrically valid plan. The article’s additional comparisons (for example only buildings that contain no task used before) point the same way, without a decision of their own.</p>
+      <p lang="de"><b>Schweiz: etwa so gut wie bei den Entwicklungswohnungen.</b> Der Unterschied beträgt −1,8 Prozentpunkte (Unsicherheitsbereich −5,0 bis +1,4): Die beiden Anteile liegen nah beieinander. Direkt gezählt, ohne Umrechnung, bestanden 3.669 von 5.071 weiteren Schweizer Aufgaben (72,3 %); der Anteil ist höher, weil unter ihnen mehr kleine Wohnungen sind. Fast immer lieferte die Software überhaupt einen Plan, für 99,4 % der weiteren Schweizer Aufgaben.</p>
+      <p lang="en"><b>Switzerland: about as good as on the development flats.</b> The difference is −1.8 percentage points (uncertainty range −5.0 to +1.4): the two shares are close. Counted directly, without adjustment, 3,669 of 5,071 unused Swiss tasks passed (72.3 %); the share is higher because there are more small flats among them. The software delivered a plan at all for nearly every task, for 99.4 % of the unused Swiss tasks.</p>
+      <p lang="de"><b>Finnland als Vergleich: häufiger bestanden.</b> Direkt gezählt bestanden 843 von 998 finnischen Aufgaben. Warum Finnland besser abschneidet, lässt die Studie offen: Möblierungsprogramm und Regeln wurden zugleich geändert, und das finnische Prüfverfahren ist ein anderes.</p>
+      <p lang="en"><b>Finland for comparison: passed more often.</b> Counted directly, 843 of 998 Finnish tasks passed. Why Finland does better is left open: the furnishing program and the rules changed at the same time, and the Finnish test procedure is a different one.</p>
+      <p lang="de"><b>Größere Wohnungen bestehen seltener.</b> Bei den weiteren Schweizer Aufgaben sinkt der Anteil von 91 % bei einem Zimmer auf 71 % bei drei und 45 % bei fünf Zimmern; bei den finnischen Aufgaben genauso, auf höherem Niveau.</p>
+      <p lang="en"><b>Larger flats pass less often.</b> Among the unused Swiss tasks the share falls from 91 % for one room to 71 % for three and 45 % for five rooms; the Finnish tasks follow the same pattern at a higher level.</p>
     </div>
     <div>
-      <h3 lang="de">Anteil bestandener Aufgaben nach Zimmerzahl</h3>
-      <h3 lang="en">Share of passing tasks by number of rooms</h3>
+      <h3 lang="de">Bestanden nach Zimmerzahl</h3>
+      <h3 lang="en">Passed, by number of rooms</h3>
       <div class="leg"><span><i class="g"></i><span lang="de">Referenzaufgaben</span><span lang="en">reference tasks</span></span><span><i></i><span lang="de">weitere Schweizer Aufgaben</span><span lang="en">unused Swiss tasks</span></span><span><i class="t"></i><span lang="de">finnische Aufgaben</span><span lang="en">Finnish tasks</span></span></div>
       <div class="zimmer" role="img" aria-label="Balken je Zimmerzahl / bars per number of rooms">
         <div class="zr"><span class="z"><span lang="de">1 Zimmer</span><span lang="en">1 room</span></span><div class="drei">
-          <div class="l"><span class="bar"><span class="g" style="width:68%"></span></span><span class="w"><span lang="de">68,0 %</span><span lang="en">68.0 %</span></span></div>
-          <div class="l"><span class="bar"><span style="width:73.6%"></span></span><span class="w"><span lang="de">73,6 %</span><span lang="en">73.6 %</span></span></div>
-          <div class="l"><span class="bar"><span class="t" style="width:70.4%"></span></span><span class="w"><span lang="de">70,4 %</span><span lang="en">70.4 %</span></span></div></div></div>
+          <div class="l"><span class="bar"><span class="g" style="width:91%"></span></span><span class="w"><span lang="de">91,0 %</span><span lang="en">91.0 %</span></span></div>
+          <div class="l"><span class="bar"><span style="width:90.8%"></span></span><span class="w"><span lang="de">90,8 %</span><span lang="en">90.8 %</span></span></div>
+          <div class="l"><span class="bar"><span class="t" style="width:97%"></span></span><span class="w"><span lang="de">97,0 %</span><span lang="en">97.0 %</span></span></div></div></div>
         <div class="zr"><span class="z"><span lang="de">2 Zimmer</span><span lang="en">2 rooms</span></span><div class="drei">
-          <div class="l"><span class="bar"><span class="g" style="width:92.9%"></span></span><span class="w"><span lang="de">92,9 %</span><span lang="en">92.9 %</span></span></div>
-          <div class="l"><span class="bar"><span style="width:89.6%"></span></span><span class="w"><span lang="de">89,6 %</span><span lang="en">89.6 %</span></span></div>
-          <div class="l"><span class="bar"><span class="t" style="width:80%"></span></span><span class="w"><span lang="de">80,0 %</span><span lang="en">80.0 %</span></span></div></div></div>
+          <div class="l"><span class="bar"><span class="g" style="width:81.8%"></span></span><span class="w"><span lang="de">81,8 %</span><span lang="en">81.8 %</span></span></div>
+          <div class="l"><span class="bar"><span style="width:82.9%"></span></span><span class="w"><span lang="de">82,9 %</span><span lang="en">82.9 %</span></span></div>
+          <div class="l"><span class="bar"><span class="t" style="width:89.7%"></span></span><span class="w"><span lang="de">89,7 %</span><span lang="en">89.7 %</span></span></div></div></div>
         <div class="zr"><span class="z"><span lang="de">3 Zimmer</span><span lang="en">3 rooms</span></span><div class="drei">
-          <div class="l"><span class="bar"><span class="g" style="width:87.1%"></span></span><span class="w"><span lang="de">87,1 %</span><span lang="en">87.1 %</span></span></div>
-          <div class="l"><span class="bar"><span style="width:83.9%"></span></span><span class="w"><span lang="de">83,9 %</span><span lang="en">83.9 %</span></span></div>
-          <div class="l"><span class="bar"><span class="t" style="width:64.4%"></span></span><span class="w"><span lang="de">64,4 %</span><span lang="en">64.4 %</span></span></div></div></div>
+          <div class="l"><span class="bar"><span class="g" style="width:72.3%"></span></span><span class="w"><span lang="de">72,3 %</span><span lang="en">72.3 %</span></span></div>
+          <div class="l"><span class="bar"><span style="width:70.5%"></span></span><span class="w"><span lang="de">70,5 %</span><span lang="en">70.5 %</span></span></div>
+          <div class="l"><span class="bar"><span class="t" style="width:78.2%"></span></span><span class="w"><span lang="de">78,2 %</span><span lang="en">78.2 %</span></span></div></div></div>
         <div class="zr"><span class="z"><span lang="de">4 Zimmer</span><span lang="en">4 rooms</span></span><div class="drei">
-          <div class="l"><span class="bar"><span class="g" style="width:60.5%"></span></span><span class="w"><span lang="de">60,5 %</span><span lang="en">60.5 %</span></span></div>
-          <div class="l"><span class="bar"><span style="width:63.5%"></span></span><span class="w"><span lang="de">63,5 %</span><span lang="en">63.5 %</span></span></div>
-          <div class="l"><span class="bar"><span class="t" style="width:32%"></span></span><span class="w"><span lang="de">32,0 %</span><span lang="en">32.0 %</span></span></div></div></div>
+          <div class="l"><span class="bar"><span class="g" style="width:64%"></span></span><span class="w"><span lang="de">64,0 %</span><span lang="en">64.0 %</span></span></div>
+          <div class="l"><span class="bar"><span style="width:59.4%"></span></span><span class="w"><span lang="de">59,4 %</span><span lang="en">59.4 %</span></span></div>
+          <div class="l"><span class="bar"><span class="t" style="width:72.2%"></span></span><span class="w"><span lang="de">72,2 %</span><span lang="en">72.2 %</span></span></div></div></div>
         <div class="zr"><span class="z"><span lang="de">5 Zimmer</span><span lang="en">5 rooms</span></span><div class="drei">
-          <div class="l"><span class="bar"><span class="g" style="width:40.1%"></span></span><span class="w"><span lang="de">40,1 %</span><span lang="en">40.1 %</span></span></div>
-          <div class="l"><span class="bar"><span style="width:48.4%"></span></span><span class="w"><span lang="de">48,4 %</span><span lang="en">48.4 %</span></span></div>
-          <div class="l"><span class="bar"><span class="t" style="width:20.8%"></span></span><span class="w"><span lang="de">20,8 %</span><span lang="en">20.8 %</span></span></div></div></div>
+          <div class="l"><span class="bar"><span class="g" style="width:48.5%"></span></span><span class="w"><span lang="de">48,5 %</span><span lang="en">48.5 %</span></span></div>
+          <div class="l"><span class="bar"><span style="width:45.1%"></span></span><span class="w"><span lang="de">45,1 %</span><span lang="en">45.1 %</span></span></div>
+          <div class="l"><span class="bar"><span class="t" style="width:64.6%"></span></span><span class="w"><span lang="de">64,6 %</span><span lang="en">64.6 %</span></span></div></div></div>
       </div>
-      <p class="klein" style="margin-top:10px" lang="de">Direkt gezählt innerhalb jeder Zimmerzahl, ohne Umrechnung. Zahlen aus der Tabelle nach Zimmerzahl im Artikel.</p>
-      <p class="klein" style="margin-top:10px" lang="en">Counted directly within each room count, without adjustment. Numbers from the article’s table by number of rooms.</p>
+      <p class="klein" style="margin-top:10px" lang="de">Direkt gezählt innerhalb jeder Zimmerzahl. Zahlen aus der Tabelle zur veröffentlichten Fassung im Artikel.</p>
+      <p class="klein" style="margin-top:10px" lang="en">Counted directly within each room count. Numbers from the article’s table on the current version.</p>
     </div>
   </div>
 
   <div class="unter">
-    <h3 lang="de">Woran die weiteren Schweizer Aufgaben scheiterten: meist an den Möbeln</h3>
-    <h3 lang="en">Why unused Swiss tasks failed: mostly furniture</h3>
-    <p lang="de">Jede der 1.072 nicht bestandenen Aufgaben wurde einer Ursache zugeordnet, in dieser Reihenfolge geprüft: kein gültiger Plan, dann Außenwand und Zugang, dann Möblierung, dann Badbreite.</p>
-    <p lang="en">Each of the 1,072 unused Swiss tasks that failed was assigned to one category, checked in this order: no valid plan, then the exterior-wall and access rules, then furnishing, then bathroom width.</p>
-    <div class="stapel" role="img" aria-label="706 Möblierung, 271 kein gültiger Plan, 89 Außenwand oder Zugang, 6 nur Badbreite / 706 furnishing, 271 no valid plan, 89 exterior wall or access, 6 only bathroom width"><span class="m" style="width:65.86%"></span><span class="k" style="width:25.28%"></span><span class="a" style="width:8.30%"></span><span class="b" style="width:0.56%"></span></div>
-    <div class="leg" lang="de"><span><i class="m"></i>Möblierung: 706 (66 %)</span><span><i class="k"></i>kein gültiger Plan in der Zeit: 271 (25 %)</span><span><i></i>Außenwand oder Zugang: 89 (8 %)</span><span><i class="b"></i>nur Badbreite: 6</span></div>
-    <div class="leg" lang="en"><span><i class="m"></i>furnishing: 706 (66 %)</span><span><i class="k"></i>no valid plan within the time limits: 271 (25 %)</span><span><i></i>exterior wall or access: 89 (8 %)</span><span><i class="b"></i>only bathroom width: 6</span></div>
-    <p lang="de">Bei den Möblierungsfällen war der Plan gültig und erfüllte Außenwand und Zugang, aber das Möblierungsprogramm stellte in mindestens einem Raum die geforderten Möbel nicht. Das beweist nicht, dass sie dort nicht stehen könnten.</p>
-    <p lang="en">In the furnishing cases the plan was valid and met the exterior-wall and access rules, but the furnishing program did not place the required furniture in at least one space. This does not prove that the furniture cannot be placed.</p>
+    <h3 lang="de">Woran Pläne scheiterten: meist an einer zu schmalen Stelle</h3>
+    <h3 lang="en">Why plans failed: mostly a place that is too narrow</h3>
+    <p lang="de">Jede der 1.402 nicht bestandenen weiteren Schweizer Aufgaben wurde einem Grund zugeordnet. Meist war der Plan gültig, die Möbel passten und Außenwand und Zugang stimmten, aber ein Flur, Zimmer oder Balkon war an einer Stelle schmaler als erlaubt. Bei den finnischen und den Referenzaufgaben war das Bild dasselbe.</p>
+    <p lang="en">Each of the 1,402 unused Swiss tasks that failed was assigned to one reason. Mostly the plan was valid, the furniture fitted and the exterior-wall and access rules were met, but a hall, room or balcony was narrower than allowed in one place. The Finnish and reference tasks show the same pattern.</p>
+    <div class="stapel" role="img" aria-label="1.136 zu schmal, 107 Balkon, 84 Außenwand oder Zugang, 41 Möbel, 29 kein Plan / 1,136 too narrow, 107 balcony, 84 exterior wall or access, 41 furnishing, 29 no plan"><span class="m" style="width:81.03%"></span><span class="t" style="width:7.63%"></span><span class="a" style="width:5.99%"></span><span class="g" style="width:2.92%"></span><span class="k" style="width:2.07%"></span><span class="b" style="width:0.36%"></span></div>
+    <div class="leg" lang="de"><span><i class="m"></i>Raum an einer Stelle zu schmal: 1.136 (81 %)</span><span><i class="t"></i>Balkon zu flach oder zu wenig am Freien: 107 (8 %)</span><span><i></i>Außenwand oder Zugang: 84</span><span><i class="g"></i>Möbel: 41</span><span><i class="k"></i>kein Plan: 29</span><span><i class="b"></i>übrige Gründe</span></div>
+    <div class="leg" lang="en"><span><i class="m"></i>space too narrow in one place: 1,136 (81 %)</span><span><i class="t"></i>balcony too shallow or too little on the open air: 107 (8 %)</span><span><i></i>exterior wall or access: 84</span><span><i class="g"></i>furnishing: 41</span><span><i class="k"></i>no plan: 29</span><span><i class="b"></i>other reasons</span></div>
   </div>
 
   <div class="unter">
-    <h3 lang="de">Nachträgliche Prüfung: zu schmale Eingänge, Flure und Räume, falsch liegende Balkone</h3>
-    <h3 lang="en">A later check: entrances, halls and rooms too narrow to use, misplaced balconies</h3>
-    <p lang="de">Beim Zeichnen der Abbildungen für den Artikel fielen dem Autor bestandene Pläne auf, die man nicht benutzen kann: In einem erreicht man einen Teil des Flurs nur durch einen 0,67 m breiten Spalt, in einem anderen öffnen sich drei Zimmertüren auf einen etwa einen halben Meter breiten Flurstreifen, in einem dritten liegt die Wohnungstür schon im Originalplan in einer 0,6 m breiten Nische, in einem vierten ist der Balkon ein tiefer Schlitz zwischen zwei Zimmern, der nur mit der Schmalseite ins Freie reicht; spätere Ziehungen zeigten eine Küche mit schmalem Arm und einen Abstellraum als schmalen Streifen. Die Regeln sehen das nicht. Sie prüfen die Wände zwischen verschiedenen Räumen, aber nicht die Breite innerhalb eines Raums; die Mindestbreite eines Flurs stammt aus dem Originalplan, wo schon eine schmale Nische einen sehr schmalen Flur erlaubt; die Eingangsregel misst nur, wie lang der Eingangsraum die Türstelle berührt; und wo ein Balkon liegt, prüft keine Regel. Deshalb wurden alle bestandenen Pläne nachträglich geprüft: auf einen Raum, der in getrennte Stücke zerfällt, auf einen Flur, der auf mindestens 1 m² schmaler als 0,80 m (Wandmitte bis Wandmitte, also rund 0,70 m im Lichten) oder für eine 0,80 m breite Person nicht durchgängig ist, auf eine Wohnungstür, durch die eine 0,80 m breite Person nicht in den Raum dahinter treten kann, und auf einen Balkon (auch Loggia oder Terrasse), der mit weniger als 80 % seiner langen Seite an der Außenwand ins Freie grenzt, also mit der Schmalseite nach außen liegt, an der Wand zum Nachbarn oder mitten in der Wohnung, und auf jeden anderen Raum, der auf mindestens 1 m² schmaler als 0,80 m ist.</p>
-    <p lang="en">While drawing the figures for the article, the author found passing plans that cannot be used: in one, part of the hall is reached only through a gap of 0.67 m; in another, three bedroom doors open onto a strip of hall about half a metre wide; in a third, the front door sits in a niche 0.6 m wide, already in the original plan; in a fourth, the balcony is a deep slot between two rooms that reaches the open air only with its narrow end; later draws showed a kitchen with a narrow arm and a storeroom shaped as a narrow strip. The rules miss this. They look at the walls between different spaces, not at the width inside a space; the minimum width of a hall comes from the original plan, where a narrow niche already allows a very narrow hall; the front-door rule only measures how long the entrance room touches the door position; and no rule tests where a balcony lies. All passing plans were therefore checked afterwards: for a space that falls apart into separate pieces, for a hall that is narrower than 0.80 m over at least 1 m² (wall centre to wall centre, about 0.70 m clear) or that a person 0.80 m wide cannot pass through, for a front door through which a person 0.80 m wide cannot step into the room behind it, and for a balcony (or loggia or terrace) that borders the open air along less than 80 % of its long side, i.e. faces out with its narrow end, lies against a neighbour’s wall or sits inside the flat, and for any other room that is narrower than 0.80 m over at least 1 m².</p>
-    <p lang="de"><b>Ergebnis:</b> 1.985 der 3.999 bestandenen Pläne der weiteren Schweizer Aufgaben (49,6 %) hatten mindestens einen dieser Mängel: 1.019 einen falsch liegenden Balkon, 895 einen unbrauchbaren Eingang, 503 einen zu schmalen Flur, 246 einen nicht durchgängigen Flur, 194 einen anderen Raum mit schmalem Teil, 74 einen zerfallenen Raum (ein Plan kann mehrere haben). Bei den übersetzten Originalplänen waren es 306 von 5.071 (6,0 %); einen falsch liegenden Balkon hatten nur 41 davon, meist eine Loggia hinter einem Balkon, einen Raum mit schmalem Teil 29, meist eine Nische eines großen Wohnraums oder eine schmale Abstellkammer. Häufiger trifft es größere Wohnungen: 27 % der bestandenen Einzimmer-, 55 % der Dreizimmer- und 60 % der Vierzimmerpläne. Bei den Referenzaufgaben war der Anteil ähnlich (44,6 %), der Vergleich der beiden Gruppen ändert sich also kaum. Wohl aber das Niveau: Direkt gezählt erhielten 39,7 % der weiteren Schweizer Aufgaben einen Plan, der alle Regeln erfüllt und keinen dieser Mängel hat (Referenz: 38,6 %). In der Praxis braucht also etwa die Hälfte der bestandenen Pläne eine Korrektur an Eingang, Flur, Balkon oder einem Raum. Diese Prüfung war nicht vorab festgelegt; sie beschreibt, sie entscheidet nichts.</p>
-    <p lang="en"><b>Result:</b> 1,985 of the 3,999 passing plans of unused Swiss tasks (49.6 %) had at least one of these defects: 1,019 a misplaced balcony, 895 an unusable front door, 503 a narrow hall, 246 a hall that cannot be passed through, 194 another room with a narrow part, 74 a split space (a plan can have several). Among the translated original plans it was 306 of 5,071 (6.0 %); only 41 of them had a misplaced balcony, mostly a loggia behind a balcony, and 29 a room with a narrow part, mostly a niche of a large living room or a narrow storeroom. Larger flats are affected more often: 27 % of the passing one-room, 55 % of the three-room and 60 % of the four-room plans. Among the reference tasks the share was similar (44.6 %), so the comparison between the two groups hardly changes. The level does: counted directly, 39.7 % of the unused Swiss tasks received a plan that passes all rules and has none of these defects (reference: 38.6 %). In practice, about half of the passing plans need their entrance, hall, balcony or a room corrected. This check was not set out in advance; it describes, it decides nothing.</p>
-  </div>
-
-  <figure class="beispiel">
-    <img src="beispiele.png" width="2264" height="3312" loading="lazy" lang="de" alt="Vier Paare von Grundrissen, je eines für zwei, drei, vier und fünf Zimmer: links der übersetzte Originalplan einer weiteren Schweizer Wohnung, rechts der daraus erzeugte Plan, der alle Regeln erfüllt">
-    <img src="beispiele.png" width="2264" height="3312" loading="lazy" lang="en" alt="Four pairs of floor plans, one each for two, three, four and five rooms: left the translated original plan of an unused Swiss flat, right the plan generated from it that passes every rule">
-    <figcaption lang="de">Abbildung aus dem Artikel (englisch beschriftet, Raumnamen deutsch): So sieht ein bestandener Plan aus. Je Zimmerzahl von zwei bis fünf eine zufällig gezogene weitere Schweizer Aufgabe, die bestand und auch die nachträgliche Prüfung von Eingängen, Fluren, Balkonen und Raumbreiten besteht (frühere Ziehungen vor dieser Prüfung hatten Pläne mit solchen Mängeln gezeigt; einen weiteren, vom Autor als grenzwertig beurteilten Plan ersetzte die nächste Ziehung); links der übersetzte Originalplan („witness“), rechts der aus Umriss, Eingang und Raumliste erzeugte Plan. Die Auswahl zeigt das Aussehen, nicht wie oft Pläne bestehen; sie kam nach der festgelegten Auswertung hinzu. Türen sind mögliche Lagen, rot die Wohnungstür.</figcaption>
-    <figcaption lang="en">Figure from the article: what a passing plan looks like. For each room count from two to five, one unused Swiss task drawn at random among those that passed and also pass the later check of entrances, halls, balconies and room widths (earlier draws, made before this check, had shown plans with such defects; one further plan the author judged borderline was replaced by the next draw); left the translated original plan (“witness”), right the plan generated from its outline, entrance and room list. The draw shows what a passing plan looks like, not how often plans pass; it was added after the analysis set out in advance. Doors show possible positions; the front door is red. Space names are German, as in the source data.</figcaption>
-  </figure>
-
-  <div class="unter">
-    <span class="etikett" lang="de">Schritt 3 · Nebenfrage</span><span class="etikett" lang="en">Step 3 · secondary question</span>
-    <div class="urteil nein">
-      <div class="zahl"><span lang="de">−16,3</span><span lang="en">−16.3</span><small lang="de">Prozentpunkte Unterschied, Unsicherheitsbereich −20,8 bis −11,6</small><small lang="en">percentage points difference, uncertainty range −20.8 to −11.6</small></div>
-      <div lang="de">
-        <h3>Finnische Pläne: Abfall zu groß, die Ursache ist offen.</h3>
-        <p>Nach derselben Umrechnung erhielten <b>53,4 %</b> der finnischen Aufgaben einen Plan, der alle Regeln bestand, gegenüber <b>69,7 %</b> der Schweizer Referenz. Der ganze Bereich liegt unter der Grenze. Direkt gezählt bestanden 665 von 998 (66,6 %). Am größten ist der Abstand bei Vier- und Fünfzimmerwohnungen; 84 % der nicht bestandenen finnischen Aufgaben scheiterten an der Möblierung.</p>
-        <p>Im finnischen Test unterscheidet sich vieles zugleich: Außenwände nur aus dem Plan erkannt, Schweizer Möbel und Raumregeln auf finnische Pläne angewandt, und weniger Originalpläne bestehen selbst die Regeln. Die Studie war nicht darauf angelegt, diese Gründe zu trennen.</p>
-      </div>
-      <div lang="en">
-        <h3>Finnish plans: shortfall, cause open.</h3>
-        <p>After the same adjustment, <b>53.4 %</b> of the Finnish tasks received a plan that passed every rule, against <b>69.7 %</b> of the Swiss reference tasks. The whole range lies below the limit. Counted directly, 665 of 998 passed (66.6 %). The gap is largest for four- and five-room flats; 84 % of the Finnish tasks that failed did so on furnishing.</p>
-        <p>Several things differ in the Finnish test at once: exterior walls identified from the plan alone, Swiss furniture sets and room requirements applied to Finnish plans, and fewer of the translated original plans pass the same rules. The study was not designed to separate these effects.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="zwei unter">
     <div>
-      <span class="etikett" lang="de">Schritt 1 · beschreibend</span><span class="etikett" lang="en">Step 1 · descriptive</span>
-      <h3 lang="de">Ohne Blick auf das Original gewählt: nicht schlechter</h3>
-      <h3 lang="en">Choosing without the original: not worse</h3>
-      <p lang="de">Die Software lief noch einmal auf den 519 Aufgaben des früheren Testteils. Aus denselben Kandidatenplänen wurde einmal der dem Original ähnlichste behalten (61,4 % bestanden), einmal der mit den wenigsten Regelverstößen (65,8 %). Der Unterschied: +4,4 Prozentpunkte (Unsicherheitsbereich +3,1 bis +5,9). Das zeigt nicht, dass die früher berichteten Quoten frei von Verzerrung waren; der geplante Vergleich mit den gespeicherten Ergebnissen war nicht möglich, weil sie nicht für jede Aufgabe aufbewahrt waren.</p>
-      <p lang="en">The software was rerun on the 519 tasks of the historical test group. From the same candidate plans, once the plan closest to the original was kept (61.4 % passed), once the plan with the fewest rule failures (65.8 %). The difference: +4.4 percentage points (uncertainty range +3.1 to +5.9). This does not prove that the earlier reported rates were free from distortion; the planned comparison with the stored results was not possible, because those results had not been kept for every task.</p>
+      <h3 lang="de">Bestanden ist nicht fehlerfrei: rund 15 von 100 mit Mängeln</h3>
+      <h3 lang="en">Passing is not flawless: about 15 in 100 with defects</h3>
+      <p lang="de">Alle bestandenen Pläne wurden nachträglich auf Mängel geprüft, die die Regeln nicht erfassen. Markiert wurden 566 der 3.669 bestandenen Pläne der weiteren Schweizer Aufgaben (15,4 %), bei den Referenzaufgaben 14,9 %, bei den finnischen 15,8 %. Die meisten davon, 499, haben eine Wohnungstür ohne genug freien Platz dahinter: Eine 0,80 m breite Person (etwa 0,70 m im Lichten) kann nicht gerade in den Raum dahinter treten. Einen falsch liegenden Balkon fand die Nachprüfung in keinem Plan.</p>
+      <p lang="en">All passing plans were checked afterwards for defects the rules miss. It flagged 566 of the 3,669 passing plans of the unused Swiss tasks (15.4 %), 14.9 % for the reference tasks and 15.8 % for the Finnish tasks. Most of them, 499, have a front door without enough clear space behind it: a person 0.80 m wide (about 0.70 m clear) cannot step straight into the room behind it. No balcony was flagged.</p>
+      <p lang="de">Diese Nachprüfung kam nach den Ergebnissen hinzu. Sie beschreibt, sie entscheidet nichts, und sie markiert Pläne, ohne zu zeigen, dass jeder davon korrigiert werden muss.</p>
+      <p lang="en">This check was added after the results. It describes, it decides nothing, and it flags plans without showing that each of them needs a correction.</p>
+      <p lang="de">Wohnungen der Sammlung lassen sich in der <a href="https://entwurfsforschung.de/lab/grundrissstudie/sammlung.html">Grundrisssammlung</a> einzeln ansehen: Bestand und KREMLAS nebeneinander.</p>
+      <p lang="en">Flats of the collection can be viewed one by one in the <a href="https://entwurfsforschung.de/lab/grundrissstudie/sammlung.html">plan collection</a>: existing plan and KREMLAS side by side.</p>
     </div>
-    <figure>
-      <img src="unterschiede.png" width="1840" height="1160" loading="lazy" lang="de" alt="Punktdiagramm der Unterschiede in Prozentpunkten mit 95-%-Intervallen für Schritt 2, Schritt 3 und Schritt 1; gestrichelte Linie bei −5 Punkten">
-      <img src="unterschiede.png" width="1840" height="1160" loading="lazy" lang="en" alt="Dot plot of differences in percentage points with 95 % intervals for step 2, step 3 and step 1; dashed line at −5 points">
-      <figcaption lang="de">Abbildung aus dem Artikel (englisch beschriftet): Unterschiede der Bestehensquoten in Prozentpunkten, jeder Punkt mit seinem Unsicherheitsbereich. Gestrichelt die vorab festgelegte Grenze von −5 Punkten; die Bedingung ist erfüllt, wenn die ganze Linie rechts davon liegt. „fresh Swiss“ = weitere Schweizer Aufgaben, „standardised“ = umgerechnet. Graue Zeilen sind zusätzliche Vergleiche ohne Entscheidung.</figcaption>
-      <figcaption lang="en">Figure from the article: differences in pass rates in percentage points, each dot with its uncertainty range. Dashed: the pre-set limit of −5 points; the requirement is met if the whole line lies to its right. “Fresh Swiss” = unused Swiss tasks, “standardised” = adjusted to the reference room mix. Grey rows are additional comparisons without a decision.</figcaption>
+    <figure class="beispiel">
+      <img src="beispiele_aktuell.webp" width="1600" height="2341" loading="lazy" lang="de" alt="Vier Paare von Grundrissen in Schwarz-Weiß, je eines für zwei, drei, vier und fünf Zimmer: links der übersetzte Originalplan einer weiteren Schweizer Wohnung, rechts der Plan der veröffentlichten Fassung von KREMLAS für dieselbe Aufgabe">
+      <img src="beispiele_aktuell.webp" width="1600" height="2341" loading="lazy" lang="en" alt="Four pairs of black-and-white floor plans, one each for two, three, four and five rooms: left the translated original plan of an unused Swiss flat, right the plan of the released version of KREMLAS for the same task">
+      <figcaption lang="de">Abbildung aus dem Artikel (englisch beschriftet, Raumnamen deutsch wie in den Quelldaten). Je Zimmerzahl von zwei bis fünf eine zufällig gezogene weitere Schweizer Aufgabe, deren Plan die Regeln und die Nachprüfung besteht; ein Fünfzimmerplan mit einem etwa 0,8 m breiten Flurarm wurde vor dem Zeigen durch die nächste Ziehung ersetzt. Links der übersetzte Originalplan, rechts der aus Umriss, Eingang und Raumliste erzeugte Plan. Die Pläne bestehen die Prüfungen; sie sind keine Beispiele für gute Entwürfe, und die Auswahl zeigt nicht, wie oft Pläne bestehen. Türen sind mögliche Lagen, ein schwarzes Dreieck markiert die Wohnungstür. Daten: Swiss Dwellings, CC BY 4.0; Abbildung CC BY 4.0.</figcaption>
+      <figcaption lang="en">Figure from the article (space names German, as in the source data). For each room count from two to five, one unused Swiss task drawn at random among those whose plan passes the rules and the later check; one five-room plan with a hall arm about 0.8 m wide was replaced by the next draw before the figure was shown. Left the translated original plan, right the plan generated from its outline, entrance and room list. The plans pass the checks; they are not examples of good design, and the draw does not show how often plans pass. Doors show possible positions only; a black triangle marks the front door. Data: Swiss Dwellings, CC BY 4.0; figure CC BY 4.0.</figcaption>
     </figure>
-  </div>
-
-  <div class="zwei unter">
-    <div>
-      <span class="etikett" lang="de">Schritt 4 · beschreibend</span><span class="etikett" lang="en">Step 4 · descriptive</span>
-      <h3 lang="de">In dieser Stichprobe sind die Regeln strenger als der Architekt</h3>
-      <h3 lang="en">In this sample, the rules are stricter than the architect</h3>
-      <p lang="de">Der Autor beurteilte 160 Pläne, ohne Herkunft und Prüfergebnis zu kennen. Die Regelprüfung ließ 70 davon bestehen; der Autor hielt 132 für mindestens benutzbar. Beide fällten dasselbe Gesamturteil bei 52,5 % der Pläne. Das Maß Cohens κ (Kappa), das zufällige Übereinstimmung herausrechnet, lag bei 0,12 (Unsicherheitsbereich 0,02 bis 0,22); 0 heißt so viel Übereinstimmung wie durch Zufall, 1 volle Übereinstimmung.</p>
-      <p lang="en">The author assessed 160 plans without knowing their origin or rule-check result. The rule check passed 70 of them; the author judged 132 at least usable. Both gave the same overall verdict for 52.5 % of the plans. Cohen’s κ (kappa), which takes chance agreement into account, was 0.12 (uncertainty range 0.02 to 0.22); 0 means the agreement expected by chance, 1 complete agreement.</p>
-      <p lang="de">Von den 70 Plänen, die die Regeln bestanden, hielt der Autor 63 für benutzbar. Von den 90 durchgefallenen hielt der Autor trotzdem 69 für benutzbar. Fast alle Abweichungen gehen also in eine Richtung: Die Regeln lehnten einen Plan ab, den der Autor annahm. Das galt für Schweizer und finnische, für erzeugte und originale Pläne. Ein zweites Mal gezeigt, gedreht oder gespiegelt, bekamen 17 von 20 Plänen dasselbe Urteil.</p>
-      <p lang="en">Of the 70 plans that passed the rules, the author judged 63 usable. Of the 90 plans that failed, the author still judged 69 usable. Nearly all disagreements therefore go one way: the rules rejected a plan the author accepted. This held for Swiss and Finnish plans and for generated and original plans. Shown a second time, rotated or mirrored, 17 of 20 plans received the same verdict.</p>
-    </div>
-    <div>
-      <h3 lang="de">Vom Autor als benutzbar beurteilt, je Auswahlgruppe</h3>
-      <h3 lang="en">Judged usable by the author, by selection group</h3>
-      <div class="rows" role="img" lang="de" aria-label="Anteil der vom Autor als benutzbar beurteilten Pläne je Auswahlgruppe">
-        <div class="row"><span class="lab">Erzeugt, bestanden<small>40 Pläne</small></span><span class="bar"><span style="width:85%"></span></span><span class="w">34 · 85,0 %</span></div>
-        <div class="row"><span class="lab">Erzeugt, ein Regelverstoß<small>20 Pläne</small></span><span class="bar"><span class="r" style="width:60%"></span></span><span class="w">12 · 60,0 %</span></div>
-        <div class="row"><span class="lab">Erzeugt, zwei oder mehr Verstöße<small>40 Pläne</small></span><span class="bar"><span class="r" style="width:72.5%"></span></span><span class="w">29 · 72,5 %</span></div>
-        <div class="row"><span class="lab">Original, bestanden<small>30 Pläne</small></span><span class="bar"><span style="width:96.7%"></span></span><span class="w">29 · 96,7 %</span></div>
-        <div class="row"><span class="lab">Original, durchgefallen<small>30 Pläne</small></span><span class="bar"><span class="r" style="width:93.3%"></span></span><span class="w">28 · 93,3 %</span></div>
-      </div>
-      <div class="rows" role="img" lang="en" aria-label="Share of plans judged usable by the author, by selection group">
-        <div class="row"><span class="lab">Generated, passed<small>40 plans</small></span><span class="bar"><span style="width:85%"></span></span><span class="w">34 · 85.0 %</span></div>
-        <div class="row"><span class="lab">Generated, one rule failure<small>20 plans</small></span><span class="bar"><span class="r" style="width:60%"></span></span><span class="w">12 · 60.0 %</span></div>
-        <div class="row"><span class="lab">Generated, two or more failures<small>40 plans</small></span><span class="bar"><span class="r" style="width:72.5%"></span></span><span class="w">29 · 72.5 %</span></div>
-        <div class="row"><span class="lab">Original, passed<small>30 plans</small></span><span class="bar"><span style="width:96.7%"></span></span><span class="w">29 · 96.7 %</span></div>
-        <div class="row"><span class="lab">Original, failed<small>30 plans</small></span><span class="bar"><span class="r" style="width:93.3%"></span></span><span class="w">28 · 93.3 %</span></div>
-      </div>
-      <p class="klein" style="margin-top:10px" lang="de">Blau: Regeln bestanden, Zinnober: Regeln nicht bestanden. Die Stichprobe ist bewusst so gezogen, dass alle Gruppen vertreten sind; sie zeigt nicht, wie viele aller erzeugten Pläne ein Architekt annehmen würde. Zahlen aus der Tabelle zur Blindprüfung im Artikel.</p>
-      <p class="klein" style="margin-top:10px" lang="en">Blue: passed the rules; vermilion: failed the rules. The sample was deliberately drawn so that all groups are represented; it does not show how many of all generated plans an architect would accept. Numbers from the article’s audit table.</p>
-    </div>
   </div>
 </div></section>
 
 <section class="band" id="lesen"><div class="wrap">
   <h2><span lang="de">Wie man das liest</span><span lang="en">How to read it</span></h2>
   <div class="grid" lang="de">
-    <div class="card"><span class="mono">„gehalten“ ≠ „gleich“</span><h3>Ein Abfall über 5 Punkte ist ausgeschlossen, nicht jeder Abfall</h3><p>Das untere Ende des Unsicherheitsbereichs liegt bei −1,2 Prozentpunkten. Ein kleiner Abfall bleibt also möglich. Das Ergebnis misst auch nicht, wie stark die Entwicklungsrunden auf ihre eigenen Wohnungen zugeschnitten waren.</p></div>
-    <div class="card"><span class="mono">Umgerechnet und direkt gezählt</span><h3>Zwei Zahlen, zwei Fragen</h3><p>71,7 % ist die Quote bei gleicher Zimmermischung wie in der Referenz, mit vielen Vier- und Fünfzimmerwohnungen. 78,9 % ist der direkt gezählte Anteil. Für den Vergleich zählt die umgerechnete Zahl.</p></div>
-    <div class="card"><span class="mono">Regeln ≠ Qualität</span><h3>Bestanden heißt nicht gut entworfen</h3><p>Geprüft wurden ausdrücklich genannte Regeln. Nicht geprüft wurden der tatsächliche Tageslichteinfall, die Proportionen der Räume, Privatheit, die Qualität der Wege durch die Wohnung und Bauvorschriften. „Zugang“ heißt: Die Wände lassen Platz für Türen.</p></div>
-    <div class="card"><span class="mono">Auch Originale fallen durch</span><h3>Die Regeln sind streng, für alle</h3><p>Angewandt auf die übersetzten Originalpläne bestanden 54,5 % der Referenzaufgaben, 64,4 % der weiteren Schweizer und 51,0 % der finnischen Aufgaben. Ein Originalplan garantiert eine geometrisch gültige Lösung, keine, die alle Regeln erfüllt.</p></div>
+    <div class="card"><span class="mono">„bestanden“</span><h3>Heißt nur: kein Mangel gefunden</h3><p>Das Prüfprogramm testet ausdrücklich genannte Regeln. Ein bestandener Plan ist nicht schon gut entworfen; rund 15 von 100 bestandenen Plänen haben laut Nachprüfung Mängel, die die Regeln nicht erfassen.</p></div>
+    <div class="card"><span class="mono">beschreibt, entscheidet nicht</span><h3>Ein Vergleich ohne Entscheidungsregel</h3><p>Der Lauf der veröffentlichten Fassung folgte einem vorher aufgeschriebenen Ablauf, aber keiner eingefrorenen Vorab-Festlegung mit Entscheidungsregel. „Etwa so gut“ ist eine Beschreibung, kein Nachweis gleicher Leistung.</p></div>
+    <div class="card"><span class="mono">nicht ganz unbenutzt</span><h3>Ein Teil der Schweizer Aufgaben war schon Stichprobe</h3><p>Die beiden Folgetests, aus denen die strengeren Regeln hervorgingen, zogen 450 und 477 ihrer Aufgaben aus den weiteren Schweizer Aufgaben. Für die veröffentlichte Fassung sind sie also nicht ganz neu.</p></div>
+    <div class="card"><span class="mono">umgerechnet und direkt gezählt</span><h3>Zwei Zahlen, zwei Fragen</h3><p>69,7 % gilt bei gleicher Zimmermischung wie in der Referenz, mit vielen Vier- und Fünfzimmerwohnungen. 72,3 % ist der direkt gezählte Anteil. Für den Vergleich der Gruppen zählt die umgerechnete Zahl.</p></div>
   </div>
   <div class="grid" lang="en">
-    <div class="card"><span class="mono">“retained” ≠ “equal”</span><h3>A drop of more than 5 points is excluded, not every drop</h3><p>The lower end of the uncertainty range lies at −1.2 percentage points, so a small drop remains possible. Nor does the result measure how far the development rounds were tuned to their own tasks.</p></div>
-    <div class="card"><span class="mono">Adjusted and counted directly</span><h3>Two numbers, two questions</h3><p>71.7 % is the rate at the same room mix as the reference tasks, with many four- and five-room flats. 78.9 % is the share counted directly. The comparison uses the adjusted number.</p></div>
-    <div class="card"><span class="mono">Rules ≠ quality</span><h3>Passing does not mean well designed</h3><p>The check tests stated rules. Actual daylight, room proportions, privacy, the quality of movement through the flat and building regulations were not assessed. “Access” means that shared walls leave room for doors.</p></div>
-    <div class="card"><span class="mono">Originals fail too</span><h3>The rules are strict for everyone</h3><p>Applied to the translated original plans, the strict rule check passes 54.5 % of the reference tasks, 64.4 % of the unused Swiss tasks and 51.0 % of the Finnish tasks. An original plan guarantees a geometrically valid layout, not one that passes every rule.</p></div>
+    <div class="card"><span class="mono">“passed”</span><h3>Means only: no defect found</h3><p>The checking program tests stated rules. A passing plan is not yet well designed; the later check finds defects the rules miss in about 15 in 100 passing plans.</p></div>
+    <div class="card"><span class="mono">describes, does not decide</span><h3>A comparison without a decision rule</h3><p>The run of the released version followed a procedure written down beforehand, but no frozen pre-registration with a decision rule. “About as good” is a description, not proof of equal performance.</p></div>
+    <div class="card"><span class="mono">not entirely unused</span><h3>Some Swiss tasks were samples before</h3><p>The two follow-up tests from which the stricter rules came drew 450 and 477 of their tasks from the unused Swiss tasks. For the released version, they are therefore not entirely new.</p></div>
+    <div class="card"><span class="mono">adjusted and counted directly</span><h3>Two numbers, two questions</h3><p>69.7 % applies at the same room mix as the reference tasks, with many four- and five-room flats. 72.3 % is the share counted directly. The comparison between groups uses the adjusted number.</p></div>
   </div>
+  <p class="notiz" lang="de">Eine frühere Fassung mit weniger Regeln war nach einer vorab festgelegten Prüfung getestet worden: Ihr Anteil bestandener Pläne hielt bei den weiteren Schweizer Aufgaben, ein Abfall um mehr als 5 Prozentpunkte war ausgeschlossen. Die Anteile der beiden Fassungen lassen sich nicht gegeneinander rechnen, weil die Regeln verschieden streng sind. Einzelheiten im Artikel.</p>
+  <p class="notiz" lang="en">An earlier version with fewer rules had been tested under a plan set out in advance: its pass rate was retained on the unused Swiss tasks, with a drop of more than 5 percentage points excluded. The shares of the two versions cannot be set against each other, because their rules differ in strictness. Details in the article.</p>
 </div></section>
 
 <section class="band" id="grenzen"><div class="wrap">
   <h2><span lang="de">Grenzen der Studie</span><span lang="en">Limitations</span></h2>
   <ul class="plain" lang="de">
-    <li><b>Regeln, nicht Qualität.</b> Die Prüfung testet ausdrücklich genannte Regeln mit Software, nicht die Entwurfsqualität insgesamt. Breiten innerhalb eines Raums und die Lage von Balkonen prüft sie nicht: Etwa die Hälfte der bestandenen Pläne hatte einen zu schmalen Eingang, Flur oder Raum, einen falsch liegenden Balkon oder einen zerfallenen Raum (nachträgliche Prüfung oben).</li>
-    <li><b>Wählen und Messen mit derselben Prüfung.</b> Die Software wählt zwischen ihren Plänen nach den Regeln, an denen sie gemessen wird. Das einzige unabhängige Urteil ist die Blindprüfung.</li>
-    <li><b>Ein Beurteiler.</b> Die Blindprüfung beruht auf dem Urteil eines Architekten, des Autors. Der Autor hat KREMLAS selbst entwickelt und kennt den Zeichenstil; alle Pläne wurden deshalb im selben Stil gezeichnet. Ein zweiter Architekt könnte die Grenze anders ziehen. Die Richtung (Regeln strenger als der Autor) galt für Schweizer und finnische, für erzeugte und originale Pläne; wie groß die Abweichung ist, spiegelt aber den Maßstab einer Person.</li>
-    <li><b>Bewusst ausgewählte Stichprobe.</b> Die Gruppen der Blindprüfung wurden nach dem Prüfergebnis gebildet. Die Zahlen beschreiben diese Stichprobe, nicht den Anteil benutzbarer Pläne unter allen Aufgaben.</li>
-    <li><b>Schweizer Regeln, übersetzte Aufgaben.</b> Raumprogramm, Umrisse und Badregel folgen Schweizer Praxis. Geprüft wurden nur eingeschossige Wohnungen mit rechtwinkligen Räumen. Ähnliche Pläne aus demselben Gebäude oder Büro können in beiden Schweizer Gruppen vorkommen.</li>
-    <li><b>Zeitgrenzen und Zufall.</b> Jede Suche und jeder Löserlauf hatte die feste Zeitgrenze des Web-Werkzeugs; ein Lauf ohne Ergebnis zählt als kein gültiger Plan. Jede weitere Schweizer Aufgabe wurde mit einer Zufallseinstellung gerechnet.</li>
-    <li><b>Kein Vergleich mit anderen Generatoren.</b> Die Studie fragt, ob die Leistung auf den Entwicklungswohnungen auf neuen Wohnungen erhalten bleibt.</li>
+    <li><b>Regeln, nicht Qualität.</b> Geprüft werden ausdrücklich genannte Regeln, nicht die Entwurfsqualität. „Zugang“ heißt, dass die Wände Platz für Türen lassen, nicht dass es Türen gibt. Tageslicht, Privatheit, Proportionen, Wege durch die Wohnung und Bauvorschriften wurden nicht beurteilt.</li>
+    <li><b>Dieselben Regeln zum Wählen und zum Messen.</b> Die Software wählt zwischen ihren Plänen nach den Regeln, an denen sie gemessen wird.</li>
+    <li><b>Das Möblierungsprogramm prägt das Ergebnis.</b> Es ist absichtlich großzügig: Es möbliert 96 % von 555 echten Schweizer Geschossen und auch bei auf 80 % verkleinerten Wohnungen noch etwa zwei Drittel. Wie zuverlässig es schwer möblierbare Räume ablehnt, ist nicht gezeigt.</li>
+    <li><b>Dieselbe Sammlung.</b> Die weiteren Schweizer Wohnungen stammen aus derselben Sammlung wie die der Entwicklung; ähnliche Pläne aus demselben Gebäude oder Büro können in beiden Gruppen vorkommen. Geprüft wurden nur eingeschossige Wohnungen mit rechtwinkligen Räumen, nach Schweizer Raumprogramm und Badregel.</li>
+    <li><b>Ein Lauf je Aufgabe.</b> Jede Aufgabe wurde einmal gerechnet, mit fester Zeitgrenze; ein Lauf ohne Ergebnis zählt als kein Plan.</li>
+    <li><b>Ein Architekt, eine frühere Fassung.</b> Das einzige unabhängige Urteil ist eine Blindprüfung durch den Autor an 160 Plänen, teils Originalpläne, teils von der früheren Fassung erzeugt; von 90 Plänen, die die Regeln ablehnten, hielt der Autor 69 für benutzbar. Das ist das Urteil einer Person, die KREMLAS selbst entwickelt hat; ob Architekten die Pläne der veröffentlichten Fassung annehmen, ist offen.</li>
   </ul>
   <ul class="plain" lang="en">
-    <li><b>Rules, not quality.</b> The strict rule check tests stated rules with software, not overall design quality. It does not test widths inside a space or where balconies lie: about half of the passing plans had a narrow entrance, hall or room, a misplaced balcony or a split space (later check above).</li>
-    <li><b>Selection and evaluation use the same check.</b> The software chooses between its candidate plans by the rules on which it is scored. The blinded audit is the only independent judgement.</li>
-    <li><b>One assessor.</b> The audit rests on the judgement of one architect, the author. The author also developed KREMLAS and knows its drawing style; all plans were therefore drawn in one style. A second architect might draw the line elsewhere. The direction (rules stricter than the author) held for Swiss and Finnish plans and for generated and original plans; how large the disagreement is, however, reflects one person’s standard.</li>
-    <li><b>A deliberately selected sample.</b> The audit’s groups were defined by rule-check result. The figures describe this sample, not the share of usable plans among all tasks.</li>
-    <li><b>Swiss rules, translated tasks.</b> Room requirements, outlines and the bathroom rule come from Swiss practice. Only single-storey flats with right-angled rooms were tested. Similar plans from the same building or office can occur in both Swiss groups.</li>
-    <li><b>Time limits and chance.</b> Each search and each solver run had the fixed time limit of the web tool; a run that stops without a result counts as no valid plan. Each unused Swiss task was run with one random starting setting.</li>
-    <li><b>No comparison with other generators.</b> The study asks whether performance on the tasks used for tuning is retained on unused tasks.</li>
+    <li><b>Rules, not quality.</b> The check tests stated rules, not design quality. “Access” means that shared walls leave room for doors, not that doors exist. Daylight, privacy, proportions, movement through the flat and building regulations were not assessed.</li>
+    <li><b>Same rules for choosing and scoring.</b> The software chooses between its plans by the rules on which it is scored.</li>
+    <li><b>The furnishing program shapes the result.</b> It is lenient by design: it furnishes 96 % of 555 real Swiss storeys, and still about two thirds of flats shrunk to 80 %. How reliably it rejects rooms that are hard to furnish has not been shown.</li>
+    <li><b>Same collection.</b> The unused Swiss flats come from the same collection as the development flats; similar plans from the same building or office can occur in both groups. Only single-storey flats with right-angled rooms were tested, under Swiss room requirements and bathroom rule.</li>
+    <li><b>One run per task.</b> Each task was computed once, with a fixed time limit; a run without a result counts as no plan.</li>
+    <li><b>One architect, an earlier version.</b> The only independent judgement is a blinded audit by the author of 160 plans, some original, some generated by the earlier version; of 90 plans that the rules rejected, the author judged 69 usable. This is the judgement of one person, who also developed KREMLAS; whether architects accept the plans of the released version is open.</li>
   </ul>
 </div></section>
 
 <section class="band" id="daten"><div class="wrap">
   <h2><span lang="de">Daten und Methode</span><span lang="en">Data and method</span></h2>
   <ul class="plain quellen" lang="de">
-    <li><b>Schweizer Wohnungen:</b> Standfest, M., Franzen, M., Schröder, Y., Gonzalez Medina, L., Villanueva Hernandez, Y., Buck, J. H., Tan, Y.-L., Niedzwiecka, M. &amp; Colmegna, R. (2022). Swiss Dwellings, Version 3.0.0. Zenodo, <a href="https://zenodo.org/records/7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0.</li>
-    <li><b>Finnische Pläne:</b> Kalervo, A., Ylioinas, J., Häikiö, M., Karhu, A. &amp; Kannala, J. (2019). CubiCasa5K: A dataset and an improved multi-task model for floorplan image analysis. <a href="https://doi.org/10.1007/978-3-030-20205-7_3">doi:10.1007/978-3-030-20205-7_3</a>; Datensatz <a href="https://zenodo.org/records/2613548">doi:10.5281/zenodo.2613548</a>, CC BY-NC-SA 4.0.</li>
-    <li><b>Suche:</b> KREMLAS, der Grundrissgenerator auf entwurfsforschung.de (<a href="../../lab/doku/#kremlas">Dokumentation</a>); geprüft wurde die im Web-Werkzeug veröffentlichte Fassung. Zum Verfahren: Koenig, R. &amp; Knecht, K. (2014). Comparing two evolutionary algorithm based methods for layout generation: Dense packing versus subdivision. <i>AI EDAM</i>, <a href="https://doi.org/10.1017/S0890060414000237">doi:10.1017/S0890060414000237</a>.</li>
-    <li><b>Name:</b> KREMLAS war der Titel eines längst abgeschlossenen Forschungsprojekts, das die Deutsche Forschungsgemeinschaft (DFG) von 2009 bis 2011 förderte; die hier geprüfte Software setzt dessen Layoutsolver neu um und baut ihn aus. König, R., Donath, D. &amp; Petzold, F. (Hrsg.) (2012). KREMLAS: Entwicklung einer kreativen evolutionären Entwurfsmethode für Layoutprobleme in Architektur und Städtebau. Weimar: Verlag der Bauhaus-Universität Weimar, <a href="https://doi.org/10.25643/bauhaus-universitaet.1650">doi:10.25643/bauhaus-universitaet.1650</a>.</li>
-    <li><b>Exakter Löser:</b> CP-SAT aus Google OR-Tools; Perron, L., Didier, F. &amp; Gay, S. (2023). The CP-SAT-LP solver. CP 2023, <a href="https://doi.org/10.4230/LIPIcs.CP.2023.3">doi:10.4230/LIPIcs.CP.2023.3</a>.</li>
+    <li><b>Schweizer Wohnungen:</b> Standfest, M. u. a. (2022). Swiss Dwellings, Version 3.0.0. Zenodo, <a href="https://doi.org/10.5281/zenodo.7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0.</li>
+    <li><b>Finnische Pläne:</b> Kalervo, A., Ylioinas, J., Häikiö, M., Karhu, A. &amp; Kannala, J. (2019). CubiCasa5K: A dataset and an improved multi-task model for floorplan image analysis. <a href="https://doi.org/10.1007/978-3-030-20205-7_3">doi:10.1007/978-3-030-20205-7_3</a>; Datensatz <a href="https://doi.org/10.5281/zenodo.2613548">doi:10.5281/zenodo.2613548</a>, CC BY-NC-SA 4.0.</li>
+    <li><b>KREMLAS:</b> der Grundrissgenerator auf entwurfsforschung.de (<a href="../../lab/grundrissstudie/kremlas/">Web-Werkzeug</a>, <a href="../../lab/doku/#kremlas">Dokumentation</a>); Quellcode auf <a href="https://github.com/koenigrei/entwurfsforschung">github.com/koenigrei/entwurfsforschung</a>, Ordner <span class="mono">kremlas</span>, Fassung <span class="mono">69d2678</span> vom 21.12.2026. Zum Verfahren: Koenig, R. &amp; Knecht, K. (2014). Comparing two evolutionary algorithm based methods for layout generation. <i>AI EDAM</i>, <a href="https://doi.org/10.1017/S0890060414000237">doi:10.1017/S0890060414000237</a>. Der Name stammt aus einem DFG-Projekt: König, R., Donath, D. &amp; Petzold, F. (Hrsg.) (2012), <a href="https://doi.org/10.25643/bauhaus-universitaet.1650">doi:10.25643/bauhaus-universitaet.1650</a>.</li>
+    <li><b>Exakter Löser:</b> CP-SAT aus Google OR-Tools; Perron, L., Didier, F. &amp; Gay, S. (2023). The CP-SAT-LP solver. <a href="https://doi.org/10.4230/LIPIcs.CP.2023.3">doi:10.4230/LIPIcs.CP.2023.3</a>.</li>
     <li><b>Möblierung:</b> SpatialTimber-Furnisher der Professur, <a href="https://github.com/Bauhaus-InfAU/SpatialTimber-Furnisher">github.com/Bauhaus-InfAU/SpatialTimber-Furnisher</a>, MIT-Lizenz.</li>
-    <li><b>Badregel:</b> nach Bundesamt für Wohnungswesen BWO (2015). Wohnbauten planen, beurteilen und vergleichen. Wohnungs-Bewertungs-System WBS. Grenchen: BWO.</li>
-    <li><b>Unsicherheit:</b> Bootstrap mit 9.999 Wiederholungen; Aufgaben aus demselben Gebäude wurden immer zusammen gezogen, die Zimmermischung der Referenz blieb fest.</li>
-    <li><b>Prüfplan:</b> eingefroren am 11. Dezember 2026, <a href="vorab/PREREG.md">PREREG.md</a> (verbindlich, englisch), <a href="vorab/PREREG.de.md">deutsche Übersetzung</a>. Prüfsumme SHA-256: <span class="pruefsumme">e37a47c72420ad81049417795fb6ff197246afed0cc4713c9bd8a115a7546f35</span></li>
-    <li><b>Code, Ergebnisse und Bewertungen:</b> die ganze Arbeitsgeschichte mit allen Rechendaten ist öffentlich auf <a href="https://gitlab.uni-weimar.de/cora4753/grundrissstudie">gitlab.uni-weimar.de/cora4753/grundrissstudie</a>; Code, Ergebnisse und Bewertungen unter CC BY 4.0.</li>
+    <li><b>Badregel:</b> nach Bundesamt für Wohnungswesen BWO (2015). Wohnungs-Bewertungs-System WBS. Grenchen: BWO.</li>
+    <li><b>Code, Aufgabenlisten, Ergebnisse, Laufdaten und Arbeitsverlauf:</b> öffentlich unter <a href="https://gitlab.uni-weimar.de/cora4753/grundrissstudie/-/tree/wp-2026-07-v1.0">gitlab.uni-weimar.de/cora4753/grundrissstudie</a> (Stand des Papiers: Tag <span class="mono">wp-2026-07-v1.0</span>); Code, Ergebnisse und Bewertungen unter CC BY 4.0.</li>
+    <li><b>Vorab-Festlegungen:</b> <a href="vorab/PREREG.md">PREREG.md</a> (Hauptstudie der früheren Fassung, 11.12.2026), <a href="vorab/PREREG_A1.md">PREREG_A1.md</a> und <a href="vorab/PREREG_A2.md">PREREG_A2.md</a> (die beiden Folgetests mit strengeren Regeln, 18. und 19.12.2026).</li>
   </ul>
   <ul class="plain quellen" lang="en">
-    <li><b>Swiss flats:</b> Standfest, M., Franzen, M., Schröder, Y., Gonzalez Medina, L., Villanueva Hernandez, Y., Buck, J. H., Tan, Y.-L., Niedzwiecka, M. &amp; Colmegna, R. (2022). Swiss Dwellings, version 3.0.0. Zenodo, <a href="https://zenodo.org/records/7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0.</li>
-    <li><b>Finnish plans:</b> Kalervo, A., Ylioinas, J., Häikiö, M., Karhu, A. &amp; Kannala, J. (2019). CubiCasa5K: A dataset and an improved multi-task model for floorplan image analysis. <a href="https://doi.org/10.1007/978-3-030-20205-7_3">doi:10.1007/978-3-030-20205-7_3</a>; dataset record <a href="https://zenodo.org/records/2613548">doi:10.5281/zenodo.2613548</a>, CC BY-NC-SA 4.0.</li>
-    <li><b>Search:</b> KREMLAS, the floor plan generator on entwurfsforschung.de (<a href="../../lab/doku/#kremlas">documentation</a>); the version published in the web tool was tested. On the method: Koenig, R. &amp; Knecht, K. (2014). Comparing two evolutionary algorithm based methods for layout generation: Dense packing versus subdivision. <i>AI EDAM</i>, <a href="https://doi.org/10.1017/S0890060414000237">doi:10.1017/S0890060414000237</a>.</li>
-    <li><b>Name:</b> KREMLAS was the title of a research project funded by the German Research Foundation (DFG) from 2009 to 2011 and completed long ago; the software tested here re-implements and extends its layout solver. König, R., Donath, D. &amp; Petzold, F. (eds.) (2012). KREMLAS: Entwicklung einer kreativen evolutionären Entwurfsmethode für Layoutprobleme in Architektur und Städtebau [developing a creative evolutionary design method for layout problems in architecture and urban planning]. Weimar: Verlag der Bauhaus-Universität Weimar, <a href="https://doi.org/10.25643/bauhaus-universitaet.1650">doi:10.25643/bauhaus-universitaet.1650</a>.</li>
-    <li><b>Exact solver:</b> CP-SAT of Google OR-Tools; Perron, L., Didier, F. &amp; Gay, S. (2023). The CP-SAT-LP solver. CP 2023, <a href="https://doi.org/10.4230/LIPIcs.CP.2023.3">doi:10.4230/LIPIcs.CP.2023.3</a>.</li>
+    <li><b>Swiss flats:</b> Standfest, M. et al. (2022). Swiss Dwellings, version 3.0.0. Zenodo, <a href="https://doi.org/10.5281/zenodo.7788422">doi:10.5281/zenodo.7788422</a>, CC BY 4.0.</li>
+    <li><b>Finnish plans:</b> Kalervo, A., Ylioinas, J., Häikiö, M., Karhu, A. &amp; Kannala, J. (2019). CubiCasa5K: A dataset and an improved multi-task model for floorplan image analysis. <a href="https://doi.org/10.1007/978-3-030-20205-7_3">doi:10.1007/978-3-030-20205-7_3</a>; dataset record <a href="https://doi.org/10.5281/zenodo.2613548">doi:10.5281/zenodo.2613548</a>, CC BY-NC-SA 4.0.</li>
+    <li><b>KREMLAS:</b> the floor plan generator on entwurfsforschung.de (<a href="../../lab/grundrissstudie/kremlas/">web tool</a>, <a href="../../lab/doku/#kremlas">documentation</a>); source code at <a href="https://github.com/koenigrei/entwurfsforschung">github.com/koenigrei/entwurfsforschung</a>, folder <span class="mono">kremlas</span>, commit <span class="mono">69d2678</span> of 21 Dec 2026. On the method: Koenig, R. &amp; Knecht, K. (2014). Comparing two evolutionary algorithm based methods for layout generation. <i>AI EDAM</i>, <a href="https://doi.org/10.1017/S0890060414000237">doi:10.1017/S0890060414000237</a>. The name comes from a DFG project: König, R., Donath, D. &amp; Petzold, F. (eds.) (2012), <a href="https://doi.org/10.25643/bauhaus-universitaet.1650">doi:10.25643/bauhaus-universitaet.1650</a>.</li>
+    <li><b>Exact solver:</b> CP-SAT of Google OR-Tools; Perron, L., Didier, F. &amp; Gay, S. (2023). The CP-SAT-LP solver. <a href="https://doi.org/10.4230/LIPIcs.CP.2023.3">doi:10.4230/LIPIcs.CP.2023.3</a>.</li>
     <li><b>Furnishing:</b> the chair’s SpatialTimber Furnisher, <a href="https://github.com/Bauhaus-InfAU/SpatialTimber-Furnisher">github.com/Bauhaus-InfAU/SpatialTimber-Furnisher</a>, MIT licence.</li>
-    <li><b>Bathroom rule:</b> adapted from Bundesamt für Wohnungswesen BWO (2015). Wohnbauten planen, beurteilen und vergleichen. Wohnungs-Bewertungs-System WBS. Grenchen: BWO.</li>
-    <li><b>Uncertainty:</b> bootstrap with 9,999 repetitions; tasks from the same building were always drawn together, and the reference room mix was kept fixed.</li>
-    <li><b>Test plan:</b> frozen on 11 December 2026, <a href="vorab/PREREG.md">PREREG.md</a> (binding, English), <a href="vorab/PREREG.de.md">German translation</a>. SHA-256 checksum: <span class="pruefsumme">e37a47c72420ad81049417795fb6ff197246afed0cc4713c9bd8a115a7546f35</span></li>
-    <li><b>Code, results and ratings:</b> the full working history, including all run data, is public at <a href="https://gitlab.uni-weimar.de/cora4753/grundrissstudie">gitlab.uni-weimar.de/cora4753/grundrissstudie</a>; code, results and ratings under CC BY 4.0.</li>
+    <li><b>Bathroom rule:</b> adapted from Bundesamt für Wohnungswesen BWO (2015). Wohnungs-Bewertungs-System WBS. Grenchen: BWO.</li>
+    <li><b>Code, task lists, results, run data and working history:</b> public at <a href="https://gitlab.uni-weimar.de/cora4753/grundrissstudie/-/tree/wp-2026-07-v1.0">gitlab.uni-weimar.de/cora4753/grundrissstudie</a> (state of the paper: tag <span class="mono">wp-2026-07-v1.0</span>); code, results and ratings under CC BY 4.0.</li>
+    <li><b>Pre-registrations:</b> <a href="vorab/PREREG.md">PREREG.md</a> (main study of the earlier version, 11 Dec 2026), <a href="vorab/PREREG_A1.md">PREREG_A1.md</a> and <a href="vorab/PREREG_A2.md">PREREG_A2.md</a> (the two follow-up tests with stricter rules, 18 and 19 Dec 2026).</li>
   </ul>
 </div></section>
 
 <section class="band" id="planung"><div class="wrap">
-  <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What it means for planning</span></h2>
-  <p lang="de">Die folgenden Punkte zieht der Artikel selbst. Jeder steht mit dem, was man daraus <b>nicht</b> schließen sollte.</p>
-  <p lang="en">The article draws the following conclusions itself. Each comes with what one should <b>not</b> conclude from it.</p>
+  <h2><span lang="de">Was folgt daraus für die Planung?</span><span lang="en">What follows for planning?</span></h2>
+  <p lang="de">Jeder Punkt stützt sich auf ein Ergebnis des Artikels; Einordnungen sind als Lesart oder Hinweis für die Praxis gekennzeichnet.</p>
+  <p lang="en">Each point rests on a result of the article; interpretations are marked as a reading or a note for practice.</p>
   <div lang="de">
-    <div class="plan-punkt"><span class="mono">Folgerung des Artikels</span><h3>Generatoren an echten Aufgaben mit bekannter Lösung prüfen lassen</h3>
-      <p>Hier ist jede Aufgabe eine echte Wohnung, deren Originalplan zeigt, dass es eine geometrisch gültige Lösung gibt. Wer einen Generator einführt, kann genau diese Prüfung verlangen: Wie oft liefert das Werkzeug für Aufgaben wie unsere einen Plan, der genannte Regeln erfüllt?</p>
-      <p class="nicht"><b>Nicht daraus schließen:</b> dass eine gescheiterte Suche eine Aufgabe unmöglich macht, dass ein bestandener Plan Bauvorschriften erfüllt, oder dass die Quoten für mehrgeschossige Wohnungen, schräge Wände oder die Regeln anderer Länder gelten.</p></div>
-    <div class="plan-punkt"><span class="mono">Folgerung des Artikels</span><h3>Bei größeren Wohnungen mehr Nacharbeit einplanen</h3>
-      <p>Zwei- und Dreizimmerwohnungen bestanden meist, Vierzimmerwohnungen in etwa zwei von drei Fällen, Fünfzimmerwohnungen in etwa der Hälfte.</p></div>
-    <div class="plan-punkt"><span class="mono">Folgerung des Artikels</span><h3>Die Möbel sind der häufigste Stolperstein</h3>
-      <p>Ein Plan, der scheitert, hat meist eine gültige Geometrie, aber in mindestens einem Raum wurden die Möbel nicht gestellt. <b>Hinweis für die Praxis:</b> Möbel schon während der Erzeugung zu prüfen, ist einen Versuch wert; diese Studie hat es nicht getestet.</p></div>
-    <div class="plan-punkt"><span class="mono">Folgerung des Artikels</span><h3>Eine strenge Regelprüfung als Filter nutzen, nicht als Richter</h3>
-      <p>In der Blindprüfung war ein bestandener Plan meist auch aus Sicht des Autors benutzbar, ein durchgefallener aber oft ebenso. Solche Prüfungen helfen bei der Auswahl von Vorschlägen; einen durchgefallenen Vorschlag sollte man ansehen, bevor man ihn verwirft. Bei bestandenen Vorschlägen lohnt ein Blick auf Eingang, Flure und Balkone: Die Regeln lassen zu schmale Eingänge, Flure und Räume durch und Balkone, die nur mit der Schmalseite oder gar nicht ins Freie reichen; eine Prüfung der Breiten innerhalb jedes Raums und der Lage von Balkonen gehört ergänzt.</p>
+    <div class="plan-punkt"><span class="mono">Hinweis für die Praxis</span><h3>Bei größeren Wohnungen mit mehr Nacharbeit rechnen</h3>
+      <p>Rund neun von zehn Einzimmer-, sieben von zehn Dreizimmer- und weniger als die Hälfte der Fünfzimmeraufgaben erhielten einen Plan, der alle Regeln erfüllte. Wie viel Arbeit eine Korrektur kostet, wurde nicht gemessen.</p>
+      <p class="nicht"><b>Nicht daraus schließen:</b> dass eine Aufgabe ohne bestandenen Plan unlösbar ist; jede Aufgabe hat ja einen Originalplan.</p></div>
+    <div class="plan-punkt"><span class="mono">Lesart</span><h3>Wo es scheitert, fehlt meist an einer Stelle Breite</h3>
+      <p>Bei 81 % der nicht bestandenen Schweizer Aufgaben war ein Raum an einer Stelle zu schmal; Möbel, Außenwand und Zugang stimmten meist. Ein solcher Mangel lässt sich oft durch Verschieben einer Wand beheben; wie oft, wurde nicht gemessen.</p></div>
+    <div class="plan-punkt"><span class="mono">Hinweis für die Praxis</span><h3>Auch bestandene Pläne ansehen, zuerst hinter der Wohnungstür</h3>
+      <p>Rund 15 von 100 bestandenen Plänen markierte die Nachprüfung, meist wegen zu wenig Platz hinter der Wohnungstür, einer Stelle, die die Regeln nicht prüfen.</p>
+      <p class="nicht"><b>Nicht daraus schließen:</b> dass ein Plan ohne Markierung gut entworfen ist, oder dass er Bauvorschriften erfüllt.</p></div>
+    <div class="plan-punkt"><span class="mono">Hinweis für die Praxis</span><h3>Die Regelprüfung als Filter nutzen, nicht als Richter</h3>
+      <p>In der Blindprüfung der früheren Fassung hielt der Autor 69 von 90 Plänen für benutzbar, die die Regeln ablehnten. Einen durchgefallenen Vorschlag sollte man ansehen, bevor man ihn verwirft.</p>
       <p class="nicht"><b>Nicht daraus schließen:</b> dass die Regeln falsch sind. Sie sind bewusst streng, und das Urteil eines Architekten ist kein Konsens.</p></div>
-    <div class="plan-punkt"><span class="mono">Folgerung des Artikels</span><h3>Werkzeuge an den Originalplänen desselben Datensatzes messen</h3>
-      <p>Zwischen einem Drittel und der Hälfte der übersetzten Originalpläne bestanden dieselben Regeln nicht. Wer ein Werkzeug an Regeln misst, sollte zeigen, wie die Originale unter diesen Regeln abschneiden.</p>
-      <p class="nicht"><b>Nicht daraus schließen:</b> irgendetwas über die Qualität des Wohnungsbestands eines Landes; die übersetzten Originalpläne sind eine Auswahl.</p></div>
+    <div class="plan-punkt"><span class="mono">Lesart</span><h3>Generatoren an echten Aufgaben mit bekannter Lösung prüfen</h3>
+      <p>Wer einen Generator einführt, kann fragen: Wie oft liefert das Werkzeug für Aufgaben wie unsere einen Plan, der genannte Regeln erfüllt? Und wie schneiden die Originalpläne unter denselben Regeln ab? In der vorab festgelegten Prüfung bestanden zwischen einem Drittel und der Hälfte der übersetzten Originalpläne die Regeln nicht.</p>
+      <p class="nicht"><b>Nicht daraus schließen:</b> etwas über die Qualität des Wohnungsbestands eines Landes, oder dass die Quoten für mehrgeschossige Wohnungen, schräge Wände oder die Regeln anderer Länder gelten. Der bessere finnische Anteil heißt nicht, dass finnische Wohnungen leichter zu entwerfen sind; die Ursache ist offen.</p></div>
   </div>
   <div lang="en">
-    <div class="plan-punkt"><span class="mono">Conclusion of the article</span><h3>Have generators tested on real tasks with a known valid layout</h3>
-      <p>Each task here is a real flat whose translated original plan shows that a geometrically valid solution exists. Planners who adopt a generator can ask for this kind of test: how often does the tool deliver a plan that passes stated rules for briefs like ours?</p>
-      <p class="nicht"><b>Do not conclude:</b> that a failed search shows a brief to be impossible, that a passing plan complies with building regulations, or that these rates hold for multi-storey flats, sloping walls or other countries’ rules.</p></div>
-    <div class="plan-punkt"><span class="mono">Conclusion of the article</span><h3>Expect more manual adjustment for larger flats</h3>
-      <p>Two- and three-room briefs passed in most cases, four-room briefs in about two of three and five-room briefs in about half.</p></div>
-    <div class="plan-punkt"><span class="mono">Conclusion of the article</span><h3>Furniture is the most frequent stumbling block</h3>
-      <p>A plan that fails usually has a valid geometry, but the furnishing program did not place the required furniture in at least one of its spaces. <b>Note for practice:</b> checking furniture earlier during generation is worth testing; this study did not test it.</p></div>
-    <div class="plan-punkt"><span class="mono">Conclusion of the article</span><h3>Use a strict rule check as a filter, not as a judge</h3>
-      <p>In the audit, a plan that passed the rules was mostly usable in the author’s view; a plan that failed them often was usable too. Use such checks to help select proposals, and look at a failed proposal before discarding it. Look at the entrance, halls and balconies of passing proposals: the rules let through entrances, halls and rooms too narrow to use and balconies that face the open air only with their narrow end or not at all; a check of widths inside each space and of the position of balconies should be added.</p>
+    <div class="plan-punkt"><span class="mono">Note for practice</span><h3>Expect more rework for larger flats</h3>
+      <p>About nine in ten one-room, seven in ten three-room and fewer than half of the five-room briefs received a plan that met every rule. How much work a correction takes was not measured.</p>
+      <p class="nicht"><b>Do not conclude:</b> that a brief without a passing plan cannot be solved; every task has an original plan.</p></div>
+    <div class="plan-punkt"><span class="mono">Reading</span><h3>Where it fails, width is usually missing in one place</h3>
+      <p>In 81 % of the unused Swiss tasks that failed, a space was too narrow in one place; furniture, exterior walls and access were mostly fine. Such a defect can often be corrected by moving a wall; how often was not measured.</p></div>
+    <div class="plan-punkt"><span class="mono">Note for practice</span><h3>Look at passing plans too, first behind the front door</h3>
+      <p>The later check flagged about 15 in 100 passing plans, mostly for too little space behind the front door, something the rules do not test.</p>
+      <p class="nicht"><b>Do not conclude:</b> that an unflagged plan is well designed, or that it complies with building regulations.</p></div>
+    <div class="plan-punkt"><span class="mono">Note for practice</span><h3>Use the rule check as a filter, not as a judge</h3>
+      <p>In the blinded audit of the earlier version, the author judged 69 of 90 plans usable that the rules had rejected. Look at a failed proposal before discarding it.</p>
       <p class="nicht"><b>Do not conclude:</b> that the rules are wrong. They are deliberately strict, and one architect’s judgement is not a consensus.</p></div>
-    <div class="plan-punkt"><span class="mono">Conclusion of the article</span><h3>Measure tools against the original plans of the same data set</h3>
-      <p>Between a third and a half of the translated original plans failed the same rules. A tool measured against rules should be compared with how the original plans fare under them.</p>
-      <p class="nicht"><b>Do not conclude:</b> anything about the quality of a country’s housing stock; the translated original plans are a selection.</p></div>
+    <div class="plan-punkt"><span class="mono">Reading</span><h3>Test generators on real tasks with a known solution</h3>
+      <p>Whoever adopts a generator can ask: how often does the tool deliver a plan that passes stated rules for briefs like ours? And how do the original plans fare under the same rules? In the pre-registered test, between a third and a half of the translated original plans failed the rules.</p>
+      <p class="nicht"><b>Do not conclude:</b> anything about the quality of a country’s housing stock, or that the rates hold for multi-storey flats, sloping walls or other countries’ rules. The higher Finnish share does not mean that Finnish flats are easier to design; the cause is open.</p></div>
   </div>
 </div></section>
 
 <footer>
  <div class="wrap">
-  <p lang="de"><b>Zitiervorschlag:</b> König, R. (2026). Improving an evolutionary floor plan generator and testing it on existing flats. InfAU Working Paper (in preparation). Bauhaus-Universität Weimar.</p>
-  <p lang="en"><b>Suggested citation:</b> König, R. (2026). Improving an evolutionary floor plan generator and testing it on existing flats. InfAU Working Paper (in preparation). Bauhaus-Universität Weimar.</p>
-  <p lang="de">Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Erklärseite zum Manuskript; maßgeblich ist der Artikel. Erstellt von Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic.</p>
-  <p lang="en">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Explainer for the manuscript; the article is authoritative. Prepared by Prof. Dr. Reinhard König in collaboration with Claude by Anthropic.</p>
+  <p><b lang="de">Zitiervorschlag</b><b lang="en">Suggested citation</b><br>König, R. (2026). Improving an evolutionary floor plan generator and testing it on existing flats. KREMLAS, developed and tested on Swiss Dwellings plans, with a second test on Finnish CubiCasa5K plans (InfAU Working Paper No. 2026-07, Version 1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.25566243">https://doi.org/10.5281/zenodo.25566243</a></p>
+  <p lang="de">Alle Versionen: <a href="https://doi.org/10.5281/zenodo.25566242">doi:10.5281/zenodo.25566242</a>. ORCID des Autors: <a href="https://orcid.org/0000-0002-3579-8855">0000-0002-3579-8855</a>.</p>
+  <p lang="en">All versions: <a href="https://doi.org/10.5281/zenodo.25566242">doi:10.5281/zenodo.25566242</a>. Author’s ORCID: <a href="https://orcid.org/0000-0002-3579-8855">0000-0002-3579-8855</a>.</p>
+  <p lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Bauhaus-Universität Weimar. Text und Schaubilder dieser Seite: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Alle Zahlen stammen aus dem Artikel; bei Abweichungen gilt der Artikel. Daten: Swiss Dwellings (CC BY 4.0), CubiCasa5K (CC BY-NC-SA 4.0).</p>
+  <p lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Bauhaus-Universität Weimar. Text and diagrams on this page: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. All numbers are taken from the article; where they differ, the article prevails. Data: Swiss Dwellings (CC BY 4.0), CubiCasa5K (CC BY-NC-SA 4.0).</p>
  </div>
 </footer>
 <script>
 (function(){
-  var titel={de:"Worum es geht: Erfüllt ein Grundrissgenerator strenge Nutzungsregeln auch bei neuen Wohnungen? · Grundrissstudie (in Vorbereitung)",en:"What it is about: Does a floor plan generator meet strict usability rules on new flats? · Floor plan study (in preparation)"};
+  var titel={de:"Worum es geht: Zeichnet ein Grundrissgenerator benutzbare Pläne für echte Wohnungen? · InfAU Working Paper 2026-07",en:"What it is about: Does a floor plan generator draw usable plans for real flats? · InfAU Working Paper 2026-07"};
   function setze(l){
     document.documentElement.lang=l;document.title=titel[l];
     document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l?"true":"false")});

@@ -208,27 +208,30 @@
   },
   {
    "id": "grundrissstudie",
-   "angekuendigt": true,
    "titel": {
     "de": "Improving an evolutionary floor plan generator and testing it on existing flats",
     "en": "Improving an evolutionary floor plan generator and testing it on existing flats"
    },
    "autoren": "R. König",
    "kategorie": {
-    "de": "Arbeitspapier in Vorbereitung",
-    "en": "Working paper in preparation"
+    "de": "Preprint",
+    "en": "Preprint"
    },
    "jahr": 2026,
-   "datum": "2026-12-14",
+   "datum": "2026-12-23",
    "vorschau": {
-    "de": "Wir haben KREMLAS an rund 1.000 Schweizer Wohnungen entwickelt und dann an 5.071 weiteren geprüft. Bei gleicher Mischung der Zimmerzahlen erhielten rund 72 von 100 weiteren Wohnungen einen Plan, der alle Regeln erfüllt, gegenüber rund 70 von 100 – vorab festgelegt, blind von einem Architekten gegengeprüft.",
-    "en": "We developed KREMLAS on about 1,000 Swiss flats and then tested it on 5,071 further ones. At the same mix of room counts, about 72 in 100 further flats received a plan that passes every rule, against about 70 in 100 – pre-registered, with a blinded architect's audit of the rules."
+    "de": "Kann ein Programm Wohnungsgrundrisse zeichnen, die einfache Regeln für den Alltag erfüllen? KREMLAS fand für rund 70 von 100 weiteren Schweizer Wohnungen und rund 80 von 100 finnischen einen Grundriss, der alle Regeln erfüllt.",
+    "en": "Can software draw floor plans that meet basic rules for everyday use? KREMLAS found a plan that met every rule for about 70 in 100 further Swiss flats and about 80 in 100 Finnish flats."
    },
-   "pdf": "../lab-projects/wp-grundrissstudie/article/article.pdf",
+   "pdf": "../lab-projects/wp-grundrissstudie/article/published_v1.0/infau_wp_2026-07_kremlas_existing_flats_v1.0.pdf",
    "anzeige": {
     "de": "Einen evolutionären Grundrissgenerator verbessern und an bestehenden Wohnungen testen",
     "en": "Improving an evolutionary floor plan generator and testing it on existing flats"
-   }
+   },
+   "html": "../lab-projects/wp-grundrissstudie/article/published_v1.0/article.html",
+   "doi": "10.5281/zenodo.25566243",
+   "nummer": "2026-07",
+   "version": "1.0"
   },
   {
    "id": "comstar-segregation",
