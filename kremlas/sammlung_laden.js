@@ -77,9 +77,12 @@
 
   /** Startzustand der App mit dem Plan des Stapellaufs als bestem Elter (übrige Eltern zufällig wie bei einem neuen Lauf).
       og (Haus): ergebnis.og = {gene, fest} – das zweite Geschoss genau wie im Stapellauf, die Treppe fest an der Stelle aus dem ersten;
-      ohne Gene (Häuser mit Regeln n2, 23.12.2026: nur der Plan) aus den Rechtecken des Plans wie das erste Geschoss */
-  function startZustand(M, param, plan, zufall, saat, gueltigImLauf, gene, og) {
-    const z0 = M.erzeuge(Object.assign({}, M.STANDARD, param), zufall(saat));   // setzt Feld und feste Räume
+      ohne Gene (Häuser mit Regeln n2, 23.12.2026: nur der Plan) aus den Rechtecken des Plans wie das erste Geschoss.
+      regler (ergebnis.regler, Häuser seit 24.12.2026): Regler, mit denen der Plan im Stapellauf aus den Genen entstand (Regeln n2: aussenlage,
+      schmal, n2); grundriss() bildet je nach ihnen andere Restflächen, mit ihnen gibt der Start genau den Plan der Einzelansicht */
+  function startZustand(M, param, plan, zufall, saat, gueltigImLauf, gene, og, regler) {
+    if (regler) param = Object.assign({}, param, regler);
+    const z0 = M.erzeuge(Object.assign({}, M.STANDARD, param), zufall(saat));   // setzt Feld, feste Räume und die Regler im Modell
     // Mit den Genen des Stapellaufs (ergebnis.gene, seit 28.11.2026) genau das Individuum des Laufs, sonst aus den Rechtecken des Plans
     let ind = gene && gene.length ? M.kopie({ g: gene, fo: 0, fd: 0 }) : indAusPlan(M, plan, z0.programm); M.fixiere(ind, z0.fest);
     // Der Plan ist das Ergebnis des Wachsens, nicht die Gene: als Gene neu abgeleitet fehlen manchmal einige Hundertstel m² oder die

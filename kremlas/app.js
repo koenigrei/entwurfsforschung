@@ -984,7 +984,7 @@
   // Tab Sammlung: Plan des Stapellaufs als Startzustand (die Gene werden aus dem Plan abgeleitet, siehe sammlung_laden.js)
   const SA = window.KREMLAS_SAMMLUNG;
   if (SEITE === "sammlung" && SA && SA.eintrag && SA.eintrag.ergebnis && SA.eintrag.ergebnis.plan && window.KremlasSammlung) {
-    try { SIM.lade(KremlasSammlung.startZustand(Modell, Object.assign({}, SIM.param), SA.eintrag.ergebnis.plan, Zufall.zufall, SIM.saat, !!SA.eintrag.ergebnis.gueltig, SA.eintrag.ergebnis.gene, SA.eintrag.ergebnis.og), SIM.saat); } catch (e) { console.warn("Startzustand aus dem Stapellauf:", e); }
+    try { SIM.lade(KremlasSammlung.startZustand(Modell, Object.assign({}, SIM.param), SA.eintrag.ergebnis.plan, Zufall.zufall, SIM.saat, !!SA.eintrag.ergebnis.gueltig, SA.eintrag.ergebnis.gene, SA.eintrag.ergebnis.og, SA.eintrag.ergebnis.regler), SIM.saat); } catch (e) { console.warn("Startzustand aus dem Stapellauf:", e); }
   }
   };
   const L = window.KREMLAS_SEITE === "sammlung" && window.KREMLAS_SAMMLUNG_LADEN;

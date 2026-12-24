@@ -99,3 +99,24 @@ test("Haus: Prüfung je Geschoss mit den Hausprogrammen ergibt dasselbe wie der 
   const UO = BW.pruefeGanz(HID + "_og", PP.og, HP.og.k, zu(HP.og), HE.ergebnis.og.plan, false, "n2");
   assert.deepEqual([UE.maengel[0] + UO.maengel[0], UE.maengel[1] + UO.maengel[1]], [0, 0]);
 });
+
+// Zweiter Lauf der Häuser (24.12.2026) schreibt die Gene beider Geschosse mit: „Übernehmen zu KREMLAS“ startet dann genau mit dem Plan der Einzelansicht
+// Haus sd7ae50b6603 (Swiss Dwellings, CC BY 4.0) wie live: ohne die Regler des Plans (ergebnis.regler) fehlt im Obergeschoss eine Restfläche
+const GID = "sd7ae50b6603", HGE = require("./sammlung_haus_n2_gene.json")[GID];
+const rund = L => L.map(q => [q.r, q.x1, q.y1, q.x2, q.y2, !!q.z].map(v => typeof v === "number" ? Math.round(v * 1000) / 1000 : v)).sort((a, c) => String(a).localeCompare(String(c)));
+const startPlan = mitReglern => {
+  const f = K.registriere(M, GID, HGE, BW), E = HGE.ergebnis;
+  const p = Object.assign({}, M.STANDARD, ...M.REGLER.map(k => ({ [k]: M.FASSUNGEN[f][k] })), { fassung: f, naehe: 0, knapp: true, dreh90: true });
+  const b = K.startZustand(M, p, E.plan, zufall, 1, E.gueltig, E.gene, E.og, mitReglern ? E.regler : undefined).eltern[0];
+  const PL = K.hausPlan(M, b, { ind: b.og, fest: E.og.fest }, f + "_n2", true);
+  M.setzeFeld(null); M.setzeFest(null);
+  return PL;
+};
+test("Haus mit Genen und Reglern im Eintrag: Start gibt beide Geschosse genau wie im Lauf", () => {
+  assert.ok(HGE.ergebnis.gene && HGE.ergebnis.og.gene, "Gene beider Geschosse im Eintrag");
+  assert.deepEqual(HGE.ergebnis.regler, { aussenlage: BW.AUSSENLAGE, schmal: true, n2: true });
+  const PL = startPlan(true);
+  assert.deepEqual(rund(PL.eg), rund(HGE.ergebnis.plan), "Eingangsgeschoss wie im Lauf");
+  assert.deepEqual(rund(PL.og), rund(HGE.ergebnis.og.plan), "Obergeschoss wie im Lauf");
+  assert.notDeepEqual(rund(startPlan(false).og), rund(HGE.ergebnis.og.plan), "ohne die Regler weicht das Obergeschoss ab");
+});
