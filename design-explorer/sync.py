@@ -531,19 +531,23 @@ def trocken() -> None:
     if tag:
         datetime.date.fromisoformat(tag)   # nur ein Datum geht in den Befehl auf dem Server
     print(f"trocken: Probelauf auf dem Server (ohne Schlüssel, ohne Plattform-Aufrufe){' für den ' + tag if tag else ''}", flush=True)
-    aus = ssh(f"cd ~/{AP} && {{ echo \"== $(date -Is) Trockenlauf {tag}\"; ./ap.sh lauf --trocken{' --datum ' + tag if tag else ''}; echo \"Exit $?\"; }} 2>&1 | tee -a protokolle/trocken.log",
-              pruefen=False)
-    print(aus)
-    posts = ssh(f"cd ~/{AP}/trocken/posts 2>/dev/null && for f in *.json; do echo \"== $f\"; cat \"$f\"; echo; done", pruefen=False)
-    for block in posts.split("== ")[1:]:
-        name, _, inhalt = block.partition("\n")
-        try:
-            d = json.loads(inhalt)
-        except ValueError:
-            continue
-        print(f"\n{name}: {d['variante_id']} · {d['familie']}/{d['stimme']}/{d['laenge']} · {len(d['bilder'])} Bilder")
-        print(f"  {d['bilder'][0]}")
-        print("  " + d["text"].replace("\n", "\n  ")[:700])
+    # mit Datum zwei Läufe: der Morgenlauf (Varianten, 04:44) und der Berichtslauf (Disseminator, zur Berichtszeit)
+    for zusatz, name in ((("", "Morgenlauf"), (" --nur-berichte", "Berichtslauf")) if tag else (("", "Lauf"),)):
+        print(f"\n── {name} ──", flush=True)
+        aus = ssh(f"cd ~/{AP} && {{ echo \"== $(date -Is) Trockenlauf {tag}{zusatz}\"; ./ap.sh lauf --trocken{' --datum ' + tag if tag else ''}{zusatz}; echo \"Exit $?\"; }} 2>&1 | tee -a protokolle/trocken.log",
+                  pruefen=False)
+        print(aus)
+        posts = ssh(f"cd ~/{AP}/trocken/posts 2>/dev/null && for f in *.json; do echo \"== $f\"; cat \"$f\"; echo; done", pruefen=False)
+        for block in posts.split("== ")[1:]:
+            name, _, inhalt = block.partition("\n")
+            try:
+                d = json.loads(inhalt)
+            except ValueError:
+                continue
+            medien = "Video" if d.get("video") else f"{len(d['bilder'])} Bilder"
+            print(f"\n{name}: {d['variante_id']} · {d['familie']}/{d['stimme']}/{d['laenge']} · {medien}")
+            print(f"  {d.get('video') or d['bilder'][0]}")
+            print("  " + d["text"].replace("\n", "\n  ")[:700])
 
 
 def cron_test(warten: int = 200) -> None:
