@@ -8,7 +8,8 @@
   python design-explorer/sync.py code          Paket autopublish, ap.sh und venv in ~/autopublish/ einrichten bzw. erneuern
   python design-explorer/sync.py stand-uebernehmen   Logbuch und Status von lokal auf den Server (bei der Umschaltung;
                                                verweigert, wenn der Server Zeilen hat, die lokal fehlen)
-  python design-explorer/sync.py trocken       Trockenlauf auf dem Server (keine Schlüssel, keine Plattform-Aufrufe)
+  python design-explorer/sync.py trocken [JJJJ-MM-TT]   Trockenlauf auf dem Server (keine Schlüssel, keine Plattform-Aufrufe);
+                                               mit Datum: der Lauf dieses Tages um 04:44 (Advent, Berichte des Disseminators)
   python design-explorer/sync.py cron-test     vorübergehender Cron-Eintrag: Python aus Cron und HTTPS nach außen prüfen,
                                                danach wird der Eintrag wieder entfernt
   python design-explorer/sync.py status        Dateien auf dem Webspace, Crontab, letzte Protokollzeilen
@@ -211,7 +212,7 @@ def auswahl_daten() -> dict[str, Path]:
     """Arbeitsdaten des Laufs in ~/autopublish/daten (ohne Logbuch und Status: die gehören dem Server)."""
     dateien = {"konfiguration.json": AUTOPUBLISH / "konfiguration.json",
                "konfiguration.webspace.json": AUTOPUBLISH / "konfiguration.webspace.json"}
-    for rel in git_dateien("stile", "projekte", "texte", "advent"):   # advent: Advents-Plan (24.11.2026)
+    for rel in git_dateien("stile", "projekte", "texte", "advent", "berichte"):   # advent: Advents-Plan (24.11.2026); berichte: Disseminator (24.12.2026)
         if rel.endswith(".json") and (AUTOPUBLISH / rel).is_file():
             dateien[rel] = AUTOPUBLISH / rel
     if (AUTOPUBLISH / "protokoll" / "entfernen.json").is_file():   # nach hole_vormerkungen: lokal ist die Vereinigung
@@ -485,7 +486,8 @@ def hochladen() -> None:
     # zuletzt der Viewer: Er verweist erst auf Bilder, wenn sie schon da sind; Archive/ und medien/ nie löschen
     n3, w3 = lade_hoch(viewer, ZIEL, loeschen=True, schuetze=("Archive/", "medien/"), sperren=True, ordner_modus="755")
     n4, w4 = lade_hoch(auswahl_daten(), f"{AP}/daten", loeschen=True,
-                       schuetze=("logbuch/", "status.json", "protokoll/", "warnungen.json", "verlauf.jsonl", "Archive"), sperren=True)
+                       schuetze=("logbuch/", "status.json", "protokoll/", "warnungen.json", "warnmail_gesendet.json", "verlauf.jsonl", "Archive"),
+                       sperren=True)   # warnmail_gesendet.json: Merkliste von warnmail.php, sonst kämen alle Warnmails nach jedem Upload noch einmal
     ssh(f"cd ~ && ln -sfn \"$HOME/{ZIEL}/Archive\" {AP}/daten/Archive && test -d {AP}/daten/Archive/.")
     print(f"fertig: {n1 + n2 + n3 + n4} Dateien hochgeladen, {w1 + w2 + w3 + w4} entfernt → {SEITE}")
     status(kurz=True)
@@ -524,8 +526,12 @@ def code() -> None:
 
 
 def trocken() -> None:
-    print("trocken: Probelauf auf dem Server (ohne Schlüssel, ohne Plattform-Aufrufe)", flush=True)
-    aus = ssh(f"cd ~/{AP} && {{ echo \"== $(date -Is) Trockenlauf\"; ./ap.sh lauf --trocken; echo \"Exit $?\"; }} 2>&1 | tee -a protokolle/trocken.log",
+    import datetime
+    tag = sys.argv[2] if len(sys.argv) > 2 else ""
+    if tag:
+        datetime.date.fromisoformat(tag)   # nur ein Datum geht in den Befehl auf dem Server
+    print(f"trocken: Probelauf auf dem Server (ohne Schlüssel, ohne Plattform-Aufrufe){' für den ' + tag if tag else ''}", flush=True)
+    aus = ssh(f"cd ~/{AP} && {{ echo \"== $(date -Is) Trockenlauf {tag}\"; ./ap.sh lauf --trocken{' --datum ' + tag if tag else ''}; echo \"Exit $?\"; }} 2>&1 | tee -a protokolle/trocken.log",
               pruefen=False)
     print(aus)
     posts = ssh(f"cd ~/{AP}/trocken/posts 2>/dev/null && for f in *.json; do echo \"== $f\"; cat \"$f\"; echo; done", pruefen=False)
