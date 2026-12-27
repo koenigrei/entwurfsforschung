@@ -3,6 +3,7 @@
   python design-explorer/fern.py post <variante> <plattform> <familie> [--trocken]
   python design-explorer/fern.py bericht <bericht> <plattform> [--trocken]
   python design-explorer/fern.py entfernen <variante> "<Grund>"
+  python design-explorer/fern.py linkedin-token
 
 Der Viewer zeigt diese Befehle in der Einzelansicht zum Kopieren. Sie laufen per SSH auf dem Webspace
 (~/autopublish/ap.sh post … bzw. vormerken …), mit derselben Prüfung wie früher in der CI: nur postbare Varianten,
@@ -12,9 +13,14 @@ auslösen. Zugang wie deploy.py: ../deploy.local.json.
 „bericht“ postet einen Bericht des Disseminators von Hand auf einer Plattform, auch ohne Datum (Probepost, Nachholen):
 derselbe Post wie im Lauf des Tages, mit Video, wenn der Bericht eines hat. Ist der Bericht dort schon erschienen, wird
 abgelehnt. --trocken prüft alles bis zum Post, ohne Schlüssel und ohne Plattform-Aufruf.
+
+„linkedin-token“ trägt ein neues LinkedIn-Token ein (alle 60 Tage, Anleitung AutoPublish/PLATTFORMEN.md): Die Eingabe
+bleibt unsichtbar, das Token geht nur per SSH an den Server. Der prüft es bei LinkedIn und speichert es samt Ablaufdatum
+in ~/autopublish/geheim.env; ein ungültiges Token oder eines von einem anderen Konto ändert nichts.
 """
 from __future__ import annotations
 
+import getpass
 import shlex
 import subprocess
 import sys
@@ -25,7 +31,19 @@ from sync import _ssh_aufruf, _sauber  # noqa: E402
 AP_SH = "~/autopublish/ap.sh"
 
 
+def linkedin_token() -> int:
+    token = getpass.getpass("Neues LinkedIn-Token einfügen (bleibt unsichtbar), dann Enter: ").strip()
+    if not token:
+        print("Nichts eingegeben, nichts geändert.")
+        return 2
+    r = subprocess.run(_ssh_aufruf(f"{AP_SH} linkedin-token"), input=(token + "\n").encode("utf-8"), capture_output=True)
+    print(_sauber(r.stdout + r.stderr).replace(token, "***"))
+    return r.returncode
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["linkedin-token"]:
+        return linkedin_token()
     if len(argv) >= 4 and argv[0] == "post":
         befehl = [AP_SH, "post", argv[1], argv[2], argv[3]] + (["--trocken"] if "--trocken" in argv[4:] else [])
     elif len(argv) >= 3 and argv[0] == "bericht":
