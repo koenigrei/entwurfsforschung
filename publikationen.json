@@ -272,6 +272,33 @@
    ]
   },
   {
+   "id": "floorplan-vs-cpsat",
+   "angekuendigt": true,
+   "titel": {
+    "de": "Does any floor plan strategy beat CP-SAT under the same compute budget? A protected test on real apartment tasks",
+    "en": "Does any floor plan strategy beat CP-SAT under the same compute budget? A protected test on real apartment tasks"
+   },
+   "anzeige": {
+    "de": "Schlägt irgendeine Grundriss-Strategie den exakten Löser CP-SAT bei gleicher Rechenzeit? Ein geschützter Test an echten Wohnungen",
+    "en": "Does any floor plan strategy beat CP-SAT under the same compute budget? A protected test on real apartment tasks"
+   },
+   "autoren": "R. König",
+   "kategorie": {
+    "de": "Arbeitspapier in Vorbereitung",
+    "en": "Working paper in preparation"
+   },
+   "jahr": 2026,
+   "datum": "2026-12-27",
+   "vorschau": {
+    "de": "Ein KI-Agent baut tagelang selbst Grundriss-Generatoren, ein festes Labor misst sie, ein verschlossener Prüfteil aus 1.200 echten Wohnungen entscheidet. Vorab festgelegt, Pilot läuft, noch ohne Ergebnisse.",
+    "en": "An AI agent builds floor plan generators on its own for days, a fixed laboratory measures them, a sealed test of 1,200 real apartments decides. Pre-registered, pilot running, no results yet."
+   },
+   "pdf": "Grundrisse/testfeld/pilot/zusatz/deckblatt/floorplan_vs_cpsat.pdf",
+   "zitierte_dois": [
+    "10.5281/zenodo.7788422"
+   ]
+  },
+  {
    "id": "style-le-corbusier",
    "angekuendigt": true,
    "titel": {

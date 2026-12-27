@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{const t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Schlägt eine Grundriss-Strategie CP-SAT? · Arbeitspapier in Vorbereitung</title>
+<link rel="stylesheet" href="../../schrift/geist.css">
+<style>
+/* VOICE  ruhig und genau, für Architektinnen, Planer und Werkzeugbauer
+   IDEA   ein Agent erkundet tagelang Wege zum Grundriss, ein festes Labor misst, ein verschlossener Prüfteil entscheidet
+   PICTURE Kreislauf Forscher – Gutachter – Labor, Tresor getrennt; Trichter der Phasen
+   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Arbeit, Zinnober für den Tresor
+   TYPE   Geist 300/600 + Geist Mono für Kennungen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f3f3f6,#121214);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#4649e114,#9ea0f31f);--blueFill:light-dark(#4649e1,#4649e1);--red:light-dark(#d6402e,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+ul,ol{max-width:72ch;padding-left:1.2em;margin:0 0 12px}
+li{margin-bottom:6px}
+.lead{font-size:18px;color:var(--ink2);max-width:64ch}
+.mono,code{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:14px}
+.klein{font-size:14px;color:var(--muted)}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.status{display:inline-block;border:1.5px dashed var(--blue);color:var(--blue);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
+.sprache button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.kopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.kopf{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:60ch}
+.gitter{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 40px}
+.karte{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.karte p:last-child,.karte ul:last-child{margin-bottom:0}
+.phase{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:14px;align-items:start;margin-bottom:18px}
+.phase b.n{font-size:28px;font-weight:300;color:var(--blue);line-height:1}
+.phase.t b.n{color:var(--red)}
+.trichter{margin:8px 0 18px;max-width:640px}
+.trichter .z{display:grid;grid-template-columns:10em minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px}
+.trichter .b{height:30px;border-radius:5px;background:var(--blueFill);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding-inline:10px;white-space:nowrap;overflow:hidden}
+.trichter .b.t{background:var(--red)}
+.trichter .b.leer{background:transparent;border:1.5px dashed var(--blue);color:var(--blue)}
+table{border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin:6px 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink2)}
+.tabelle{overflow-x:auto}
+.quellen li{margin-bottom:8px;font-size:15px}
+.fuss{font-size:14px;color:var(--muted)}
+.hinweis{border-left:3px solid var(--blue);padding:6px 0 6px 14px;margin:12px 0;color:var(--ink2);max-width:72ch}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <div class="kopfzeile">
+   <span class="status"><span lang="de">Arbeitspapier in Vorbereitung · 27.12.2026</span><span lang="en">Working paper in preparation · 27 Dec 2026</span></span>
+   <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
+  </div>
+  <div class="kopf">
+   <div>
+    <h1><span lang="de">Schlägt irgendeine Grundriss-Strategie den exakten Löser CP-SAT, wenn alle gleich viel rechnen dürfen?</span><span lang="en">Does any floor plan strategy beat the exact solver CP-SAT when all get the same compute budget?</span></h1>
+    <p class="lead"><span lang="de">Ein KI-Agent baut über mehrere Tage selbstständig verschiedene Grundriss-Generatoren. Ein festes Labor misst sie alle gleich. Am Ende entscheidet ein verschlossener Prüfteil aus echten Wohnungen, die keine Strategie je gesehen hat.</span><span lang="en">An AI agent builds different floor plan generators on its own over several days. A fixed laboratory measures them all in the same way. At the end a sealed test set of real apartments that no strategy has ever seen decides.</span></p>
+    <p class="meta"><span lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · InfAU Working Paper, in Vorbereitung</span><span lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · InfAU Working Paper, in preparation</span></p>
+    <div class="knoepfe">
+     <a class="knopf" href="https://gitlab.uni-weimar.de/infau/lab-projects/wp-floorplan-vs-cpsat"><span lang="de">Projekt auf GitLab (Professur) ↗</span><span lang="en">Project on GitLab (chair members) ↗</span></a>
+    </div>
+   </div>
+   <figure>
+    <svg viewBox="0 0 560 400" role="img" aria-labelledby="bildtitel">
+     <title id="bildtitel">Kreislauf aus Forscher, Gutachter, Labor und Bericht auf dem Rechenrechner; der Tresor liegt getrennt und kommt erst am Schluss dazu. / Loop of researcher, reviewer, laboratory and report on the compute machine; the vault is kept apart and joins only at the end.</title>
+     <defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker></defs>
+     <rect x="10" y="10" width="370" height="380" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+     <text x="26" y="36" fill="var(--muted)" font-size="13"><tspan lang="de">Rechenrechner</tspan><tspan lang="en">Compute machine</tspan></text>
+     <g font-size="15" font-weight="600" fill="var(--ink)">
+      <rect x="40" y="62" width="150" height="70" rx="10" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/>
+      <text x="115" y="92" text-anchor="middle"><tspan lang="de">Forscher</tspan><tspan lang="en">Researcher</tspan></text>
+      <text x="115" y="112" text-anchor="middle" font-size="12" font-weight="400" fill="var(--muted)"><tspan lang="de">baut Strategien</tspan><tspan lang="en">builds strategies</tspan></text>
+      <rect x="210" y="62" width="150" height="70" rx="10" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/>
+      <text x="285" y="92" text-anchor="middle"><tspan lang="de">Gutachter</tspan><tspan lang="en">Reviewer</tspan></text>
+      <text x="285" y="112" text-anchor="middle" font-size="12" font-weight="400" fill="var(--muted)"><tspan lang="de">liest jeden Code</tspan><tspan lang="en">reads every program</tspan></text>
+      <rect x="210" y="250" width="150" height="80" rx="10" fill="var(--blueFill)"/>
+      <text x="285" y="282" text-anchor="middle" fill="#fff"><tspan lang="de">Labor</tspan><tspan lang="en">Laboratory</tspan></text>
+      <text x="285" y="302" text-anchor="middle" font-size="12" font-weight="400" fill="#fff"><tspan lang="de">misst und entscheidet</tspan><tspan lang="en">measures and decides</tspan></text>
+      <text x="285" y="318" text-anchor="middle" font-size="12" font-weight="400" fill="#fff"><tspan lang="de">nach festen Regeln</tspan><tspan lang="en">by fixed rules</tspan></text>
+      <rect x="40" y="250" width="150" height="80" rx="10" fill="var(--soft)" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="115" y="282" text-anchor="middle"><tspan lang="de">Bericht</tspan><tspan lang="en">Report</tspan></text>
+      <text x="115" y="302" text-anchor="middle" font-size="12" font-weight="400" fill="var(--muted)"><tspan lang="de">täglich für den Autor</tspan><tspan lang="en">daily, for the author</tspan></text>
+     </g>
+     <g stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#pf)">
+      <line x1="190" y1="97" x2="206" y2="97"/>
+      <line x1="285" y1="132" x2="285" y2="246"/>
+      <line x1="210" y1="290" x2="194" y2="290"/>
+      <line x1="115" y1="250" x2="115" y2="136"/>
+     </g>
+     <g font-size="12" fill="var(--muted)">
+      <text x="293" y="185"><tspan lang="de">frei zur</tspan><tspan lang="en">cleared for</tspan></text><text x="293" y="200"><tspan lang="de">Messung</tspan><tspan lang="en">measurement</tspan></text>
+      <text x="123" y="185"><tspan lang="de">nächster</tspan><tspan lang="en">next</tspan></text><text x="123" y="200"><tspan lang="de">Versuch</tspan><tspan lang="en">attempt</tspan></text>
+     </g>
+     <rect x="400" y="230" width="150" height="120" rx="12" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/>
+     <text x="475" y="221" text-anchor="middle" font-size="13" fill="var(--muted)"><tspan lang="de">getrennt verwahrt</tspan><tspan lang="en">kept apart</tspan></text>
+     <rect x="440" y="272" width="70" height="52" rx="6" fill="var(--red)"/>
+     <path d="M455 272 v-10 a20 20 0 0 1 40 0 v10" fill="none" stroke="var(--red)" stroke-width="5"/>
+     <text x="475" y="303" text-anchor="middle" font-size="14" font-weight="600" fill="#fff"><tspan lang="de">Tresor</tspan><tspan lang="en">Vault</tspan></text>
+     <text x="475" y="342" text-anchor="middle" font-size="12" fill="var(--muted)"><tspan lang="de">unbekannte Gebäude</tspan><tspan lang="en">unseen buildings</tspan></text>
+     <line x1="398" y1="290" x2="364" y2="290" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#pf)"/>
+     <text x="475" y="372" text-anchor="middle" font-size="12" fill="var(--red)"><tspan lang="de">erst in Phase B</tspan><tspan lang="en">only in phase B</tspan></text>
+    </svg>
+    <figcaption><span lang="de">Drei Rollen arbeiten im Kreis. Der Prüfteil, an dem das Endurteil fällt, liegt bis zum Schluss nicht auf dem Rechenrechner.</span><span lang="en">Three roles work in a loop. The test set that decides the final verdict stays off the compute machine until the end.</span></figcaption>
+   </figure>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Abschnitte / Sections">
+ <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+ <a href="#frage"><span lang="de">Was geprüft wird</span><span lang="en">What is tested</span></a>
+ <a href="#ablauf"><span lang="de">Ablauf</span><span lang="en">Procedure</span></a>
+ <a href="#fair"><span lang="de">Fair messen</span><span lang="en">Fair measurement</span></a>
+ <a href="#null"><span lang="de">Wenn kein Gewinn</span><span lang="en">If there is no gain</span></a>
+ <a href="#offen"><span lang="de">Offen geführt</span><span lang="en">On the record</span></a>
+ <a href="#quellen"><span lang="de">Quellen</span><span lang="en">Sources</span></a>
+</nav>
+
+<section class="band" id="warum">
+ <div class="wrap gitter">
+  <div>
+   <h2><span lang="de">Warum die Frage wichtig ist</span><span lang="en">Why the question matters</span></h2>
+   <p lang="de">Ein Grundriss-Generator bekommt einen Umriss, einen Eingang, feste Teile wie Treppe und Schacht und eine Liste von Räumen mit Flächen. Daraus soll er einen Plan machen, in dem man wohnen kann: Räume breit genug zum Möblieren, Aufenthaltsräume an der Fassade, alle geforderten Türen möglich.</p>
+   <p lang="en">A floor plan generator receives an outline, an entrance, fixed parts such as stair and shaft, and a list of rooms with areas. From these it should make a plan one can live in: rooms wide enough to furnish, living rooms on the facade, every required door possible.</p>
+   <p lang="de">Für solche harten Regeln gibt es zwei Wege. Man sucht mit Zufall und Auswahl, wie das evolutionäre Verfahren KREMLAS. Oder man übergibt die Regeln einem exakten Löser wie CP-SAT, der sie als Bedingungen behandelt. In der Literatur gibt es viele weitere Ideen. Ob eine davon unter gleichen Bedingungen öfter bewohnbare Pläne liefert als der exakte Löser, ist offen.</p>
+   <p lang="en">There are two ways to handle such hard rules. One searches with chance and selection, like the evolutionary method KREMLAS. Or one hands the rules to an exact solver such as CP-SAT, which treats them as constraints. The literature offers many further ideas. Whether any of them yields habitable plans more often than the exact solver under equal conditions is open.</p>
+  </div>
+  <div>
+   <h3><span lang="de">Für die Planung</span><span lang="en">For planning</span></h3>
+   <p lang="de">Wer Entwurfswerkzeuge baut oder einsetzt, muss wählen, welches Verfahren im Hintergrund rechnet. Ein fairer Vergleich zeigt, ob sich ein Wechsel lohnt. Als Schwelle hat der Autor vorab 5 Prozentpunkte mehr bewohnbare Pläne festgelegt.</p>
+   <p lang="en">Whoever builds or uses design tools has to choose which method computes in the background. A fair comparison shows whether switching pays off. As the threshold, the author fixed in advance 5 percentage points more habitable plans.</p>
+   <p lang="de">Der Nutzen ist am größten für Architektur und Werkzeugbau. Für die Stadtplanung ist er klein: Es geht um Wohnungen in einem gegebenen Haus, nicht um Quartiere.</p>
+   <p lang="en">The benefit is largest for architecture and tool building. For urban planning it is small: the study is about apartments in a given building, not about neighbourhoods.</p>
+   <h3><span lang="de">Neu ist die Arbeitsweise</span><span lang="en">What is new is the way of working</span></h3>
+   <p lang="de">Die Strategien entwirft und programmiert ein KI-Agent selbstständig. Damit er sich nicht selbst bestätigt, misst ein festes Programm, das er weder lesen noch ändern kann. Die Studie zeigt also auch, wie man autonome KI-Forschung so absichert, dass ihr Ergebnis prüfbar bleibt.</p>
+   <p lang="en">An AI agent designs and programs the strategies on its own. So that it cannot confirm itself, a fixed program that it can neither read nor change does the measuring. The study therefore also shows how to safeguard autonomous AI research so that its result stays checkable.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="frage">
+ <div class="wrap">
+  <h2><span lang="de">Was geprüft wird</span><span lang="en">What is tested</span></h2>
+  <p class="lead"><span lang="de">Eine einzige vorab festgelegte Hypothese: Der beste eingefrorene Kandidat liefert auf dem Tresor bei gleicher Rechenration mehr bewohnbare Pläne als CP-SAT.</span><span lang="en">One single hypothesis fixed in advance: on the vault, under the same compute budget, the best frozen candidate yields more habitable plans than CP-SAT.</span></p>
+  <p lang="de">Gemessen wird der Anteil der Läufe mit bewohnbarem Plan, Kandidat minus CP-SAT, in Prozentpunkten, über alle 1.200 Aufgaben des Tresors und zwei Zufallsstarts. Gelesen wird das Ergebnis nach festen Regeln:</p>
+  <p lang="en">The measure is the share of runs with a habitable plan, candidate minus CP-SAT, in percentage points, over all 1,200 tasks of the vault and two random starts. The result is read by fixed rules:</p>
+  <div class="tabelle">
+   <table>
+    <thead><tr><th><span lang="de">Ergebnis auf dem Tresor</span><span lang="en">Result on the vault</span></th><th><span lang="de">Urteil</span><span lang="en">Verdict</span></th></tr></thead>
+    <tbody>
+     <tr><td><span lang="de">Test unter 5 % Irrtum und Unsicherheitsband ganz über null</span><span lang="en">test below 5 % error and uncertainty interval entirely above zero</span></td><td><span lang="de">Hypothese gestützt</span><span lang="en">hypothesis supported</span></td></tr>
+     <tr><td><span lang="de">… und untere Grenze mindestens 5 Punkte</span><span lang="en">… and lower limit at least 5 points</span></td><td><span lang="de">zusätzlich: Gewinn von mindestens 5 Punkten belegt</span><span lang="en">in addition: gain of at least 5 points established</span></td></tr>
+     <tr><td><span lang="de">sonst</span><span lang="en">otherwise</span></td><td><span lang="de">nicht belegt</span><span lang="en">not established</span></td></tr>
+     <tr><td><span lang="de">obere Grenze unter 5 Punkten</span><span lang="en">upper limit below 5 points</span></td><td><span lang="de">ein Gewinn von 5 Punkten oder mehr ist für diesen Kandidaten ausgeschlossen</span><span lang="en">a gain of 5 points or more is excluded for this candidate</span></td></tr>
+     <tr><td><span lang="de">obere Grenze unter null</span><span lang="en">upper limit below zero</span></td><td><span lang="de">der Kandidat ist schlechter als CP-SAT</span><span lang="en">the candidate is worse than CP-SAT</span></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="klein"><span lang="de">Gerechnet wird nach Wohnanlagen statt nach einzelnen Wohnungen, weil Wohnungen derselben Anlage einander ähneln. KREMLAS läuft als zweite Grundlinie mit, entscheidet aber nichts.</span><span lang="en">The statistics are by housing estate rather than by single apartment, because apartments of the same estate resemble each other. KREMLAS runs along as a second baseline but decides nothing.</span></p>
+ </div>
+</section>
+
+<section class="band" id="ablauf">
+ <div class="wrap gitter">
+  <div>
+   <h2><span lang="de">Vom breiten Erkunden zum einen harten Test</span><span lang="en">From broad exploration to one hard test</span></h2>
+   <div class="trichter" aria-hidden="true">
+    <div class="z"><span><span lang="de">Familien</span><span lang="en">Families</span></span><div class="b" style="width:100%"><span lang="de">bis zu 10 Ideen</span><span lang="en">up to 10 ideas</span></div></div>
+    <div class="z"><span><span lang="de">im Rennen</span><span lang="en">in the race</span></span><div class="b" style="width:45%"><span lang="de">bis zu 3</span><span lang="en">up to 3</span></div></div>
+    <div class="z"><span><span lang="de">Finalisten</span><span lang="en">finalists</span></span><div class="b" style="width:30%"><span lang="de">bis zu 3</span><span lang="en">up to 3</span></div></div>
+    <div class="z"><span><span lang="de">Tresor</span><span lang="en">vault</span></span><div class="b t" style="width:18%"><span lang="de">nur 1</span><span lang="en">only 1</span></div></div>
+    <div class="z"><span><span lang="de">andere Bauaufgaben</span><span lang="en">other building types</span></span><div class="b leer" style="width:55%"><span lang="de">nur beschrieben</span><span lang="en">described only</span></div></div>
+   </div>
+   <p lang="de">Zehn Familien stammen aus Literatur und Praxis, etwa Anordnung erst grob, dann exakt bemessen (Sequence Pair mit linearem Programm), Räume wachsen lassen, erst Flur dann Streifen, ähnlichen Plan suchen und anpassen, oder eine Heuristik, die ein Sprachmodell als Programm weiterentwickelt. Zur Laufzeit ruft keine Strategie ein Sprachmodell auf.</p>
+   <p lang="en">Ten families come from the literature and from practice, for example arranging first and dimensioning exactly afterwards (sequence pair with a linear program), letting rooms grow, corridor first then strips, retrieving a similar plan and adapting it, or a heuristic that a language model develops further as a program. At run time no strategy calls a language model.</p>
+  </div>
+  <div>
+   <div class="phase"><b class="n">E</b><div><h3><span lang="de">Erkunden</span><span lang="en">Explore</span></h3><p lang="de">Jede Familie bekommt gleich viel Aufwand: Steckbrief, höchstens vier Bau-Sitzungen, Gutachten des Codes, zehn kleine Kontrollaufgaben, eine grobe Messung. Weiter kommen bis zu zwei Familien, die höchstens 5 Punkte hinter CP-SAT liegen, und eine, die mindestens 3 % der Aufgaben löst, an denen beide Grundlinien scheitern.</p><p lang="en">Each family gets the same effort: a profile, at most four build sessions, a review of the code, ten small control tasks and a rough measurement. Up to two families that are at most 5 points behind CP-SAT advance, plus one that solves at least 3 % of the tasks on which both baselines fail.</p></div></div>
+   <div class="phase"><b class="n">O</b><div><h3><span lang="de">Verbessern und kombinieren</span><span lang="en">Improve and combine</span></h3><p lang="de">In Runden schlägt der Agent bis zu drei Kandidaten vor, jeden mit vorab notierter Hypothese, auch Kombinationen von Strategien. Insgesamt höchstens 12 Kandidaten-Messungen und 6 Abstimmungen der Regler.</p><p lang="en">In rounds the agent proposes up to three candidates, each with a hypothesis written down in advance, combinations of strategies included. In total at most 12 candidate measurements and 6 tuning races.</p></div></div>
+   <div class="phase t"><b class="n">B</b><div><h3><span lang="de">Bestätigen</span><span lang="en">Confirm</span></h3><p lang="de">Höchstens drei Finalisten werden mit Prüfsumme eingefroren und auf einer Zwischenprüfung gemessen. Nur der beste kommt auf den Tresor, und nur wenn er dort schon vor CP-SAT lag. Sonst bleibt der Tresor zu.</p><p lang="en">At most three finalists are frozen by checksum and measured on an intermediate test. Only the best goes to the vault, and only if it was already ahead of CP-SAT there. Otherwise the vault stays sealed.</p></div></div>
+   <div class="phase"><b class="n">N</b><div><h3><span lang="de">Andere Bauaufgaben</span><span lang="en">Other building types</span></h3><p lang="de">Die beste Fassung jeder Familie rechnet nebenbei sieben Programme wie Büro, Schule, Praxis und Kita. Das wird nur beschrieben und entscheidet nichts.</p><p lang="en">Alongside, the best version of each family computes seven programmes such as office, school, practice and day-care centre. This is only described and decides nothing.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="fair">
+ <div class="wrap">
+  <h2><span lang="de">Wie fair gemessen wird</span><span lang="en">How the measurement is kept fair</span></h2>
+  <div class="gitter">
+   <div class="karte"><h3><span lang="de">Gleiche Rechenration</span><span lang="en">Same compute budget</span></h3><p lang="de">Je Aufgabe 10 Sekunden je Raum, mindestens 30, höchstens 300, gemessen als Rechenzeit aller beteiligten Programme auf einem Kern, nicht als Uhrzeit. Ist sie verbraucht, zählt, was bis dahin geschrieben ist.</p><p lang="en">Per task 10 seconds per room, at least 30, at most 300, measured as CPU time of all programs involved on one core, not as clock time. When it is used up, whatever has been written counts.</p></div>
+   <div class="karte"><h3><span lang="de">Ein Maß: bewohnbar</span><span lang="en">One measure: habitable</span></h3><p lang="de">Ein Plan zählt, wenn er gültig ist (keine Überlappung, Flächen, Mindestbreiten, Türen, feste Teile an ihrem Platz, keine größeren Lücken) und die Bewohnbarkeitsprüfung der KREMLAS-App ohne Mangel besteht. Das Labor repariert nichts.</p><p lang="en">A plan counts if it is valid (no overlap, areas, minimum widths, doors, fixed parts in place, no larger gaps) and passes the habitability check of the KREMLAS app without a defect. The laboratory repairs nothing.</p></div>
+   <div class="karte"><h3><span lang="de">Ein Prüfteil, den niemand kennt</span><span lang="en">A test set nobody knows</span></h3><p lang="de">Der Tresor sind 1.200 Aufgaben aus 562 Gebäuden in 423 Wohnanlagen. Keine Strategie hat dort je eine Wohnung gesehen. Er bleibt bis nach dem Einfrieren der Finalisten getrennt verwahrt und wird genau einmal benutzt.</p><p lang="en">The vault holds 1,200 tasks from 562 buildings in 423 estates. No strategy has seen any apartment there. It is kept apart until after the finalists are frozen and is used exactly once.</p></div>
+   <div class="karte"><h3><span lang="de">Keine Abkürzungen</span><span lang="en">No shortcuts</span></h3><p lang="de">Strategien lesen zur Laufzeit nur die Aufgabe. Regeln gelten für Raumeigenschaften, nicht für Raumnamen. Lernen dürfen sie nur aus einem eigenen Lernteil. Während der Messung sperrt eine Firewall jedes Netz. Ein Gutachter liest jeden Code, bevor er gemessen wird.</p><p lang="en">At run time strategies read only the task. Rules refer to room properties, not room names. They may learn only from a separate learning part. During measurement a firewall blocks all network access. A reviewer reads every program before it is measured.</p></div>
+   <div class="karte"><h3><span lang="de">Jeder Blick zählt</span><span lang="en">Every look counts</span></h3><p lang="de">Ein Logbuch führt jede offizielle Messung, auch verworfene Kandidaten. Für jede Art gibt es eine Höchstzahl. Zufall wird vom Gewinn getrennt: Ein Gewinn zählt in Phase O nur über dem Rauschband zweier Zufallsstarts.</p><p lang="en">A logbook records every official measurement, rejected candidates included. Each kind has a maximum number. Chance is separated from gain: in phase O a gain counts only above the noise band of two random starts.</p></div>
+   <div class="karte"><h3><span lang="de">Auch ein Mensch schaut hin</span><span lang="en">A human looks too</span></h3><p lang="de">Der Autor beurteilt 60 Pläne aus dem Tresor, ohne zu wissen, welches Verfahren sie erzeugt hat. Das prüft, ob „bewohnbar“ auch fachlich trägt, ändert aber das Urteil nicht.</p><p lang="en">The author judges 60 plans from the vault without knowing which method produced them. This checks whether "habitable" also holds up professionally, but it does not change the verdict.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="null">
+ <div class="wrap gitter">
+  <div>
+   <h2><span lang="de">Was ein Ergebnis ohne Gewinn bedeuten würde</span><span lang="en">What a result without a gain would mean</span></h2>
+   <ul lang="de">
+    <li><strong>Tresor bleibt zu:</strong> Kein hier gefundener Kandidat erreichte den Endtest. Das ist kein Beleg, dass es keine bessere Strategie gibt.</li>
+    <li><strong>„Nicht belegt“</strong> heißt nicht „widerlegt“. Nur wenn auch die obere Grenze unter 5 Punkten liegt, ist ein praktisch lohnender Gewinn für diesen Kandidaten ausgeschlossen.</li>
+    <li>Eine Familie, die nach vier Bau-Sitzungen nicht trägt, heißt „mit diesem Aufwand nicht konkurrenzfähig“, nicht „ungeeignet“.</li>
+   </ul>
+   <ul lang="en">
+    <li><strong>Vault stays sealed:</strong> no candidate found here reached the final test. This is no evidence that no better strategy exists.</li>
+    <li><strong>"Not established"</strong> does not mean "refuted". Only if the upper limit is also below 5 points is a gain worth switching excluded for this candidate.</li>
+    <li>A family that does not hold up after four build sessions is called "not competitive with this effort", not "unsuitable".</li>
+   </ul>
+  </div>
+  <div>
+   <h3><span lang="de">Würde der Test einen Gewinn erkennen?</span><span lang="en">Would the test detect a gain?</span></h3>
+   <p lang="de">Vorab simuliert: Ist ein Kandidat wirklich 5 Punkte besser als CP-SAT, erkennt der Test das mit 98 bis 100 % Wahrscheinlichkeit, wenn er eine Abwandlung von CP-SAT ist, mit 74 bis 87 %, wenn er so verschieden ist wie KREMLAS, und mit 59 bis 76 % bei einem ganz andersartigen Verfahren. Bei andersartigen Strategien ist „kein Gewinn“ deshalb nicht immer eindeutig.</p>
+   <p lang="en">Simulated in advance: if a candidate is truly 5 points better than CP-SAT, the test detects this with 98 to 100 % probability if it is a variant of CP-SAT, with 74 to 87 % if it is as different as KREMLAS, and with 59 to 76 % for an entirely different method. For different strategies "no gain" is therefore not always clear-cut.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="offen">
+ <div class="wrap gitter">
+  <div>
+   <h2><span lang="de">Festgelegt und offen geführt</span><span lang="en">Fixed in advance, kept on the record</span></h2>
+   <p lang="de">Frage, Auswertung und Wortlaut der Urteile wurden am 19.12.2026 vor jeder Messung festgelegt und mit Prüfsumme eingefroren. Zwei unabhängige Gutachten haben die Festlegung vorher geprüft. Der Text wird nicht mehr geändert.</p>
+   <p lang="en">Question, analysis and wording of the verdicts were fixed on 19 Dec 2026 before any measurement and frozen with a checksum. Two independent reviews checked the registration beforehand. The text is no longer changed.</p>
+   <p class="mono">SHA-256 da904ba9d990cd644d7c688dc72629fb1d0254b09e2363df7cf735effaeb71cd</p>
+   <p lang="de">Der Pilot läuft seit dem 25.12.2026 auf einem eigenen Rechenrechner. Was seither anders läuft als geplant, steht mit Grund in einer Liste der Abweichungen.</p>
+   <p lang="en">The pilot has been running on its own compute machine since 25 Dec 2026. Whatever has run differently from the plan since then is listed with its reason in a record of deviations.</p>
+  </div>
+  <div>
+   <h3><span lang="de">Bisherige Reparaturen des Labors</span><span lang="en">Repairs of the laboratory so far</span></h3>
+   <ul lang="de">
+    <li>Eine Sitzung des Agenten beendet beim Abbruch alles, was sie gestartet hat.</li>
+    <li>Nutzungsgrenzen des KI-Kontos werden erkannt und abgewartet, statt als Fehler zu zählen.</li>
+    <li>Mehr als 3 % unbelegte Fläche im Umriss machen einen Plan ungültig (Schwelle aus echten Wohnungen des Lernteils).</li>
+    <li>Ein Kurzbericht im Ordner einer Strategie ändert ihre Prüfsumme nicht mehr.</li>
+    <li>Der Autor kann das Labor drosseln; ein festes Modell je Rolle; das Rauschband als halbe Breite des Intervalls.</li>
+    <li>Ist das Bau-Modell aufgebraucht, baut ein Ersatzmodell weiter.</li>
+    <li>Der Bau-Auftrag verlangt, Schalter zur Fehlersuche vor der Abgabe zu entfernen.</li>
+   </ul>
+   <ul lang="en">
+    <li>When an agent session ends, everything it started ends too.</li>
+    <li>Usage limits of the AI account are recognised and waited out instead of counting as errors.</li>
+    <li>More than 3 % empty area inside the outline makes a plan invalid (threshold from real apartments of the learning part).</li>
+    <li>A short report in a strategy's folder no longer changes its checksum.</li>
+    <li>The author can throttle the laboratory; a fixed model per role; the noise band as half the width of the interval.</li>
+    <li>When the building model's quota is used up, a substitute model builds on.</li>
+    <li>The build brief requires debugging switches to be removed before hand-in.</li>
+   </ul>
+   <p class="klein"><span lang="de">Keine dieser Änderungen berührt den Tresor, die Hypothese oder die Regeln des Endurteils.</span><span lang="en">None of these changes touches the vault, the hypothesis or the rules of the final verdict.</span></p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="quellen">
+ <div class="wrap">
+  <h2><span lang="de">Daten und Quellen</span><span lang="en">Data and sources</span></h2>
+  <p lang="de">Die Aufgaben stammen aus realen Schweizer Wohnungen des Datensatzes Swiss Dwellings: Umriss, Eingang, feste Teile und Raumprogramm, ohne den gebauten Plan. Die Bewohnbarkeitsprüfung ist die der KREMLAS-App auf entwurfsforschung.de.</p>
+  <p lang="en">The tasks come from real Swiss apartments of the Swiss Dwellings dataset: outline, entrance, fixed parts and room programme, without the built plan. The habitability check is that of the KREMLAS app on entwurfsforschung.de.</p>
+  <ul class="quellen">
+   <li>Standfest, M., et al. (2022). Swiss Dwellings: A large dataset of apartment models (version 3.0.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.7788422">doi:10.5281/zenodo.7788422</a></li>
+   <li>König, R., Donath, D., Petzold, F. (Hrsg./eds.) (2012). KREMLAS: Entwicklung einer kreativen evolutionären Entwurfsmethode für Layoutprobleme in Architektur und Städtebau. Verlag der Bauhaus-Universität Weimar. <a href="https://doi.org/10.25643/bauhaus-universitaet.1650">doi:10.25643/bauhaus-universitaet.1650</a></li>
+   <li>Perron, L., Didier, F., Gay, S. (2023). The CP-SAT-LP solver. CP 2023, LIPIcs 280. <a href="https://doi.org/10.4230/LIPIcs.CP.2023.3">doi:10.4230/LIPIcs.CP.2023.3</a></li>
+   <li>Murata, H., Fujiyoshi, K., Nakatake, S., Kajitani, Y. (1996). VLSI module placement based on rectangle-packing by the sequence-pair. IEEE TCAD 15(12). <a href="https://doi.org/10.1109/43.552084">doi:10.1109/43.552084</a></li>
+   <li>Merrell, P., Schkufza, E., Koltun, V. (2010). Computer-generated residential building layouts. ACM Transactions on Graphics 29(6). <a href="https://doi.org/10.1145/1866158.1866203">doi:10.1145/1866158.1866203</a></li>
+   <li>Konak, A., Kulturel-Konak, S., Norman, B. A., Smith, A. E. (2006). A new mixed integer programming formulation for facility layout design using flexible bays. Operations Research Letters 34(6). <a href="https://doi.org/10.1016/j.orl.2005.09.009">doi:10.1016/j.orl.2005.09.009</a></li>
+   <li>Romera-Paredes, B., et al. (2024). Mathematical discoveries from program search with large language models. Nature 625. <a href="https://doi.org/10.1038/s41586-023-06924-6">doi:10.1038/s41586-023-06924-6</a></li>
+   <li>Lu, C., et al. (2024). The AI Scientist: Towards fully automated open-ended scientific discovery. <a href="https://arxiv.org/abs/2408.06292">arXiv:2408.06292</a></li>
+   <li>Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2), 65–70.</li>
+  </ul>
+ </div>
+</section>
+
+<footer class="band fuss">
+ <div class="wrap">
+  <p lang="de">Arbeitspapier in Vorbereitung – Ergebnisse folgen. Text und Grafik: Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic. Lizenz CC BY 4.0.</p>
+  <p lang="en">Working paper in preparation – results will follow. Text and figure: Prof. Dr. Reinhard König in collaboration with Claude by Anthropic. Licence CC BY 4.0.</p>
+ </div>
+</footer>
+
+<script>
+(function(){
+ const setze=l=>{document.documentElement.lang=l;try{localStorage.setItem("entwurfsforschung-sprache",l)}catch(e){}
+  document.querySelectorAll(".sprache button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l))};
+ document.querySelectorAll(".sprache button").forEach(b=>b.addEventListener("click",()=>setze(b.dataset.l)));
+ setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>
