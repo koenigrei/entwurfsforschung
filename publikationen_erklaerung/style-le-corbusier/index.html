@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>try{var t=localStorage.getItem("entwurfsforschung-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(){var l="de";try{if(localStorage.getItem("entwurfsforschung-sprache")==="en")l="en"}catch(e){}document.documentElement.lang=l})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worum es geht: Lässt sich der Stil eines Architekten nachgenerieren? · Arbeitspapier in Vorbereitung</title>
+<style>
+/* VOICE  ruhig und genau, für Architektinnen und Planer
+   IDEA   zwei Generatoren, ein festes Maß, Häuser, die niemand am Bau beteiligt gesehen hat
+   PICTURE Korpus → Generatoren und Kontrollen → Maß ← zurückgehaltene Häuser (getrennt verwahrt)
+   COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Arbeit, Zinnober für die zurückgehaltenen Häuser
+   TYPE   Systemschrift 300/600, Monospace für Kennungen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f3f3f6,#121214);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#4649e114,#9ea0f31f);--blueFill:#4649e1;--red:light-dark(#d6402e,#ff7a6b);--redSoft:light-dark(#d6402e12,#ff7a6b1a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang=de] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=de]:not(html){display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--efz-hoehe,52px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:24ch}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+ul,ol{max-width:72ch;padding-left:1.2em;margin:0 0 12px}
+li{margin-bottom:6px}
+.lead{font-size:18px;color:var(--ink2);max-width:64ch}
+.mono,code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:14px}
+.klein{font-size:14px;color:var(--muted)}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.status{display:inline-block;border:1.5px dashed var(--blue);color:var(--blue);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.sprache{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.sprache button{all:unset;cursor:pointer;padding:4px 12px;color:var(--muted)}
+.sprache button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--soft)}
+.sprache button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.knopf{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.knopf:hover{background:var(--blueSoft)}
+nav.scroll{position:sticky;top:var(--efz-hoehe,52px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;padding:13px 11px;color:var(--ink2);text-decoration:none;font-size:15px}
+nav.scroll a:hover{color:var(--ink)}
+.gitter{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 40px}
+.karte{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.karte p:last-child,.karte ul:last-child{margin-bottom:0}
+.karte.t{border:1.5px dashed var(--red)}
+.hinweis{border-left:3px solid var(--blue);padding:6px 0 6px 14px;margin:12px 0;color:var(--ink2);max-width:72ch}
+table{border-collapse:collapse;width:100%;max-width:820px;font-size:15px;margin:6px 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink2)}
+.tabelle{overflow-x:auto}
+.quellen li{margin-bottom:8px;font-size:15px}
+.fuss{font-size:14px;color:var(--muted)}
+.begriffe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 28px;margin-top:18px;max-width:none}
+.begriffe div{font-size:14px;color:var(--ink2)}
+.begriffe b{display:block;color:var(--ink);font-size:15px}
+/* Bild der Studie: abstrakte Kästen und Pfeile, reflowt auf dem Telefon */
+.bild{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.25fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:0;margin:22px 0 10px}
+.bk{border:2px solid var(--blue);background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink2)}
+.bk b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.bk.voll{background:var(--blueFill);border-color:var(--blueFill);color:#fff}
+.bk.voll b{color:#fff}
+.bk.ctl{border:1.5px dashed var(--muted);background:transparent}
+.bk.t{border:2px dashed var(--red);background:var(--redSoft)}
+.stapel{display:grid;gap:8px}
+.pfeil{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:22px;line-height:1}
+.pfeil.t{color:var(--red)}
+.pfeil .v{display:none}
+@media(max-width:860px){
+ .bild{grid-template-columns:minmax(0,1fr)}
+ .pfeil{height:30px}
+ .pfeil .h{display:none}
+ .pfeil .v{display:inline}
+}
+.stand{border:1.5px solid var(--blue);border-radius:12px;padding:16px 18px;margin-top:22px;max-width:820px}
+.stand h3{color:var(--blue)}
+.stand ul{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <div class="kopfzeile">
+   <span class="status"><span lang="de">Arbeitspapier in Vorbereitung · 27.12.2026</span><span lang="en">Working paper in preparation · 27 December 2026</span></span>
+   <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div>
+  </div>
+  <h1><span lang="de">Lässt sich der Stil eines Architekten nachgenerieren – und woran erkennt man das?</span><span lang="en">Can an architect’s style be regenerated – and how would one tell?</span></h1>
+  <p class="lead"><span lang="de">Eine Studie an den puristischen Häusern von Le Corbusier und Pierre Jeanneret (1922–1931): Eine Regelkette tritt gegen ein Sprachmodell an. Geprüft wird an Häusern, deren Pläne beim Bau der Generatoren, der Regeln und des Maßes niemand gesehen hat.</span><span lang="en">A study of the purist houses of Le Corbusier and Pierre Jeanneret (1922–1931): a rule chain is set against a language model. The test uses houses whose plans nobody saw while the generators, the rules and the measure were built.</span></p>
+  <p class="meta"><span lang="de">Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic · Professur Informatik in Architektur und Urbanistik, Bauhaus-Universität Weimar</span><span lang="en">Prof. Dr. Reinhard König in collaboration with Claude by Anthropic · Chair of Computer Science in Architecture and Urbanism, Bauhaus-Universität Weimar</span></p>
+  <div class="knoepfe">
+   <a class="knopf" href="https://gitlab.uni-weimar.de/infau/lab-projects/wp-style-le-corbusier"><span lang="de">Projekt auf GitLab (Professur) ↗</span><span lang="en">Project on GitLab (chair members) ↗</span></a>
+   <a class="knopf" href="https://entwurfsforschung.de/lab/entwurfsgraph/lecorbusier.html"><span lang="de">Design Graph: Le Corbusier ↗</span><span lang="en">Design Graph: Le Corbusier ↗</span></a>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Abschnitte / Sections">
+ <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
+ <a href="#bild"><span lang="de">Das Bild der Studie</span><span lang="en">The picture</span></a>
+ <a href="#frage"><span lang="de">Was geprüft wird</span><span lang="en">What is tested</span></a>
+ <a href="#ablauf"><span lang="de">Vorgehen</span><span lang="en">Procedure</span></a>
+ <a href="#null"><span lang="de">Wenn kein Treffer</span><span lang="en">If nothing is reached</span></a>
+ <a href="#quellen"><span lang="de">Quellen</span><span lang="en">Sources</span></a>
+</nav>
+
+<section class="band" id="warum">
+ <div class="wrap gitter">
+  <div>
+   <h2><span lang="de">Warum die Frage wichtig ist</span><span lang="en">Why the question matters</span></h2>
+   <p lang="de">Immer öfter heißt es, ein Programm entwerfe „im Stil von …“. Ein überzeugendes Beispiel ist leicht gezeigt. Schwerer ist die Frage, ob ein Generator das zuverlässig kann – auch bei Häusern, die er nie gesehen hat, und bei einer festen Zahl von Versuchen.</p>
+   <p lang="en">More and more often we hear that a program designs “in the style of …”. One convincing example is easy to show. The harder question is whether a generator can do this reliably – also for houses it has never seen, and within a fixed number of attempts.</p>
+   <p lang="de">Diese Studie baut dafür einen fairen Test. Ihr Gegenstand ist der Test selbst, nicht der Sieger.</p>
+   <p lang="en">This study builds a fair test for that. Its subject is the test itself, not the winner.</p>
+  </div>
+  <div>
+   <h3><span lang="de">Für Büros und die Planung</span><span lang="en">For offices and for planning</span></h3>
+   <p lang="de">Ein Büro, das seine eigene Art zu entwerfen weitergeben will, etwa als Hauskatalog oder Typenreihe, steht vor derselben Frage: Gibt der Generator unsere Häuser wieder, oder nur einzelne Glücksfälle? Bauherren und Jurys, denen man „Entwürfe im Stil von …“ zeigt, bekommen eine Liste der Belege, nach denen sie fragen können.</p>
+   <p lang="en">An office that wants to pass on its own way of designing, for instance as a house catalogue or a type series, faces the same question: does the generator reproduce our houses, or only a few lucky cases? Clients and juries who are shown “designs in the style of …” get a list of the evidence they can ask for.</p>
+   <p lang="de">Für die Stadtplanung im engeren Sinn bringt die Studie direkt nichts: Es geht um das einzelne Haus und seine Bauaufgabe.</p>
+   <p lang="en">For urban planning in the narrow sense the study gives nothing directly: it is about the single house and its brief.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="bild">
+ <div class="wrap">
+  <h2><span lang="de">Das Bild der Studie</span><span lang="en">The picture of the study</span></h2>
+  <p lang="de">Zwei Arten zu generieren, dazu Kontrollen, ein festes Maß – und am Ende sieben Häuser, die getrennt verwahrt wurden.</p>
+  <p lang="en">Two ways of generating, controls beside them, one fixed measure – and at the end seven houses that were kept apart.</p>
+  <figure aria-label="Schema der Studie / Diagram of the study" style="margin:0">
+   <div class="bild">
+    <div class="bk">
+     <b><span lang="de">Korpus</span><span lang="en">Corpus</span></b>
+     <span lang="de">17 Häuser und Projekte (1922–1930), in einem einheitlichen Format nachgezeichnet</span><span lang="en">17 houses and projects (1922–1930), redrawn in one common format</span>
+    </div>
+    <div class="pfeil" aria-hidden="true"><span class="h">→</span><span class="v">↓</span></div>
+    <div class="stapel">
+     <div class="bk"><b><span lang="de">Regelkette</span><span lang="en">Rule chain</span></b><span lang="de">feste Regeln und eine Wissenstabelle, am Korpus abgestimmt</span><span lang="en">fixed rules and a knowledge table, calibrated on the corpus</span></div>
+     <div class="bk"><b><span lang="de">Sprachmodell</span><span lang="en">Language model</span></b><span lang="de">schreibt die Hausgeometrie direkt – ohne und mit dem Regelwissen als Text</span><span lang="en">writes the house geometry directly – without and with the rule knowledge as text</span></div>
+     <div class="bk ctl"><b><span lang="de">Kontrollen</span><span lang="en">Controls</span></b><span lang="de">dieselbe Regelkette, eingestellt auf ein Massivhaus bzw. ohne Wissen aus dem Korpus</span><span lang="en">the same rule chain, set to a masonry house or without knowledge from the corpus</span></div>
+    </div>
+    <div class="pfeil" aria-hidden="true"><span class="h">→</span><span class="v">↓</span></div>
+    <div class="bk voll">
+     <b><span lang="de">Das Maß</span><span lang="en">The measure</span></b>
+     <span lang="de">26 Kennzahlen je Haus; daraus ein Abstand zwischen zwei Häusern. Vor dem Test eingefroren.</span><span lang="en">26 key figures per house; from them a distance between two houses. Frozen before the test.</span>
+    </div>
+    <div class="pfeil t" aria-hidden="true"><span class="h">←</span><span class="v">↑</span></div>
+    <div class="bk t">
+     <b><span lang="de">Zurückgehaltene Häuser</span><span lang="en">Withheld houses</span></b>
+     <span lang="de">7 Häuser, deren Pläne niemand gesehen hat, der Generatoren, Regeln oder Maß gebaut hat. Erst nach dem Einfrieren nachgezeichnet.</span><span lang="en">7 houses whose plans nobody who built the generators, rules or measure has seen. Redrawn only after the freeze.</span>
+    </div>
+   </div>
+   <figcaption class="klein" style="max-width:70ch"><span lang="de">Abstraktes Schema, kein Gebäude. Gefragt wird: Kommt ein Generator den zurückgehaltenen Häusern so nahe, wie die Originale einander nahe sind?</span><span lang="en">Abstract diagram, no building. The question is: does a generator come as close to the withheld houses as the originals are to one another?</span></figcaption>
+  </figure>
+  <div class="begriffe">
+   <div lang="de"><b>Regelkette</b>ein Programm, das ein Haus Schritt für Schritt nach festen Regeln aufbaut und Fehler selbst ausbessert.</div>
+   <div lang="en"><b>Rule chain</b>a program that builds a house step by step by fixed rules and repairs its own errors.</div>
+   <div lang="de"><b>Sprachmodell</b>eine KI, die Text schreibt – hier die Beschreibung eines Hauses in Zahlen und Bauteilen.</div>
+   <div lang="en"><b>Language model</b>an AI that writes text – here the description of a house in numbers and building parts.</div>
+   <div lang="de"><b>Kennzahl</b>ein messbares Merkmal eines Hauses, etwa Zahl der Geschosse, Anteil der Dachterrasse oder Glasanteil der Fassade.</div>
+   <div lang="en"><b>Key figure</b>a measurable feature of a house, for example the number of storeys, the share of roof terrace or the share of glass in the façade.</div>
+   <div lang="de"><b>Zurückgehaltenes Haus</b>ein Haus, das bewusst beiseitegelegt wurde, damit es erst im Test vorkommt.</div>
+   <div lang="en"><b>Withheld house</b>a house set aside on purpose, so that it appears only in the test.</div>
+   <div lang="de"><b>Vorab-Festlegung</b>der vor dem Test eingefrorene Plan: was gemessen wird und wie das Ergebnis zu lesen ist.</div>
+   <div lang="en"><b>Pre-registration</b>the plan frozen before the test: what is measured and how the result is to be read.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="frage">
+ <div class="wrap">
+  <h2><span lang="de">Was geprüft wird</span><span lang="en">What will be tested</span></h2>
+  <p class="lead"><span lang="de">Für jedes zurückgehaltene Haus wird gefragt: Liefert ein Generator mindestens einen zulässigen Entwurf, der diesem Haus näher ist als das ähnlichste der 17 Originale?</span><span lang="en">For every withheld house the question is: does a generator deliver at least one admissible design that is closer to this house than the most similar of the 17 originals?</span></p>
+  <p lang="de">„Zulässig“ heißt: Der Entwurf besteht die sechs harten Prüfungen seiner Bauaufgabe (Fläche, Raumprogramm, Höhe, Erschließung, Tageslicht, Baufeld). „Näher“ heißt: um mehr als 0,01 auf der Abstandsskala, die von 0 (gleich) bis 1 reicht. Das Band von 0,01 ist eine feste Vereinbarung, damit kleinste Zufallsunterschiede nicht als Befund zählen.</p>
+  <p lang="en">“Admissible” means: the design passes the six hard checks of its brief (area, programme, height, access, daylight, building field). “Closer” means: by more than 0.01 on the distance scale, which runs from 0 (equal) to 1. The band of 0.01 is a fixed convention, so that the smallest chance differences do not count as findings.</p>
+
+  <h3 style="margin-top:22px"><span lang="de">Treffer, unentschieden, verfehlt</span><span lang="en">Hit, undecided, miss</span></h3>
+  <p lang="de">Jeder Generator läuft fünfmal. Jedes Haus wird zweimal unabhängig nachgezeichnet. Für ein Haus gilt dann:</p>
+  <p lang="en">Every generator runs five times. Every house is redrawn twice, independently. For one house this gives:</p>
+  <ul lang="de">
+   <li><strong>Treffer:</strong> in mindestens 4 von 5 Läufen erreicht, und zwar für beide Nachzeichnungen.</li>
+   <li><strong>Verfehlt:</strong> in mindestens 4 von 5 Läufen deutlich weiter weg oder gar kein zulässiger Entwurf, für beide Nachzeichnungen.</li>
+   <li><strong>Unentschieden:</strong> alles dazwischen.</li>
+  </ul>
+  <ul lang="en">
+   <li><strong>Hit:</strong> reached in at least 4 of 5 runs, for both redrawings.</li>
+   <li><strong>Miss:</strong> clearly farther away, or no admissible design at all, in at least 4 of 5 runs, for both redrawings.</li>
+   <li><strong>Undecided:</strong> everything in between.</li>
+  </ul>
+
+  <h3 style="margin-top:22px"><span lang="de">Drei Prüfsteine</span><span lang="en">Three benchmarks</span></h3>
+  <div class="tabelle">
+   <table>
+    <thead><tr><th></th><th><span lang="de">Frage</span><span lang="en">Question</span></th><th><span lang="de">Mögliche Urteile</span><span lang="en">Possible verdicts</span></th></tr></thead>
+    <tbody>
+     <tr><td><b>B1</b></td><td><span lang="de">Erreicht die Regelkette die zurückgehaltenen Häuser? Bei 7 nutzbaren Häusern sind mindestens 6 Treffer verlangt.</span><span lang="en">Does the rule chain reach the withheld houses? With 7 usable houses at least 6 hits are required.</span></td><td><span lang="de">erfüllt (6 oder 7) · dazwischen · nicht erfüllt (höchstens 2)</span><span lang="en">met (6 or 7) · in between · not met (at most 2)</span></td></tr>
+     <tr><td><b>B2</b></td><td><span lang="de">Kommt die Regelkette näher heran als das Sprachmodell ohne Regelwissen? Verglichen wird je Haus der Median der Abstände aus den fünf Läufen, also der mittlere der fünf Werte.</span><span lang="en">Does the rule chain come closer than the language model without rule knowledge? For each house the median distance over the five runs is compared.</span></td><td><span lang="de">Regelkette näher · Sprachmodell näher · kein durchgehender Unterschied</span><span lang="en">rule chain closer · language model closer · no consistent difference</span></td></tr>
+     <tr><td><b>B3</b></td><td><span lang="de">Hilft dem Sprachmodell das Regelwissen der Regelkette als Text? Vergleich wie bei B2.</span><span lang="en">Does the rule knowledge of the rule chain, given as text, help the language model? Compared as in B2.</span></td><td><span lang="de">mit Wissen näher · ohne Wissen näher · kein durchgehender Unterschied</span><span lang="en">with knowledge closer · without knowledge closer · no consistent difference</span></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p lang="de">Bei B2 und B3 gilt ein Generator für ein Haus nur dann als näher, wenn dieser Median bei beiden Nachzeichnungen um mehr als 0,01 kleiner ist. Für ein Urteil „näher“ muss das bei mindestens 6 von 7 Häusern gelten.</p>
+  <p lang="en">In B2 and B3 a generator counts as closer for a house only if its median distance is smaller by more than 0.01 for both redrawings. A verdict “closer” needs this for at least 6 of 7 houses.</p>
+  <p class="hinweis" lang="de">Alle drei Prüfsteine werden berichtet, was immer sie zeigen. Es gibt keinen Gesamterfolg über alle drei. Sind weniger als fünf Häuser nutzbar, werden alle Zahlen berichtet, aber kein Urteil gefällt. „Kein durchgehender Unterschied“ heißt nicht „gleich gut“.</p>
+  <p class="hinweis" lang="en">All three benchmarks are reported, whatever they show. There is no overall success across the three. If fewer than five houses are usable, all numbers are reported but no verdict is given. “No consistent difference” does not mean “equally good”.</p>
+ </div>
+</section>
+
+<section class="band" id="ablauf">
+ <div class="wrap">
+  <h2><span lang="de">Wie wir vorgehen</span><span lang="en">How we proceed</span></h2>
+  <div class="gitter">
+   <div class="karte">
+    <h3><span lang="de">Der Korpus</span><span lang="en">The corpus</span></h3>
+    <p lang="de">17 Häuser und Projekte der beiden Architekten aus den Jahren 1922 bis 1930, nachgezeichnet mit Geschossen, Zonen, Stützen, Wänden, Öffnungen und Treppen, in Metern. Die Zeichnungen bleiben nicht öffentlich, weil die Werke geschützt sind. Öffentlich ist die Tabelle ihrer Kennzahlen.</p>
+    <p lang="en">17 houses and projects of the two architects from 1922 to 1930, redrawn with levels, zones, columns, walls, openings and stairs, in metres. The drawings stay private because the works are protected. The table of their key figures is public.</p>
+   </div>
+   <div class="karte">
+    <h3><span lang="de">Die Generatoren</span><span lang="en">The generators</span></h3>
+    <p lang="de">Jeder Generator bekommt je Lauf 180 Plätze für Entwürfe: je 60 für drei Bauaufgaben (Villa auf freiem Grundstück, Reihenhaus, Haus in einer Baulücke). Die <b>Regelkette</b> läuft mit fünf festen Startwerten. Das <b>Sprachmodell</b> (Claude Fable 5.2) wird nach den puristischen Häusern Le Corbusiers gefragt, einmal ohne und einmal mit der Wissenstabelle der Regelkette (58 Einträge). Es arbeitet in fünf Durchgängen zu je 15 neuen Sitzungen mit je 12 Entwürfen.</p>
+    <p lang="en">Every generator gets 180 slots for designs per run: 60 for each of three briefs (villa on an open plot, series house, house in a gap site). The <b>rule chain</b> runs with five fixed seeds. The <b>language model</b> (Claude Fable 5.2) is asked for the purist houses of Le Corbusier, once without and once with the knowledge table of the rule chain (58 entries). It works in five cohorts of 15 fresh sessions with 12 designs each.</p>
+   </div>
+   <div class="karte">
+    <h3><span lang="de">Die Kontrollen</span><span lang="en">The controls</span></h3>
+    <p lang="de">Zwei Kontrollen nutzen dieselbe Regelkette: einmal mit allen Regeln auf „Massivhaus“, einmal mit einer neutralen Wissenstabelle, deren Werte nicht aus dem Korpus stammen. Kommen sie den Häusern ebenso nahe, trennt das Maß diese Häuserfamilie nicht von anderen Häusern.</p>
+    <p lang="en">Two controls use the same rule chain: once with every rule set to “masonry house”, once with a neutral knowledge table whose values do not come from the corpus. If they come just as close to the houses, the measure does not separate this family of houses from other houses.</p>
+   </div>
+   <div class="karte">
+    <h3><span lang="de">Das Maß</span><span lang="en">The measure</span></h3>
+    <p lang="de">26 Kennzahlen in sechs Gruppen: Baukörper, Schnitt, Raumprogramm, Tragwerk, Fassade, Wege. Jede Kennzahl zählt gleich. Ihr Maßstab ist die Spannweite der 17 Originale. Der Abstand zweier Häuser ist der Mittelwert ihrer Unterschiede. Das Maß kennt keine Raumfolge, keine Proportion, keine Farbe und keinen Ort.</p>
+    <p lang="en">26 key figures in six groups: volume, section, programme, structure, façade, route. Every key figure counts equally. Its scale is the range of the 17 originals. The distance between two houses is the mean of their differences. The measure knows no sequence of spaces, no proportion, no colour and no site.</p>
+   </div>
+   <div class="karte t">
+    <h3><span lang="de">Die zurückgehaltenen Häuser</span><span lang="en">The withheld houses</span></h3>
+    <p lang="de">Villa Jacquin (1929), Villa Goldenberg (1930), Maison Ternisien (1923–27), Villa Mongermon (1924), Haus Casa Fuerte (1925), Haus-Atelier Dutheil (1926), Haus Ribot (1923). Sie wurden vor dem Test festgelegt, nicht zufällig gezogen; die meisten sind, soweit bekannt, nicht gebaute Projekte. Jacquin und Goldenberg sind eng verwandt; die Ergebnisse werden auch mit beiden als einem Fall berichtet.</p>
+    <p lang="en">Villa Jacquin (1929), Villa Goldenberg (1930), Maison Ternisien (1923–27), Villa Mongermon (1924), Casa Fuerte house (1925), Dutheil house-studio (1926), Ribot house (1923). They were fixed before the test, not drawn at random; most are, as far as we know, unbuilt projects. Jacquin and Goldenberg are closely related; the results are also reported with the two as one case.</p>
+   </div>
+   <div class="karte t">
+    <h3><span lang="de">Nachzeichnen und prüfen</span><span lang="en">Redrawing and checking</span></h3>
+    <p lang="de">Jedes Haus zeichnen zwei KI-Agenten unabhängig voneinander nach. Sie wissen nichts von der Studie und nichts voneinander und sehen weder Entwürfe noch Abstände. Danach vergleicht der Architekt und Autor beide Nachzeichnungen mit der Quelle. Er darf nur Fehler gegen die Quelle nach festen Regeln berichtigen und zeichnet nichts hinzu. Erst dann wird gemessen.</p>
+    <p lang="en">Two AI agents redraw every house independently. They know nothing of the study or of each other and see neither designs nor distances. Then the architect and author compares both redrawings with the source. He may only correct errors against the source, by fixed rules, and draws nothing himself. Only then is anything measured.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:28px"><span lang="de">Vorab festgelegt</span><span lang="en">Fixed in advance</span></h3>
+  <p lang="de">Frage, Maß, Regeln zum Lesen der Ergebnisse und Wortlaut der Urteile wurden am 24.12.2026 eingefroren, bevor ein zurückgehaltenes Haus nachgezeichnet oder vermessen wurde. Die Vorab-Festlegung ist im Register der Vorab-Festlegungen der Professur eingetragen (noch nicht öffentlich). Jede spätere Abweichung steht mit Grund in einer eigenen Liste.</p>
+  <p lang="en">Question, measure, rules for reading the results and the wording of the verdicts were frozen on 24 December 2026, before any withheld house was redrawn or measured. The pre-registration is entered in the chair’s register of pre-registrations (not public yet). Every later deviation is listed with its reason.</p>
+
+  <div class="stand">
+   <h3><span lang="de">Stand der Arbeit · 27.12.2026</span><span lang="en">Where the work stands · 27 December 2026</span></h3>
+   <ul lang="de">
+    <li>Die Entwürfe aller Generatoren und Kontrollen sind erzeugt und eingefroren.</li>
+    <li>Die zurückgehaltenen Häuser werden gerade nachgezeichnet.</li>
+    <li>Gemessen ist noch nichts.</li>
+   </ul>
+   <ul lang="en">
+    <li>The designs of all generators and controls are generated and frozen.</li>
+    <li>The withheld houses are being redrawn.</li>
+    <li>Nothing has been measured yet.</li>
+   </ul>
+   <p lang="de"><b>Eine Abweichung vom Plan:</b> Einige Antworten des Sprachmodells waren länger, als das Modell in einem Stück zurückgeben kann; gespeichert wurde nur ihr letzter Teil. Diese Sitzungen laufen ein zweites Mal. Das wurde entschieden, bevor irgendetwas gemessen war, und das Arbeitspapier zeigt die Auswertung mit und ohne sie.</p>
+   <p lang="en"><b>One deviation from the plan:</b> some answers of the language model were longer than the model can return in one piece; only their last part was stored. These sessions are run once more. This was decided before anything was measured, and the paper will report the evaluation with and without them.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="null">
+ <div class="wrap gitter">
+  <div>
+   <h2><span lang="de">Was ein Ergebnis ohne Treffer bedeuten würde</span><span lang="en">What a null result would mean</span></h2>
+   <ul lang="de">
+    <li><strong>Verfehlt die Regelkette B1,</strong> zeigt das Papier, wo sie scheitert: bei welchen Häusern, Kennzahlen und Bauaufgaben. Das allein beweist nicht, dass sie nur ihre 17 Häuser auswendig kann. Die zurückgehaltenen Häuser sind meist nicht gebaute Projekte, anders dokumentiert und vielleicht mit dem Format nicht darstellbar.</li>
+    <li><strong>Zeigt sich kein durchgehender Unterschied</strong> zwischen Regelkette und Sprachmodell, heißt das weder, dass beide gleich gut sind, noch, dass ausdrückliche Regeln nichts bringen.</li>
+    <li><strong>Liegen die zurückgehaltenen Häuser weit weg vom Korpus,</strong> beschreiben Maß oder Korpus diese 17 Häuser und nicht die ganze Familie. Das schränkt jede andere Aussage ein und wird zuerst berichtet.</li>
+   </ul>
+   <ul lang="en">
+    <li><strong>If the rule chain misses B1,</strong> the paper shows where it fails: which houses, which key figures, which briefs. This alone does not prove that it only knows its 17 houses by heart. The withheld houses are mostly unbuilt projects, documented differently and perhaps not representable in the format.</li>
+    <li><strong>If no consistent difference appears</strong> between rule chain and language model, this does not make them equally good, and it does not show that explicit rules are useless.</li>
+    <li><strong>If the withheld houses lie far from the corpus,</strong> the measure or the corpus describes these 17 houses and not the whole family. This limits every other statement and is reported first.</li>
+   </ul>
+  </div>
+  <div>
+   <h3><span lang="de">Was man in keinem Fall schließen darf</span><span lang="en">What one may not conclude either way</span></h3>
+   <ul lang="de">
+    <li>Dass ein generiertes Haus gute Architektur ist, bewohnbar oder als Werk dieser Architekten erkennbar. Dafür bräuchte es einen eigenen Erkennungstest mit Fachleuten.</li>
+    <li>Von einem Büro, einem Jahrzehnt und wenigen Häusern auf Stile allgemein, auf Gestaltungsregeln oder heutigen Wohnbedarf.</li>
+    <li>Von einem Sprachmodell, einer Fassung und einer Anfrage auf Sprachmodelle allgemein. Das Sprachmodell hat auch die Regeln geschrieben; verglichen werden zwei Arten, es zu nutzen.</li>
+    <li>Welcher Weg für ein Büro billiger ist, und ob ein Büro die Handschrift eines anderen nachahmen darf.</li>
+   </ul>
+   <ul lang="en">
+    <li>That a generated house is good architecture, habitable or recognisable as a work of these architects. That would need a separate recognition test by experts.</li>
+    <li>From one office, one decade and a few houses to styles in general, to design codes or to today’s housing needs.</li>
+    <li>From one language model, one version and one prompt to language models in general. The language model also wrote the rules; what is compared are two ways of using it.</li>
+    <li>Which approach is cheaper for an office, or whether an office may imitate another’s signature.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="quellen">
+ <div class="wrap">
+  <h2><span lang="de">Quellen</span><span lang="en">Sources</span></h2>
+  <h3><span lang="de">Stil als Regelwerk und als Messgröße</span><span lang="en">Style as a rule system and as a measurable quantity</span></h3>
+  <ul class="quellen">
+   <li>Stiny, G.; Mitchell, W. J. (1978): The Palladian Grammar. Environment and Planning B: Planning and Design 5(1), 5–18. <a href="https://doi.org/10.1068/b050005">doi:10.1068/b050005</a></li>
+   <li>Koning, H.; Eizenberg, J. (1981): The Language of the Prairie: Frank Lloyd Wright’s Prairie Houses. Environment and Planning B: Planning and Design 8(3), 295–323. <a href="https://doi.org/10.1068/b080295">doi:10.1068/b080295</a></li>
+   <li>Flemming, U. (1987): More Than the Sum of Parts: The Grammar of Queen Anne Houses. Environment and Planning B: Planning and Design 14(3), 323–350. <a href="https://doi.org/10.1068/b140323">doi:10.1068/b140323</a></li>
+   <li>Duarte, J. P. (2001): Customizing mass housing: a discursive grammar for Siza’s Malagueira houses. PhD thesis, Massachusetts Institute of Technology. <a href="https://hdl.handle.net/1721.1/8189">hdl:1721.1/8189</a></li>
+   <li>Duarte, J. P. (2005a): A discursive grammar for customizing mass housing: the case of Siza’s houses at Malagueira. Automation in Construction 14(2), 265–275. <a href="https://doi.org/10.1016/j.autcon.2004.07.013">doi:10.1016/j.autcon.2004.07.013</a></li>
+   <li>Duarte, J. P. (2005b): Towards the Mass Customization of Housing: The Grammar of Siza’s Houses at Malagueira. Environment and Planning B: Planning and Design 32(3), 347–380. <a href="https://doi.org/10.1068/b31124">doi:10.1068/b31124</a></li>
+   <li>Benrós, D.; Duarte, J. P.; Hanna, S. (2012): A New Palladian Shape Grammar: A Subdivision Grammar as alternative to the Palladian Grammar. International Journal of Architectural Computing 10(4), 521–540. <a href="https://doi.org/10.1260/1478-0771.10.4.521">doi:10.1260/1478-0771.10.4.521</a></li>
+   <li>Benrós, D.; Hanna, S.; Duarte, J. P. (2014): A Generic Shape Grammar for the Palladian Villa, Malagueira House, and Prairie House. In: Gero, J. S. (ed.): Design Computing and Cognition ’12, 321–340. Springer. <a href="https://doi.org/10.1007/978-94-017-9112-0_18">doi:10.1007/978-94-017-9112-0_18</a></li>
+   <li>Chan, C.-S. (1994): Operational Definitions of Style. Environment and Planning B: Planning and Design 21(2), 223–246. <a href="https://doi.org/10.1068/b210223">doi:10.1068/b210223</a></li>
+   <li>Chan, C.-S. (2000): Can style be measured? Design Studies 21(3), 277–291. <a href="https://doi.org/10.1016/S0142-694X(99)00011-3">doi:10.1016/S0142-694X(99)00011-3</a></li>
+  </ul>
+  <h3><span lang="de">Generatoren messen</span><span lang="en">Measuring generators</span></h3>
+  <ul class="quellen">
+   <li>Naeem, M. F.; Oh, S. J.; Uh, Y.; Choi, Y.; Yoo, J. (2020): Reliable Fidelity and Diversity Metrics for Generative Models. Proceedings of the 37th International Conference on Machine Learning, PMLR 119, 7176–7185. <a href="https://proceedings.mlr.press/v119/naeem20a.html">proceedings.mlr.press/v119/naeem20a.html</a></li>
+   <li>Gower, J. C. (1971): A General Coefficient of Similarity and Some of Its Properties. Biometrics 27(4), 857–871. <a href="https://doi.org/10.2307/2528823">doi:10.2307/2528823</a></li>
+  </ul>
+  <h3><span lang="de">Regelwerke und generative KI</span><span lang="en">Rule systems and generative AI</span></h3>
+  <ul class="quellen">
+   <li>Carpo, M. (2026): From shape grammars to machine learning: a plea for the neuro-symbolic approach to generative AI. Architectural Intelligence 5, article 25. <a href="https://doi.org/10.1007/s44223-026-00129-3">doi:10.1007/s44223-026-00129-3</a></li>
+   <li>Shea, K.; Stanković, T.; Agrawal, A.; Cagan, J.; McComb, C. (2025): Expanding the Generative Power of Large Language Models for Design Through Formal Design Grammars and Languages. Journal of Computing and Information Science in Engineering 25(12), article 120802. <a href="https://doi.org/10.1115/1.4070095">doi:10.1115/1.4070095</a></li>
+   <li>Quattrini, R.; Pieruccini, P.; D’Alessio, M.; Clini, P. (2026): From Treatise’s Geometry to an AI-Driven Procedural Framework for Shape Grammars. Nexus Network Journal 28, 727–758. <a href="https://doi.org/10.1007/s00004-026-00893-9">doi:10.1007/s00004-026-00893-9</a></li>
+   <li>Lee, J.-K.; Yoo, Y.; Cha, S. H. (2024): Generative early architectural visualizations: incorporating architect’s style-trained models. Journal of Computational Design and Engineering 11(5), 40–59. <a href="https://doi.org/10.1093/jcde/qwae065">doi:10.1093/jcde/qwae065</a></li>
+   <li>Lara, L.; Milios, A.; Luo, Z.; Sharma, A.; Luo, G. Y.; Beckham, C.; Golemo, F.; Pal, C. (2026): Generative Floor Plan Design with LLMs via Reinforcement Learning with Verifiable Rewards. Findings of the Association for Computational Linguistics: ACL 2026, 26612–26627. <a href="https://doi.org/10.18653/v1/2026.findings-acl.1326">doi:10.18653/v1/2026.findings-acl.1326</a></li>
+  </ul>
+  <h3><span lang="de">Quellen der Häuser</span><span lang="en">Sources of the houses</span></h3>
+  <ul class="quellen">
+   <li>Le Corbusier; Jeanneret, P.: Œuvre complète 1910–1929, vol. 1, ed. W. Boesiger and O. Stonorov. Zürich: Les Éditions d’Architecture.</li>
+   <li>Park, S. (2012): Le Corbusier Redrawn: The Houses. New York: Princeton Architectural Press. ISBN 978-1-61689-068-1.</li>
+   <li>Zaparaín Hernández, F. (2024): Savoye as built: análisis proyectual de planimetría, estructura, detalles e instalaciones. Valladolid: Ediciones Universidad de Valladolid. ISBN 978-84-1320-283-9. <a href="https://uvadoc.uva.es/handle/10324/66393">uvadoc.uva.es/handle/10324/66393</a></li>
+   <li>Bohrer, M. L. (2025): Maison Citrohan: La Réflexion en Action et les processus de conception de Le Corbusier. LC. Revue de recherches sur Le Corbusier 11, 74–97. <a href="https://doi.org/10.4995/lc.2025.23317">doi:10.4995/lc.2025.23317</a></li>
+   <li lang="de">Für die zurückgehaltenen Häuser: die Projektseiten der Fondation Le Corbusier und, für Maison Ternisien, die Œuvre complète, Bd. 1.</li>
+   <li lang="en">For the withheld houses: the project pages of the Fondation Le Corbusier and, for Maison Ternisien, the Œuvre complète, vol. 1.</li>
+  </ul>
+  <p class="klein"><span lang="de">Die Werke sind geschützt. Diese Seite zeigt deshalb kein Bild, keinen Plan und keine Zeichnung eines Gebäudes.</span><span lang="en">The works are protected. This page therefore shows no image, plan or drawing of any building.</span></p>
+ </div>
+</section>
+
+<footer class="band fuss">
+ <div class="wrap">
+  <p lang="de">Arbeitspapier in Vorbereitung – Ergebnisse folgen. Text und Schema: Prof. Dr. Reinhard König in Zusammenarbeit mit Claude von Anthropic. Lizenz CC BY 4.0.</p>
+  <p lang="en">Working paper in preparation – results follow. Text and diagram: Prof. Dr. Reinhard König in collaboration with Claude by Anthropic. Licence CC BY 4.0.</p>
+ </div>
+</footer>
+
+<script>
+(function(){
+ var setze=function(l){document.documentElement.lang=l;try{localStorage.setItem("entwurfsforschung-sprache",l)}catch(e){}
+  document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l)})};
+ document.querySelectorAll(".sprache button").forEach(function(b){b.addEventListener("click",function(){setze(b.dataset.l)})});
+ setze(document.documentElement.lang==="en"?"en":"de");
+})();
+</script>
+</body>
+</html>
