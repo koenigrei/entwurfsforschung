@@ -14,8 +14,8 @@ auslösen. Zugang wie deploy.py: ../deploy.local.json.
 derselbe Post wie im Lauf des Tages, mit Video, wenn der Bericht eines hat. Ist der Bericht dort schon erschienen, wird
 abgelehnt. --trocken prüft alles bis zum Post, ohne Schlüssel und ohne Plattform-Aufruf.
 
-„linkedin-token“ trägt ein neues LinkedIn-Token ein (alle 60 Tage, Anleitung AutoPublish/PLATTFORMEN.md): Die Eingabe
-bleibt unsichtbar, das Token geht nur per SSH an den Server. Der prüft es bei LinkedIn und speichert es samt Ablaufdatum
+„linkedin-token“ trägt ein neues LinkedIn-Token ein (alle 60 Tage, Anleitung AutoPublish/PLATTFORMEN.md): Es kommt aus
+der Zwischenablage (sonst unsichtbare Eingabe) und geht nur per SSH an den Server. Der prüft es bei LinkedIn und speichert es samt Ablaufdatum
 in ~/autopublish/geheim.env; ein ungültiges Token oder eines von einem anderen Konto ändert nichts.
 """
 from __future__ import annotations
@@ -31,13 +31,37 @@ from sync import _ssh_aufruf, _sauber  # noqa: E402
 AP_SH = "~/autopublish/ap.sh"
 
 
+def _zwischenablage() -> str:
+    """Inhalt der Windows-Zwischenablage (PowerShell Get-Clipboard), leer, wenn das nicht geht."""
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], capture_output=True, timeout=20)
+        return r.stdout.decode("utf-8", "replace").strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _sieht_aus_wie_token(s: str) -> bool:
+    return len(s) >= 40 and not any(c.isspace() for c in s)
+
+
 def linkedin_token() -> int:
-    token = getpass.getpass("Neues LinkedIn-Token einfügen (bleibt unsichtbar), dann Enter: ").strip()
-    if not token:
-        print("Nichts eingegeben, nichts geändert.")
-        return 2
+    """Das Token kommt aus der Zwischenablage (im Token-Generator kopieren, dann diesen Befehl starten). Steht dort keins,
+    fragt der Befehl danach; die Eingabe bleibt unsichtbar. Das Token wird nie angezeigt."""
+    token = _zwischenablage()
+    if _sieht_aus_wie_token(token):
+        print(f"Token aus der Zwischenablage gelesen ({len(token)} Zeichen). Der Server prüft es bei LinkedIn …")
+    else:
+        print("In der Zwischenablage steht kein Token. Bitte im Token-Generator den Kopier-Knopf drücken und den Befehl")
+        print("noch einmal starten, oder das Token jetzt einfügen (bleibt unsichtbar) und Enter drücken.")
+        token = getpass.getpass("Token: ").strip()
+        if not token:
+            print("Nichts eingegeben, nichts geändert.")
+            return 2
     r = subprocess.run(_ssh_aufruf(f"{AP_SH} linkedin-token"), input=(token + "\n").encode("utf-8"), capture_output=True)
     print(_sauber(r.stdout + r.stderr).replace(token, "***"))
+    if r.returncode == 0:
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value ' '"], capture_output=True)
+        print("Zwischenablage geleert.")
     return r.returncode
 
 
