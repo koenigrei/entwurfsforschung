@@ -475,7 +475,22 @@ def auswahl_build(build: Path) -> dict[str, Path]:
 
 # ── Befehle ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+PRUEFE_BERICHTE = ("import json; from pathlib import Path; from autopublish.berichte import lade_berichte; "
+                   "print(json.dumps(lade_berichte(Path('.'), pruefe_medien=True)[1], ensure_ascii=False))")
+
+
+def pruefe_berichte() -> None:
+    """Bricht ab, wenn ein Bericht des Disseminators Fehler hat: Der Viewer ließe ihn sonst still weg, und der Lauf postete
+    ihn nicht (27.12.2026: ein Bluesky-Text mit 301 Zeichen fiel so unbemerkt aus der Sammlung)."""
+    r = subprocess.run([_autopublish_python(), "-c", PRUEFE_BERICHTE], cwd=AUTOPUBLISH, capture_output=True,
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    fehler = json.loads(r.stdout.decode("utf-8") or "{}") if r.returncode == 0 else {"Prüfung": r.stderr.decode("utf-8", "replace")[-500:]}
+    if fehler:
+        sys.exit("Upload abgebrochen, Berichte mit Fehlern:\n" + "\n".join(f"  {d}: {g}" for d, g in fehler.items()))
+
+
 def hochladen() -> None:
+    pruefe_berichte()
     hole()
     build = bauen()
     print("hochladen:", flush=True)
