@@ -1,0 +1,227 @@
+{
+ "prereg": "f0778f4999ca941c2a5dde88361135af1a52f7375f89998a31845f554c7e6a40",
+ "sets": "0b07347695c3fa0c850a699bdb5e816d97c9401ab75327e870b03a49637032ae",
+ "frozenAt": "2026-12-28T10:12:29.472Z",
+ "kits": [
+  {
+   "kit": "jacquin_1929_A",
+   "sha256": "8fd5d46db81d40ae9c0294a0aa78f208421b200ed4f635d88cb602e03c3119d3"
+  },
+  {
+   "kit": "jacquin_1929_B",
+   "sha256": "516ac78961da52238a67b325e13718c44058462c017512b322a996c9d71cefa5"
+  },
+  {
+   "kit": "goldenberg_1930_A",
+   "sha256": "cda9f5ee58d9d03542a7ac6bb0e7e9cfc0faf5e0434e405357a1a3d073d94a3a"
+  },
+  {
+   "kit": "goldenberg_1930_B",
+   "sha256": "8d0087bfa2709e64965385225dbd70df5f445ba00bf2eadc4a83735dd031d8fb"
+  },
+  {
+   "kit": "ternisien_1923_A",
+   "sha256": "c4274b947c8a4902a1ef95b0d99825bfad08957a215c0357f81a306850551fc4"
+  },
+  {
+   "kit": "ternisien_1923_B",
+   "sha256": "a8fe9e3ff2e2a9c728cbb7add944f4ee9ebde307ac0b9678d29c5312799fd1e6"
+  },
+  {
+   "kit": "mongermon_1924_A",
+   "sha256": "5c222b3114caefdee40a13e01f5f4e91e208361390c99f851439a290abecf750"
+  },
+  {
+   "kit": "mongermon_1924_B",
+   "sha256": "3b546c3269ff76335e4cdb16b4dddd468007bb1434839a596e0cbf8a30fff013"
+  },
+  {
+   "kit": "casa_fuerte_1925_A",
+   "sha256": "213ae032afcb85e1e14f2daa1ddface772fbff5b392f9f1ac2c36c5d374afc02"
+  },
+  {
+   "kit": "casa_fuerte_1925_B",
+   "sha256": "050e0af9ee0a9e5f24bd2e6081e2cdc330aafb869af9be77e68c497aeba4d41f"
+  },
+  {
+   "kit": "dutheil_1926_A",
+   "sha256": "2baeba1c0c547a02b89f051bcb93a54a2072a9998e31e43c941be87851568975"
+  },
+  {
+   "kit": "dutheil_1926_B",
+   "sha256": "188a779455ae905a108563530b5ca2b4fe2d376a60ae75d9ba3ce80d6b943570"
+  },
+  {
+   "kit": "ribot_1923_A",
+   "sha256": "261944f7585a4222b1cffca888dc62506a75361ee861eb371b7fa44acafb1c9a"
+  },
+  {
+   "kit": "ribot_1923_B",
+   "sha256": "7b9eb2caf8c150a40541a769485bd42a400a456d68a7d582429bcd2da7a83529"
+  }
+ ],
+ "files": [
+  {
+   "file": "casa_fuerte_1925_A.REPORT.md",
+   "sha256": "09c386c7a5354a1d911d7df450f96da2fa3b9b243ad17423491b1280f2423739"
+  },
+  {
+   "file": "casa_fuerte_1925_A.json",
+   "sha256": "bd40f3fa03cf4af0ee8e503bf689ee4a9b647a9e039db9b11fcb602d5d3ed110"
+  },
+  {
+   "file": "casa_fuerte_1925_B.REPORT.md",
+   "sha256": "005be26be963a1add22d03a3afdc3a7573d176d37920e010f5c124f721a7bd62"
+  },
+  {
+   "file": "casa_fuerte_1925_B.json",
+   "sha256": "70d0e3a3402d8fb0fbf8b54e27ba1d1212f7431809640138ab7412232ac4684e"
+  },
+  {
+   "file": "dispositions.json",
+   "sha256": "c546022d507f3d57639f19d934a45614fe93d12373ad5474ad350fcfe03a2b6f"
+  },
+  {
+   "file": "dutheil_1926_A.REPORT.md",
+   "sha256": "aa7cf3dc1d132fe34d93fc793d56a8327693fbbceff92e9ff404c4a47d805177"
+  },
+  {
+   "file": "dutheil_1926_A.json",
+   "sha256": "c00356abcb67fa57d39488b63815e0ce5cfdab669d08519a37f544ff17bb276d"
+  },
+  {
+   "file": "dutheil_1926_B.REPORT.md",
+   "sha256": "996f8a7111eebcafc689c78bd10282347b2e04cedd8c4f66baa77248713d91a5"
+  },
+  {
+   "file": "dutheil_1926_B.json",
+   "sha256": "945890d025716f15e64430114872075652c1463e2bf0cc6f9aab73f253e884ca"
+  },
+  {
+   "file": "goldenberg_1930_A.REPORT.md",
+   "sha256": "b5f6c5e7329b8954de739b1cec6b611ca5c302b9e43bdb7fd5e6bcf01a9a9243"
+  },
+  {
+   "file": "goldenberg_1930_A.json",
+   "sha256": "91d5e01111cc2402624a0809f01c0f290337a94222422cb91327e7381a3834b5"
+  },
+  {
+   "file": "goldenberg_1930_B.REPORT.md",
+   "sha256": "81e82b211bdd75c20efc11fa6983d90e8371d7a23451d53b3d3fe853b0b26b3e"
+  },
+  {
+   "file": "goldenberg_1930_B.json",
+   "sha256": "c7ca3af33abfef016759aa752e6456348d1c763d76d76300f97cef14d821f584"
+  },
+  {
+   "file": "jacquin_1929_A.REPORT.md",
+   "sha256": "94dd6fcb661396b1e19623991be7bbc16fedf4fb27728bf4c38cff0d4baeb8aa"
+  },
+  {
+   "file": "jacquin_1929_A.json",
+   "sha256": "0d52946f85820720cee028439827b49ca49a3bfe0dc01e646607625817ee0b7d"
+  },
+  {
+   "file": "jacquin_1929_B.REPORT.md",
+   "sha256": "0932a1ec617c3ef66dbfaf7263c7ad71bdc2f74933bb7780264b31b1ed2410e9"
+  },
+  {
+   "file": "jacquin_1929_B.json",
+   "sha256": "400805a98debdbf73e0dadd2b0c65c79edbfe8a0120d560042aa4f9b1ab48937"
+  },
+  {
+   "file": "mongermon_1924_A.REPORT.md",
+   "sha256": "fab12cee86accb3ef10919a5a4057c0e3195b7430db015a0e996a0c852f7de7b"
+  },
+  {
+   "file": "mongermon_1924_A.json",
+   "sha256": "6304e70ab6c6a6dedd4635053aa49d0f338d71d46e628c9077c534a817922d98"
+  },
+  {
+   "file": "mongermon_1924_B.REPORT.md",
+   "sha256": "a3040da8ace3d94cf8609fffb43d09ce0833975d338c92cb3101db3717d5557e"
+  },
+  {
+   "file": "mongermon_1924_B.json",
+   "sha256": "34275855c99e8e949e4edec3dac26d55e92c93a8ad3ad7766575261bf1fa0495"
+  },
+  {
+   "file": "ribot_1923_A.REPORT.md",
+   "sha256": "286619fa1cadd79872741d3cdda88f1624ce8166343e54c5eb0bfa0023660153"
+  },
+  {
+   "file": "ribot_1923_A.json",
+   "sha256": "049f745173a27c4a3ca20fb986e85d1d7e80dc22263ad28e28c78447743bfefa"
+  },
+  {
+   "file": "ribot_1923_B.REPORT.md",
+   "sha256": "87d95fab7fdde5e62f42f5838fc0e316e598cc16fc1976face9a963936a6f9ea"
+  },
+  {
+   "file": "ribot_1923_B.json",
+   "sha256": "bf7baf666527d94e8a035fc6eab37c62c1e9d0ba9a6e51f6ad5be32433b0dd71"
+  },
+  {
+   "file": "ternisien_1923_A.REPORT.md",
+   "sha256": "ee969a0b1012ab3bad798567344f5a774522b99c2acff8d27565b2e7a4ca26f2"
+  },
+  {
+   "file": "ternisien_1923_A.json",
+   "sha256": "5f985f5937ad9cf5ea6be66660326b7542d285d04e4ee8bc30d764bc05fc0515"
+  },
+  {
+   "file": "ternisien_1923_B.REPORT.md",
+   "sha256": "36563a58d89978277ef7fcfcde486f9bd99010636620f46cbb078c9a218dc1e8"
+  },
+  {
+   "file": "ternisien_1923_B.json",
+   "sha256": "de3b9288c809dd6efa85bcce7fabed15f6f247e3d62686437e11cd1b8e8c9524"
+  }
+ ],
+ "usable": [
+  "jacquin_1929",
+  "goldenberg_1930",
+  "ternisien_1923",
+  "mongermon_1924",
+  "casa_fuerte_1925",
+  "dutheil_1926",
+  "ribot_1923"
+ ],
+ "dispositions": {
+  "jacquin_1929": {
+   "usable": true,
+   "reason": null,
+   "estimated": true
+  },
+  "goldenberg_1930": {
+   "usable": true,
+   "reason": null,
+   "estimated": true
+  },
+  "ternisien_1923": {
+   "usable": true,
+   "reason": null,
+   "estimated": true
+  },
+  "mongermon_1924": {
+   "usable": true,
+   "reason": null,
+   "estimated": false
+  },
+  "casa_fuerte_1925": {
+   "usable": true,
+   "reason": null,
+   "estimated": false
+  },
+  "dutheil_1926": {
+   "usable": true,
+   "reason": null,
+   "estimated": false
+  },
+  "ribot_1923": {
+   "usable": true,
+   "reason": null,
+   "estimated": true
+  }
+ }
+}

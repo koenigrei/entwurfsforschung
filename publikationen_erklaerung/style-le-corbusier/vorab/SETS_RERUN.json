@@ -1,0 +1,389 @@
+{
+ "deviation": "D1",
+ "prereg": "f0778f4999ca941c2a5dde88361135af1a52f7375f89998a31845f554c7e6a40",
+ "appTree": "80e01c128f83c5bd2852f24626a224a0f18418b2e5410ffcbac138d98a73f1b5",
+ "corpus": "fadc534f1401bf1f",
+ "registeredSets": "0b07347695c3fa0c850a699bdb5e816d97c9401ab75327e870b03a49637032ae",
+ "frozenAt": "2026-12-27T22:54:09.427Z",
+ "sets": [
+  {
+   "generator": "LM-K",
+   "run": "lmk-c1",
+   "file": "LM-K/lmk-c1.json.gz",
+   "sha256": "efc0a2d34090abac6846cb615a0619b656a444f7fdc8b11fddd8383b77244694",
+   "checksum": "e19724c138611e00",
+   "scheduled": 180,
+   "complete": true,
+   "admissible": 179,
+   "statusCount": {
+    "admissible": 179,
+    "not admissible": 1,
+    "design unreadable": 0,
+    "not returned": 0,
+    "answer unreadable": 0,
+    "session lost": 0,
+    "not run": 0
+   },
+   "registered": {
+    "admissible": 155,
+    "statusCount": {
+     "admissible": 155,
+     "not admissible": 1,
+     "design unreadable": 0,
+     "not returned": 0,
+     "answer unreadable": 24,
+     "session lost": 0,
+     "not run": 0
+    }
+   },
+   "sessions": [
+    9,
+    15
+   ],
+   "rerun": [
+    {
+     "file": "s09.json",
+     "sha256": "d9bd34bf7b1c18828803733264005736c2e3cb567210de2d45b3cf40d901c187"
+    },
+    {
+     "file": "s09.start1.json",
+     "sha256": "170ef83b4aa3c082c81261e7df36dc7de1ec1570d03777661f36a84f7d8eabf1"
+    },
+    {
+     "file": "s09.stream1.jsonl",
+     "sha256": "8fdc9d58df26259d36c33f6c307b71d311bc32360517270f7c45485d3579ea3c"
+    },
+    {
+     "file": "s15.json",
+     "sha256": "c3efb0f26498a921d87bcdee820c1d52f14d95a991c89f9efdbf3407e3a0faf9"
+    },
+    {
+     "file": "s15.start1.json",
+     "sha256": "96720579dd82c73703804fa0ddea89a7afbf4ca5b96130eaa551e4b6dfa209ba"
+    },
+    {
+     "file": "s15.stream1.jsonl",
+     "sha256": "f2ca6e41306589324d7604aafa835123e15767da779cebaba43bcbba1721a07b"
+    }
+   ]
+  },
+  {
+   "generator": "LM-K",
+   "run": "lmk-c2",
+   "file": "LM-K/lmk-c2.json.gz",
+   "sha256": "7f38bc4b34b3b03f3fd78b4bbdfcc8d7680937d185d5fa2e7eb27537a3748ac0",
+   "checksum": "74442722c33a19fb",
+   "scheduled": 180,
+   "complete": true,
+   "admissible": 180,
+   "statusCount": {
+    "admissible": 180,
+    "not admissible": 0,
+    "design unreadable": 0,
+    "not returned": 0,
+    "answer unreadable": 0,
+    "session lost": 0,
+    "not run": 0
+   },
+   "registered": {
+    "admissible": 156,
+    "statusCount": {
+     "admissible": 156,
+     "not admissible": 0,
+     "design unreadable": 0,
+     "not returned": 0,
+     "answer unreadable": 24,
+     "session lost": 0,
+     "not run": 0
+    }
+   },
+   "sessions": [
+    7,
+    13
+   ],
+   "rerun": [
+    {
+     "file": "s07.json",
+     "sha256": "cc72dc5aa159c7231a458339ff5948827d77dd63206454dd7539f07827fe9acd"
+    },
+    {
+     "file": "s07.start1.json",
+     "sha256": "c5ed5009b6bfc6e34034640e879475123d7ce03314c6ea91e6719b8930c55fa0"
+    },
+    {
+     "file": "s07.stream1.jsonl",
+     "sha256": "004ea9d8c775a056059e248877ce970a4e80d090a966c25827f4e15317c81ea2"
+    },
+    {
+     "file": "s13.json",
+     "sha256": "c0b98f6ccb6846e9c7692a8beb29e4c93913fa3c47c9029b0c4488e74363313f"
+    },
+    {
+     "file": "s13.start1.json",
+     "sha256": "4ce37e0652da81f42bba7027e2baab0fea70d6291bd8dea6bcfd4105a23cc34c"
+    },
+    {
+     "file": "s13.stream1.jsonl",
+     "sha256": "246140aa6c2946f4264f1e430b0d7a8c7ae102309212500aaab772a29f82f8fb"
+    }
+   ]
+  },
+  {
+   "generator": "LM-0",
+   "run": "lm0-c3",
+   "file": "LM-0/lm0-c3.json.gz",
+   "sha256": "9a3777db63c67d867b69655d57020d5399bca390c2f18917fd96827960e5e8f4",
+   "checksum": "d19576fd48fb5be9",
+   "scheduled": 180,
+   "complete": true,
+   "admissible": 179,
+   "statusCount": {
+    "admissible": 179,
+    "not admissible": 1,
+    "design unreadable": 0,
+    "not returned": 0,
+    "answer unreadable": 0,
+    "session lost": 0,
+    "not run": 0
+   },
+   "registered": {
+    "admissible": 167,
+    "statusCount": {
+     "admissible": 167,
+     "not admissible": 1,
+     "design unreadable": 0,
+     "not returned": 0,
+     "answer unreadable": 12,
+     "session lost": 0,
+     "not run": 0
+    }
+   },
+   "sessions": [
+    9
+   ],
+   "rerun": [
+    {
+     "file": "s09.json",
+     "sha256": "734e28856ba54dae4dac581843ca9802f8f7395f248dfe720c621e07872de68e"
+    },
+    {
+     "file": "s09.start1.json",
+     "sha256": "80e2806471b458de556a1c9dc9443e77378408208b9a810ff65e17063b8c8986"
+    },
+    {
+     "file": "s09.stream1.jsonl",
+     "sha256": "1264c2286dda0b86e3dc923e1d049f2b0450b7c8124d8169c18ef0b00b0d399c"
+    }
+   ]
+  },
+  {
+   "generator": "LM-K",
+   "run": "lmk-c3",
+   "file": "LM-K/lmk-c3.json.gz",
+   "sha256": "e02bd7d8e4e54898216c70147d8981780dd3175f6702b001bdcbeadc39eb15bb",
+   "checksum": "d42767319be4894f",
+   "scheduled": 180,
+   "complete": true,
+   "admissible": 180,
+   "statusCount": {
+    "admissible": 180,
+    "not admissible": 0,
+    "design unreadable": 0,
+    "not returned": 0,
+    "answer unreadable": 0,
+    "session lost": 0,
+    "not run": 0
+   },
+   "registered": {
+    "admissible": 144,
+    "statusCount": {
+     "admissible": 144,
+     "not admissible": 0,
+     "design unreadable": 0,
+     "not returned": 0,
+     "answer unreadable": 36,
+     "session lost": 0,
+     "not run": 0
+    }
+   },
+   "sessions": [
+    1,
+    9,
+    13
+   ],
+   "rerun": [
+    {
+     "file": "s01.json",
+     "sha256": "dd415ebb12f62741191431f2a0bb4cbc8606047bd50193eb5d3fdb2c2027d2a2"
+    },
+    {
+     "file": "s01.start1.json",
+     "sha256": "79ce386f0b7fa0609a914a54fd516060e64099632d092326d4718969c3f77441"
+    },
+    {
+     "file": "s01.stream1.jsonl",
+     "sha256": "74687c17eba30f6ddee73094cf980830d43e3194d8113ef353457f36f204c6da"
+    },
+    {
+     "file": "s09.json",
+     "sha256": "df8c8e9e8489ebbb1c80b997ccb069a60d93dd558af63f5b9840edac84f0702c"
+    },
+    {
+     "file": "s09.start1.json",
+     "sha256": "d232d8ee461ed28aa91509286bded53c6d79a8cc043af68b98fbe57dc473e4c2"
+    },
+    {
+     "file": "s09.stream1.jsonl",
+     "sha256": "af4faba23ee79433af679d7105319e75c586837d302328b2a9762da9bc3e6ebb"
+    },
+    {
+     "file": "s13.json",
+     "sha256": "ca83630c3512a7b1292ac03a0ecbc24a2f96540802ce4fbf7ac9772abacaf453"
+    },
+    {
+     "file": "s13.start1.json",
+     "sha256": "1454bc4e4e3cde89e28331498d7cad1f7730a50cbe4f66f4f57ca5a90c33edc9"
+    },
+    {
+     "file": "s13.stream1.jsonl",
+     "sha256": "89de5896f5b7958c41cf076c2a54d5a43c81c5dd6395d533e090302b0fa00b1d"
+    }
+   ]
+  },
+  {
+   "generator": "LM-K",
+   "run": "lmk-c4",
+   "file": "LM-K/lmk-c4.json.gz",
+   "sha256": "6cf5807df3c542fb731fc5d6dcd88f8b37ae724796f7cb5d03a4bc0bd63d2c30",
+   "checksum": "726d7ea50ac53b66",
+   "scheduled": 180,
+   "complete": true,
+   "admissible": 173,
+   "statusCount": {
+    "admissible": 173,
+    "not admissible": 7,
+    "design unreadable": 0,
+    "not returned": 0,
+    "answer unreadable": 0,
+    "session lost": 0,
+    "not run": 0
+   },
+   "registered": {
+    "admissible": 139,
+    "statusCount": {
+     "admissible": 139,
+     "not admissible": 5,
+     "design unreadable": 0,
+     "not returned": 0,
+     "answer unreadable": 36,
+     "session lost": 0,
+     "not run": 0
+    }
+   },
+   "sessions": [
+    1,
+    4,
+    5
+   ],
+   "rerun": [
+    {
+     "file": "s01.json",
+     "sha256": "5d75a202a3369da74782016d56fcf63cafdf08357c9126f519c8541e740039b1"
+    },
+    {
+     "file": "s01.start1.json",
+     "sha256": "7de922b19294b3cb56c865b8aba4999070c76de2ff5c1af65294423edbb57c57"
+    },
+    {
+     "file": "s01.stream1.jsonl",
+     "sha256": "04d521c344f2a3b72350f4e30fd05c06b1ae41aed2d9f8601e7e68a1c2ca8705"
+    },
+    {
+     "file": "s04.json",
+     "sha256": "1038c45fbf15811cf367df835dfbaf2e1e2a43fe1230d58afc894aa603c373cf"
+    },
+    {
+     "file": "s04.start1.json",
+     "sha256": "5fc2b3dcbb99c2fa32f022492e998f3a86555205bb440a8c7510b7539f89a046"
+    },
+    {
+     "file": "s04.stream1.jsonl",
+     "sha256": "e08c6703072f4df3b80ced99029df8946f8d65e9acefc9006eb1c54e05417684"
+    },
+    {
+     "file": "s05.json",
+     "sha256": "8d1a2906792f607e9a156eba8d58a70c0d86bfee622b70cbf2c82045e3f852d6"
+    },
+    {
+     "file": "s05.start1.json",
+     "sha256": "35ca17c3ac00525bb1aa4f1ea12ecd791b57c617d65cf1463ddb08e9470c1f82"
+    },
+    {
+     "file": "s05.stream1.jsonl",
+     "sha256": "ab84d9fb11daab215248f0dd053b908600b30c9f117457119952513c1bbf9fbf"
+    }
+   ]
+  },
+  {
+   "generator": "LM-K",
+   "run": "lmk-c5",
+   "file": "LM-K/lmk-c5.json.gz",
+   "sha256": "cf4b9108b1fae019b47bbf78e3090c9f66ca774b104eeb8495da1a4843ba8dc0",
+   "checksum": "8cdb343026f5344b",
+   "scheduled": 180,
+   "complete": true,
+   "admissible": 178,
+   "statusCount": {
+    "admissible": 178,
+    "not admissible": 2,
+    "design unreadable": 0,
+    "not returned": 0,
+    "answer unreadable": 0,
+    "session lost": 0,
+    "not run": 0
+   },
+   "registered": {
+    "admissible": 155,
+    "statusCount": {
+     "admissible": 155,
+     "not admissible": 1,
+     "design unreadable": 0,
+     "not returned": 0,
+     "answer unreadable": 24,
+     "session lost": 0,
+     "not run": 0
+    }
+   },
+   "sessions": [
+    2,
+    4
+   ],
+   "rerun": [
+    {
+     "file": "s02.json",
+     "sha256": "6b6a4d2b1526032563fe762ea2d1dccff076efd1876094fa6971d1407faa2ebd"
+    },
+    {
+     "file": "s02.start1.json",
+     "sha256": "e5497b91733c8d24d0d592304871343b6d3b4cd6b2a94601a8972e7de0056e9d"
+    },
+    {
+     "file": "s02.stream1.jsonl",
+     "sha256": "12086f05bd7cd7a9ef0526ee260e40822538f25691a5cbb3bf191f8af061a2af"
+    },
+    {
+     "file": "s04.json",
+     "sha256": "5ae72ccf0bf1df9a8fdcfb9bf30e85e7d8786e2622626f93b61951ab4cb730b5"
+    },
+    {
+     "file": "s04.start1.json",
+     "sha256": "0d7e7f3fe252c66053153d8939d38e0c3977d83fe1c01ba693fc5ce09a348007"
+    },
+    {
+     "file": "s04.stream1.jsonl",
+     "sha256": "2d8d451f130c1121b01a7e26bf4af0bfb9f13ba8710ca5cd1d0d793c2a05d894"
+    }
+   ]
+  }
+ ]
+}
