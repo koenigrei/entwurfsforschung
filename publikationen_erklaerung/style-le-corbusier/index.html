@@ -12,7 +12,8 @@
    PICTURE Korpus → Generatoren und Kontrollen → Maß ← zurückgehaltene Häuser (getrennt verwahrt)
    COLOUR Papier weiß / Nacht schwarz, Lab-Blau für Arbeit, Zinnober für die zurückgehaltenen Häuser
    TYPE   Systemschrift 300/600, Monospace für Kennungen
-   STUFE  3: veröffentlicht, mit Ergebnissen aus Version 1.0 des Artikels. Keine Zeichnung eines Hauses der Architekten. */
+   STUFE  3: veröffentlicht, mit Ergebnissen aus Version 1.0 des Artikels. Keine Zeichnung eines Hauses der Architekten;
+          der Abschnitt „entwuerfe“ zeigt nur Entwürfe, die ein Programm erzeugt hat (explainer/fig/designs.mjs). */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#141416,#f2f2f3);--ink2:light-dark(#4a4a52,#b9b9c0);--muted:light-dark(#767680,#8a8a92);--line:light-dark(#dedee2,#2a2a2e);--soft:light-dark(#f3f3f6,#121214);--blue:light-dark(#4649e1,#9ea0f3);--blueSoft:light-dark(#4649e114,#9ea0f31f);--blueFill:#4649e1;--red:light-dark(#d6402e,#ff7a6b);--redSoft:light-dark(#d6402e12,#ff7a6b1a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -60,6 +61,11 @@ table{border-collapse:collapse;width:100%;max-width:820px;font-size:15px;margin:
 th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{font-weight:600;color:var(--ink2)}
 .tabelle{overflow-x:auto}
+.blatt{margin:14px 0 22px}
+.blatt .papier{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.blatt img{display:block;width:100%;height:auto}
+.blatt.breit img{min-width:780px}
+.blatt figcaption{margin-top:8px;font-size:14px;color:var(--muted);max-width:76ch}
 .quellen li{margin-bottom:8px;font-size:15px}
 .begriffe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 28px;margin-top:18px;max-width:none}
 .begriffe div{font-size:14px;color:var(--ink2)}
@@ -160,6 +166,7 @@ footer p{max-width:90ch}
  <a href="#warum"><span lang="de">Warum</span><span lang="en">Why</span></a>
  <a href="#bild"><span lang="de">Das Bild der Studie</span><span lang="en">The picture</span></a>
  <a href="#frage"><span lang="de">Was geprüft wurde</span><span lang="en">What was tested</span></a>
+ <a href="#entwuerfe"><span lang="de">Entwürfe</span><span lang="en">Designs</span></a>
  <a href="#ergebnisse"><span lang="de">Ergebnisse</span><span lang="en">Results</span></a>
  <a href="#lesen"><span lang="de">Wie man es liest</span><span lang="en">How to read it</span></a>
  <a href="#grenzen"><span lang="de">Grenzen</span><span lang="en">Limits</span></a>
@@ -255,6 +262,51 @@ footer p{max-width:90ch}
   <p lang="en">For questions 2 and 3 a program counts as closer for a house if it comes closer to the house across the five runs: for each program the middle one of its five distances is compared (two runs lie above it, two below). It must be smaller by more than 0.01 for both redrawings. Two controls ran alongside: the same rule chain with neutral settings, in which every option of a rule is equally likely, and the same rule chain set to an ordinary masonry house.</p>
   <p class="hinweis" lang="de">Alle drei Fragen werden berichtet, was immer sie zeigen. Es gibt keinen Gesamterfolg über alle drei. „Kein durchgängiger Unterschied“ heißt nicht „gleich gut“.</p>
   <p class="hinweis" lang="en">All three questions are reported, whatever they show. There is no overall success across the three. “No consistent difference” does not mean “equally good”.</p>
+ </div>
+</section>
+
+<section class="band" id="entwuerfe">
+ <div class="wrap">
+  <h2><span lang="de">So sehen die Entwürfe aus</span><span lang="en">What the designs look like</span></h2>
+  <p class="lead"><span lang="de">Alle Zeichnungen in diesem Abschnitt zeigen Entwürfe, die ein Programm erzeugt hat. Ein Haus der Architekten ist nicht darunter.</span><span lang="en">All drawings in this section show designs that a program generated. No house by the architects is among them.</span></p>
+  <p lang="de">Die Auswahl folgt einer festen Regel und nicht dem Aussehen. Jedes Programm entwirft für drei Bauaufgaben: eine Villa auf freiem Grundstück, ein Reihenhaus und ein Haus in einer Baulücke. Gezeigt sind die ersten zulässigen Entwürfe für die Villa aus dem ersten Lauf, in der Reihenfolge, in der das Programm sie abgegeben hat. Wir haben also keine besonders gelungenen Entwürfe herausgesucht.</p>
+  <p lang="en">The selection follows a fixed rule and not the looks. Every program designs for three briefs: a villa on an open plot, a series house and a house in a gap between neighbours. Shown are the first admissible designs for the villa from the first run, in the order in which the program delivered them. So we did not pick designs that turned out especially well.</p>
+
+  <h3 style="margin-top:22px"><span lang="de">Regelkette: sechs Entwürfe</span><span lang="en">Rule chain: six designs</span></h3>
+  <figure class="blatt">
+   <div class="papier"><img lang="de" src="designs_rc.svg" alt="Sechs von der Regelkette erzeugte Hausentwürfe, von schräg oben gesehen" loading="lazy"><img lang="en" src="designs_rc.svg" alt="Six house designs generated by the rule chain, seen from above at an angle" loading="lazy"></div>
+   <figcaption><span lang="de">Sechs Entwürfe der Regelkette, von schräg oben gesehen, alle im selben Maßstab. Dunkle Flächen sind Glas, die dünnen Striche unter den Häusern sind Stützen.</span><span lang="en">Six designs by the rule chain, seen from above at an angle, all at the same scale. Dark areas are glass, the thin strokes below the houses are columns.</span></figcaption>
+  </figure>
+
+  <h3><span lang="de">Sprachmodell: drei Entwürfe ohne und drei mit den geschriebenen Regeln</span><span lang="en">Language model: three designs without and three with the written rules</span></h3>
+  <figure class="blatt">
+   <div class="papier"><img lang="de" src="designs_lm0.svg" alt="Drei Hausentwürfe des Sprachmodells ohne die geschriebenen Regeln, von schräg oben gesehen" loading="lazy"><img lang="en" src="designs_lm0.svg" alt="Three house designs by the language model without the written rules, seen from above at an angle" loading="lazy"></div>
+   <figcaption><span lang="de">Sprachmodell ohne die geschriebenen Regeln. Es bekam nur die Bauaufgaben, das Dateiformat, die Prüfungen und den Auftrag, Häuser im Stil der puristischen Häuser von Le Corbusier zu entwerfen.</span><span lang="en">Language model without the written rules. It was given only the briefs, the file format, the checks and the request to design houses in the style of the purist houses of Le Corbusier.</span></figcaption>
+  </figure>
+  <figure class="blatt">
+   <div class="papier"><img lang="de" src="designs_lmk.svg" alt="Drei Hausentwürfe des Sprachmodells mit den geschriebenen Regeln, von schräg oben gesehen" loading="lazy"><img lang="en" src="designs_lmk.svg" alt="Three house designs by the language model with the written rules, seen from above at an angle" loading="lazy"></div>
+   <figcaption><span lang="de">Sprachmodell mit den geschriebenen Regeln: derselbe Auftrag, dazu die Regeln der Regelkette als Text. Maßstab wie oben.</span><span lang="en">Language model with the written rules: the same request, plus the rules of the rule chain as text. Scale as above.</span></figcaption>
+  </figure>
+
+  <h3><span lang="de">Grundrisse: je Programm ein Entwurf mit allen Geschossen</span><span lang="en">Floor plans: one design per program with all its levels</span></h3>
+  <p lang="de">Zu sehen ist je Programm der erste der oben gezeigten Entwürfe, vom Erdgeschoss bis zum Dach. Die Entwürfe haben die Tiefe eines Vorentwurfs: Außenwände, Fenster, Stützen, Treppen oder Rampen und Räume mit Namen und Fläche. Innenwände erscheinen nur als Grenze zwischen zwei Räumen. Innentüren sind in den Daten als Verbindung zwischen zwei Räumen vermerkt, aber nicht gezeichnet. Möbel gibt es nicht.</p>
+  <p lang="en">For each program you see the first of the designs shown above, from the ground floor to the roof. The designs have the depth of a preliminary design: outer walls, windows, columns, stairs or ramps and rooms with name and area. Inner walls appear only as the boundary between two rooms. Inner doors are recorded in the data as a connection between two rooms but are not drawn. There is no furniture.</p>
+  <figure class="blatt breit">
+   <div class="papier"><img lang="de" src="designs_plans_rc_de.svg" alt="Ansicht und Grundrisse aller Geschosse eines Entwurfs der Regelkette" loading="lazy"><img lang="en" src="designs_plans_rc_en.svg" alt="View and plans of all levels of a design by the rule chain" loading="lazy"></div>
+   <figcaption><span lang="de">Regelkette, erster Entwurf. Die langen Streifen in der Mitte jedes Geschosses sind Rampen. Sie verbinden die Geschosse.</span><span lang="en">Rule chain, first design. The long strips in the middle of each level are ramps. They connect the levels.</span></figcaption>
+  </figure>
+  <figure class="blatt breit">
+   <div class="papier"><img lang="de" src="designs_plans_lm0_de.svg" alt="Ansicht und Grundrisse aller Geschosse eines Entwurfs des Sprachmodells ohne die geschriebenen Regeln" loading="lazy"><img lang="en" src="designs_plans_lm0_en.svg" alt="View and plans of all levels of a design by the language model without the written rules" loading="lazy"></div>
+   <figcaption><span lang="de">Sprachmodell ohne die geschriebenen Regeln, erster Entwurf.</span><span lang="en">Language model without the written rules, first design.</span></figcaption>
+  </figure>
+  <figure class="blatt breit">
+   <div class="papier"><img lang="de" src="designs_plans_lmk_de.svg" alt="Ansicht und Grundrisse aller Geschosse eines Entwurfs des Sprachmodells mit den geschriebenen Regeln" loading="lazy"><img lang="en" src="designs_plans_lmk_en.svg" alt="View and plans of all levels of a design by the language model with the written rules" loading="lazy"></div>
+   <figcaption><span lang="de">Sprachmodell mit den geschriebenen Regeln, erster Entwurf.</span><span lang="en">Language model with the written rules, first design.</span></figcaption>
+  </figure>
+
+  <p class="hinweis" lang="de">Die Bilder geben einen Eindruck, sie entscheiden nichts. Gemessen wurde allein mit den 26 Kennzahlen. „Zulässig“ heißt nur: Der Entwurf hat die sechs harten Prüfungen bestanden. Ob ein Entwurf gute Architektur ist oder sich gut bewohnen lässt, hat die Studie nicht geprüft.</p>
+  <p class="hinweis" lang="en">The pictures give an impression, they decide nothing. Measuring was done with the 26 key figures alone. “Admissible” means only: the design passed the six hard checks. Whether a design is good architecture or good to live in, the study did not test.</p>
+  <p><span lang="de">Die Regelkette lässt sich im Browser selbst ausprobieren: <a href="https://entwurfsforschung.de/lab/entwurfsgraph/lecorbusier.html">Design Graph: Le Corbusier</a>. Dort zeigt jeder Entwurf auch einen Schnitt und seine Kennzahlen.</span><span lang="en">You can try the rule chain yourself in the browser: <a href="https://entwurfsforschung.de/lab/entwurfsgraph/lecorbusier.html">Design Graph: Le Corbusier</a>. There every design also shows a section and its key figures.</span></p>
  </div>
 </section>
 
@@ -429,7 +481,7 @@ footer p{max-width:90ch}
    <li>Carpo, M. (2026): From shape grammars to machine learning: a plea for the neuro-symbolic approach to generative AI. Architectural Intelligence 5, article 25. <a href="https://doi.org/10.1007/s44223-026-00129-3">doi:10.1007/s44223-026-00129-3</a></li>
    <li>Lee, J.-K.; Yoo, Y.; Cha, S. H. (2024): Generative early architectural visualizations: incorporating architect’s style-trained models. Journal of Computational Design and Engineering 11(5), 40–59. <a href="https://doi.org/10.1093/jcde/qwae065">doi:10.1093/jcde/qwae065</a></li>
   </ul>
-  <p class="klein"><span lang="de">Die vollständige Literaturliste steht im Artikel. Die Werke der Architekten sind geschützt; diese Seite zeigt deshalb kein Bild, keinen Plan und keine Zeichnung eines ihrer Gebäude.</span><span lang="en">The full list of references is in the article. The architects’ works are protected; this page therefore shows no image, plan or drawing of any of their buildings.</span></p>
+  <p class="klein"><span lang="de">Die vollständige Literaturliste steht im Artikel. Die Werke der Architekten sind geschützt; diese Seite zeigt deshalb kein Bild, keinen Plan und keine Zeichnung eines ihrer Gebäude. Die Zeichnungen im Abschnitt „So sehen die Entwürfe aus“ zeigen nur Entwürfe, die ein Programm erzeugt hat.</span><span lang="en">The full list of references is in the article. The architects’ works are protected; this page therefore shows no image, plan or drawing of any of their buildings. The drawings in the section “What the designs look like” show only designs that a program generated.</span></p>
  </div>
 </section>
 
