@@ -302,12 +302,12 @@
    "id": "style-le-corbusier",
    "angekuendigt": true,
    "titel": {
-    "de": "How do we know whether an architect's houses have been regenerated? A rule chain and a language model tested against withheld houses by Le Corbusier and Pierre Jeanneret (1922–1931)",
-    "en": "How do we know whether an architect's houses have been regenerated? A rule chain and a language model tested against withheld houses by Le Corbusier and Pierre Jeanneret (1922–1931)"
+    "de": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)",
+    "en": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)"
    },
    "anzeige": {
-    "de": "Woran erkennt man, ob die Häuser eines Architekten nachgeneriert wurden? Regelkette und Sprachmodell im Test an zurückgehaltenen Häusern von Le Corbusier",
-    "en": "How do we know whether an architect's houses have been regenerated? A rule chain and a language model tested against withheld houses by Le Corbusier and Pierre Jeanneret (1922–1931)"
+    "de": "Lässt sich der Stil eines Architekten nachgenerieren, und woran würden wir das erkennen? Ein Test an zurückgehaltenen Häusern von Le Corbusier und Pierre Jeanneret (1922–1930)",
+    "en": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)"
    },
    "autoren": "R. König",
    "kategorie": {
@@ -317,8 +317,8 @@
    "jahr": 2026,
    "datum": "2026-12-27",
    "vorschau": {
-    "de": "Lässt sich der Stil eines Architekten nachgenerieren, und woran erkennt man das? Eine Regelkette und ein Sprachmodell entwerfen Häuser; gemessen wird an sieben Häusern, die beim Bau der Generatoren niemand gesehen hat. Vorab festgelegt, Studie läuft, noch ohne Ergebnisse.",
-    "en": "Can an architect's style be regenerated, and how would one tell? A rule chain and a language model design houses; they are measured against seven houses nobody saw while the generators were built. Pre-registered, study running, no results yet."
+    "de": "Lässt sich der Stil eines Architekten nachgenerieren, und woran würden wir das erkennen? Eine Regelkette und ein Sprachmodell entwerfen Häuser; gemessen wird an sieben Häusern, die beim Bau der Generatoren niemand gesehen hat. Vorab festgelegt und gemessen; die Ergebnisse erscheinen mit dem Arbeitspapier.",
+    "en": "Can an architect's style be regenerated, and how would we know? A rule chain and a language model design houses; they are measured against seven houses nobody saw while the generators were built. Pre-registered and measured; the results will appear with the working paper."
    },
    "pdf": "../lab-projects/wp-style-le-corbusier/explainer/cover/style_le_corbusier.pdf"
   }
