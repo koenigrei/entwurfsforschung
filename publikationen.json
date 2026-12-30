@@ -300,27 +300,31 @@
   },
   {
    "id": "style-le-corbusier",
-   "angekuendigt": true,
    "titel": {
-    "de": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)",
-    "en": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)"
+     "de": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)",
+     "en": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)"
    },
    "anzeige": {
-    "de": "Lässt sich der Stil eines Architekten nachgenerieren, und woran würden wir das erkennen? Ein Test an zurückgehaltenen Häusern von Le Corbusier und Pierre Jeanneret (1922–1930)",
-    "en": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)"
+     "de": "Lässt sich der Stil eines Architekten nachgenerieren, und woran würden wir das erkennen? Ein Test an zurückgehaltenen Häusern von Le Corbusier und Pierre Jeanneret (1922–1930)",
+     "en": "Can an architect's style be regenerated, and how would we know? A test on withheld houses by Le Corbusier and Pierre Jeanneret (1922–1930)"
    },
    "autoren": "R. König",
    "kategorie": {
-    "de": "Arbeitspapier in Vorbereitung",
-    "en": "Working paper in preparation"
+     "de": "Preprint",
+     "en": "Preprint"
    },
    "jahr": 2026,
-   "datum": "2026-12-27",
+   "datum": "2026-12-30",
    "vorschau": {
-    "de": "Lässt sich der Stil eines Architekten nachgenerieren, und woran würden wir das erkennen? Eine Regelkette und ein Sprachmodell entwerfen Häuser; gemessen wird an sieben Häusern, die beim Bau der Generatoren niemand gesehen hat. Vorab festgelegt und gemessen; die Ergebnisse erscheinen mit dem Arbeitspapier.",
-    "en": "Can an architect's style be regenerated, and how would we know? A rule chain and a language model design houses; they are measured against seven houses nobody saw while the generators were built. Pre-registered and measured; the results will appear with the working paper."
+     "de": "Eine Regelkette und ein Sprachmodell entwerfen Häuser im Stil von Le Corbusier und Pierre Jeanneret; gemessen wird an sieben vorher zurückgehaltenen Häusern. Verlangt waren 6 von 7 zuverlässig erreichte Häuser, erreicht wurden 2.",
+     "en": "A rule chain and a language model design houses in the style of Le Corbusier and Pierre Jeanneret; they are measured against seven houses set aside beforehand. Required were 6 of 7 houses reached reliably; 2 were reached."
    },
-   "pdf": "../lab-projects/wp-style-le-corbusier/explainer/cover/style_le_corbusier.pdf"
-  }
+   "pdf": "../lab-projects/wp-style-le-corbusier/explainer/cover/style_le_corbusier_v1.pdf",
+   "pdf_hinweis": "Kachelbild bewusst vom Titelblatt mit dem abstrakten Schema, nicht von der ersten Seite des veröffentlichten PDF (dort Nachzeichnungen; Entscheidung Reinhard König offen, 30.12.2026)",
+   "doi": "10.5281/zenodo.25800347",
+   "nummer": "2026-08",
+   "version": "1.0",
+   "html": "../lab-projects/wp-style-le-corbusier/article/published_v1.0/article_web.html"
+ }
  ]
 }
